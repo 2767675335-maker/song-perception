@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Song 智能驾驶感知演示</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, "Noto Sans CJK SC", system-ui, sans-serif;
+      background: #0a111b;
+      color: #eff5ff;
+      --muted: #a9bad0;
+      --surface: #101c2b;
+      --border: #2a3e55;
+      --accent: #79d9fc;
+    }
+    * { box-sizing: border-box }
+    body { margin: 0 }
+    main { max-width: 1440px; margin: auto; padding: 34px clamp(16px, 3.5vw, 52px) 48px }
+    header, nav, .controls, .panel-title, .frame-selector, .class-controls { display: flex; align-items: center; gap: 14px }
+    header { justify-content: space-between; margin-bottom: 25px }
+    h1 { font-size: clamp(25px, 3vw, 38px); margin: 0; letter-spacing: -.03em }
+    h2 { font-size: 16px; margin: 0 }
+    p { margin: 5px 0; color: var(--muted) }
+    a { color: var(--accent); text-underline-offset: 4px }
+    nav { flex-wrap: wrap }
+    nav a { background: #17293b; border: 1px solid var(--border); border-radius: 8px; padding: 10px 15px; text-decoration: none }
+    .controls { flex-wrap: wrap; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; margin-bottom: 16px }
+    .class-controls { border: 0; margin: 0; padding: 0; flex-wrap: wrap }
+    .class-controls label { display: flex; align-items: center; white-space: nowrap; gap: 6px }
+    input { accent-color: var(--accent) }
+    input[type=checkbox] { margin: 0 }
+    .swatch { width: 9px; height: 9px; border-radius: 50% }
+    button, select { background: #17293b; border: 1px solid var(--border); border-radius: 7px; color: inherit; padding: 7px 9px; font: inherit }
+    button { cursor: pointer }
+    button:disabled { cursor: default; opacity: .45 }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+    .dashboard { display: grid; grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr); gap: 16px; align-items: start }
+    .camera-panels { display: grid; gap: 16px }
+    .panel { overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: 12px }
+    .panel-title { justify-content: space-between; padding: 11px 14px; flex-wrap: wrap }
+    .threshold { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px }
+    .threshold input { width: clamp(72px, 9vw, 132px) }
+    output { min-width: 3ch; color: var(--accent); font-variant-numeric: tabular-nums }
+    canvas { display: block; width: 100%; height: auto; background: #0d1520 }
+    .panel-footer { font-size: 13px; min-height: 39px; padding: 8px 14px }
+    #status { font-size: 13px; margin: 12px 0 0 }
+    @media (max-width: 820px) {
+      .dashboard { grid-template-columns: minmax(0, 1fr) }
+      header { align-items: flex-start; flex-direction: column }
+      .frame-selector { flex-wrap: wrap; gap: 8px }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>Song 智能驾驶感知演示</h1>
+        <p>在同一帧 KITTI 图像上对照二维检测和点云三维检测</p>
+      </div>
+      <nav aria-label="演示页面">
+        <!-- MISS_REVIEW_LINK -->
+        <a href="../lane_detection_current/index.html">查看车道线结果 ↗</a>
+      </nav>
+    </header>
+    <div class="controls">
+      <div class="frame-selector">
+        <label for="scene">KITTI 留出集</label>
+        <button id="previous" type="button" aria-label="上一帧">‹</button>
+        <select id="scene" aria-label="选择帧"></select>
+        <button id="next" type="button" aria-label="下一帧">›</button>
+      </div>
+      <fieldset class="class-controls" aria-label="显示类别">
+        <label><input type="checkbox" value="0" checked><span class="swatch" style="background:#5cf2bf"></span>汽车</label>
+        <label><input type="checkbox" value="1" checked><span class="swatch" style="background:#ffd363"></span>行人</label>
+        <label><input type="checkbox" value="2" checked><span class="swatch" style="background:#82bcff"></span>骑行者</label>
+      </fieldset>
+    </div>
+    <div class="dashboard">
+      <div class="camera-panels">
+        <section class="panel" aria-labelledby="title-2d">
+          <div class="panel-title">
+            <h2 id="title-2d">YOLOv8n · 二维检测</h2>
+            <label class="threshold">2D 显示阈值 <input id="threshold-2d" type="range" min="0.10" max="1" value="0.30" step="0.05" aria-label="二维检测显示阈值"><output id="value-2d" for="threshold-2d">0.30</output></label>
+          </div>
+          <canvas id="camera-2d" width="1242" height="375" role="img" aria-label="YOLOv8n 二维框"></canvas>
+          <p id="count-2d" class="panel-footer" aria-live="polite"></p>
+        </section>
+        <section class="panel" aria-labelledby="title-3d">
+          <div class="panel-title">
+            <h2 id="title-3d">PointPillars · 三维框投影</h2>
+            <label id="mode-control" hidden>显示模式
+              <select id="filter-mode">
+                <option value="balanced" hidden>综合筛选</option>
+                <option id="cyclist-recall-option" value="cyclist_recall" hidden>骑行者召回对照</option>
+                <option value="camera_supported">相机辅助</option>
+                <option value="camera_required">仅保留双模型同类匹配</option>
+                <option value="original">PointPillars 原始预测</option>
+              </select>
+            </label>
+            <label id="threshold-control-3d" class="threshold">置信度 <input id="threshold-3d" type="range" min="0.10" max="1" value="0.30" step="0.05" aria-label="三维检测置信度"><output id="value-3d" for="threshold-3d">0.30</output></label>
+          </div>
+          <canvas id="camera-3d" width="1242" height="375" role="img" aria-label="投影到同一张相机图的三维框"></canvas>
+          <p id="count-3d" class="panel-footer" aria-live="polite"></p>
+          <p id="mode-note" class="panel-footer" hidden></p>
+        </section>
+      </div>
+      <section class="panel" aria-labelledby="title-bev">
+        <div class="panel-title"><h2 id="title-bev">激光雷达 · 鸟瞰图</h2></div>
+        <canvas id="bev" width="440" height="380" role="img" aria-label="点云和三维框的鸟瞰图"></canvas>
+        <p class="panel-footer">车辆位于下方，画面向上为车头方向。两个三维视图同步筛选。</p>
+      </section>
+    </div>
+    <p id="status" role="status">正在载入样例</p>
+  </main>
+  <script id="demo-data" type="application/json"><!-- DEMO_DATA --></script>
+  <script>
+    const data = JSON.parse(document.getElementById('demo-data').textContent);
+    const frames = data.frames;
+    const labels = ['汽车', '行人', '骑行者'];
+    const colors = ['#5cf2bf', '#ffd363', '#82bcff'];
+    const element = (id) => document.getElementById(id);
+    const scene = element('scene');
+    const buttons = [element('previous'), element('next')];
+    const checkboxes = [...document.querySelectorAll('input[type=checkbox]')];
+    const thresholds = [element('threshold-2d'), element('threshold-3d')];
+    const modeControl = element('mode-control');
+    const filterMode = element('filter-mode');
+    const manualThreshold = element('threshold-control-3d');
+    const modeNote = element('mode-note');
+    const modeDescriptions = {
+      balanced: '按类别综合两套模型的分数。实线表示有相机匹配，虚线「仅点云」表示独立通过筛选。框上显示点云模型原始分数。',
+      cyclist_recall: '对骑行者补充高分点云候选。虚线「仅点云」表示未获得相机匹配。框上显示点云模型原始分数。',
+      camera_supported: '实线表示有同类二维框匹配。虚线「仅点云」表示单独通过三维置信度门槛。',
+      camera_required: '只显示与同类二维框重叠达标的三维框。二维模型漏检时，对应三维框也会隐藏。',
+    };
+    const camera = [element('camera-2d'), element('camera-3d')];
+    const cache = new Map();
+    let renderToken = 0;
+
+    for (const frame of frames) {
+      scene.add(new Option(frame.cyclist_review_example ? frame.id + ' · 骑行者复核' : frame.id, frame.id));
+    }
+    modeControl.hidden = !data.camera_filter_available;
+    filterMode.options[0].hidden = !data.balanced_available;
+    element('cyclist-recall-option').hidden = !data.cyclist_recall_available;
+    filterMode.value = data.balanced_available ? 'balanced' : 'camera_supported';
+
+    function loadImage(url) {
+      if (!cache.has(url)) {
+        const pending = new Promise((resolve, reject) => {
+          const image = new Image();
+          image.onload = () => resolve(image);
+          image.onerror = () => reject(new Error(url));
+          image.src = url;
+        });
+        cache.set(url, pending);
+        pending.catch(() => cache.delete(url));
+      }
+      return cache.get(url);
+    }
+
+    function background(canvas, image) {
+      canvas.width = image.naturalWidth;
+      canvas.height = image.naturalHeight;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(image, 0, 0);
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      return ctx;
+    }
+
+    function tag(ctx, item, x, y, lidarOnly = false) {
+      ctx.font = 'bold 15px "Noto Sans CJK SC", sans-serif';
+      const text = `${labels[item.category]} ${item.score.toFixed(2)}${lidarOnly ? ' · 仅点云' : ''}`;
+      const width = ctx.measureText(text).width + 9;
+      x = Math.max(0, Math.min(x, ctx.canvas.width - width));
+      y = Math.min(Math.max(y, 19), ctx.canvas.height);
+      ctx.fillStyle = colors[item.category];
+      ctx.fillRect(x, y - 19, width, 19);
+      ctx.fillStyle = '#0a111b';
+      ctx.fillText(text, x + 4, y - 4);
+    }
+
+    function draw2d(ctx, items) {
+      for (const item of items) {
+        const [x1, y1, x2, y2] = item.bbox;
+        ctx.strokeStyle = colors[item.category];
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
+        tag(ctx, item, x1, y1);
+      }
+    }
+
+    function draw3d(ctx, items, showCameraMatch) {
+      for (const item of items) {
+        if (!item.edges.length) continue;
+        const lidarOnly = showCameraMatch && item.camera_match === false;
+        ctx.strokeStyle = colors[item.category];
+        ctx.lineWidth = 2.25;
+        ctx.setLineDash(lidarOnly ? [5, 4] : []);
+        ctx.beginPath();
+        for (const [a, b] of item.edges) {
+          ctx.moveTo(...a);
+          ctx.lineTo(...b);
+        }
+        ctx.stroke();
+        const points = item.edges.flat();
+        tag(ctx, item, Math.min(...points.map(p => p[0])), Math.min(...points.map(p => p[1])), lidarOnly);
+      }
+    }
+
+    function drawBirdseye(ctx, items, showCameraMatch) {
+      for (const item of items) {
+        ctx.strokeStyle = colors[item.category];
+        ctx.lineWidth = 1.7;
+        ctx.setLineDash(showCameraMatch && item.camera_match === false ? [4, 3] : []);
+        ctx.beginPath();
+        ctx.moveTo(...item.bev[0]);
+        item.bev.slice(1).forEach(point => ctx.lineTo(...point));
+        ctx.closePath();
+        ctx.stroke();
+      }
+    }
+
+    function counts(items) {
+      const totals = labels.map((label, id) => `${label} ${items.filter(item => item.category === id).length}`);
+      return `显示 ${items.length} 个框　·　${totals.join('　·　')}`;
+    }
+
+    async function render() {
+      const token = ++renderToken;
+      const index = scene.selectedIndex;
+      const frame = frames[index];
+      buttons[0].disabled = index === 0;
+      buttons[1].disabled = index === frames.length - 1;
+      const values = thresholds.map(input => Number(input.value));
+      const mode = data.camera_filter_available ? filterMode.value : 'original';
+      manualThreshold.style.display = mode === 'original' ? '' : 'none';
+      modeNote.hidden = !modeDescriptions[mode];
+      modeNote.textContent = modeDescriptions[mode]
+        ? `${modeDescriptions[mode]} 2D 滑块只调节上方图像的显示。`
+        : '';
+      element('value-2d').value = values[0].toFixed(2);
+      element('value-3d').value = values[1].toFixed(2);
+      const selected = new Set(checkboxes.filter(box => box.checked).map(box => Number(box.value)));
+      const status = element('status');
+      status.textContent = `正在载入 ${frame.id}`;
+      try {
+        const [image, birdseye] = await Promise.all([loadImage(`${frame.id}.png`), loadImage(`${frame.id}-bev.png`)]);
+        if (token !== renderToken) return;
+        const cameraBoxes = frame.yolo.filter(item => selected.has(item.category) && item.score >= values[0]);
+        const selectedResults = frame[mode];
+        const lidarCandidates = selectedResults || frame.pointpillars;
+        const lidarBoxes = lidarCandidates.filter(item => selected.has(item.category)
+          && (selectedResults || (mode === 'original' ? item.score >= values[1] : item[mode])));
+        draw2d(background(camera[0], image), cameraBoxes);
+        draw3d(background(camera[1], image), lidarBoxes, mode !== 'original');
+        drawBirdseye(background(element('bev'), birdseye), lidarBoxes, mode !== 'original');
+        element('count-2d').textContent = counts(cameraBoxes);
+        element('count-3d').textContent = counts(lidarBoxes);
+        status.textContent = `KITTI ${frame.id} · 第 ${index + 1} / ${frames.length} 帧`;
+      } catch (error) {
+        if (token === renderToken) status.textContent = `无法载入 ${frame.id} 的图像，请确认演示目录完整。`;
+      }
+    }
+
+    scene.addEventListener('change', render);
+    filterMode.addEventListener('change', render);
+    checkboxes.forEach(box => box.addEventListener('change', render));
+    thresholds.forEach(input => input.addEventListener('input', render));
+    buttons.forEach((button, index) => button.addEventListener('click', () => {
+      scene.selectedIndex += index === 0 ? -1 : 1;
+      render();
+    }));
+    render();
+  </script>
+</body>
+</html>

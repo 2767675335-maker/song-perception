@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Song 汽车三维点云查看器</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101720;color:#e3eaf3;font:15px/1.6 system-ui,sans-serif}header{padding:16px 22px;border-bottom:1px solid #344154}h1{font-size:23px;margin:0 0 4px}.muted{color:#b5c3d5}main{padding:14px 20px}nav{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}button,select{background:#25354a;color:#fff;border:1px solid #60748f;border-radius:5px;padding:7px 12px;font:inherit;cursor:pointer}button:hover{background:#354c69}label{display:inline-flex;align-items:center;gap:6px}input[type=range]{width:125px;vertical-align:middle}#stage{position:relative;height:68vh;min-height:350px;border:1px solid #40516a;border-radius:8px;overflow:hidden}canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}#overlay{position:absolute;left:13px;top:10px;background:#101720d9;padding:7px 10px;pointer-events:none;font-variant-numeric:tabular-nums}#error{color:#ffc1b5}.legend{display:flex;gap:20px;flex-wrap:wrap;margin:12px 0}.gt{color:#62e977}.pred{color:#ffb053}.x{color:#ff7373}.y{color:#71e887}.z{color:#75bfff}details{margin:10px 0}#status{min-height:25px}a{color:#91c9ff}footer{font-size:13px;margin:12px 0;color:#b5c3d5}
+</style>
+<header><h1>汽车三维点云查看器</h1><div class="muted">拖动旋转 · 滚轮缩放 · Shift＋拖动平移 · 方向键切换验证帧</div></header>
+<main>
+<nav><button id="prev">上一帧</button><label>验证帧 <select id="frame"></select></label><button id="next">下一帧</button><button id="reset">恢复视角</button><button id="top">鸟瞰</button><button id="side">侧视</button></nav>
+<nav><label><input id="points" type="checkbox" checked>点云</label><label class="gt"><input id="gt" type="checkbox" checked>真实框</label><label class="pred"><input id="pred" type="checkbox" checked>预测框</label><label><input id="labels" type="checkbox">分数文字</label><label>置信度 <input id="threshold" type="range" min="0.1" max="1" step="0.01" value="0.3"><output id="thresholdValue">0.30</output></label><label>点大小 <input id="size" type="range" min="1" max="4" step="0.5" value="1.5"></label><label>点色 <select id="color"><option value="height">高度</option><option value="distance">距离</option><option value="gray">灰色</option></select></label><button id="save">导出当前视图PNG</button></nav>
+<div id="stage"><canvas id="view" aria-label="可旋转的汽车点云与三维框"></canvas><div id="overlay"></div></div>
+<div id="status" role="status"></div><div id="error" role="alert"></div>
+<div class="legend"><span class="gt">绿色：全部Car真实框</span><span class="pred">橙色：达到阈值的预测框</span><span><span class="x">X前</span> / <span class="y">Y左</span> / <span class="z">Z上</span>，单位米</span></div>
+<details><summary>数据说明与操作帮助</summary><p>点云和三维框来自已保存的真实数据，不运行模型。真实框包含难度忽略及检测范围外目标；点云只显示导出的范围。颜色区分来源，不表示TP/FP/FN，数量不能直接换算准确率。</p><p>朝向线从框中心指向局部前方，仅用于查看几何朝向。点云会按固定种子在需要时抽样；导出时坐标为显示舍入，原始点云和评价结果不变。阈值最低0.1，低于原预测保存下限的候选无法恢复。</p><p>此页面完全离线，使用浏览器Canvas二维绘图实现三维投影；不加载外部库，不调用CUDA或重新推理。它采用简单绘制顺序，框可透过点云显示，不是具有完整遮挡关系的物理渲染。点数较多时旋转可能变慢。</p><pre id="provenance" style="white-space:pre-wrap"></pre></details>
+<footer>同一组验证帧用于直观检查；旋转视图不是新的模型评估。导出的PNG只包含点云画布及简要图例。</footer>
+</main>
+<script id="song-data" type="application/json">__SONG_DATA__</script>
+<script>
+'use strict';
+const data=JSON.parse(document.getElementById('song-data').textContent);
+const $=id=>document.getElementById(id),canvas=$('view'),ctx=canvas.getContext('2d');
+const edges=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+let index=0,yaw=-2.25,pitch=.63,distance=62,target=[25,0,-.5],width=1,height=1,pending=false;
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+function requestDraw(){if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;draw();});}}
+function basis(){
+ const cp=Math.cos(pitch),sp=Math.sin(pitch),cy=Math.cos(yaw),sy=Math.sin(yaw);
+ return {right:[-sy,cy,0],up:[-sp*cy,-sp*sy,cp],forward:[-cp*cy,-cp*sy,-sp]};
+}
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+function camera(p,b){const q=[p[0]-target[0],p[1]-target[1],p[2]-target[2]];return [dot(q,b.right),dot(q,b.up),distance+dot(q,b.forward)];}
+function projectCamera(p){if(p[2]<.2)return null;const f=Math.min(width,height)*.95;return [width/2+p[0]*f/p[2],height/2-p[1]*f/p[2],p[2]];}
+function project(p,b){return projectCamera(camera(p,b));}
+function line(a,c,b,color,lineWidth=1){
+ let p=camera(a,b),q=camera(c,b);if(p[2]<.2&&q[2]<.2)return;
+ if(p[2]<.2){const t=(.2-p[2])/(q[2]-p[2]);p=p.map((v,i)=>v+t*(q[i]-v));}
+ if(q[2]<.2){const t=(.2-q[2])/(p[2]-q[2]);q=q.map((v,i)=>v+t*(p[i]-v));}
+ const u=projectCamera(p),v=projectCamera(q);if(!u||!v)return;
+ ctx.strokeStyle=color;ctx.lineWidth=lineWidth;ctx.beginPath();ctx.moveTo(u[0],u[1]);ctx.lineTo(v[0],v[1]);ctx.stroke();
+}
+function textAt(text,point,b,color){const v=project(point,b);if(!v||v[0]<0||v[0]>width||v[1]<0||v[1]>height)return;ctx.fillStyle=color;ctx.font='12px sans-serif';ctx.fillText(text,v[0]+4,v[1]-5);}
+function drawBox(box,b,color,label){
+ const p=box.corners;for(const [i,j] of edges)line(p[i],p[j],b,color,1.6);
+ const center=[0,1,2].map(k=>p.reduce((s,v)=>s+v[k],0)/8);
+ // 底面前两角和顶面前两角的平均，为局部前端面的中心。
+ const front=[0,1,2].map(k=>(p[0][k]+p[1][k]+p[4][k]+p[5][k])/4);
+ line(center,front,b,color,2);
+ if(label)textAt(label,p[4],b,color);
+}
+function draw(){
+ if(!ctx){$('error').textContent='浏览器不支持Canvas，请使用Firefox、Chrome或Edge。';return;}
+ ctx.fillStyle='#101720';ctx.fillRect(0,0,width,height);const b=basis(),frame=data.frames[index];
+ for(let x=0;x<=70;x+=10)line([x,-40,-1.8],[x,40,-1.8],b,'#253247');
+ for(let y=-40;y<=40;y+=10)line([0,y,-1.8],[70,y,-1.8],b,'#253247');
+ for(const [end,color,name] of [[[5,0,0],'#ff7373','X'],[[0,5,0],'#71e887','Y'],[[0,0,5],'#75bfff','Z']]){line([0,0,0],end,b,color,2);textAt(name,end,b,color);}
+ if($('points').checked){
+  const size=Number($('size').value),mode=$('color').value;
+  for(const p of frame.points){
+   const v=project(p,b);if(!v||v[0]<0||v[0]>=width||v[1]<0||v[1]>=height)continue;
+   if(mode==='gray')ctx.fillStyle='#aab9c9';
+   else {const t=mode==='height'?clamp((p[2]+2.5)/3.5,0,1):clamp(Math.hypot(p[0],p[1])/80,0,1);ctx.fillStyle=palette[Math.round(t*100)];}
+   ctx.fillRect(v[0],v[1],size,size);
+  }
+ }
+ const threshold=Number($('threshold').value),pred=frame.pred.filter(p=>p.score>=threshold);
+ if($('gt').checked)for(const box of frame.gt)drawBox(box,b,'#62e977');
+ if($('pred').checked)for(const box of pred)drawBox(box,b,'#ffb053',$('labels').checked?box.score.toFixed(2):null);
+ $('overlay').textContent=`验证帧 ${frame.id}　显示点 ${frame.display_points.toLocaleString()} / 范围内 ${frame.eligible_points.toLocaleString()}　真实框 ${frame.gt.length}　预测框 ${pred.length}`;
+ $('thresholdValue').value=threshold.toFixed(2);
+ $('status').textContent=`点云范围：${data.metadata.scope==='fov'?'相机视野与检测范围交集':'检测范围'}；绿色/橙色为来源标记，不代表匹配结果。`;
+ ctx.font='13px sans-serif';ctx.fillStyle='#dde8f6';ctx.fillText(`KITTI ${frame.id} | GT green / Prediction orange | score >= ${threshold.toFixed(2)}`,12,height-14);
+}
+const palette=Array.from({length:101},(_,i)=>`hsl(${220-i*2.2} 75% 65%)`);
+function changeFrame(i){index=(i+data.frames.length)%data.frames.length;$('frame').value=String(index);requestDraw();}
+for(let i=0;i<data.frames.length;i++){const option=document.createElement('option');option.value=String(i);option.textContent=data.frames[i].id;$('frame').appendChild(option);}
+$('frame').onchange=()=>changeFrame(Number($('frame').value));$('prev').onclick=()=>changeFrame(index-1);$('next').onclick=()=>changeFrame(index+1);
+$('reset').onclick=()=>{yaw=-2.25;pitch=.63;distance=62;target=[25,0,-.5];requestDraw();};
+$('top').onclick=()=>{yaw=-Math.PI/2;pitch=1.56;distance=82;target=[32,0,-.5];requestDraw();};
+$('side').onclick=()=>{yaw=-Math.PI/2;pitch=.06;distance=75;target=[32,0,-.5];requestDraw();};
+for(const id of ['points','gt','pred','labels','threshold','size','color'])$(id).addEventListener('input',requestDraw);
+let drag=null;
+canvas.addEventListener('pointerdown',event=>{drag={x:event.clientX,y:event.clientY};canvas.setPointerCapture(event.pointerId);});
+canvas.addEventListener('pointermove',event=>{
+ if(!drag)return;const dx=event.clientX-drag.x,dy=event.clientY-drag.y;drag={x:event.clientX,y:event.clientY};
+ if(event.shiftKey){const b=basis(),scale=distance/Math.min(width,height);target=target.map((v,k)=>v-dx*b.right[k]*scale+dy*b.up[k]*scale);}
+ else{yaw-=dx*.007;pitch=clamp(pitch+dy*.007,-1.5,1.56);}requestDraw();
+});
+for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,()=>{drag=null;});
+canvas.addEventListener('wheel',event=>{event.preventDefault();distance=clamp(distance*Math.exp(clamp(event.deltaY,-100,100)*.002),4,250);requestDraw();},{passive:false});
+document.addEventListener('keydown',event=>{if(['INPUT','SELECT','TEXTAREA'].includes(event.target.tagName))return;if(event.key==='ArrowRight'){event.preventDefault();changeFrame(index+1);}if(event.key==='ArrowLeft'){event.preventDefault();changeFrame(index-1);}});
+$('save').onclick=()=>{draw();const a=document.createElement('a');a.download=`KITTI_${data.frames[index].id}_view.png`;a.href=canvas.toDataURL('image/png');a.click();};
+$('provenance').textContent=JSON.stringify(data.metadata,null,2);
+function resize(){const r=$('stage').getBoundingClientRect();width=Math.max(1,r.width);height=Math.max(1,r.height);const ratio=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);if(ctx)ctx.setTransform(ratio,0,0,ratio,0,0);requestDraw();}
+new ResizeObserver(resize).observe($('stage'));changeFrame(0);resize();
+</script>
+</html>

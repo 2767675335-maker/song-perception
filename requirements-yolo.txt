@@ -1,0 +1,8 @@
+# 独立song-yolo环境；torch/torchvision由安装脚本单独安装CUDA12.4版本。
+ultralytics==8.3.0
+numpy==1.26.4
+opencv-python==4.10.0.84
+PyYAML==6.0.2
+numba==0.60.0
+llvmlite==0.43.0
+matplotlib==3.9.2

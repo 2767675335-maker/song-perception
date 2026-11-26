@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.DS_Store
+.idea/
+.vscode/
+.pytest_cache/
+.mypy_cache/
+.venv/
+venv/
+env/
+data/raw/
+data/cleaned/
+data/processed/
+outputs/
+checkpoints/
+*.log

@@ -1,0 +1,16 @@
+# Python 3.10, Linux/WSL2; torch/torchvision installed by setup_wsl.sh.
+numpy==1.26.4
+numba==0.60.0
+llvmlite==0.43.0
+PyYAML==6.0.2
+easydict==1.13
+tensorboardX==2.6.2.2
+scikit-image==0.24.0
+scipy==1.14.1
+opencv-python==4.10.0.84
+matplotlib==3.9.2
+pandas==2.2.3
+tqdm==4.67.1
+SharedArray==3.2.4
+pyquaternion==0.9.9
+spconv-cu120==2.3.6

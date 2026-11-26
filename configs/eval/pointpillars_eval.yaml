@@ -1,0 +1,25 @@
+experiment:
+  name: pointpillars_car_eval
+  output_dir: outputs/pointpillars_car_eval
+  save_config_as: merged_eval_config.yaml
+
+paths:
+  dataset_config: configs/dataset/kitti_pointpillars.yaml
+  model_config: external/OpenPCDet/tools/cfgs/custom_models/song_pointpillar_car.yaml
+  eval_script: external/OpenPCDet/tools/test.py
+  checkpoint: "" # 自动选择基线目录中 epoch 最大的权重，也可用 --checkpoint 指定
+  setup_script: tools/setup_openpcdet.py
+
+runtime:
+  device: cuda:0
+  workers: 2
+  batch_size: 1
+
+evaluation:
+  split: val
+  save_predictions: true
+  score_thresh: 0.1
+
+launch:
+  extra_tag: thesis_pp_eval
+  execute_by_default: false

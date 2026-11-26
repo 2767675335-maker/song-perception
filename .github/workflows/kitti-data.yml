@@ -1,0 +1,64 @@
+name: 发布 KITTI 全量训练数据
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: song-kitti-data-release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RELEASE_TAG: kitti-training-data
+    steps:
+      - name: 从 KITTI 下载并上传分卷
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view "$RELEASE_TAG" --json isDraft > release.json; then
+            if [[ "$(jq -r .isDraft release.json)" == false ]]; then
+              exit 0
+            fi
+          else
+            gh release create "$RELEASE_TAG" --draft --target "$GITHUB_SHA" \
+              --title "KITTI 全量训练数据" \
+              --notes "图像和点云来自 KITTI Object Benchmark。下载各 ZIP 的全部分卷和 SHA256SUMS 后，按项目数据说明校验并合并。数据按官方 CC BY-NC-SA 3.0 条款提供。"
+          fi
+
+          : > SHA256SUMS
+          export CHECKSUMS="$PWD/SHA256SUMS"
+          base_url=https://s3.eu-central-1.amazonaws.com/avg-kitti
+          while read -r archive expected_bytes; do
+            : > part-sizes.txt
+            export PART_SIZES="$PWD/part-sizes.txt"
+            curl --fail --silent --show-error --location "$base_url/$archive" |
+              split --bytes=1900M --numeric-suffixes=1 --suffix-length=3 \
+                --filter='set -eu
+                  trap "rm -f -- \"$FILE\"" EXIT
+                  cat > "$FILE"
+                  gh release upload "$RELEASE_TAG" "$FILE" --clobber
+                  sha256sum "$FILE" >> "$CHECKSUMS"
+                  stat -c %s "$FILE" >> "$PART_SIZES"' \
+                - "$archive.part-"
+            actual_bytes="$(awk '{total += $1} END {printf "%.0f", total}' part-sizes.txt)"
+            if [[ "$actual_bytes" != "$expected_bytes" ]]; then
+              echo "$archive has $actual_bytes bytes, expected $expected_bytes" >&2
+              exit 1
+            fi
+          done <<'ARCHIVES'
+          data_object_image_2.zip 12569945557
+          data_object_velodyne.zip 28750710812
+          ARCHIVES
+
+          gh release upload "$RELEASE_TAG" SHA256SUMS --clobber
+          gh release edit "$RELEASE_TAG" --draft=false

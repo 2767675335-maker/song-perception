@@ -1,0 +1,3 @@
+from pcdet.models.lazy_registry import LazyRegistry
+
+__all__ = LazyRegistry(__package__, {'AnchorHeadTemplate': ('.anchor_head_template', 'AnchorHeadTemplate'), 'AnchorHeadSingle': ('.anchor_head_single', 'AnchorHeadSingle'), 'PointIntraPartOffsetHead': ('.point_intra_part_head', 'PointIntraPartOffsetHead'), 'PointHeadSimple': ('.point_head_simple', 'PointHeadSimple'), 'PointHeadBox': ('.point_head_box', 'PointHeadBox'), 'AnchorHeadMulti': ('.anchor_head_multi', 'AnchorHeadMulti'), 'CenterHead': ('.center_head', 'CenterHead'), 'VoxelNeXtHead': ('.voxelnext_head', 'VoxelNeXtHead'), 'TransFusionHead': ('.transfusion_head', 'TransFusionHead')})

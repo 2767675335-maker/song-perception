@@ -1,0 +1,30 @@
+experiment:
+  name: pointpillars_car_baseline
+  output_dir: outputs/pointpillars_car_baseline
+  save_config_as: merged_train_config.yaml
+
+paths:
+  dataset_config: configs/dataset/kitti_pointpillars.yaml
+  model_config: external/OpenPCDet/tools/cfgs/custom_models/song_pointpillar_car.yaml
+  trainer_script: external/OpenPCDet/tools/train.py
+  setup_script: tools/setup_openpcdet.py
+
+runtime:
+  device: cuda:0
+  workers: 2
+  batch_size: 1
+  epochs: 80
+  seed: 666
+
+optimizer:
+  name: adam_onecycle
+  lr: 0.001
+  weight_decay: 0.01
+
+checkpoint:
+  save_every: 5
+  resume_from: ""
+
+launch:
+  extra_tag: thesis_pp_car
+  execute_by_default: false

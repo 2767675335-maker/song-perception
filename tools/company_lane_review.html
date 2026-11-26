@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><title>车道与箭头标签复核</title>
+<style>
+body{font:16px sans-serif;margin:20px;background:#18212b;color:#edf2f6}button,select{font:inherit;margin:4px;padding:8px}canvas{width:100%;max-width:1440px;background:#000;touch-action:none}#status{white-space:pre-wrap}p{max-width:1400px;line-height:1.6}.toolbar{position:sticky;top:0;background:#18212b;padding:6px}button:disabled{opacity:.45}
+</style>
+<h1>车道与方向箭头：小样本标签复核</h1>
+<p>图片是 Song 内副本；黄色箭头为待复核，绿色为已确认，红色为忽略区，青色为手画车道几何线。初始投影不代表真值。先选择箭头，拖动顶点校正，再确认。组合方向可以多选。车道线只画可见路段，遮挡处断开；图像未完整标注的区域不自动作为背景。</p>
+<div class="toolbar"><select id="frame"></select><select id="object"></select>
+<button id="edit">编辑箭头</button><button id="hide">隐藏/显示标注</button><button id="accept">确认所选箭头</button><button id="reject">排除所选箭头</button>
+<span id="directions"></span><br>
+<button id="newarrow">画新箭头轮廓</button><button id="convert">最后手画对象转为箭头</button><button id="ignore">画忽略多边形</button><button id="lane">画可见车道折线</button><button id="finish">完成绘制</button><button id="undo">撤回最后手画对象</button><button id="export">导出复核 JSON</button><label>导入已保存 JSON <input id="import" type="file" accept=".json"></label></div>
+<canvas id="canvas"></canvas><p id="status"></p>
+<p>绘制时单击添加点，按“完成绘制”结束；忽略区至少3点、车道折线至少2点。最后手画对象可撤回。导出为浏览器下载文件，不改源数据；尚未确认的箭头不会进入已复核标签。每帧进度保存在当前页面内存中，关闭前务必导出；重载页面不会自动恢复；可使用“导入已保存JSON”恢复上次导出的结果。</p>
+<script src="review_data.js"></script><script>
+'use strict';
+const $=id=>document.getElementById(id), data=structuredClone(window.REVIEW_DATA);
+const canvas=$('canvas'),ctx=canvas.getContext('2d'),image=new Image();
+let index=0,mode='edit',draft=[],drag=-1,visible=true,loadToken=0,ready=false;
+for(const [i,f] of data.frames.entries())$('frame').add(new Option(f.frame,String(i)));
+const names={straight:'直行',left:'左转',right:'右转',u_turn:'掉头'};
+for(const [key,label] of Object.entries(names)){
+ const el=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.id=key;
+ input.onchange=()=>{let a=arrow();if(a){a.directions=data.direction_order.filter(k=>$(k).checked);a.review_status='pending';draw();}};
+ el.append(input,label);$('directions').append(el);
+}
+function frame(){return data.frames[index];}
+function arrow(){return frame().arrows[Number($('object').value)];}
+function selectArrow(){const a=arrow();for(const k of data.direction_order)$(k).checked=!!a?.directions.includes(k);draw();}
+function refreshObjects(selected=0){$('object').replaceChildren();frame().arrows.forEach((a,i)=>$('object').add(new Option(`箭头${i+1} ${a.source_field==='manual_image_review'?'手工新增':'原编码'+a.source_symbol_type}`,String(i))));$('object').value=String(selected);selectArrow();}
+function load(){
+ ready=false;index=Number($('frame').value);mode='edit';draft=[];drag=-1;const f=frame();$('object').replaceChildren();
+ refreshObjects();
+ canvas.width=f.image_size[0];canvas.height=f.image_size[1];const token=++loadToken;
+ image.onload=()=>{if(token!==loadToken)return;ready=true;selectArrow();};
+ image.onerror=()=>{if(token!==loadToken)return;ready=false;$('status').textContent='图像副本加载失败';};
+ image.src=f.image;selectArrow();
+}
+function path(points,color,closed=false){if(!points.length)return;ctx.beginPath();ctx.moveTo(...points[0]);for(const p of points.slice(1))ctx.lineTo(...p);if(closed)ctx.closePath();ctx.strokeStyle=color;ctx.lineWidth=3;ctx.stroke();}
+function draw(){
+ ctx.clearRect(0,0,canvas.width,canvas.height);if(ready)ctx.drawImage(image,0,0);
+ if(visible){
+ for(const item of frame().manual){path(item.points,item.kind==='ignore'?'#ff4e64':'#00e5ff',item.kind==='ignore');}
+ frame().arrows.forEach((a,i)=>{
+  if(a.review_status==='excluded')return;
+  path(a.polygon_uv,a.review_status==='accepted'?'#4eff74':'#ffe05a',true);
+  if(i===Number($('object').value))for(const p of a.polygon_uv){ctx.beginPath();ctx.arc(...p,7,0,Math.PI*2);ctx.fillStyle='#ffe05a';ctx.fill();}
+  const [x,y]=a.polygon_uv[0];ctx.font='22px sans-serif';ctx.strokeStyle='#000';ctx.lineWidth=4;
+  const text=`${i+1}: ${a.directions.map(k=>names[k]).join('+')} [${a.review_status}]`;
+  ctx.strokeText(text,x,Math.max(25,y-12));ctx.fillStyle='#fff';ctx.fillText(text,x,Math.max(25,y-12));
+ });
+ path(draft,mode==='ignore'?'#ff4e64':'#00e5ff');
+ }
+ const count=s=>frame().arrows.filter(a=>a.review_status===s).length;
+ $('status').textContent=`${frame().frame} | 模式：${mode} | 箭头已确认 ${count('accepted')}，待复核 ${count('pending')}，排除 ${count('excluded')} | 手画对象 ${frame().manual.length} | 当前草稿点数 ${draft.length}`;
+}
+function position(e){const r=canvas.getBoundingClientRect();return [Math.max(0,Math.min(canvas.width-1,(e.clientX-r.left)*canvas.width/r.width)),Math.max(0,Math.min(canvas.height-1,(e.clientY-r.top)*canvas.height/r.height))];}
+canvas.onpointerdown=e=>{
+ if(!ready||!visible)return;const p=position(e);
+ if(mode!=='edit'){draft.push(p);draw();return;}
+ const a=arrow();if(!a||a.review_status==='excluded')return;
+ let best=18*canvas.width/canvas.getBoundingClientRect().width;
+ a.polygon_uv.forEach((q,i)=>{const d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(d<best){best=d;drag=i;}});
+ if(drag>=0)canvas.setPointerCapture(e.pointerId);
+};
+canvas.onpointermove=e=>{if(drag<0)return;const a=arrow();a.polygon_uv[drag]=position(e);a.review_status='pending';draw();};
+canvas.onpointerup=canvas.onpointercancel=()=>{drag=-1;};
+$('frame').onchange=load;$('object').onchange=selectArrow;
+for(const kind of ['ignore','lane','edit','newarrow'])$(kind).onclick=()=>{if(draft.length&&!confirm('丢弃未完成的绘制？'))return;mode=kind;draft=[];draw();};
+$('hide').onclick=()=>{visible=!visible;draw();};
+$('accept').onclick=()=>{const a=arrow();if(a&&a.directions.length){a.review_status='accepted';draw();}else alert('请至少选择一个方向');};
+$('reject').onclick=()=>{const a=arrow();if(a){a.review_status='excluded';draw();}};
+function addArrow(points){
+ const id='manual_'+Date.now()+'_'+Math.random().toString(36).slice(2);
+ frame().arrows.push({element_id:id,global_element_id:null,source_field:'manual_image_review',source_symbol_type:null,polygon_uv:structuredClone(points),directions:[],review_status:'pending'});
+ mode='edit';draft=[];refreshObjects(frame().arrows.length-1);
+ alert('已新增箭头：请勾选方向，再点击确认所选箭头。');
+}
+$('finish').onclick=()=>{if(mode==='edit')return;if(draft.length<(mode==='lane'?2:3)){alert('绘制点数不足');return;}if(mode==='newarrow'){addArrow(draft);return;}frame().manual.push({kind:mode,points:draft});draft=[];mode='edit';draw();};
+$('convert').onclick=()=>{const list=frame().manual,item=list[list.length-1];if(!item||item.kind!=='lane'||item.points.length<3){alert('最后手画对象须为至少3点的车道折线；也可用画新箭头轮廓');return;}if(!confirm('将最后一条手画折线转为箭头轮廓？'))return;list.pop();addArrow(item.points);};
+$('undo').onclick=()=>{if(draft.length)draft.pop();else frame().manual.pop();draw();};
+$('export').onclick=()=>{
+ if(draft.length){alert('请先完成或撤回当前绘制');return;}
+ const out={schema:'song_company_lane_review_v1',purpose:'manual sample review; not complete training dataset',direction_order:data.direction_order,background_policy:'unreviewed_pixels_ignore',frames:data.frames.map(f=>({frame:f.frame,image:f.image,image_size:f.image_size,source_frame_sha256:f.source_frame_sha256,camera_sha256:f.camera_sha256,arrows:f.arrows.filter(a=>a.review_status==='accepted').map(a=>({...a,direction_targets:data.direction_order.map(k=>Number(a.directions.includes(k)))})),pending_arrow_count:f.arrows.filter(a=>a.review_status==='pending').length,excluded_arrow_count:f.arrows.filter(a=>a.review_status==='excluded').length,manual_added_arrow_count:f.arrows.filter(a=>a.source_field==='manual_image_review').length,manual:f.manual}))};
+ const url=URL.createObjectURL(new Blob([JSON.stringify(out,null,2)],{type:'application/json'}));const link=document.createElement('a');link.href=url;link.download='song_lane_review.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+$('import').onchange=async e=>{
+ try{
+  const r=JSON.parse(await e.target.files[0].text());
+  if(r.schema!=='song_company_lane_review_v1'||r.background_policy!=='unreviewed_pixels_ignore'||JSON.stringify(r.direction_order)!==JSON.stringify(data.direction_order))throw Error('格式不匹配');
+  const seed=structuredClone(window.REVIEW_DATA),seen=new Set();
+  if(r.frames.length!==seed.frames.length)throw Error('帧数量不匹配');
+  for(const row of r.frames){
+   if(seen.has(row.frame))throw Error('重复帧');seen.add(row.frame);
+   const f=seed.frames.find(x=>x.frame===row.frame);
+   if(!f||f.camera_sha256!==row.camera_sha256||f.source_frame_sha256!==row.source_frame_sha256)throw Error('图像/标注来源不匹配');
+   for(const item of row.arrows){
+    const a=f.arrows.find(x=>x.element_id===item.element_id);
+    if(a)Object.assign(a,item);else if(item.source_field==='manual_image_review')f.arrows.push(item);else throw Error('未知箭头');
+   }
+   f.manual=structuredClone(row.manual||[]);
+  }
+  if(!confirm('用导出文件恢复已确认箭头与手画对象？当前未导出的进度将被替换。旧文件中未保存的待复核修改无法恢复。'))return;
+  data.frames=seed.frames;load();
+ }catch(error){alert('导入失败：'+error.message);}finally{e.target.value='';}
+};
+load();
+</script></html>

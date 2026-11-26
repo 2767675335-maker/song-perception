@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+"""Run the image-only classical lane baseline on a Song image copy."""
+import argparse
+from datetime import datetime
+import hashlib
+import json
+from pathlib import Path
+import sys
+import time
+
+import cv2
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from src.models.lane_geometry import detect_lane_geometry, draw_lane_geometry
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--input', type=Path, required=True)
+    parser.add_argument('--output', type=Path)
+    args = parser.parse_args()
+    source = args.input.resolve()
+    output = (args.output or ROOT/'outputs/lane_predictions'/datetime.now().strftime('%Y%m%d-%H%M%S-%f')).resolve()
+    if ROOT not in source.parents or not source.is_file():
+        parser.error('Use an existing Song image copy')
+    if ROOT/'outputs' not in output.parents or output.exists():
+        parser.error('Use a new output directory inside Song/outputs')
+    image = cv2.imread(str(source))
+    if image is None:
+        parser.error('Cannot decode input image')
+    started = time.perf_counter()
+    result = detect_lane_geometry(image)
+    elapsed = (time.perf_counter()-started)*1000
+    output.mkdir(parents=True)
+    if not cv2.imwrite(str(output/'prediction.jpg'), draw_lane_geometry(image, result)):
+        raise OSError('Cannot save lane overlay')
+    if not cv2.imwrite(str(output/'marking_candidates.png'), result.pop('marking_mask')):
+        raise OSError('Cannot save diagnostic mask')
+    report = {'schema': 'song_classical_lane_geometry_v1', 'input': str(source),
+              'input_sha256': hashlib.sha256(source.read_bytes()).hexdigest(),
+              'method': 'color and local contrast, Hough segments, perspective grouping',
+              'trained_model': False, 'ground_truth_used_in_forward': False,
+              'native_image_size': list(image.shape[1::-1]), 'processing_ms': elapsed,
+              'task': 'visible lane-marking line geometry', 'result': result,
+              'limitations': ['Fixed front-camera road-view assumptions need adapting for other cameras.',
+                              'Curved lanes, occlusion, shadows, crossings and road markings can cause misses or false lines.',
+                              'Results are a classical baseline; independent accuracy has not been measured.']}
+    (output/'prediction.json').write_text(json.dumps(report, ensure_ascii=False, indent=2)+'\n')
+    print(f'[lanes] {len(result["lines"])} line geometries, {elapsed:.1f} ms CPU')
+    print(output)
+
+
+if __name__ == '__main__':
+    main()
