@@ -25,6 +25,11 @@ class LaneGeometryConfig:
     check_marking_color: bool = True
     recover_white_dash_centres: bool = True
     reject_non_lane_geometry: bool = True
+    refine_lane_candidates: bool = True
+
+
+STANDARD_MAX_SLOPE = 2.3
+STEEP_WHITE_ORIGIN = 'steep_white_segments'
 
 
 def white_dash_tracks(mask, config):
@@ -47,6 +52,7 @@ def white_dash_tracks(mask, config):
         cx, cy = centres[label]
         fragments.append((cx, cy, float(vx/vy), int(top), int(h), int(area)))
     tracks = []
+    minimum_orientation_height = 7 if config.refine_lane_candidates else 9
     for near in fragments:
         nx, ny, ns, nt, nh, na = near
         if nh < height*.022 or na < width*height*.000075:
@@ -58,7 +64,7 @@ def white_dash_tracks(mask, config):
                 continue
             slope = (nx-fx)/(ny-fy)
             if (abs(slope) > 3.5 or abs(slope-ns) > .45
-                    or (fh >= 9 and abs(slope-fs) > .65)):
+                    or (fh >= minimum_orientation_height and abs(slope-fs) > .65)):
                 continue
             intercept = nx-slope*ny
             horizon_x = slope*height*config.horizon_y+intercept
@@ -371,7 +377,7 @@ def elongated_markings(mask, minimum_aspect_ratio):
     return kept
 
 
-def segment_geometry(segment, width, height, config):
+def segment_geometry(segment, width, height, config, maximum_slope=STANDARD_MAX_SLOPE):
     """Reject transverse edges and lines inconsistent with road perspective."""
     x1, y1, x2, y2 = map(float, segment)
     dx, dy = x2-x1, y2-y1
@@ -379,7 +385,7 @@ def segment_geometry(segment, width, height, config):
     if abs(dy) < max(7., height*.018) or length < height*config.minimum_segment_fraction:
         return None
     slope = dx/dy
-    if abs(slope) > 2.3:
+    if abs(slope) > maximum_slope:
         return None
     intercept = x1-slope*y1
     horizon_x = slope*height*config.horizon_y+intercept
@@ -433,15 +439,20 @@ def detect_lane_geometry(image, config=None):
                           minLineLength=max(12, int(height*config.minimum_segment_fraction)),
                           maxLineGap=max(5, int(height*.022)))
     candidates = []
+    maximum_slope = 2.8 if config.refine_lane_candidates else STANDARD_MAX_SLOPE
     if raw is not None:
         for segment in raw[:, 0]:
-            geometry = segment_geometry(segment, width, height, config)
+            geometry = segment_geometry(segment, width, height, config, maximum_slope)
             if geometry is not None:
                 candidates.append(geometry)
     clusters = []
     for candidate in sorted(candidates, key=lambda row: row['length'], reverse=True):
+        # A steep outer stripe may pass close to a regular line at the horizon.
+        # Fit each group separately so recovery cannot change the regular fit.
+        origin = STEEP_WHITE_ORIGIN if abs(candidate['slope']) > STANDARD_MAX_SLOPE else 'hough_segments'
         compatible = [group for group in clusters
-                      if abs(candidate['bottom_x']-group['bottom_x']) < width*config.cluster_bottom_distance_fraction
+                      if origin == group['origin']
+                      and abs(candidate['bottom_x']-group['bottom_x']) < width*config.cluster_bottom_distance_fraction
                       and abs(candidate['slope']-group['slope']) < .20]
         if compatible:
             group = min(compatible, key=lambda item: abs(item['bottom_x']-candidate['bottom_x']))
@@ -451,7 +462,7 @@ def detect_lane_geometry(image, config=None):
             group['slope'] = float(np.average([item['slope'] for item in group['segments']], weights=weights))
         else:
             clusters.append({'segments': [candidate], 'bottom_x': candidate['bottom_x'],
-                             'slope': candidate['slope'], 'origin': 'hough_segments'})
+                             'slope': candidate['slope'], 'origin': origin})
     if fragment_mask is not None:
         clusters.extend(dashed_fragment_groups(fragment_mask, width, height, config))
     lines, rejected_lines, rejected_color = [], [], []
@@ -500,17 +511,27 @@ def detect_lane_geometry(image, config=None):
             continue
         maximum_width = (config.maximum_dashed_paint_width_per_depth
                          if group['origin'] == 'separated_paint_fragments' else config.maximum_paint_width_per_depth)
+        # Relax the width limit only for a long fit following continuous yellow paint.
+        if config.refine_lane_candidates and group['origin'] == 'hough_segments' and span >= height*.16:
+            lateral = np.clip(valid_x[:, None]+np.arange(-3, 4), 0, width-1)
+            yellow_rows = yellow_paint[valid_y[:, None], lateral].any(axis=1)
+            if yellow_rows.mean() >= .85:
+                maximum_width = max(maximum_width, .105)
         if evidence['samples'] < 8 or evidence['median_width_per_depth'] > maximum_width:
             rejected_lines.append({'points': points, 'paint_width': evidence,
                                    'reason': 'insufficient_width_evidence' if evidence['samples'] < 8 else 'paint_too_broad_for_lane_stripe'})
             continue
-        if config.check_marking_color:
+        steep_white = group['origin'] == STEEP_WHITE_ORIGIN
+        if config.check_marking_color or steep_white:
             lateral = np.clip(valid_x[:, None]+np.arange(-6, 7), 0, width-1)
             on_white = neutral_paint[valid_y[:, None], lateral].any(axis=1)
             on_yellow = yellow_paint[valid_y[:, None], lateral].any(axis=1)
+            if steep_white and (on_white.mean() < .65 or on_yellow.mean() > .2):
+                rejected_color.append(points)
+                continue
             # Roadside vegetation may look yellow in isolated bright pixels.
             # A coloured stripe should have paint evidence throughout its fit.
-            if (float((on_white | on_yellow)[hit].mean()) < .62
+            if config.check_marking_color and (float((on_white | on_yellow)[hit].mean()) < .62
                     or (on_white.mean() < .16 and on_yellow.mean() < .62)):
                 rejected_color.append(points)
                 continue

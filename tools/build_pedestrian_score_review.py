@@ -44,7 +44,7 @@ def collect(margin, comparison, scores, scratch):
     admitted = 0
     for frame_id, frame, prediction, (match, _, evidence, _, names) in zip(
             ids, frames, predictions, data['Pedestrian'][ped['length_blend']], strict=True):
-        before, gap, origins, allowed = score_gate_inputs(frame, match, evidence, names, ped, threshold)
+        before, gap, origins, allowed = score_gate_inputs(frame, match[2][:, -1], evidence, names, ped, threshold)
         depth = prediction['location'][:, 2]
         extra = relaxed_candidates(gap, depth, evidence, origins, allowed, rule)
         admitted += int(extra.sum())

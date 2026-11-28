@@ -88,6 +88,22 @@ class LaneGeometryTests(unittest.TestCase):
         self.assertEqual(len(detect_lane_geometry(image, previous)['lines']), 1)
         self.assertEqual(detect_lane_geometry(image)['lines'], [])
 
+    def test_steep_white_stripe_and_continuous_wider_yellow_stripe_are_recovered(self):
+        previous = replace(LaneGeometryConfig(), refine_lane_candidates=False)
+        cases = [
+            ((389, 306), (100, 423), (195, 195, 195), 5, 'steep_white_segments'),
+            ((443, 319), (416, 450), (70, 176, 185), 12, 'hough_segments'),
+        ]
+        for start, end, color, thickness, origin in cases:
+            with self.subTest(origin=origin):
+                image = np.full((540, 960, 3), 75, dtype=np.uint8)
+                cv2.line(image, start, end, color, thickness)
+                self.assertEqual(detect_lane_geometry(image, previous)['lines'], [])
+                lines = detect_lane_geometry(image)['lines']
+                self.assertEqual(len(lines), 1)
+                self.assertEqual(lines[0]['evidence_origin'], origin)
+                np.testing.assert_allclose(lines[0]['points'][-1], end, atol=6)
+
     def test_wide_perspective_dashes_can_form_a_single_lane_marking(self):
         image = np.full((540, 960, 3), 60, dtype=np.uint8)
         for top, bottom, top_width, bottom_width in [(303, 310, 6, 8), (326, 342, 12, 17), (376, 423, 26, 38)]:

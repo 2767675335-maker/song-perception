@@ -30,13 +30,13 @@ def relaxed_candidates(gap, depth, evidence, origins, allowed, rule):
     return keep
 
 
-def score_gate_inputs(frame, match, evidence, names, ped, new_threshold):
+def score_gate_inputs(frame, scores, evidence, names, ped, new_threshold):
     end, _, _, _, duplicate = frame
     baseline = with_additions(frame, select_additions(frame, (new_threshold, 0., 0., DUPLICATE_MAX)))
     original = np.arange(len(names)) < end
     origins = np.where(original, 'original', 'added')
     gap = (np.where(original, ped['threshold'], new_threshold)
-           - (match[2][:, -1] + np.where(original, ped['camera_weight'], 1.)*evidence))
+           - (scores + np.where(original, ped['camera_weight'], 1.)*evidence))
     allowed = (~baseline & (names == 'Pedestrian')
                & np.concatenate((np.ones(end, dtype=bool), duplicate < DUPLICATE_MAX)))
     return baseline, gap, origins, allowed
@@ -60,7 +60,7 @@ def evaluate(split, rules, comparison, scores, audit, scratch):
     reference_additions = 0
     for frame_id, frame, prediction, (match, _, evidence, _, names) in zip(
             ids, frames, predictions, match_frames, strict=True):
-        baseline, gap, origins, allowed = score_gate_inputs(frame, match, evidence, names, ped, new_threshold)
+        baseline, gap, origins, allowed = score_gate_inputs(frame, match[2][:, -1], evidence, names, ped, new_threshold)
         reference_additions += int(baseline[frame[0]:].sum())
         depth = prediction['location'][:, 2]
         cache = {}

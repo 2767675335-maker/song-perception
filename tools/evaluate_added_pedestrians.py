@@ -44,6 +44,14 @@ def new_pedestrians(original, candidate):
                      for name, key in zip(candidate['name'], keys, strict=True)], dtype=bool)
 
 
+def merge_frame(original, candidate):
+    if original['frame_id'] != candidate['frame_id']:
+        raise ValueError('Cannot merge predictions from different frames')
+    added = new_pedestrians(original, candidate)
+    return {key: np.concatenate((value, candidate[key][added]), axis=0)
+            if key != 'frame_id' else value for key, value in original.items()}
+
+
 def make_union(split, report, scratch):
     variant = report['selected_alternative']
     section = 'validation' if split == 'val' else split
@@ -55,10 +63,8 @@ def make_union(split, report, scratch):
         saved.append(rows)
     combined, original_counts = [], []
     for original, candidate in zip(*saved, strict=True):
-        added = new_pedestrians(original, candidate)
         original_counts.append(len(original['name']))
-        combined.append({key: np.concatenate((value, candidate[key][added]), axis=0)
-                         if key != 'frame_id' else value for key, value in original.items()})
+        combined.append(merge_frame(original, candidate))
     path = scratch/f'{split}.pkl'
     with path.open('xb') as stream:
         pickle.dump(combined, stream, protocol=pickle.HIGHEST_PROTOCOL)
@@ -97,25 +103,26 @@ def counts_for(matcher, match, keep):
     return np.array(matcher(*match[:2], filtered_scores(match, keep), *match[3:], 0., True)[:3])
 
 
+def prepare_fusion_frame(row, end, policies, evidence):
+    names, scores = row['name'], row['score'].astype(np.float64, copy=False)
+    keep = np.zeros(len(scores), dtype=bool)
+    original_keep = keep[:end]
+    for name, policy in policies.items():
+        mask = names[:end] == name
+        original_keep[mask] = policy_mask(scores[:end][mask], evidence[:end][mask], policy)
+    visible_ped = original_keep & (names[:end] == 'Pedestrian')
+    depth, boxes = row['location'][:, 2], row['bbox']
+    duplicate = nearby_projection_overlap(boxes[end:], depth[end:], boxes[:end][visible_ped], depth[:end][visible_ped])
+    return end, keep, scores[end:], evidence[end:], duplicate
+
+
 def prepare_split(split, report, policies, scratch):
     path, ids, original_counts, combined = make_union(split, report, scratch)
     length = policies['Pedestrian']['length_blend']
     lengths = {name: {policy['length_blend']} for name, policy in policies.items()}
     data, evaluator, _, _ = prepare(split, path, lengths)
-    frames = []
-    for item, row, end in zip(data['Pedestrian'][length], combined, original_counts, strict=True):
-        match, _, strength, _, names = item
-        scores = match[2][:, -1]
-        keep = np.zeros(len(scores), dtype=bool)
-        original_keep = keep[:end]
-        for name, policy in policies.items():
-            mask = names[:end] == name
-            original_keep[mask] = policy_mask(scores[:end][mask], strength[:end][mask], policy)
-        visible_ped = original_keep & (names[:end] == 'Pedestrian')
-        depth = row['location'][:, 2]
-        boxes = row['bbox']
-        duplicate = nearby_projection_overlap(boxes[end:], depth[end:], boxes[:end][visible_ped], depth[:end][visible_ped])
-        frames.append((end, keep, scores[end:], strength[end:], duplicate))
+    frames = [prepare_fusion_frame(row, end, policies, item[2])
+              for item, row, end in zip(data['Pedestrian'][length], combined, original_counts, strict=True)]
     return ids, frames, data, evaluator
 
 

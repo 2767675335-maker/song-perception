@@ -34,8 +34,8 @@ REVIEWED_MARKINGS = {
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, required=True)
-    parser.add_argument('--previous', choices=('dashed', 'paint'), default='dashed',
-                        help='Compare against the dashed v3 or paint v4 baseline')
+    parser.add_argument('--previous', choices=('dashed', 'paint', 'non-lane'), default='dashed',
+                        help='Compare against dashed v3, paint v4, or non-lane filtering v5')
     args = parser.parse_args()
     output = args.output.resolve()
     if output.parent != REPORTS or output.exists():
@@ -45,7 +45,8 @@ def main():
     if {f['frame'] for f in manifest['frames']} != set(REVIEWED_MARKINGS):
         raise ValueError('Fixed clip frame list differs from the visual review')
     output.mkdir()
-    previous = replace(LaneGeometryConfig(), reject_non_lane_geometry=False)
+    previous = replace(LaneGeometryConfig(), refine_lane_candidates=False,
+                       reject_non_lane_geometry=args.previous == 'non-lane')
     if args.previous == 'dashed':
         previous = replace(previous, check_marking_color=False, recover_white_dash_centres=False)
     cv2.setNumThreads(2)
@@ -90,7 +91,8 @@ def main():
         sum(row[k]['covered_known_positive_pixels'] for row in records) for k in ('before', 'after')
     ]
     report = {'clip': manifest['frames'][0]['clip'], 'frame_count': len(records), 'records': records,
-              'previous_baseline': args.previous,
+              'previous_baseline': args.previous, 'previous_configuration': before['configuration'],
+              'current_configuration': after['configuration'],
               'positive_reference_pixels': total, 'before_covered_pixels': before_total,
               'after_covered_pixels': after_total, 'tolerance_pixels': 8,
               'detector_sha256': hashlib.sha256((ROOT/'src/models/lane_geometry.py').read_bytes()).hexdigest(),

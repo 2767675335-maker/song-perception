@@ -48,7 +48,7 @@ def evaluate(split, comparison, margin, scores, scratch):
                       'new_false_positives': [], 'vetoed_boxes': []} for name in MODES}
     for frame_id, frame, prediction, (match, _, evidence, _, names) in zip(
             ids, frames, predictions, data['Pedestrian'][ped['length_blend']], strict=True):
-        before, gap, origins, allowed = score_gate_inputs(frame, match, evidence, names, ped, threshold)
+        before, gap, origins, allowed = score_gate_inputs(frame, match[2][:, -1], evidence, names, ped, threshold)
         baseline_values, _ = trace_frame(tracer, match, before)
         baseline_counts += baseline_values
         depth = prediction['location'][:, 2]

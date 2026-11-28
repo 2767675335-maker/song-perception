@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import pickle
 import shutil
+import sys
 from tempfile import TemporaryDirectory
 
 import cv2
@@ -123,13 +124,100 @@ def balanced_detections(prediction, info, yolo, calib, width, height, dimensions
     return rows
 
 
+def pedestrian_comparison(ids, scratch):
+    from analyze_vehicle_errors import traced_matcher
+    from audit_remaining_pedestrian_misses import MODE, SCORE_REPORT, trace_frame
+    from evaluate_added_pedestrians import CAMERA, SOURCE, counts_for, metrics, prepare_split
+    from evaluate_pedestrian_cyclist_conflicts import MARGIN_REPORT, cyclist_support
+    from evaluate_pedestrian_score_margin import RULE_FIELDS, relaxed_candidates, score_gate_inputs
+    from evaluate_three_class_holdout import load_split
+
+    nms_path = SOURCE/'comparison.json'
+    conflict_path = SCORE_REPORT.with_name('cyclist_conflicts.json')
+    comparison, scores, margin, conflicts = (
+        json.loads(path.read_text()) for path in (nms_path, SCORE_REPORT, MARGIN_REPORT, conflict_path))
+    if (margin['nms_comparison_sha256'] != digest(nms_path)
+            or margin['point_filter_sha256'] != digest(SCORE_REPORT)
+            or conflicts['score_margin_sha256'] != digest(MARGIN_REPORT)
+            or comparison['inputs_sha256']['holdout_camera_cache'] != digest(CAMERA/'holdout.json')):
+        raise ValueError('Pedestrian comparison sources differ from the evaluated inputs')
+    published = margin['holdout']['rules']['no_extra_fp']
+    rule = tuple(published['rule'][field] for field in RULE_FIELDS)
+    conflict = conflicts['holdout']['rules']['no_extra_fp']
+    base = scores['holdout']['modes'][MODE]
+    threshold = base['rule']['fused_score_min']
+    if rule != (.025, 'near', 0., 'added') or threshold != .70:
+        raise ValueError('Unexpected thresholds in pedestrian comparison')
+    policies = comparison['combined_policies']
+    ped = policies['Pedestrian']
+    if ped['length_blend'] != 1.:
+        raise ValueError('Expected the fixed training median pedestrian length')
+    frame_ids, frames, data, evaluator = prepare_split('holdout', comparison, policies, scratch)
+    if ids != frame_ids or len(ids) != margin['holdout']['frames'] or len(ids) != conflicts['holdout']['frames']:
+        raise ValueError('Pedestrian comparison frame list differs from the demo')
+    _, predictions, _, _ = load_split('holdout', scratch/'holdout.pkl')
+    camera = json.loads((CAMERA/'holdout.json').read_text())['frames']
+    matcher = evaluator['compute_statistics_jit']
+    reference = ('pedestrian_base', 'pedestrian_recovery')
+    counts = {name: {category: np.zeros(3, dtype=int) for category in CLASSES} for name in reference}
+    example_ids = {frame for frame, _ in published['new_matches']}
+    expected_matches = {tuple(target) for target in published['new_matches']}
+    vetoed = {(item['frame'], item['prediction_index']) for item in conflict['vetoed_boxes']}
+    actual_vetoes = set()
+    gained, lost = set(), set()
+    tracer = traced_matcher()
+    admitted = 0
+    rows = {}
+    for index, (frame_id, frame, prediction, (match, _, evidence, _, names)) in enumerate(zip(
+            ids, frames, predictions, data['Pedestrian'][ped['length_blend']], strict=True)):
+        before, gap, origins, allowed = score_gate_inputs(frame, match[2][:, -1], evidence, names, ped, threshold)
+        extra = relaxed_candidates(gap, prediction['location'][:, 2], evidence, origins, allowed, rule)
+        selected = np.flatnonzero(extra)
+        admitted += len(selected)
+        cyclist = cyclist_support(prediction['bbox'][selected], camera[frame_id])
+        removed = selected[cyclist > evidence[selected]]
+        actual_vetoes.update((frame_id, int(item)) for item in removed)
+        extra[removed] = False
+        after = before | extra
+        if extra.any():
+            before_trace = trace_frame(tracer, match, before)[1]
+            after_trace = trace_frame(tracer, match, after)[1]
+            before_matches = {target for target, (status, _) in before_trace.items() if status == 'TP'}
+            after_matches = {target for target, (status, _) in after_trace.items() if status == 'TP'}
+            gained.update((frame_id, target) for target in after_matches-before_matches)
+            lost.update((frame_id, target) for target in before_matches-after_matches)
+        for mode, keep in zip(reference, (before, after), strict=True):
+            for category in CLASSES:
+                entry = data[category][policies[category]['length_blend']][index][0]
+                counts[mode][category] += counts_for(matcher, entry, keep)
+        rows[frame_id] = (prediction, evidence, before, after)
+    if (actual_vetoes != vetoed or admitted != published['admitted_boxes']
+            or gained != expected_matches or lost
+            or metrics(counts[reference[0]]['Pedestrian']) != base['metrics']
+            or metrics(counts[reference[1]]['Pedestrian']) != conflict['after']
+            or any(not np.array_equal(counts[reference[0]][category], counts[reference[1]][category])
+                   for category in ('Car', 'Cyclist'))):
+        raise ValueError('Demo replay did not reproduce the evaluated pedestrian comparison')
+    return rows, example_ids, {frame for frame, _ in vetoed}, {
+        'comparison_frames': len(ids), 'source_sha256': digest(conflict_path),
+        **{name: {category: metrics(values) for category, values in result.items()}
+           for name, result in counts.items()},
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, default=REPORTS/'perception_demo')
+    parser.add_argument('--pedestrian-comparison', action='store_true', help='Include validated offline pedestrian modes')
+    parser.add_argument('--lane-overlay', action='store_true', help='Add classical lane candidates to the same KITTI images')
     args = parser.parse_args()
     output = args.output.resolve()
     if output.parent != REPORTS or output.exists():
         parser.error('Use a new child directory of the local report root')
+    if args.lane_overlay:
+        sys.path.insert(0, str(ROOT))
+        from src.models.lane_geometry import detect_lane_geometry
+
     raw = PREDICTED.read_bytes()
     predictions = pickle.loads(raw)
     manifest = json.loads(PREDICTED.with_name('inference.json').read_text())
@@ -169,9 +257,18 @@ def main():
         dimensions = training_dimensions(ids)
     records = []
     example_ids = {example['frame'] for example in cyclist['recovered_examples']} if cyclist else set()
-    indexes = list(dict.fromkeys(select_frames(infos)+[i for i, frame in enumerate(ids) if frame in example_ids]))
     with TemporaryDirectory(dir=REPORTS, prefix='.perception-') as temporary:
-        stage = Path(temporary)/'report'
+        workspace = Path(temporary)
+        pedestrian_rows, recovered, conflicts, pedestrian_metrics = {}, set(), set(), None
+        if args.pedestrian_comparison:
+            if not balance or not cached:
+                raise ValueError('The pedestrian comparison requires the evaluated fusion and camera recordings')
+            pedestrian_rows, recovered, conflicts, pedestrian_metrics = pedestrian_comparison(ids, workspace)
+            from evaluate_three_class_holdout import resize_pedestrians
+
+        examples = example_ids | recovered | conflicts
+        indexes = list(dict.fromkeys(select_frames(infos)+[i for i, frame in enumerate(ids) if frame in examples]))
+        stage = workspace/'report'
         stage.mkdir()
         for index in indexes:
             frame = ids[index]
@@ -197,12 +294,28 @@ def main():
                 add_camera_filters(pointpillars, predictions[index], yolo, audit['policies'])
             records.append({'id': frame, 'width': w, 'height': h, 'image_sha256': digest(rgb),
                             'yolo': yolo, 'pointpillars': pointpillars, 'cyclist_review_example': frame in example_ids})
+            if args.lane_overlay:
+                lane = detect_lane_geometry(image)
+                records[-1]['lane_candidates'] = [line['points'] for line in lane['lines']]
             if balance:
                 records[-1]['balanced'] = balanced_detections(
                     predictions[index], infos[index], yolo, calib, w, h, dimensions, balance['policies'])
             if cyclist:
                 records[-1]['cyclist_recall'] = balanced_detections(
                     predictions[index], infos[index], yolo, calib, w, h, dimensions, cyclist['policies'])
+            if pedestrian_metrics:
+                prediction, evidence, before, after = pedestrian_rows[frame]
+                adjusted = resize_pedestrians(prediction, infos[index], dimensions, (0., 0., 1.))
+                projected = read_detections(adjusted, calib, w, h)
+                for name, keep in (('pedestrian_base', before), ('pedestrian_recovery', after)):
+                    records[-1][name] = [
+                        {**projected[i], 'camera_match': bool(evidence[i] > 0.), 'recovered': bool(not before[i])}
+                        for i in np.flatnonzero(keep)
+                    ]
+                if frame in recovered:
+                    records[-1]['pedestrian_review'] = '行人补检'
+                elif frame in conflicts:
+                    records[-1]['pedestrian_review'] = '类别冲突'
             print(f'[demo] KITTI {frame} · {len(yolo)} YOLO · {len(predictions[index]["name"])} PointPillars', flush=True)
         if any({item['category'] for row in records for item in row[name]} != set(range(len(CLASSES)))
                for name in ('yolo', 'pointpillars')):
@@ -212,13 +325,26 @@ def main():
             'pointpillars': {'predictions_sha256': sha, 'device': manifest['device'], 'epoch': 80},
             }, 'minimum_score': .10, 'camera_filter_available': audit is not None,
             'balanced_available': balance is not None, 'cyclist_recall_available': cyclist is not None,
+            'pedestrian_comparison': pedestrian_metrics,
             'frames': records}
+        if args.lane_overlay:
+            packet['lane_overlay'] = {
+                'method': 'classical_lane_geometry',
+                'configuration': lane['configuration'],
+                'coordinate_space': 'native_front_camera_pixels',
+                'frames': len(records),
+                'frames_with_candidates': sum(bool(record['lane_candidates']) for record in records),
+                'candidate_count': sum(len(record['lane_candidates']) for record in records),
+            }
         data = json.dumps(packet, allow_nan=False, separators=(',', ':'))
         (stage/'data.json').write_text(data+'\n', encoding='utf-8')
         page = TEMPLATE.read_text(encoding='utf-8').replace('<!-- DEMO_DATA -->', data)
         if (REPORTS/'perception_miss_review/index.html').is_file():
             page = page.replace('<!-- MISS_REVIEW_LINK -->',
                                 '<a href="../perception_miss_review/index.html">查看漏检复核 ↗</a>')
+        if pedestrian_metrics and (REPORTS/'pedestrian_score_review/index.html').is_file():
+            page = page.replace('<!-- PEDESTRIAN_REVIEW_LINK -->',
+                                '<a href="../pedestrian_score_review/index.html">查看行人门槛复核 ↗</a>')
         (stage/'index.html').write_text(page, encoding='utf-8')
         stage.rename(output)
     print(output)

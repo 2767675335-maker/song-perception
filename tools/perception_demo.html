@@ -29,6 +29,7 @@
     .controls { flex-wrap: wrap; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; margin-bottom: 16px }
     .class-controls { border: 0; margin: 0; padding: 0; flex-wrap: wrap }
     .class-controls label { display: flex; align-items: center; white-space: nowrap; gap: 6px }
+    .lane-control:not([hidden]) { display: inline-flex; align-items: center; gap: 6px }
     input { accent-color: var(--accent) }
     input[type=checkbox] { margin: 0 }
     .swatch { width: 9px; height: 9px; border-radius: 50% }
@@ -62,6 +63,7 @@
       </div>
       <nav aria-label="演示页面">
         <!-- MISS_REVIEW_LINK -->
+        <!-- PEDESTRIAN_REVIEW_LINK -->
         <a href="../lane_detection_current/index.html">查看车道线结果 ↗</a>
       </nav>
     </header>
@@ -83,10 +85,14 @@
         <section class="panel" aria-labelledby="title-2d">
           <div class="panel-title">
             <h2 id="title-2d">YOLOv8n · 二维检测</h2>
+            <label class="lane-control" id="lane-control" hidden>
+              <input id="show-lanes" type="checkbox"><span class="swatch" style="background:#f5a5ff"></span>车道线候选
+            </label>
             <label class="threshold">2D 显示阈值 <input id="threshold-2d" type="range" min="0.10" max="1" value="0.30" step="0.05" aria-label="二维检测显示阈值"><output id="value-2d" for="threshold-2d">0.30</output></label>
           </div>
           <canvas id="camera-2d" width="1242" height="375" role="img" aria-label="YOLOv8n 二维框"></canvas>
           <p id="count-2d" class="panel-footer" aria-live="polite"></p>
+          <p id="lane-status" class="panel-footer" aria-live="polite" hidden></p>
         </section>
         <section class="panel" aria-labelledby="title-3d">
           <div class="panel-title">
@@ -95,6 +101,8 @@
               <select id="filter-mode">
                 <option value="balanced" hidden>综合筛选</option>
                 <option id="cyclist-recall-option" value="cyclist_recall" hidden>骑行者召回对照</option>
+                <option id="pedestrian-base-option" value="pedestrian_base" hidden>行人补检基准（0.70）</option>
+                <option id="pedestrian-recovery-option" value="pedestrian_recovery" hidden>近距离行人补检</option>
                 <option value="camera_supported">相机辅助</option>
                 <option value="camera_required">仅保留双模型同类匹配</option>
                 <option value="original">PointPillars 原始预测</option>
@@ -124,28 +132,41 @@
     const element = (id) => document.getElementById(id);
     const scene = element('scene');
     const buttons = [element('previous'), element('next')];
-    const checkboxes = [...document.querySelectorAll('input[type=checkbox]')];
+    const checkboxes = [...document.querySelectorAll('.class-controls input[type=checkbox]')];
+    const lanes = element('show-lanes');
+    const laneStatus = element('lane-status');
+    element('lane-control').hidden = !data.lane_overlay;
     const thresholds = [element('threshold-2d'), element('threshold-3d')];
     const modeControl = element('mode-control');
     const filterMode = element('filter-mode');
     const manualThreshold = element('threshold-control-3d');
     const modeNote = element('mode-note');
+    const comparison = data.pedestrian_comparison;
     const modeDescriptions = {
       balanced: '按类别综合两套模型的分数。实线表示有相机匹配，虚线「仅点云」表示独立通过筛选。框上显示点云模型原始分数。',
       cyclist_recall: '对骑行者补充高分点云候选。虚线「仅点云」表示未获得相机匹配。框上显示点云模型原始分数。',
       camera_supported: '实线表示有同类二维框匹配。虚线「仅点云」表示单独通过三维置信度门槛。',
       camera_required: '只显示与同类二维框重叠达标的三维框。二维模型漏检时，对应三维框也会隐藏。',
     };
+    if (comparison) {
+      const original = comparison.pedestrian_base.Pedestrian;
+      const revised = comparison.pedestrian_recovery.Pedestrian;
+      modeDescriptions.pedestrian_base = `按类别去重保留的额外行人框使用 0.70 综合分数门槛。KITTI 留出集 ${comparison.comparison_frames} 帧，行人误检 ${original.fp}，漏检 ${original.fn}。`;
+      modeDescriptions.pedestrian_recovery = `20 米内的新增行人框可在 0.675 通过，同一区域有更强的骑行者证据时拦下。「补检」标记本模式新增的框。KITTI 留出集缓存重放，行人误检 ${revised.fp}，漏检 ${revised.fn}。`;
+    }
     const camera = [element('camera-2d'), element('camera-3d')];
     const cache = new Map();
     let renderToken = 0;
 
     for (const frame of frames) {
-      scene.add(new Option(frame.cyclist_review_example ? frame.id + ' · 骑行者复核' : frame.id, frame.id));
+      const note = frame.pedestrian_review || (frame.cyclist_review_example ? '骑行者复核' : '');
+      scene.add(new Option(note ? `${frame.id} · ${note}` : frame.id, frame.id));
     }
     modeControl.hidden = !data.camera_filter_available;
     filterMode.options[0].hidden = !data.balanced_available;
     element('cyclist-recall-option').hidden = !data.cyclist_recall_available;
+    element('pedestrian-base-option').hidden = !comparison;
+    element('pedestrian-recovery-option').hidden = !comparison;
     filterMode.value = data.balanced_available ? 'balanced' : 'camera_supported';
 
     function loadImage(url) {
@@ -174,7 +195,7 @@
 
     function tag(ctx, item, x, y, lidarOnly = false) {
       ctx.font = 'bold 15px "Noto Sans CJK SC", sans-serif';
-      const text = `${labels[item.category]} ${item.score.toFixed(2)}${lidarOnly ? ' · 仅点云' : ''}`;
+      const text = `${labels[item.category]} ${item.score.toFixed(2)}${item.recovered ? ' · 补检' : ''}${lidarOnly ? ' · 仅点云' : ''}`;
       const width = ctx.measureText(text).width + 9;
       x = Math.max(0, Math.min(x, ctx.canvas.width - width));
       y = Math.min(Math.max(y, 19), ctx.canvas.height);
@@ -191,6 +212,21 @@
         ctx.lineWidth = 2.5;
         ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
         tag(ctx, item, x1, y1);
+      }
+    }
+
+    function drawLanes(ctx, candidates) {
+      ctx.setLineDash([]);
+      for (const line of candidates) {
+        ctx.beginPath();
+        ctx.moveTo(...line[0]);
+        line.slice(1).forEach(point => ctx.lineTo(...point));
+        ctx.strokeStyle = '#121922';
+        ctx.lineWidth = 6;
+        ctx.stroke();
+        ctx.strokeStyle = '#f5a5ff';
+        ctx.lineWidth = 3;
+        ctx.stroke();
       }
     }
 
@@ -256,7 +292,15 @@
         const lidarCandidates = selectedResults || frame.pointpillars;
         const lidarBoxes = lidarCandidates.filter(item => selected.has(item.category)
           && (selectedResults || (mode === 'original' ? item.score >= values[1] : item[mode])));
-        draw2d(background(camera[0], image), cameraBoxes);
+        const cameraContext = background(camera[0], image);
+        const laneVisible = Boolean(data.lane_overlay && lanes.checked);
+        const laneCandidates = frame.lane_candidates || [];
+        if (laneVisible) drawLanes(cameraContext, laneCandidates);
+        laneStatus.hidden = !laneVisible;
+        laneStatus.textContent = laneVisible
+          ? `${laneCandidates.length} 条候选线 · 传统图像几何 · KITTI 样例未核对车道线标注，轨道或接缝可能被识别为车道线。`
+          : '';
+        draw2d(cameraContext, cameraBoxes);
         draw3d(background(camera[1], image), lidarBoxes, mode !== 'original');
         drawBirdseye(background(element('bev'), birdseye), lidarBoxes, mode !== 'original');
         element('count-2d').textContent = counts(cameraBoxes);
@@ -269,6 +313,7 @@
 
     scene.addEventListener('change', render);
     filterMode.addEventListener('change', render);
+    lanes.addEventListener('change', render);
     checkboxes.forEach(box => box.addEventListener('change', render));
     thresholds.forEach(input => input.addEventListener('input', render));
     buttons.forEach((button, index) => button.addEventListener('click', () => {
