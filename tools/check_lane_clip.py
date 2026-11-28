@@ -34,8 +34,8 @@ REVIEWED_MARKINGS = {
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, required=True)
-    parser.add_argument('--previous', choices=('dashed', 'paint', 'non-lane'), default='dashed',
-                        help='Compare against dashed v3, paint v4, or non-lane filtering v5')
+    parser.add_argument('--previous', choices=('dashed', 'paint', 'non-lane', 'candidate-refinement'),
+                        default='dashed', help='Select the earlier detector configuration')
     args = parser.parse_args()
     output = args.output.resolve()
     if output.parent != REPORTS or output.exists():
@@ -45,8 +45,9 @@ def main():
     if {f['frame'] for f in manifest['frames']} != set(REVIEWED_MARKINGS):
         raise ValueError('Fixed clip frame list differs from the visual review')
     output.mkdir()
-    previous = replace(LaneGeometryConfig(), refine_lane_candidates=False,
-                       reject_non_lane_geometry=args.previous == 'non-lane')
+    previous = replace(LaneGeometryConfig(), refine_outer_lane_geometry=False,
+                       refine_lane_candidates=args.previous == 'candidate-refinement',
+                       reject_non_lane_geometry=args.previous in ('non-lane', 'candidate-refinement'))
     if args.previous == 'dashed':
         previous = replace(previous, check_marking_color=False, recover_white_dash_centres=False)
     cv2.setNumThreads(2)

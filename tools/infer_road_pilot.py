@@ -29,7 +29,9 @@ def main():
         p.error('Use a local image copy inside Song')
     torch.set_num_threads(2)
     checkpoint=torch.load(a.checkpoint,map_location='cpu',weights_only=True)
-    if checkpoint.get('schema')!='song_road_pilot_checkpoint_v1':
+    schema = checkpoint.get('schema')
+    lane_only = schema == 'song_lane_pilot_checkpoint_v1'
+    if schema != 'song_road_pilot_checkpoint_v1' and not lane_only:
         p.error('Unsupported checkpoint schema')
     model=RoadPilotNet().eval()
     model.load_state_dict(checkpoint['state_dict'],strict=True)
@@ -37,13 +39,37 @@ def main():
     image=cv2.imdecode(np.frombuffer(raw,np.uint8),cv2.IMREAD_COLOR)
     if image is None:
         p.error('Cannot decode image')
-    width=checkpoint['config']['width'];height=round(image.shape[0]*width/image.shape[1])
+    if lane_only:
+        width, height = checkpoint['input_size']
+    else:
+        width = checkpoint['config']['width']
+        height = round(image.shape[0]*width/image.shape[1])
     resized=cv2.resize(image,(width,height),interpolation=cv2.INTER_AREA)
     tensor=torch.from_numpy(cv2.cvtColor(resized,cv2.COLOR_BGR2RGB).transpose(2,0,1).copy()).float()[None]/255
     with torch.no_grad():
         prediction=model(tensor).sigmoid()[0].numpy()
     assert prediction.shape==(6,height,width) and np.isfinite(prediction).all()
     out.mkdir(parents=True)
+    if lane_only:
+        probability = cv2.resize(prediction[0], image.shape[1::-1], interpolation=cv2.INTER_LINEAR)
+        threshold = checkpoint['positive_threshold']
+        mask = (probability >= threshold).astype(np.uint8)
+        overlay = image.copy()
+        overlay[mask > 0] = (65, 230, 80)
+        encoded = np.rint(probability*65535).astype(np.uint16)
+        for name, pixels in [('lane_probability.png', encoded), ('lane_mask.png', mask),
+                             ('preview.jpg', cv2.addWeighted(image, .6, overlay, .4, 0))]:
+            if not cv2.imwrite(str(out/name), pixels):
+                raise OSError(f'Unable to save {name}')
+        report = {'status': 'lane_checkpoint_reload_and_image_only_forward_passed',
+                  'checkpoint_sha256': hashlib.sha256(a.checkpoint.read_bytes()).hexdigest(),
+                  'image_sha256': hashlib.sha256(raw).hexdigest(), 'epochs': checkpoint['epochs'],
+                  'input_size': [width, height], 'output_size': list(image.shape[1::-1]),
+                  'threshold': threshold, 'positive_pixels': int(mask.sum()),
+                  'output': 'Native-resolution lane probability and binary mask'}
+        (out/'report.json').write_text(json.dumps(report, ensure_ascii=False, indent=2)+'\n')
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+        return
     names=['lane','arrow','straight','left','right','u_turn']
     # Direction logits are trained only on sparse arrow instances; full-image values are not standalone labels.
     np.savez_compressed(out/'probabilities.npz',**dict(zip(names,prediction)))

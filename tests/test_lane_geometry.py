@@ -10,7 +10,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.models.lane_geometry import (LaneGeometryConfig, detect_lane_geometry, segment_geometry,
                                       elongated_markings, marking_width_evidence, merge_duplicate_lines,
-                                      suppress_non_lane_geometry)
+                                      suppress_non_lane_geometry, white_dash_tracks)
 
 
 class LaneGeometryTests(unittest.TestCase):
@@ -103,6 +103,36 @@ class LaneGeometryTests(unittest.TestCase):
                 self.assertEqual(len(lines), 1)
                 self.assertEqual(lines[0]['evidence_origin'], origin)
                 np.testing.assert_allclose(lines[0]['points'][-1], end, atol=6)
+
+    def test_short_outer_dashes_follow_the_same_angle_and_stay_in_view(self):
+        mask = np.zeros((540, 960), dtype=np.uint8)
+        cv2.line(mask, (736, 337), (780, 347), 1, 2)
+        cv2.line(mask, (912, 378), (959, 389), 1, 2)
+        config = LaneGeometryConfig()
+        self.assertEqual(white_dash_tracks(mask, replace(config, refine_outer_lane_geometry=False)), [])
+        tracks = white_dash_tracks(mask, config)
+        self.assertEqual(len(tracks), 1)
+        self.assertEqual(tracks[0]['evidence_origin'], 'outer_white_dashes')
+        self.assertLessEqual(tracks[0]['points'][-1][0], 959)
+
+    def test_short_painted_boundary_rejects_a_close_outer_dash_candidate(self):
+        lightness = np.full((540, 960), 80, dtype=np.uint8)
+        boundary = [(600, 370), (708, 418)]
+        curb = [(609, 343), (786, 425)]
+        yellow = np.zeros_like(lightness)
+        cv2.line(yellow, *boundary, 1, 6)
+        for points in (boundary, curb):
+            cv2.line(lightness, *points, 180, 6)
+        lines = [{'points': boundary, 'evidence_origin': 'hough_segments'},
+                 {'points': curb, 'evidence_origin': 'white_dash_centres'}]
+        config = LaneGeometryConfig()
+        saturation = np.zeros_like(lightness)
+        before, _ = suppress_non_lane_geometry(lines, lightness, saturation, yellow,
+                                                replace(config, refine_outer_lane_geometry=False))
+        after, rejected = suppress_non_lane_geometry(lines, lightness, saturation, yellow, config)
+        self.assertEqual(before, lines)
+        self.assertEqual(after, lines[:1])
+        self.assertEqual(rejected[0]['reason'], 'outside_painted_road_boundary')
 
     def test_wide_perspective_dashes_can_form_a_single_lane_marking(self):
         image = np.full((540, 960, 3), 60, dtype=np.uint8)

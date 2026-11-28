@@ -26,6 +26,7 @@ class LaneGeometryConfig:
     recover_white_dash_centres: bool = True
     reject_non_lane_geometry: bool = True
     refine_lane_candidates: bool = True
+    refine_outer_lane_geometry: bool = True
 
 
 STANDARD_MAX_SLOPE = 2.3
@@ -47,30 +48,47 @@ def white_dash_tracks(mask, config):
         if max(sides) < 1.5*max(1., min(sides)):
             continue
         vx, vy, _, _ = cv2.fitLine(points, cv2.DIST_L2, 0, .01, .01).ravel()
-        if abs(vy) < .24:
+        minimum_vertical_direction = .17 if config.refine_outer_lane_geometry else .24
+        if abs(vy) < minimum_vertical_direction:
             continue
         cx, cy = centres[label]
-        fragments.append((cx, cy, float(vx/vy), int(top), int(h), int(area)))
+        fragments.append((cx, cy, float(vx/vy), int(top), int(h), int(area), abs(vy) >= .24))
     tracks = []
     minimum_orientation_height = 7 if config.refine_lane_candidates else 9
     for near in fragments:
-        nx, ny, ns, nt, nh, na = near
-        if nh < height*.022 or na < width*height*.000075:
+        nx, ny, ns, nt, nh, na, near_regular = near
+        if na < width*height*.000075:
             continue
         for far in fragments:
-            fx, fy, fs, ft, fh, fa = far
+            fx, fy, fs, ft, fh, fa, far_regular = far
             gap = nt-ft-fh
             if not height*.017 <= gap <= height*.10 or fa > na:
                 continue
             slope = (nx-fx)/(ny-fy)
-            if (abs(slope) > 3.5 or abs(slope-ns) > .45
-                    or (fh >= minimum_orientation_height and abs(slope-fs) > .65)):
+            outer = config.refine_outer_lane_geometry and 3.5 < abs(slope) <= 5.5
+            if outer:
+                # Both dashes must be shallow and follow the same projected angle.
+                if not height*.012 <= min(nh, fh) <= max(nh, fh) <= height*.031:
+                    continue
+                if fa < width*height*.00011:
+                    continue
+                angle = np.arctan(slope)
+                if max(abs(angle-np.arctan(ns)), abs(angle-np.arctan(fs))) > .05:
+                    continue
+            elif (nh < height*.022 or not (near_regular and far_regular)
+                  or abs(slope) > 3.5 or abs(slope-ns) > .45
+                  or (fh >= minimum_orientation_height and abs(slope-fs) > .65)):
                 continue
             intercept = nx-slope*ny
             horizon_x = slope*height*config.horizon_y+intercept
             if abs(horizon_x-width*config.vanishing_x) > width*config.vanishing_tolerance:
                 continue
             end = nt+nh-1
+            if outer:
+                edge = width-1 if slope > 0 else 0
+                end = min(end, int(np.floor((edge-intercept)/slope)))
+                if end < nt:
+                    continue
             points = [[float(slope*y+intercept), y] for y in (ft, end)]
             ys = np.arange(ft, end+1)
             xs = np.rint(slope*ys+intercept).astype(int)
@@ -84,7 +102,8 @@ def white_dash_tracks(mask, config):
                 continue
             tracks.append((near, far, {'points': points, 'vertical_span_pixels': float(end-ft),
                            'supported_rows': support, 'support_ratio': support/len(ys),
-                           'paint_width': evidence, 'evidence_origin': 'white_dash_centres',
+                           'paint_width': evidence,
+                           'evidence_origin': 'outer_white_dashes' if outer else 'white_dash_centres',
                            'supporting_hough_segments': 0}))
     selected = []
     used = set()
@@ -310,7 +329,7 @@ def suppress_non_lane_geometry(lines, lightness, saturation, yellow_paint, confi
     paint = cv2.morphologyEx(paint, cv2.MORPH_CLOSE, np.ones((size, size), np.uint8))
     _, labels, stats, _ = cv2.connectedComponentsWithStats(paint)
 
-    kept, rejected, boundaries = [], [], []
+    kept, rejected, boundaries, short_boundaries = [], [], [], []
     offsets = np.arange(-max(2, round(width*.003)), max(2, round(width*.003))+1)
     for line in lines:
         (_, y1), (_, y2) = line['points']
@@ -320,13 +339,15 @@ def suppress_non_lane_geometry(lines, lightness, saturation, yellow_paint, confi
         yellow_support = float(yellow_paint[ys[:, None], core].any(axis=1).mean())
         if yellow_support >= .8 and y2-y1 >= height*.16:
             boundaries.append(line)
+        elif config.refine_outer_lane_geometry and yellow_support >= .9 and y2-y1 >= height*.075:
+            short_boundaries.append(line)
 
         origin = line['evidence_origin']
         reason = None
         if yellow_support < .5 and origin != 'wide_white_dash_chain':
             if has_widened_paint(line, labels, stats, core, ys, top, horizon, lightness.shape):
                 reason = 'connected_paint_with_widened_shape'
-            elif origin == 'white_dash_centres' and not has_paint_ridge(line, lightness, horizon):
+            elif origin in ('white_dash_centres', 'outer_white_dashes') and not has_paint_ridge(line, lightness, horizon):
                 reason = 'insufficient_paint_ridge'
         if reason:
             rejected.append({**line, 'reason': reason})
@@ -351,6 +372,19 @@ def suppress_non_lane_geometry(lines, lightness, saturation, yellow_paint, confi
             if (outward > np.maximum(width*.006, (rows-horizon)*.075)).mean() >= .78:
                 outside_boundary = True
                 break
+        # A partly visible boundary can identify a nearby outer curb. Limit
+        # this check to ordinary white-dash fits and a narrow band of overlap.
+        if not outside_boundary and line['evidence_origin'] == 'white_dash_centres':
+            for boundary in short_boundaries:
+                (_, b1), (xb, b2) = boundary['points']
+                start, end = max(y1, b1), min(y2, b2)
+                if line is boundary or abs(xb-road_centre) < width*.19 or end-start < height*.026:
+                    continue
+                rows = np.linspace(start, end, 24)
+                outward = np.sign(xb-road_centre)*(line_x(line, rows)-line_x(boundary, rows))
+                if ((outward >= width*.015) & (outward <= width*.082)).mean() >= .8:
+                    outside_boundary = True
+                    break
         if outside_boundary:
             rejected.append({**line, 'reason': 'outside_painted_road_boundary'})
         else:
