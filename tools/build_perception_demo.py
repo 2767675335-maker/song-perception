@@ -124,6 +124,102 @@ def balanced_detections(prediction, info, yolo, calib, width, height, dimensions
     return rows
 
 
+def load_pedestrian_ranker(ids):
+    from evaluate_pedestrian_refinement import SOURCE, restore, restore_box_fit
+    from evaluate_three_class_holdout import load_split
+
+    folder = ROOT/'outputs/three_class/pedestrian_refinement_v1/fit_camera_adjusted'
+    prior_report = folder/'report.json'
+    ranking_path = folder/'depth_ranking.json'
+    report = json.loads(ranking_path.read_text())
+    if digest(prior_report) != report['prior_report_sha256']:
+        raise ValueError('Pedestrian depth calibration baseline differs from the evaluated report')
+    weights = folder/'refiner.pt'
+    inputs = report['holdout']['inputs']
+    if (digest(weights) != report['checkpoint_sha256'] or digest(PREDICTED) != inputs['baseline_sha256']
+            or digest(AUDIT.with_name('holdout.json')) != inputs['camera_sha256']):
+        raise ValueError('Pedestrian ranking inputs differ from the evaluated inputs')
+    nms_report = SOURCE/'comparison.json'
+    if digest(nms_report) != report['nms_report_sha256']:
+        raise ValueError('Pedestrian candidate configuration differs from the evaluated report')
+    name = json.loads(nms_report.read_text())['selected_alternative']
+    _, alternatives, ordered, fingerprint = load_split('holdout', SOURCE/f'holdout_{name}.pkl')
+    if ordered != ids or fingerprint != inputs['alternative_sha256']:
+        raise ValueError('Pedestrian ranking proposals differ from the evaluated inputs')
+    fit_path = folder/'robust_box_fit.json'
+    fit_report = json.loads(fit_path.read_text())
+    fit_digest = digest(fit_path)
+    if (digest(ranking_path) != fit_report['prior_report_sha256']
+            or fit_report['holdout']['inputs'] != inputs
+            or fit_report['quality_cutoff'] != report['selected_on_validation']['score_threshold']):
+        raise ValueError('Pedestrian center fit differs from the evaluated ranking inputs')
+    acceptance = json.loads((folder/'robust_box_fit_acceptance.json').read_text())
+    if (acceptance['box_fit_sha256'] != fit_digest
+            or any(acceptance[section]['metrics'] != fit_report[section]['candidate']
+                   for section in ('validation', 'holdout'))):
+        raise ValueError('Pedestrian center fit differs from the runtime verification')
+    surface_path = folder/'pedestrian_surface_fit.json'
+    surface = json.loads(surface_path.read_text())
+    if (surface['schema'] != 'song_pedestrian_surface_fit_v1'
+            or surface['published_center_fit_sha256'] != fit_digest
+            or surface['cutoff'] != report['selected_on_validation']['score_threshold']
+            or any(surface[section]['inputs'] != fit_report[section]['inputs']
+                   or surface[section]['frames'] != fit_report[section]['frames']
+                   or any(surface[section]['baseline'][key] != value
+                          for key, value in fit_report[section]['candidate'].items())
+                   for section in ('validation', 'holdout'))):
+        raise ValueError('Pedestrian surface fit differs from the evaluated center-fit inputs')
+    parameters = tuple(surface['selected_rule'][key] for key in ('blend', 'front_offset_m', 'min_projection_iou'))
+    if not all(np.isfinite(parameters)) or not (0 < parameters[0] <= 1 and parameters[1] > 0 and 0 < parameters[2] <= 1):
+        raise ValueError('Invalid pedestrian surface-fit parameters')
+    display_report = {**report, 'holdout': surface['holdout'], 'box_fit_sha256': fit_digest,
+                      'surface_fit_sha256': digest(surface_path), 'surface_parameters': parameters}
+    silhouette_path = folder/'pedestrian_silhouette_fit.json'
+    if silhouette_path.is_file():
+        silhouette = json.loads(silhouette_path.read_text())
+        if (silhouette['schema'] != 'song_pedestrian_silhouette_fit_v1'
+                or silhouette['published_surface_fit_sha256'] != display_report['surface_fit_sha256']
+                or silhouette['published_center_fit_sha256'] != fit_digest
+                or silhouette['cutoff'] != surface['cutoff']
+                or any(silhouette[section]['inputs'] != surface[section]['inputs']
+                       or silhouette[section]['frames'] != surface[section]['frames']
+                       or silhouette[section]['published'] != surface[section]['candidate']
+                       for section in ('validation', 'holdout'))):
+            raise ValueError('Pedestrian silhouette fit differs from the evaluated surface fit')
+        selected = silhouette['selected_rule']
+        candidate = tuple(selected[key] for key in ('blend', 'front_offset_m', 'min_projection_iou'))
+        shape = tuple(selected.get(key, 0.) for key in ('size_blend', 'foot_blend'))
+        if (not np.isfinite((*candidate, *shape)).all()
+                or not (0 < candidate[0] <= 1 and candidate[1] > 0 and 0 < candidate[2] <= 1)
+                or not all(0 <= value <= 1 for value in shape)):
+            raise ValueError('Invalid pedestrian silhouette-fit parameters')
+        quality = '3d_ap_r40_percent'
+        if all(silhouette[section]['candidate'][quality] >= surface[section]['candidate'][quality]
+               and all(silhouette[section]['candidate'][key] <= surface[section]['candidate'][key]
+                       for key in ('fp', 'fn'))
+               for section in ('validation', 'holdout')):
+            display_report.update(holdout=silhouette['holdout'], surface_parameters=candidate,
+                                  silhouette_parameters=shape, silhouette_fit_sha256=digest(silhouette_path))
+    return display_report, restore(weights), alternatives, restore_box_fit(fit_report)
+
+
+def ranked_pedestrian_detections(prediction, alternative, info, yolo, lidar, calib,
+                                 width, height, dimensions, model, rule, box_fit, surface_parameters,
+                                 silhouette_parameters=None):
+    from evaluate_pedestrian_refinement import apply_surface, refined_pedestrian_frame
+
+    points = np.fromfile(lidar, dtype=np.float32).reshape(-1, 4)
+    adjusted, pedestrians, scores, evidence = refined_pedestrian_frame(
+        prediction, alternative, points, yolo, model, rule, info, dimensions, box_fit)
+    adjusted, _ = apply_surface(adjusted, pedestrians[scores >= 0.], points, yolo, info,
+                                surface_parameters, silhouette_parameters)
+    keep = scores >= rule['score_threshold']
+    rows = {key: value[pedestrians[keep]] if key != 'frame_id' else value for key, value in adjusted.items()}
+    projected = read_detections(rows, calib, width, height)
+    return [{**box, 'camera_match': bool(support > 0)}
+            for box, support in zip(projected, evidence[keep], strict=True)]
+
+
 def pedestrian_comparison(ids, scratch):
     from analyze_vehicle_errors import traced_matcher
     from audit_remaining_pedestrian_misses import MODE, SCORE_REPORT, trace_frame
@@ -209,6 +305,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, default=REPORTS/'perception_demo')
     parser.add_argument('--pedestrian-comparison', action='store_true', help='Include validated offline pedestrian modes')
+    parser.add_argument('--pedestrian-ranking', action='store_true', help='Use the evaluated pedestrian ranking checkpoint')
     parser.add_argument('--lane-overlay', action='store_true', help='Add classical lane candidates to the same KITTI images')
     args = parser.parse_args()
     output = args.output.resolve()
@@ -255,6 +352,11 @@ def main():
     if balance:
         from analyze_three_class_pedestrians import training_dimensions
         dimensions = training_dimensions(ids)
+    ranking_report = None
+    if args.pedestrian_ranking:
+        if not balance or not cached:
+            raise ValueError('Pedestrian ranking requires the evaluated camera and fusion data')
+        ranking_report, ranking_model, ranking_candidates, box_fit = load_pedestrian_ranker(ids)
     records = []
     example_ids = {example['frame'] for example in cyclist['recovered_examples']} if cyclist else set()
     with TemporaryDirectory(dir=REPORTS, prefix='.perception-') as temporary:
@@ -300,6 +402,14 @@ def main():
             if balance:
                 records[-1]['balanced'] = balanced_detections(
                     predictions[index], infos[index], yolo, calib, w, h, dimensions, balance['policies'])
+            if ranking_report:
+                optimized = ranked_pedestrian_detections(
+                    predictions[index], ranking_candidates[index], infos[index], yolo, lidar, calib,
+                    w, h, dimensions, ranking_model, ranking_report['selected_on_validation'], box_fit,
+                    ranking_report['surface_parameters'], ranking_report.get('silhouette_parameters'))
+                other_detections = [item for item in records[-1]['balanced']
+                                    if CLASSES[item['category']] != 'Pedestrian']
+                records[-1]['pedestrian_ranking'] = [*other_detections, *optimized]
             if cyclist:
                 records[-1]['cyclist_recall'] = balanced_detections(
                     predictions[index], infos[index], yolo, calib, w, h, dimensions, cyclist['policies'])
@@ -327,6 +437,15 @@ def main():
             'balanced_available': balance is not None, 'cyclist_recall_available': cyclist is not None,
             'pedestrian_comparison': pedestrian_metrics,
             'frames': records}
+        if ranking_report:
+            packet['pedestrian_ranking'] = {
+                'holdout': ranking_report['holdout'],
+                'checkpoint_sha256': ranking_report['checkpoint_sha256'],
+                'box_fit_sha256': ranking_report['box_fit_sha256'],
+                'surface_fit_sha256': ranking_report['surface_fit_sha256'],
+            }
+            if 'silhouette_fit_sha256' in ranking_report:
+                packet['pedestrian_ranking']['silhouette_fit_sha256'] = ranking_report['silhouette_fit_sha256']
         if args.lane_overlay:
             packet['lane_overlay'] = {
                 'method': 'classical_lane_geometry',

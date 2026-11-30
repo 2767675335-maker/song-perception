@@ -100,6 +100,7 @@
             <label id="mode-control" hidden>显示模式
               <select id="filter-mode">
                 <option value="balanced" hidden>综合筛选</option>
+                <option id="pedestrian-ranking-option" value="pedestrian_ranking" hidden>行人三维中心修正</option>
                 <option id="cyclist-recall-option" value="cyclist_recall" hidden>骑行者召回对照</option>
                 <option id="pedestrian-base-option" value="pedestrian_base" hidden>行人补检基准（0.70）</option>
                 <option id="pedestrian-recovery-option" value="pedestrian_recovery" hidden>近距离行人补检</option>
@@ -142,6 +143,7 @@
     const manualThreshold = element('threshold-control-3d');
     const modeNote = element('mode-note');
     const comparison = data.pedestrian_comparison;
+    const ranking = data.pedestrian_ranking;
     const modeDescriptions = {
       balanced: '按类别综合两套模型的分数。实线表示有相机匹配，虚线「仅点云」表示独立通过筛选。框上显示点云模型原始分数。',
       cyclist_recall: '对骑行者补充高分点云候选。虚线「仅点云」表示未获得相机匹配。框上显示点云模型原始分数。',
@@ -154,6 +156,11 @@
       modeDescriptions.pedestrian_base = `按类别去重保留的额外行人框使用 0.70 综合分数门槛。KITTI 留出集 ${comparison.comparison_frames} 帧，行人误检 ${original.fp}，漏检 ${original.fn}。`;
       modeDescriptions.pedestrian_recovery = `20 米内的新增行人框可在 0.675 通过，同一区域有更强的骑行者证据时拦下。「补检」标记本模式新增的框。KITTI 留出集缓存重放，行人误检 ${revised.fp}，漏检 ${revised.fn}。`;
     }
+    if (ranking) {
+      const {frames, candidate} = ranking.holdout;
+      const geometry = ranking.silhouette_fit_sha256 ? '用行人前景点修正三维框中心，再用相机框底边校正高度。' : '用行人前景点修正三维框中心。';
+      modeDescriptions.pedestrian_ranking = `${geometry} KITTI 留出集 ${frames} 帧，行人三维 AP_R40 ${candidate['3d_ap_r40_percent'].toFixed(2)}%，误检 ${candidate.fp}，漏检 ${candidate.fn}。框上显示点云模型原始分数。`;
+    }
     const camera = [element('camera-2d'), element('camera-3d')];
     const cache = new Map();
     let renderToken = 0;
@@ -164,10 +171,11 @@
     }
     modeControl.hidden = !data.camera_filter_available;
     filterMode.options[0].hidden = !data.balanced_available;
+    element('pedestrian-ranking-option').hidden = !ranking;
     element('cyclist-recall-option').hidden = !data.cyclist_recall_available;
     element('pedestrian-base-option').hidden = !comparison;
     element('pedestrian-recovery-option').hidden = !comparison;
-    filterMode.value = data.balanced_available ? 'balanced' : 'camera_supported';
+    filterMode.value = ranking ? 'pedestrian_ranking' : data.balanced_available ? 'balanced' : 'camera_supported';
 
     function loadImage(url) {
       if (!cache.has(url)) {

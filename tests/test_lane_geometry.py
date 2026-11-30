@@ -10,7 +10,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.models.lane_geometry import (LaneGeometryConfig, detect_lane_geometry, segment_geometry,
                                       elongated_markings, marking_width_evidence, merge_duplicate_lines,
-                                      suppress_non_lane_geometry, white_dash_tracks)
+                                      short_fragment_has_paint, suppress_non_lane_geometry, white_dash_tracks)
 
 
 class LaneGeometryTests(unittest.TestCase):
@@ -33,6 +33,15 @@ class LaneGeometryTests(unittest.TestCase):
     def test_empty_image_returns_empty_result(self):
         result = detect_lane_geometry(np.zeros((540, 960, 3), dtype=np.uint8))
         self.assertEqual(result['lines'], [])
+
+    def test_short_fragment_requires_finite_width_and_contrast_on_both_sides(self):
+        lightness = np.full((540, 960), 70, dtype=np.uint8)
+        points = [[480, 385], [480, 415]]
+        lightness[:, 477:484] = 180
+        self.assertTrue(short_fragment_has_paint(points, {'median_width_per_depth': .06}, lightness, 280))
+        self.assertFalse(short_fragment_has_paint(points, {'median_width_per_depth': .01}, lightness, 280))
+        lightness[:, :477] = 180
+        self.assertFalse(short_fragment_has_paint(points, {'median_width_per_depth': .06}, lightness, 280))
 
     def test_broad_painted_component_is_rejected_but_long_stripe_survives(self):
         mask = np.zeros((100, 100), dtype=np.uint8)

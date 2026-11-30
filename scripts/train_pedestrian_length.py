@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Fine-tune matched PointPillars runs with and without pedestrian length weighting."""
+"""Fine-tune matched PointPillars runs for pedestrian length or anchor assignment."""
 import argparse
+from copy import deepcopy
 import fcntl
 import hashlib
 import json
@@ -37,33 +38,54 @@ def config_data():
     return config
 
 
-def command(tag, weight):
-    return [sys.executable, 'train.py', '--cfg_file', CONFIG.as_posix(), '--extra_tag', tag,
+def command(config, tag, overrides):
+    return [sys.executable, 'train.py', '--cfg_file', config.as_posix(), '--extra_tag', tag,
             '--pretrained_model', str(CHECKPOINT), '--batch_size', '1', '--workers', '0',
-            '--fix_random_seed', '--ckpt_save_interval', '1', '--wo_gpu_stat', '--set',
-            'MODEL.DENSE_HEAD.LOSS_CONFIG.PEDESTRIAN_LENGTH_LOSS_WEIGHT', str(weight)]
+            '--fix_random_seed', '--ckpt_save_interval', '1', '--wo_gpu_stat', *overrides]
 
 
-def validation_metrics(predictions):
+def experiment(anchor_assignment):
+    config = config_data()
+    if not anchor_assignment:
+        return {
+            tag: (CONFIG, config, ['--set', 'MODEL.DENSE_HEAD.LOSS_CONFIG.PEDESTRIAN_LENGTH_LOSS_WEIGHT', str(weight)])
+            for tag, weight in WEIGHTS.items()
+        }
+    runs = {}
+    for threshold in (.50, .45):
+        variant = deepcopy(config)
+        anchor = next(item for item in variant['MODEL']['DENSE_HEAD']['ANCHOR_GENERATOR_CONFIG']
+                      if item['class_name'] == 'Pedestrian')
+        if anchor['matched_threshold'] != .50:
+            raise ValueError('The reference pedestrian anchor threshold changed')
+        anchor['matched_threshold'] = threshold
+        name = f'pedestrian_anchor{round(threshold * 100)}'
+        runs[f'{name}_seed666'] = (CONFIG.with_stem(f'song_pointpillar_{name}'), variant, [])
+    return runs
+
+
+def evaluation_metrics(split, predictions):
     sys.path.insert(0, str(ROOT/'tools'))
     import numpy as np
     from evaluate_three_class_holdout import evaluate, load_split
 
-    infos, rows, _, digest = load_split('val', predictions)
+    infos, rows, _, digest = load_split(split, predictions)
     metrics = evaluate(infos, rows, np.ones(3), {})
-    return {'validation_predictions_sha256': digest, 'moderate_ap_r40_percent': metrics}
+    return {'predictions_sha256': digest, 'moderate_ap_r40_percent': metrics}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--execute', action='store_true', help='Run the matched pair on CUDA')
     parser.add_argument('--resume', action='store_true', help='Reuse completed arms and resume an interrupted arm')
+    parser.add_argument('--anchor-assignment', action='store_true',
+                        help='Compare positive pedestrian anchor IoU 0.50 and 0.45')
     args = parser.parse_args()
     record = verify()
     if not CHECKPOINT.is_file():
         parser.error(f'缺少三类别第 80 轮权重 {CHECKPOINT}')
-    config = config_data()
-    commands = {tag: command(tag, weight) for tag, weight in WEIGHTS.items()}
+    runs = experiment(args.anchor_assignment)
+    commands = {tag: command(config, tag, overrides) for tag, (config, _, overrides) in runs.items()}
     for cmd in commands.values():
         print('[plan]', shlex.join(cmd), flush=True)
     if not args.execute:
@@ -77,32 +99,37 @@ def main():
     launch_root = ROOT/'outputs/three_class/launch'
     with (launch_root/'training.lock').open('a') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        if not args.resume:
-            for tag in WEIGHTS:
-                if (OUTPUT/tag).exists():
-                    parser.error(f'已存在实验 {OUTPUT/tag}，可使用 --resume 继续')
-        encoded = yaml.safe_dump(config, sort_keys=False)
-        config_path = TOOLS/CONFIG
-        if config_path.exists():
-            if config_path.read_text() != encoded:
-                raise ValueError(f'现有实验配置内容不同 {config_path}')
-        else:
-            with config_path.open('x') as stream:
-                stream.write(encoded)
-        launch = launch_root/f'pedestrian_length_{time.time_ns()}'
+        configs = {}
+        for tag, (relative, content, _) in runs.items():
+            if not args.resume and (OUTPUT.with_name(relative.stem)/tag).exists():
+                parser.error(f'已存在实验 {tag}，可使用 --resume 继续')
+            encoded = yaml.safe_dump(content, sort_keys=False)
+            config_path = TOOLS/relative
+            if config_path.exists():
+                if config_path.read_text() != encoded:
+                    raise ValueError(f'现有实验配置内容不同 {config_path}')
+            else:
+                with config_path.open('x') as stream:
+                    stream.write(encoded)
+            configs[tag] = hashlib.sha256(config_path.read_bytes()).hexdigest()
+        name = 'pedestrian_anchors' if args.anchor_assignment else 'pedestrian_length'
+        launch = launch_root/f'{name}_{time.time_ns()}'
         launch.mkdir()
         plan = {'initial_checkpoint_sha256': hashlib.sha256(CHECKPOINT.read_bytes()).hexdigest(),
-                'config_sha256': hashlib.sha256(config_path.read_bytes()).hexdigest(),
                 'split_sha256': record['split_sha256'], 'epochs': EPOCHS,
                 'learning_rate': LEARNING_RATE, 'gpu': torch.cuda.get_device_name(),
-                'runs': {tag: {'command': cmd, 'status': 'planned'} for tag, cmd in commands.items()}}
+                'runs': {tag: {'command': cmd, 'config_sha256': configs[tag], 'status': 'planned'}
+                         for tag, cmd in commands.items()}}
+        if not args.anchor_assignment:
+            plan['config_sha256'] = configs[next(iter(runs))]
 
         state = launch/'status.json'
         print('[log]', launch, flush=True)
         for tag, cmd in commands.items():
             entry = plan['runs'][tag]
-            checkpoint = OUTPUT/tag/'ckpt'/f'checkpoint_epoch_{EPOCHS}.pth'
-            predictions = OUTPUT/tag/'eval/eval_with_train'/f'epoch_{EPOCHS}/val/result.pkl'
+            run_dir = OUTPUT.with_name(runs[tag][0].stem)/tag
+            checkpoint = run_dir/'ckpt'/f'checkpoint_epoch_{EPOCHS}.pth'
+            predictions = run_dir/'eval/eval_with_train'/f'epoch_{EPOCHS}/val/result.pkl'
             entry['status'] = 'running'
             state.write_text(json.dumps(plan, ensure_ascii=False, indent=2)+'\n')
             try:
@@ -122,7 +149,17 @@ def main():
                                 raise
                 if not checkpoint.is_file() or not predictions.is_file():
                     raise FileNotFoundError(f'训练输出不完整 {OUTPUT/tag}')
-                entry.update(validation_metrics(predictions))
+                validation = evaluation_metrics('val', predictions)
+                entry.update(validation_predictions_sha256=validation['predictions_sha256'],
+                             moderate_ap_r40_percent=validation['moderate_ap_r40_percent'])
+                if args.anchor_assignment:
+                    holdout = launch/f'{tag}_holdout'
+                    holdout_command = [sys.executable, str(ROOT/'tools/run_three_class_holdout.py'),
+                                       '--checkpoint', str(checkpoint), '--model-config', str(TOOLS/runs[tag][0]),
+                                       '--device', 'cuda', '--split', 'holdout', '--output', str(holdout)]
+                    print('[holdout]', shlex.join(holdout_command), flush=True)
+                    subprocess.run(holdout_command, cwd=ROOT, check=True)
+                    entry['holdout'] = evaluation_metrics('holdout', holdout/'result.pkl')
                 entry.update(status='complete', checkpoint=str(checkpoint), predictions=str(predictions))
             except BaseException:
                 entry['status'] = 'failed_or_interrupted'

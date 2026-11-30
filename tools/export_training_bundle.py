@@ -11,12 +11,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def selected_files(root):
-    excluded = {'.git', '__pycache__', '.venv', '.pytest_cache', 'build', 'dist', '*.egg-info'}
+def selected_files(root, profile='standard'):
+    excluded = {'.git', '.agents', '.aws', '.codex', '__pycache__', '.venv', '.pytest_cache', 'build', 'dist'}
     def walk(folder):
         for path in sorted(folder.iterdir()):
             rel = path.relative_to(root).as_posix()
-            if path.name in excluded or path.name.endswith(('.egg-info', '.pyc', '.so', '.tar', '.tar.gz')):
+            if path.name in excluded or path.name.endswith(('.egg-info', '.pyc', '.so', '.tar', '.tar.gz', '.cache')):
                 continue
             if rel in {'data/raw', 'data/cleaned', 'outputs', 'checkpoints',
                        'external/OpenPCDet/data', 'external/OpenPCDet/output'}:
@@ -31,7 +31,33 @@ def selected_files(root):
                 if not path.is_file():
                     raise FileNotFoundError(f'Missing/broken data file: {path}')
                 yield path
-    yield from walk(root)
+    if profile == 'standard':
+        yield from walk(root)
+        return
+    for name in ('AGENTS.md', 'README.md', 'requirements-train.txt', 'requirements-yolo.txt', 'requirements.txt',
+                 'docs/windows_three_class_retraining.md'):
+        yield root/name
+    for name in ('configs', 'scripts', 'src', 'tools', 'external/OpenPCDet'):
+        yield from walk(root/name)
+    processed = root/'data/processed'
+    yield from walk(processed/'kitti_format/training')
+    selected = processed/'kitti_three_class_seed666'
+    yield selected/'experiment.json'
+    for split in ('train', 'val', 'holdout'):
+        yield selected/'ImageSets'/f'{split}.txt'
+        yield selected/f'kitti_infos_{split}.pkl'
+    yield selected/'kitti_dbinfos_train.pkl'
+    yield from walk(selected/'configs')
+    yield from walk(selected/'yolo/labels')
+    yield from walk(processed/'kitti_sequence_seed666/gt_database')
+    weights = root/'checkpoints/yolo_pretrained'
+    for name in ('yolov8n.pt', 'yolov8n.json', 'yolov8s.pt', 'yolov8s.json', 'yolov8m.pt', 'yolov8m.json'):
+        path = weights/name
+        if name.startswith('yolov8n') or path.is_file():
+            yield path
+    baseline = root/'outputs/three_class/yolo/yolov8n_3class_drive_seed666'
+    for name in ('weights/best.pt', 'args.yaml', 'results.csv'):
+        yield baseline/name
 
 
 class HashingReader:
@@ -44,12 +70,13 @@ class HashingReader:
         return chunk
 
 
-def export(root, destination):
+def export(root, destination, profile='standard'):
     if destination.resolve().is_relative_to(root.resolve()):
-        raise ValueError('Archive must be outside the project directory')
-    if destination.exists():
+        if profile != 'three-class' or not destination.resolve().is_relative_to(root.resolve()/'outputs'):
+            raise ValueError('Use a destination outside the project or an outputs folder for the three-class profile')
+    if destination.exists() or destination.with_name(destination.name + '.sha256').exists():
         raise FileExistsError(destination)
-    files = list(selected_files(root))
+    files = list(selected_files(root, profile))
     size = sum(p.stat().st_size for p in files)
     print(f'Exporting {len(files)} files, {size / 2**30:.2f} GiB to {destination}', flush=True)
     manifest = []
@@ -90,4 +117,6 @@ def export(root, destination):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--output', type=Path, default=ROOT.parent / 'Song-Windows-Training.tar')
-    export(ROOT, parser.parse_args().output)
+    parser.add_argument('--profile', choices=('standard', 'three-class'), default='standard')
+    args = parser.parse_args()
+    export(ROOT, args.output, args.profile)

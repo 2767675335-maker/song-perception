@@ -12,13 +12,15 @@ import cv2
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from src.models.lane_geometry import detect_lane_geometry, draw_lane_geometry
+from src.models.lane_geometry import SHORT_FRAGMENT_CONFIG, detect_lane_geometry, draw_lane_geometry
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--input', type=Path, required=True)
     parser.add_argument('--output', type=Path)
+    parser.add_argument('--short-fragments', action='store_true',
+                        help='Use short-marking detection, which is enabled by default')
     args = parser.parse_args()
     source = args.input.resolve()
     output = (args.output or ROOT/'outputs/lane_predictions'/datetime.now().strftime('%Y%m%d-%H%M%S-%f')).resolve()
@@ -30,7 +32,7 @@ def main():
     if image is None:
         parser.error('Cannot decode input image')
     started = time.perf_counter()
-    result = detect_lane_geometry(image)
+    result = detect_lane_geometry(image, SHORT_FRAGMENT_CONFIG if args.short_fragments else None)
     elapsed = (time.perf_counter()-started)*1000
     output.mkdir(parents=True)
     if not cv2.imwrite(str(output/'prediction.jpg'), draw_lane_geometry(image, result)):

@@ -27,7 +27,10 @@ def main():
     if not 0 <= args.score_thresh <= 1:
         parser.error('阈值必须在 [0,1]')
     if args.mode == 'preview':
-        page = ROOT / 'outputs/final_delivery/song_vehicle_final/index.html'
+        delivery = ROOT / 'outputs/final_delivery'
+        page = delivery / 'song_vehicle_final_v3/index.html'
+        if not page.is_file():
+            page = delivery / 'song_vehicle_final/index.html'
         if not page.is_file():
             parser.error('请先执行 python tools/export_final_delivery.py')
         print(page)

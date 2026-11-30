@@ -16,7 +16,7 @@ from evaluate_lane_error_examples import REFERENCES
 from src.models.road_pilot_net import RoadPilotNet
 
 PILOT = ROOT / 'data/processed/company_lane_pilot_v7'
-HOLDOUT = REPORTS / 'untrained_clip_check_v1'
+HOLDOUT = ROOT / 'data/processed/lane_crossclip_development'
 INPUT_SIZE = (320, 180)
 THRESHOLD = .5
 

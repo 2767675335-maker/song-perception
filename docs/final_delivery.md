@@ -36,7 +36,7 @@ python scripts/demo.py yolo --input data/processed/kitti_format/training/image_2
 
 YOLO同时输出原图像素框JSON及manifest.json，记录权重SHA256、阈值、处理帧和完成状态。两套模型的单帧端到端验收命令为 `python scripts/validate_demo.py`，流程与验收边界见 [统一演示验收说明](demo_acceptance.md)。
 
-统一入口已于2026-11-19通过000003帧真实GPU端到端验收，输出在 `outputs/demo_acceptance/1795055774730790333/`；PointPillars与既有结果匹配，YOLO输出格式检查通过。底层PointPillars推理另已通过8帧GPU一致性验收，两套模型已完成真实GPU测速。v3交付归档包含本次验收证据与页面，旧版ZIP保留导出时状态。
+统一入口已于2026-11-19通过000003帧真实GPU端到端验收，输出在 `outputs/demo_acceptance/1795055774730790333/`；PointPillars与既有结果匹配，YOLO输出格式检查通过。底层PointPillars推理另已通过8帧GPU一致性验收，两套模型已完成真实GPU测速。v3 交付包 `outputs/final_delivery/song_vehicle_final_v3.zip` 包含本次验收证据与页面。
 
 ## 包内容与迁移边界
 

@@ -34,11 +34,11 @@ def main():
     pilot = ROOT/'data/processed/company_lane_pilot_v7'
     manifest_path = pilot/'manifest.json'
     manifest = json.loads(manifest_path.read_text())
-    diagnostic_path = REPORTS/'crossclip_annotation_v1/annotations/annotations.json'
+    diagnostic_path = ROOT/'data/processed/lane_geometry_development/manifest.json'
     diagnostic = json.loads(diagnostic_path.read_text())
     selected = [(row['folder'], pilot/row['folder']/'image.jpg', '原车道小样本') for row in manifest['frames']]
     selected.extend((row['frame'], ROOT/row['image'], '已有开发片段')
-                    for row in diagnostic['records'] if row['assignment'] == 'held_out_diagnostic')
+                    for row in diagnostic['frames'])
     # Freeze the entire existing frame list before computing any new results.
     inputs = [{'frame': frame, 'path': str(path.relative_to(ROOT)), 'sha256': digest(path), 'group': group}
               for frame, path, group in selected]
@@ -163,12 +163,6 @@ def publish(output):
         if archive.exists() and not current.exists():
             archive.rename(current)
         raise
-    # Existing browser tabs and old service processes can follow the old URL.
-    old = REPORTS/'arrow_detection_current'
-    if old.exists():
-        if 'url=../lane_detection_current/index.html' not in (old/'index.html').read_text():
-            shutil.copytree(old, REPORTS/('arrow_report_before_lane_'+timestamp))
-            (old/'index.html').write_text('''<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=../lane_detection_current/index.html"><title>车道线识别结果</title><p><a href="../lane_detection_current/index.html">打开当前车道线结果</a></p></html>''')
 
 
 if __name__ == '__main__':

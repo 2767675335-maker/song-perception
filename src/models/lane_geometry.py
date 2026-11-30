@@ -27,10 +27,18 @@ class LaneGeometryConfig:
     reject_non_lane_geometry: bool = True
     refine_lane_candidates: bool = True
     refine_outer_lane_geometry: bool = True
+    check_short_fragment_profile: bool = False
 
 
 STANDARD_MAX_SLOPE = 2.3
 STEEP_WHITE_ORIGIN = 'steep_white_segments'
+PREVIOUS_LANE_CONFIG = LaneGeometryConfig()
+SHORT_FRAGMENT_CONFIG = LaneGeometryConfig(
+    minimum_support_fraction=.05,
+    minimum_vertical_span_fraction=.05,
+    minimum_segment_fraction=.018,
+    check_short_fragment_profile=True,
+)
 
 
 def white_dash_tracks(mask, config):
@@ -311,6 +319,25 @@ def has_paint_ridge(line, lightness, horizon):
     return (centre-flanks >= 6).mean() >= .29
 
 
+def short_fragment_has_paint(points, evidence, lightness, horizon):
+    """Require a finite-width stripe brighter than both sides of the fit."""
+    if evidence['median_width_per_depth'] < .025:
+        return False
+    start, end = np.asarray(points)
+    direction = end-start
+    perpendicular = np.array([direction[1], -direction[0]])/np.linalg.norm(direction)
+    centers = np.linspace(start, end, 32)
+    depth = np.maximum(centers[:, 1]-horizon, 8.)
+    offsets = np.array([-.16, -.11, -.07, -.025, 0., .025, .07, .11, .16])
+    pixels = np.rint(centers[:, None, :] + (depth[:, None]*offsets)[..., None]*perpendicular).astype(int)
+    xs = pixels[..., 0].clip(0, lightness.shape[1]-1)
+    ys = pixels[..., 1].clip(0, lightness.shape[0]-1)
+    profile = lightness[ys, xs]
+    center = profile[:, 3:6].max(axis=1).astype(float)
+    flank = np.maximum(np.median(profile[:, :3], axis=1), np.median(profile[:, 6:], axis=1))
+    return float((center-flank >= 8.).mean()) >= .60
+
+
 def suppress_non_lane_geometry(lines, lightness, saturation, yellow_paint, config):
     """Check complete paint shapes and reject edges outside a painted boundary."""
     if not lines:
@@ -438,7 +465,8 @@ def detect_lane_geometry(image, config=None):
     This classical baseline has no learned weights. The road-view bounds and
     vanishing-point tolerance are camera assumptions, reported with results.
     """
-    config = config or LaneGeometryConfig()
+    if config is None:
+        config = SHORT_FRAGMENT_CONFIG
     if not isinstance(image, np.ndarray) or image.dtype != np.uint8 or image.ndim != 3 or image.shape[2] != 3:
         raise ValueError('Expected uint8 BGR image with three channels')
     height, width = image.shape[:2]
@@ -554,6 +582,13 @@ def detect_lane_geometry(image, config=None):
         if evidence['samples'] < 8 or evidence['median_width_per_depth'] > maximum_width:
             rejected_lines.append({'points': points, 'paint_width': evidence,
                                    'reason': 'insufficient_width_evidence' if evidence['samples'] < 8 else 'paint_too_broad_for_lane_stripe'})
+            continue
+        if (config.check_short_fragment_profile and group['origin'] != 'separated_paint_fragments'
+                and (span < height*PREVIOUS_LANE_CONFIG.minimum_vertical_span_fraction
+                     or supported_rows < height*PREVIOUS_LANE_CONFIG.minimum_support_fraction)
+                and not short_fragment_has_paint(points, evidence, lightness, height*config.horizon_y)):
+            rejected_lines.append({'points': points, 'paint_width': evidence,
+                                   'reason': 'insufficient_short_fragment_paint_profile'})
             continue
         steep_white = group['origin'] == STEEP_WHITE_ORIGIN
         if config.check_marking_color or steep_white:

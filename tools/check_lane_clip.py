@@ -40,7 +40,7 @@ def main():
     output = args.output.resolve()
     if output.parent != REPORTS or output.exists():
         parser.error('Use a new report directory in Song/outputs/road_training')
-    clip = REPORTS/'untrained_clip_check_v1'
+    clip = ROOT/'data/processed/lane_crossclip_development'
     manifest = json.loads((clip/'manifest.json').read_text())
     if {f['frame'] for f in manifest['frames']} != set(REVIEWED_MARKINGS):
         raise ValueError('Fixed clip frame list differs from the visual review')

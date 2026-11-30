@@ -40,7 +40,7 @@ def nms_cpu(boxes, scores, thresh, pre_maxsize=None, **config):
     return torch.tensor(selected, dtype=torch.long), None
 
 
-def infer(split, device, threads, sample_count):
+def infer(split, device, threads, sample_count, checkpoint=CHECKPOINT, model_config=MODEL_CONFIG):
     from pcdet.config import cfg, cfg_from_yaml_file
     from pcdet.datasets.kitti.kitti_dataset import KittiDataset
     from pcdet.models import build_network
@@ -48,7 +48,7 @@ def infer(split, device, threads, sample_count):
     from pcdet.utils.common_utils import create_logger
 
     torch.set_num_threads(threads)
-    cfg_from_yaml_file(str(MODEL_CONFIG), cfg)
+    cfg_from_yaml_file(str(model_config), cfg)
     if cfg.CLASS_NAMES != CLASSES or cfg.MODEL.NAME != 'PointPillar':
         raise ValueError('Unexpected checkpoint configuration')
     if cfg.MODEL.POST_PROCESSING.NMS_CONFIG.NMS_TYPE != 'nms_gpu':
@@ -70,7 +70,7 @@ def infer(split, device, threads, sample_count):
     construction = patch.object(torch.Tensor, 'cuda', lambda tensor: tensor) if device == 'cpu' else nullcontext()
     with construction:
         model = build_network(cfg.MODEL, num_class=len(CLASSES), dataset=dataset)
-    model.load_params_from_file(str(CHECKPOINT), logger=logger, to_cpu=True)
+    model.load_params_from_file(str(checkpoint), logger=logger, to_cpu=True)
     model.to(device).eval()
     nms = patch.object(iou3d_nms_utils, 'nms_gpu', nms_cpu) if device == 'cpu' else nullcontext()
     predictions = []
@@ -97,6 +97,8 @@ def main():
     parser.add_argument('--device', choices=('cpu', 'cuda'), default='cpu')
     parser.add_argument('--threads', type=int, default=4)
     parser.add_argument('--sample-count', type=int, help='Evenly spaced frames for inference checks')
+    parser.add_argument('--checkpoint', type=Path, default=CHECKPOINT)
+    parser.add_argument('--model-config', type=Path, default=MODEL_CONFIG)
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
     if args.output.exists() or not args.output.parent.is_dir():
@@ -105,11 +107,15 @@ def main():
         parser.error('Thread and sample counts must be positive')
     if args.device == 'cuda' and not torch.cuda.is_available():
         parser.error('CUDA is unavailable')
-    predictions = infer(args.split, args.device, args.threads, args.sample_count)
+    checkpoint = args.checkpoint.resolve()
+    model_config = args.model_config.resolve()
+    if any(ROOT not in path.parents or not path.is_file() for path in (checkpoint, model_config)):
+        parser.error('Use an existing Song checkpoint and model configuration')
+    predictions = infer(args.split, args.device, args.threads, args.sample_count, checkpoint, model_config)
     args.output.mkdir()
     with (args.output/'result.pkl').open('xb') as file:
         pickle.dump(predictions, file)
-    paths = (CHECKPOINT, MODEL_CONFIG, DATA/'configs/dataset.yaml',
+    paths = (checkpoint, model_config, DATA/'configs/dataset.yaml',
              DATA/'ImageSets'/f'{args.split}.txt', DATA/f'kitti_infos_{args.split}.pkl')
     manifest = {'split': args.split, 'device': args.device, 'classes': CLASSES,
                 'frame_ids': [prediction['frame_id'] for prediction in predictions],
