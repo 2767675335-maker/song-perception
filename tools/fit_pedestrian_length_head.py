@@ -6,6 +6,8 @@ import json
 from pathlib import Path
 import pickle
 from unittest.mock import patch
+from contextlib import nullcontext
+import os
 
 import numpy as np
 import torch
@@ -21,37 +23,44 @@ RIDGE = .1
 MAX_CORRECTION = np.log(1.5)
 
 
-def setup(checkpoint=CHECKPOINT, splits=('train', 'val', 'holdout'), model_config=MODEL_CONFIG):
+def setup(checkpoint=CHECKPOINT, splits=('train', 'val', 'holdout'), model_config=MODEL_CONFIG, device='cpu'):
     from easydict import EasyDict
     from pcdet.config import cfg_from_yaml_file
     from pcdet.datasets.kitti.kitti_dataset import KittiDataset
     from pcdet.models import build_network
     from pcdet.utils.common_utils import create_logger
 
-    cfg = cfg_from_yaml_file(str(model_config), EasyDict())
+    model_config = model_config.resolve()
+    previous_directory = Path.cwd()
+    try:
+        os.chdir(ROOT/'external/OpenPCDet/tools')
+        cfg = cfg_from_yaml_file(str(model_config), EasyDict())
+    finally:
+        os.chdir(previous_directory)
     if cfg.CLASS_NAMES != CLASSES or cfg.MODEL.DENSE_HEAD.TARGET_ASSIGNER_CONFIG.MATCH_HEIGHT:
         raise ValueError('Expected the three-class PointPillars configuration with BEV anchor matching')
     datasets = {}
     for split in splits:
-        cfg_from_yaml_file(str(model_config), cfg)
         cfg.DATA_CONFIG.DATA_SPLIT.test = split
         cfg.DATA_CONFIG.INFO_PATH.test = [f'kitti_infos_{split}.pkl']
         datasets[split] = KittiDataset(cfg.DATA_CONFIG, CLASSES, training=False, root_path=DATA)
         ids = [row['point_cloud']['lidar_idx'] for row in datasets[split].kitti_infos]
         if ids != datasets[split].sample_id_list or len(ids) != len(set(ids)):
             raise ValueError(f'Inconsistent {split} frame list')
-    with patch.object(torch.Tensor, 'cuda', lambda tensor: tensor):
+    construction = patch.object(torch.Tensor, 'cuda', lambda tensor: tensor) if device == 'cpu' else nullcontext()
+    with construction:
         model = build_network(cfg.MODEL, num_class=len(CLASSES), dataset=next(iter(datasets.values())))
     model.load_params_from_file(str(checkpoint), logger=create_logger(), to_cpu=True)
-    return model.eval().requires_grad_(False), datasets
+    return model.to(device).eval().requires_grad_(False), datasets
 
 
 def features(model, dataset, index):
     batch = dataset.collate_batch([dataset[index]])
+    device = next(model.parameters()).device
     for key in ('voxels', 'voxel_coords', 'voxel_num_points', 'gt_boxes', 'image_shape'):
         if key in batch:
             dtype = torch.int32 if key == 'image_shape' else torch.float32
-            batch[key] = torch.as_tensor(batch[key], dtype=dtype)
+            batch[key] = torch.as_tensor(batch[key], dtype=dtype, device=device)
     for module in model.module_list:
         batch = module(batch)
     flat = batch['spatial_features_2d'][0].permute(1, 2, 0).reshape(-1, model.dense_head.conv_box.in_channels)

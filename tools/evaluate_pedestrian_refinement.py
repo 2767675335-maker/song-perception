@@ -30,6 +30,8 @@ PED_ID = CLASSES.index(PED)
 SIZE_BIAS = np.array([.84, .61, 1.78])
 OUT = ROOT/'outputs/three_class'
 POINT_FEATURE_COUNT = 170
+LENGTH_ONLY_PRIOR = (0., 0., 1.)
+SCHEME_B_SIZE_PRIOR = (0., .5, 1.)  # Height, width, length.
 BOX_FIT_COMPONENTS = {'center': slice(0, 3), 'size': slice(3, 6), 'both': slice(0, 6)}
 BOX_FIT_FEATURE_START = 128
 
@@ -141,7 +143,8 @@ def with_camera_features(descriptors, row, detections):
     return np.column_stack((descriptors, evidence)).astype(np.float32)
 
 
-def prepare_training(cache_path, camera_path=None, score_adjusted_boxes=False):
+def prepare_training(cache_path, camera_path=None, score_adjusted_boxes=False, *,
+                     camera_weights=WEIGHTS, camera_imgsz=768, size_prior_hwl=LENGTH_ONLY_PRIOR):
     entries = pickle.loads(cache_path.read_bytes())
     ids = (DATA/'ImageSets/train.txt').read_text().split()
     infos = pickle.loads((DATA/'kitti_infos_train.pkl').read_bytes())
@@ -154,7 +157,8 @@ def prepare_training(cache_path, camera_path=None, score_adjusted_boxes=False):
     if camera_path:
         packet = json.loads(camera_path.read_text())
         camera = packet['frames']
-        if packet['imgsz'] != 768 or packet['weights_sha256'] != sha256(WEIGHTS) or list(camera) != ids_from_cache:
+        if (packet['imgsz'] != camera_imgsz or packet['weights_sha256'] != sha256(camera_weights)
+                or list(camera) != ids_from_cache):
             raise ValueError('Training camera predictions must match the collected proposals')
     designs, offsets, qualities, positives = [], [], [], []
     dimensions = training_dimensions([]) if score_adjusted_boxes else None
@@ -172,7 +176,7 @@ def prepare_training(cache_path, camera_path=None, score_adjusted_boxes=False):
         best = matrix.max(axis=1, initial=0.)
         quality_iou = best
         if score_adjusted_boxes:
-            adjusted = resize_pedestrians(row, info, dimensions, (0., 0., 1.))
+            adjusted = resize_pedestrians(row, info, dimensions, size_prior_hwl)
             quality_iou = overlaps(camera_boxes(adjusted), gt)[:, selected].max(axis=1, initial=0.)
         allowed = best >= .13
         targets = np.zeros((len(dt['name']), 6), dtype=np.float32)
@@ -208,9 +212,14 @@ class ProposalRefiner(nn.Module):
         return self.network(((features-self.mean)/self.scale).clamp(-8, 8))
 
 
-def fit(tensors, epochs, seed, model_path):
+def fit(tensors, epochs, seed, model_path, *, camera_dropout=0.):
     torch.manual_seed(seed)
     features, offsets, iou, positives = tensors
+    if not 0. <= camera_dropout < 1.:
+        raise ValueError('Camera dropout must be in [0, 1)')
+    if camera_dropout and features.shape[1] != POINT_FEATURE_COUNT + 6:
+        raise ValueError('Camera dropout requires the six appended camera features')
+    camera_rng = torch.Generator().manual_seed(seed)
     model = ProposalRefiner(features.shape[1])
     model.mean.copy_(features.mean(0))
     model.scale.copy_(features.std(0).clamp_min(.05))
@@ -222,7 +231,11 @@ def fit(tensors, epochs, seed, model_path):
     for epoch in range(epochs):
         model.train()
         for ids in torch.randperm(len(features)).split(192):
-            result = model(features[ids])
+            batch = features[ids]
+            if camera_dropout:
+                missing_camera = torch.rand(len(ids), generator=camera_rng) < camera_dropout
+                batch[missing_camera, POINT_FEATURE_COUNT:] = 0.
+            result = model(batch)
             chosen = positives[ids]
             box_loss = (F.smooth_l1_loss(result[chosen, :6], offsets[ids][chosen]/scale, beta=.7)
                         if chosen.any() else result[:, :6].sum()*0.)
@@ -234,7 +247,8 @@ def fit(tensors, epochs, seed, model_path):
         if (epoch+1) % 10 == 0 or epoch+1 == epochs:
             print(f'[refiner] seed {seed} epoch {epoch+1}/{epochs}', flush=True)
     state = {'schema': 'song_pedestrian_refiner_v1', 'weights': model.state_dict(),
-             'channels': features.shape[1], 'residual_scale': scale, 'seed': seed, 'epochs': epochs}
+             'channels': features.shape[1], 'residual_scale': scale, 'seed': seed, 'epochs': epochs,
+             'camera_dropout': camera_dropout}
     torch.save(state, model_path)
     return restore(model_path)
 
@@ -261,15 +275,16 @@ def predict_frame(model, features, row, camera):
     return predict(model, features)
 
 
-def evaluated_frames(infos, source, union, camera, descriptors, model, dims, evaluator, strengths):
+def evaluated_frames(infos, source, union, camera, descriptors, model, dims, evaluator, strengths, *,
+                     size_prior_hwl=LENGTH_ONLY_PRIOR):
     output = {strength: [] for strength in strengths}
     baseline = []
     for info, row, all_rows, image, features in zip(infos, source, union, camera, descriptors, strict=True):
         gt = camera_boxes(info['annos'])
         gt_data = np.column_stack((gt['bbox'], gt['alpha']))
-        base = resize_pedestrians(row, info, dims, (0., 0., 1.))
+        base = resize_pedestrians(row, info, dims, size_prior_hwl)
         base_scores = row['score']+camera_overlap(row['bbox'], row['name'], image, score_weighted=True)
-        combined = resize_pedestrians(all_rows, info, dims, (0., 0., 1.))
+        combined = resize_pedestrians(all_rows, info, dims, size_prior_hwl)
         camera_support = camera_overlap(all_rows['bbox'], all_rows['name'], image, score_weighted=True)
         selected = np.flatnonzero(all_rows['name'] == PED)
         rivals = [item for item in image if item['category'] != PED_ID and item['score'] >= .25]

@@ -25,9 +25,9 @@ def policy_mask(original, evidence, policy):
     return keep
 
 
-def prepare(split, predictions_path, weight_lookup):
+def prepare(split, predictions_path, weight_lookup, camera_path=None, *, camera_score_floor=None):
     infos, predictions, ids, digest = load_split(split, predictions_path)
-    camera = json.loads((CAMERA/f'{split}.json').read_text())['frames']
+    camera = json.loads((camera_path or CAMERA/f'{split}.json').read_text())['frames']
     if list(camera) != ids:
         raise ValueError('Camera and LiDAR frame IDs differ')
     dimensions = training_dimensions(ids)
@@ -40,6 +40,8 @@ def prepare(split, predictions_path, weight_lookup):
         gt = camera_boxes(info['annos'])
         gt_data = np.column_stack((gt['bbox'], gt['alpha']))
         yolo = camera[prediction['frame_id']]
+        if camera_score_floor is not None:
+            yolo = [box for box in yolo if box['score'] >= camera_score_floor]
         base = camera_boxes(prediction)
         base_iou = overlaps(base, gt)
         evidence = camera_overlap(base['bbox'], base['name'], yolo, score_weighted=True)

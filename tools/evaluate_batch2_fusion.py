@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Calibrate the existing KITTI fusion pipeline for the batch-2 PointPillars checkpoint."""
+"""Calibrate KITTI fusion with configurable PointPillars and camera inputs."""
 import argparse
+from dataclasses import dataclass
 from itertools import product
 import json
 from pathlib import Path
@@ -10,6 +11,7 @@ import cv2
 import numba
 import numpy as np
 import torch
+import yaml
 
 import evaluate_pedestrian_refinement as ranking
 from build_perception_demo import WEIGHTS
@@ -27,10 +29,37 @@ CHECKPOINT = RUN / 'ckpt/checkpoint_epoch_80.pth'
 MODEL = ranking.OUT / 'pedestrian_refinement_v1/fit_camera_adjusted'
 ALTERNATIVE = 'per_class_ped_0.20'
 FRAME_COUNTS = {'val': 1218, 'holdout': 986}
+FUSION_CAMERA_SCORE_FLOOR = .10
 RANKERS = {'published': MODEL / 'refiner.pt', 'iou_classifier': MODEL / 'quality_classifier.pt'}
 BASE_GEOMETRY = (0.60, 0.25, 0.70)
 PEDESTRIAN_THRESHOLDS = np.arange(65, 156, 2.5).round(1) / 100
 CYCLIST_THRESHOLDS = np.arange(45, 116, 2.5).round(1) / 100
+
+
+@dataclass(frozen=True)
+class FusionInputs:
+    output: Path
+    checkpoint: Path
+    model_config: Path
+    camera_weights: Path
+    camera_imgsz: int
+    camera_val: Path
+    camera_holdout: Path | None
+    center: Path
+    rankers: dict
+    model_config_dependencies: tuple = ()
+    device: str = 'cpu'
+    size_prior_hwl: tuple = ranking.LENGTH_ONLY_PRIOR
+
+    def camera_path(self, split):
+        path = self.camera_val if split == 'val' else self.camera_holdout
+        if path is None or not path.is_file():
+            raise ValueError(f'Provide the camera predictions for {split}')
+        return path
+
+
+LEGACY = FusionInputs(OUTPUT, CHECKPOINT, MODEL_CONFIG, WEIGHTS, 768, CAMERA/'val.json',
+                      CAMERA/'holdout.json', MODEL/'robust_box_fit.json', RANKERS)
 
 
 def read(path):
@@ -43,9 +72,16 @@ def write(path, report):
         stream.write('\n')
 
 
-def collect(split):
-    if any((OUTPUT / f'{split}_{label}.pkl').exists() for label in (BASELINE, ALTERNATIVE)):
+def collect(split, config=LEGACY):
+    if any((config.output / f'{split}_{label}.pkl').exists() for label in (BASELINE, ALTERNATIVE)):
         raise ValueError(f'Proposals already exist for {split}')
+    if config is not LEGACY:
+        if config.device == 'cuda' and not torch.cuda.is_available():
+            raise ValueError('Run proposal collection in a terminal with CUDA access')
+        model, datasets = setup(config.checkpoint, (split,), config.model_config, config.device)
+        rows, _ = infer(model, datasets[split], split, {key: RULES[key] for key in (BASELINE, ALTERNATIVE)})
+        save_proposals(config, split, rows, {})
+        return
     result = FINAL / 'comparison.json'
     expected = read(result)['models']['batch2']
     if expected['checkpoint_sha256'] != fingerprint(CHECKPOINT):
@@ -63,34 +99,51 @@ def collect(split):
                              {key: RULES[key] for key in (BASELINE, ALTERNATIVE)}, saved, None)
     if split == 'holdout' and mismatches:
         raise ValueError(f'CPU reference differs in {len(mismatches)} holdout frames')
-    for label, predictions in rows.items():
-        with (OUTPUT / f'{split}_{label}.pkl').open('xb') as stream:
-            pickle.dump(predictions, stream, protocol=pickle.HIGHEST_PROTOCOL)
-    write(OUTPUT / f'{split}_proposals.json', {
-        'checkpoint_sha256': expected['checkpoint_sha256'],
+    save_proposals(config, split, rows, {
         'primary_reference_sha256': fingerprint(reference),
         'primary_reference_mismatches': mismatches,
+    })
+
+
+def lidar_inputs(config):
+    return {str(path.relative_to(ROOT)): fingerprint(path)
+            for path in (config.checkpoint, config.model_config, *config.model_config_dependencies)}
+
+
+def save_proposals(config, split, rows, reference):
+    for label, predictions in rows.items():
+        with (config.output / f'{split}_{label}.pkl').open('xb') as stream:
+            pickle.dump(predictions, stream, protocol=pickle.HIGHEST_PROTOCOL)
+    write(config.output / f'{split}_proposals.json', {
+        **reference, 'checkpoint_sha256': fingerprint(config.checkpoint), 'lidar_inputs_sha256': lidar_inputs(config),
         'predictions_sha256': {
-            label: fingerprint(OUTPUT / f'{split}_{label}.pkl') for label in (BASELINE, ALTERNATIVE)
+            label: fingerprint(config.output / f'{split}_{label}.pkl') for label in (BASELINE, ALTERNATIVE)
         },
     })
 
 
-def load_batch2(split):
-    main = OUTPUT / f'{split}_{BASELINE}.pkl'
+def load_batch2(split, config=LEGACY):
+    main = config.output / f'{split}_{BASELINE}.pkl'
     info, base, ids, base_hash = ranking.load_split(split, main)
-    alternative_path = OUTPUT / f'{split}_{ALTERNATIVE}.pkl'
+    alternative_path = config.output / f'{split}_{ALTERNATIVE}.pkl'
     _, alternative, _, alt_hash = ranking.load_split(split, alternative_path)
-    camera_path = CAMERA / f'{split}.json'
+    camera_path = config.camera_path(split)
     camera = read(camera_path)
     if (len(ids) != FRAME_COUNTS[split] or list(camera['frames']) != ids
-            or camera['weights_sha256'] != fingerprint(WEIGHTS) or camera['imgsz'] != 768):
-        raise ValueError('Unexpected YOLOv8n inputs or split')
-    cache = read(OUTPUT / f'{split}_proposals.json')
-    if (cache['checkpoint_sha256'] != fingerprint(CHECKPOINT)
+            or camera['weights_sha256'] != fingerprint(config.camera_weights) or camera['imgsz'] != config.camera_imgsz
+            or camera.get('split', split) != split):
+        raise ValueError('Unexpected camera inputs or split')
+    cache = read(config.output / f'{split}_proposals.json')
+    if (cache['checkpoint_sha256'] != fingerprint(config.checkpoint)
+            or (config is not LEGACY and cache.get('lidar_inputs_sha256') != lidar_inputs(config))
             or cache['predictions_sha256'] != {BASELINE: base_hash, ALTERNATIVE: alt_hash}):
         raise ValueError('Unexpected PointPillars proposals')
-    return info, base, alternative, list(camera['frames'].values()), ids, {
+    frames = list(camera['frames'].values())
+    if config is not LEGACY:
+        if camera.get('confidence_floor', FUSION_CAMERA_SCORE_FLOOR) > FUSION_CAMERA_SCORE_FLOOR:
+            raise ValueError('Camera cache omits scores used by fusion')
+        frames = [[box for box in frame if box['score'] >= FUSION_CAMERA_SCORE_FLOOR] for frame in frames]
+    return info, base, alternative, frames, ids, {
         'primary_predictions_sha256': base_hash, 'alternate_predictions_sha256': alt_hash,
         'camera_predictions_sha256': fingerprint(camera_path),
         'split_sha256': fingerprint(ranking.DATA / 'ImageSets' / f'{split}.txt'),
@@ -104,15 +157,17 @@ def matcher():
     return evaluator
 
 
-def choose_ranker(data, evaluator, original_rule, dimensions):
+def choose_ranker(data, evaluator, original_rule, dimensions, rankers=RANKERS, *,
+                  size_prior_hwl=ranking.LENGTH_ONLY_PRIOR):
     infos, base, alternative, camera, _, _ = data
     union = [ranking.merge_frame(a, b) for a, b in zip(base, alternative, strict=True)]
     descriptors = ranking.dataset_features(union)
     grid = []
-    for name, path in RANKERS.items():
+    for name, path in rankers.items():
         model = ranking.restore(path)
         _, prepared = ranking.evaluated_frames(infos, base, union, camera, descriptors,
-                                               model, dimensions, evaluator, (0.,))
+                                               model, dimensions, evaluator, (0.,),
+                                               size_prior_hwl=size_prior_hwl)
         for camera_weight, quality_weight, shift in product((.75, 1.), (.80, 1.05, 1.30), (-.30, 0., .30)):
             policy = {**original_rule, 'camera_weight': camera_weight, 'quality_weight': quality_weight,
                       'depth_quality_shift': shift}
@@ -124,7 +179,11 @@ def choose_ranker(data, evaluator, original_rule, dimensions):
     return chosen, grid
 
 
-def geometry_matches(data, evaluator, dimensions, model, rule, fit, geometries):
+def geometry_matches(data, evaluator, dimensions, model, rule, fit, geometries, ranked_rows=None, *,
+                     size_priors=None):
+    if ranked_rows is not None and len(geometries) != 1:
+        raise ValueError('Export requires one locked geometry')
+    size_priors = size_priors or dict.fromkeys(geometries, ranking.LENGTH_ONLY_PRIOR)
     infos, base, alternative, cameras, ids, _ = data
     matches = {geometry: [] for geometry in geometries}
     for index, (info, original, alternate, camera) in enumerate(zip(infos, base, alternative, cameras, strict=True), 1):
@@ -132,27 +191,57 @@ def geometry_matches(data, evaluator, dimensions, model, rule, fit, geometries):
         points = np.fromfile(path, dtype=np.float32).reshape(-1, 4)
         union, indices, scores, _, descriptors = ranking.rank_pedestrian_proposals(
             original, alternate, points, camera, model, rule)
-        prepared = ranking.resize_pedestrians(union, info, dimensions, (0., 0., 1.))
-        detection_scores = prepared['score'].astype(float)
+        detection_scores = union['score'].astype(float)
         detection_scores[indices] = scores
         active = indices[scores >= 0.]
         centers = {}
         if len(active):
             features = ranking.with_camera_features(descriptors, union, camera)[scores >= 0.]
-            for blend in {geometry[0] for geometry in geometries}:
+        for key in {(geometry[0], size_priors[geometry]) for geometry in geometries}:
+            blend, prior = key
+            prepared = ranking.resize_pedestrians(union, info, dimensions, prior) if any(prior) else union
+            if len(active):
                 boxes = ranking.correct_pedestrian_boxes(union, active, prepared, features, *fit[:2], blend)
-                centers[blend] = ranking.projected_camera_row(prepared, active, boxes, info)
+                prepared = ranking.projected_camera_row(prepared, active, boxes, info)
+            centers[key] = prepared
         gt = ranking.camera_boxes(info['annos'])
         gt_data = np.column_stack((gt['bbox'], gt['alpha']))
         for geometry in geometries:
-            center, surface, projection_iou = geometry
-            row = centers.get(center, prepared)
+            center, surface, projection_iou = geometry[:3]
+            row = centers[center, size_priors[geometry]]
             if len(active):
                 row, _ = ranking.apply_surface(row, active, points, camera, info, (surface, .18, projection_iou))
             matches[geometry].append(ranking.make_match(row, gt, gt_data, detection_scores, evaluator))
+            if ranked_rows is not None:
+                ranked_rows.append({**row, 'score': detection_scores.copy()})
         if index % 300 == 0 or index == len(ids):
             print(f'[fusion] {index}/{len(ids)} frames', flush=True)
     return matches
+
+
+def replay_batch2_validation(output):
+    locked = read(OUTPUT / 'validation_selection.json')
+    data = load_batch2('val')
+    _, _, _, _, ids, hashes = data
+    if hashes != locked['inputs']:
+        raise ValueError('Validation predictions differ from the batch-2 selection')
+    selected = locked['selected']
+    weights = RANKERS[selected['ranker']]
+    center = MODEL / 'robust_box_fit.json'
+    for path in (weights, center):
+        if fingerprint(path) != locked['files_sha256'][str(path.relative_to(ROOT))]:
+            raise ValueError(f'Unexpected model artifact {path}')
+    geometry = tuple(selected['geometry'])
+    evaluator = matcher()
+    rows = []
+    matches = geometry_matches(data, evaluator, ranking.training_dimensions(ids), ranking.restore(weights),
+                               selected['rule'], ranking.restore_box_fit(read(center)), [geometry], rows)
+    actual = ranking.summarize(matches[geometry], evaluator, selected['rule']['score_threshold'])
+    if actual != locked['candidate']['Pedestrian']:
+        raise ValueError(f'Validation replay differs from the locked metrics: {actual}')
+    with output.open('xb') as stream:
+        pickle.dump(rows, stream, protocol=pickle.HIGHEST_PROTOCOL)
+    print('[validation replay]', actual, flush=True)
 
 
 def counts_at(matches, evaluator, threshold):
@@ -163,12 +252,14 @@ def counts_at(matches, evaluator, threshold):
     return result
 
 
-def choose_geometry(data, evaluator, dimensions, chosen, fit, reference):
-    model = ranking.restore(RANKERS[chosen['ranker']])
+def choose_geometry(data, evaluator, dimensions, chosen, fit, reference, rankers=RANKERS, *,
+                    size_prior_hwl=ranking.LENGTH_ONLY_PRIOR):
+    model = ranking.restore(rankers[chosen['ranker']])
     rule = chosen['rule']
     rules = [BASE_GEOMETRY, (.30, .25, .70), (1., .25, .70),
              (.60, .50, .70), (.60, .25, .55), (.60, .25, .80)]
-    matches = geometry_matches(data, evaluator, dimensions, model, rule, fit, rules)
+    matches = geometry_matches(data, evaluator, dimensions, model, rule, fit, rules,
+                               size_priors=dict.fromkeys(rules, size_prior_hwl))
     grid = [
         {'geometry': geometry, 'metrics': ranking.summarize(rows, evaluator, rule['score_threshold'])}
         for geometry, rows in matches.items()
@@ -203,9 +294,11 @@ def select_cyclist(data, evaluator, policies, reference):
     return selected, grid
 
 
-def split_balance(split, split_hash):
-    path = OUTPUT / f'{split}_{BASELINE}.pkl'
-    data, evaluator, frames, digest = prepare(split, path, {'Car': {0.}, 'Cyclist': {0.}})
+def split_balance(split, split_hash, config=LEGACY):
+    path = config.output / f'{split}_{BASELINE}.pkl'
+    floor = FUSION_CAMERA_SCORE_FLOOR if config is not LEGACY else None
+    data, evaluator, frames, digest = prepare(split, path, {'Car': {0.}, 'Cyclist': {0.}}, config.camera_path(split),
+                                             camera_score_floor=floor)
     if frames != FRAME_COUNTS[split] or digest != split_hash:
         raise ValueError('Unexpected objects in balance replay')
     return data, evaluator
@@ -217,27 +310,43 @@ def balance_metrics(data, evaluator, policies, category):
                            evaluator, rank=True, joint=policies)
 
 
-def inputs():
-    paths = [CHECKPOINT, WEIGHTS, MODEL_CONFIG, MODEL / 'depth_ranking.json', MODEL / 'robust_box_fit.json',
+def inputs(config=LEGACY):
+    paths = [config.camera_weights, MODEL / 'depth_ranking.json', config.center,
              MODEL / 'pedestrian_surface_fit.json', CAMERA / 'balance_v2.json',
-             Path(__file__).resolve(), Path(ranking.__file__).resolve(), *RANKERS.values()]
-    return {str(path.relative_to(ROOT)): fingerprint(path) for path in paths}
+             Path(__file__).resolve(), Path(ranking.__file__).resolve(), *config.rankers.values()]
+    if config is not LEGACY:
+        paths.extend((config.camera_path('val'), config.output/'val_proposals.json',
+                      ranking.DATA/'ImageSets/val.txt'))
+    return {**lidar_inputs(config), **{str(path.relative_to(ROOT)): fingerprint(path) for path in paths}}
 
 
-def validate():
-    if (OUTPUT / 'validation_selection.json').exists():
+def validate(config=LEGACY):
+    if (config.output / 'validation_selection.json').exists():
         raise ValueError('Validation parameters are already locked')
-    data = load_batch2('val')
+    data = load_batch2('val', config)
     _, _, _, _, ids, hashes = data
     evaluator = matcher()
     dimensions = ranking.training_dimensions(ids)
     rank_rule = read(MODEL / 'depth_ranking.json')['selected_on_validation']
     baseline = read(MODEL / 'pedestrian_surface_fit.json')['validation']['candidate']
-    fit = ranking.restore_box_fit(read(MODEL / 'robust_box_fit.json'))
-    chosen, rank_grid = choose_ranker(data, evaluator, rank_rule, dimensions)
+    fit_report = read(config.center)
+    if config is not LEGACY:
+        trained = fit_report['files_sha256']
+        required = {**lidar_inputs(config), **{
+            str(path.relative_to(ROOT)): fingerprint(path) for path in config.rankers.values()
+        }}
+        if (fit_report['split'] != 'train' or fit_report['camera_imgsz'] != config.camera_imgsz
+                or fit_report['camera_weights_sha256'] != fingerprint(config.camera_weights)
+                or any(trained.get(path) != expected for path, expected in required.items())):
+            raise ValueError('Refiner and center fit must be trained on this LiDAR and camera combination')
+        if tuple(fit_report.get('size_prior_hwl', ranking.LENGTH_ONLY_PRIOR)) != config.size_prior_hwl:
+            raise ValueError('Refiner training and fusion must use the same size prior')
+    fit = ranking.restore_box_fit(fit_report)
+    chosen, rank_grid = choose_ranker(data, evaluator, rank_rule, dimensions, config.rankers,
+                                     size_prior_hwl=config.size_prior_hwl)
     geometry, rule, pedestrian, geometry_grid, threshold_grid = choose_geometry(
-        data, evaluator, dimensions, chosen, fit, baseline)
-    balanced, balance_evaluator = split_balance('val', hashes['primary_predictions_sha256'])
+        data, evaluator, dimensions, chosen, fit, baseline, config.rankers, size_prior_hwl=config.size_prior_hwl)
+    balanced, balance_evaluator = split_balance('val', hashes['primary_predictions_sha256'], config)
     old = read(CAMERA / 'balance_v2.json')
     selected, cyclist_grid = select_cyclist(balanced, balance_evaluator, old['policies'],
                                            old['validation_selection']['Cyclist']['balanced'])
@@ -246,8 +355,9 @@ def validate():
         category: balance_metrics(balanced, balance_evaluator, policies, category)
         for category in ('Car', 'Cyclist')
     }}
-    result = {'frames': len(ids), 'inputs': hashes, 'files_sha256': inputs(),
+    result = {'frames': len(ids), 'inputs': hashes, 'files_sha256': inputs(config),
               'selected': {'ranker': chosen['ranker'], 'rule': rule, 'geometry': geometry,
+                           'size_prior_hwl': config.size_prior_hwl,
                            'balance_policies': policies},
               'selection': {'ranker_and_geometry': 'Maximum validation 3D AP_R40, ties by F1.',
                             'pedestrian_display': 'Best F0.5 among thresholds meeting the old FP and FN if possible.',
@@ -257,28 +367,38 @@ def validate():
               }},
               'grids': {'ranker': rank_grid, 'geometry': geometry_grid, 'pedestrian_display': threshold_grid,
                         'cyclist_display': cyclist_grid}}
-    write(OUTPUT / 'validation_selection.json', result)
+    if config is not LEGACY:
+        rows = []
+        matches = geometry_matches(data, evaluator, dimensions, ranking.restore(config.rankers[chosen['ranker']]),
+                                   rule, fit, [geometry], rows, size_priors={geometry: config.size_prior_hwl})
+        if ranking.summarize(matches[geometry], evaluator, rule['score_threshold']) != pedestrian:
+            raise ValueError('Selected validation geometry did not reproduce')
+        result['ranked_predictions_sha256'] = save_ranked(config, 'val', rows)
+    write(config.output / 'validation_selection.json', result)
     print('[locked validation]', json.dumps({'selected': result['selected'], 'metrics': candidate}), flush=True)
 
 
-def evaluate_holdout():
-    locked_path = OUTPUT / 'validation_selection.json'
+def evaluate_holdout(config=LEGACY):
+    locked_path = config.output / 'validation_selection.json'
     locked = read(locked_path)
-    if locked['files_sha256'] != inputs():
+    if locked['files_sha256'] != inputs(config):
         raise ValueError('Model or evaluation inputs changed after validation')
-    data = load_batch2('holdout')
+    data = load_batch2('holdout', config)
     _, _, _, _, ids, hashes = data
     val_ids = set((ranking.DATA / 'ImageSets/val.txt').read_text().split())
     if val_ids.intersection(ids):
         raise ValueError('Holdout and validation overlap')
     selected = locked['selected']
-    fit = ranking.restore_box_fit(read(MODEL / 'robust_box_fit.json'))
-    model = ranking.restore(RANKERS[selected['ranker']])
+    fit = ranking.restore_box_fit(read(config.center))
+    model = ranking.restore(config.rankers[selected['ranker']])
     evaluator = matcher()
     geometry = tuple(selected['geometry'])
-    held = geometry_matches(data, evaluator, ranking.training_dimensions(ids), model, selected['rule'], fit, [geometry])
+    size_prior = tuple(selected.get('size_prior_hwl', ranking.LENGTH_ONLY_PRIOR))
+    rows = [] if config is not LEGACY else None
+    held = geometry_matches(data, evaluator, ranking.training_dimensions(ids), model, selected['rule'],
+                            fit, [geometry], rows, size_priors={geometry: size_prior})
     pedestrian = ranking.summarize(held[geometry], evaluator, selected['rule']['score_threshold'])
-    balanced, balance_evaluator = split_balance('holdout', hashes['primary_predictions_sha256'])
+    balanced, balance_evaluator = split_balance('holdout', hashes['primary_predictions_sha256'], config)
     candidate = {'Pedestrian': pedestrian, **{
         category: balance_metrics(balanced, balance_evaluator, selected['balance_policies'], category)
         for category in ('Car', 'Cyclist')
@@ -290,32 +410,99 @@ def evaluate_holdout():
              for category, current in candidate.items()}
     report = {'frames': len(ids), 'inputs': hashes, 'validation_selection_sha256': fingerprint(locked_path),
               'difficulty': 'KITTI Moderate', 'iou_3d': {'Car': .70, 'Pedestrian': .50, 'Cyclist': .50},
-              'baseline': baseline, 'candidate': candidate, 'candidate_minus_baseline': delta,
-              'user_reference_pedestrian_ap_r40_percent': 52.57,
-              'candidate_minus_user_reference_pp': pedestrian['3d_ap_r40_percent'] - 52.57}
-    write(OUTPUT / 'holdout_comparison.json', report)
+              'baseline': baseline, 'candidate': candidate, 'candidate_minus_baseline': delta}
+    if rows is not None:
+        report['ranked_predictions_sha256'] = save_ranked(config, 'holdout', rows)
+    write(config.output / 'holdout_comparison.json', report)
     print(json.dumps(report, indent=2), flush=True)
+
+
+def save_ranked(config, split, rows):
+    path = config.output/f'{split}_ranked.pkl'
+    with path.open('xb') as stream:
+        pickle.dump(rows, stream, protocol=pickle.HIGHEST_PROTOCOL)
+    return fingerprint(path)
+
+
+def config_files(path):
+    """Find the inherited OpenPCDet configs using the same working directory as training."""
+    dependencies = set()
+    pending = [path]
+    while pending:
+        current = pending.pop()
+        stack = [yaml.safe_load(current.read_text())]
+        while stack:
+            node = stack.pop()
+            if not isinstance(node, dict):
+                continue
+            if '_BASE_CONFIG_' in node:
+                inherited = (ROOT/'external/OpenPCDet/tools'/node['_BASE_CONFIG_']).resolve()
+                if ROOT not in inherited.parents:
+                    raise ValueError(f'Inherited model configuration is outside Song: {inherited}')
+                if inherited != path and inherited not in dependencies:
+                    dependencies.add(inherited)
+                    pending.append(inherited)
+            stack.extend(node.values())
+    return tuple(sorted(dependencies))
+
+
+def custom_inputs(args):
+    if ranking.OUT not in args.output.resolve().parents:
+        raise ValueError('Use an experiment directory under Song/outputs/three_class')
+    checkpoint, config, weights, val, holdout = (
+        path.resolve() if path else None for path in
+        (args.checkpoint, args.model_config, args.camera_weights, args.camera_val, args.camera_holdout)
+    )
+    if not all((checkpoint, config, weights, val, args.imgsz)):
+        raise ValueError('Specify --checkpoint, --model-config, --camera-weights, --camera-val and --imgsz')
+    if args.imgsz <= 0 or args.imgsz % 32:
+        raise ValueError('The camera input size must be a positive multiple of 32')
+    output = args.output.resolve()
+    if any(path is not None and ROOT not in path.parents
+           for path in (checkpoint, config, weights, val, holdout)):
+        raise ValueError('Keep all model and prediction files inside Song')
+    if not all(path.is_file() for path in (checkpoint, config, weights)):
+        raise ValueError('Provide completed LiDAR and camera checkpoints and a matching model configuration')
+    dependencies = config_files(config)
+    return FusionInputs(output, checkpoint, config, weights, args.imgsz, val, holdout,
+                        output/'scheme_b_center_fit.json', {'retrained': output/'scheme_b_refiner.pt'},
+                        dependencies, args.device, ranking.SCHEME_B_SIZE_PRIOR)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('stage', choices=('collect-val', 'validate', 'collect-holdout', 'evaluate-holdout'))
+    parser.add_argument('stage', choices=('replay-batch2-val', 'collect-val', 'validate', 'collect-holdout', 'evaluate-holdout'))
+    parser.add_argument('--output', type=Path, help='Custom run folder, or ranked pickle for replay-batch2-val')
+    for option in ('checkpoint', 'model-config', 'camera-weights', 'camera-val', 'camera-holdout'):
+        parser.add_argument(f'--{option}', type=Path)
+    parser.add_argument('--imgsz', type=int)
+    parser.add_argument('--device', choices=('cpu', 'cuda'), default='cpu', help='LiDAR proposal collection device')
     args = parser.parse_args()
     torch.set_num_threads(4)
     cv2.setNumThreads(1)
-    OUTPUT.mkdir(exist_ok=True)
+    if args.stage == 'replay-batch2-val':
+        if not args.output or ranking.OUT not in args.output.resolve().parents or args.output.exists():
+            parser.error('Specify a new ranked pickle under Song/outputs/three_class')
+        replay_batch2_validation(args.output)
+        return
+    if not args.output and any((args.checkpoint, args.model_config, args.camera_weights, args.camera_val,
+                               args.camera_holdout, args.imgsz, args.device != 'cpu')):
+        parser.error('Custom model inputs require a new --output experiment directory')
+    config = custom_inputs(args) if args.output else LEGACY
+    config.output.mkdir(exist_ok=True)
     if args.stage == 'collect-val':
-        collect('val')
+        collect('val', config)
     elif args.stage == 'validate':
-        validate()
+        validate(config)
     elif args.stage == 'collect-holdout':
-        if not (OUTPUT / 'validation_selection.json').is_file():
-            parser.error('Lock parameters on validation before collecting holdout proposals')
-        collect('holdout')
+        locked = config.output / 'validation_selection.json'
+        if not locked.is_file() or read(locked)['files_sha256'] != inputs(config):
+            parser.error('Lock parameters on validation with the same inputs before collecting holdout proposals')
+        collect('holdout', config)
     else:
-        if (OUTPUT / 'holdout_comparison.json').exists():
+        if (config.output / 'holdout_comparison.json').exists():
             parser.error('The locked configuration has already been evaluated on holdout')
-        evaluate_holdout()
+        evaluate_holdout(config)
 
 
 if __name__ == '__main__':

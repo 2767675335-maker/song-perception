@@ -56,7 +56,7 @@ def same_predictions(actual, saved):
     )
 
 
-def infer(model, dataset, split, rules, saved, limit):
+def infer(model, dataset, split, rules, saved=None, limit=None):
     config = model.model_cfg.POST_PROCESSING
     nms = config.NMS_CONFIG
     if (nms.MULTI_CLASSES_NMS or config.OUTPUT_RAW_SCORE or config.SCORE_THRESH != .10
@@ -65,22 +65,25 @@ def infer(model, dataset, split, rules, saved, limit):
         raise ValueError('Unexpected original NMS configuration')
     results = {name: [] for name in rules}
     mismatches = []
-    count = min(len(saved), limit) if limit is not None else len(saved)
+    count = len(dataset) if limit is None else min(len(dataset), limit)
+    if saved is not None and len(saved) != len(dataset):
+        raise ValueError('Reference prediction count differs from the dataset')
     started = time.monotonic()
     with torch.inference_mode():
         for index in range(count):
             batch, _ = features(model, dataset, index)
-            boxes = batch['batch_box_preds'][0].contiguous()
+            boxes = batch['batch_box_preds'][0].cpu().contiguous()
             scores, labels = batch['batch_cls_preds'][0].sigmoid().max(dim=1)
+            scores, labels = scores.cpu(), labels.cpu()
             selected = select_boxes(boxes, scores, labels, config, rules)
             for name, keep in selected.items():
                 result = {'pred_boxes': boxes[keep], 'pred_scores': scores[keep], 'pred_labels': labels[keep]+1}
                 prediction = dataset.generate_prediction_dicts(batch, [result], CLASSES)[0]
                 results[name].append(prediction)
-            frame = saved[index]['frame_id']
+            frame = dataset.sample_id_list[index]
             if results[BASELINE][-1]['frame_id'] != frame:
                 raise ValueError(f'Unexpected {split} frame at {index}: {frame}')
-            if not same_predictions(results[BASELINE][-1], saved[index]):
+            if saved is not None and not same_predictions(results[BASELINE][-1], saved[index]):
                 mismatches.append(frame)
             step = index + 1
             if step == 1 or step % 50 == 0 or step == count:
