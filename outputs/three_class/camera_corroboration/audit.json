@@ -1,0 +1,341 @@
+{
+  "val_frames": 1218,
+  "holdout_frames": 986,
+  "yolo_minimum_score": 0.25,
+  "selection": "Maximize validation F0.5 within each policy family, keeping at least 80% of the recall at 0.30.",
+  "val_predictions_sha256": "4bc879d43aeb809c40ee1b5c37e4e526028801e705c7805ca9f7840b5636220b",
+  "holdout_predictions_sha256": "f71ff94bdf05cbbafe631389c37185d9bae108731a2da3d150e488592002ebb2",
+  "policies": {
+    "Car": {
+      "original": {
+        "confirmed_threshold": 0.3,
+        "standalone_threshold": 0.3,
+        "camera_iou": 0.0
+      },
+      "threshold_only": {
+        "confirmed_threshold": 0.75,
+        "standalone_threshold": 0.75,
+        "camera_iou": 0.0
+      },
+      "camera_supported": {
+        "confirmed_threshold": 0.7,
+        "standalone_threshold": 0.9,
+        "camera_iou": 0.3
+      }
+    },
+    "Pedestrian": {
+      "original": {
+        "confirmed_threshold": 0.3,
+        "standalone_threshold": 0.3,
+        "camera_iou": 0.0
+      },
+      "threshold_only": {
+        "confirmed_threshold": 0.55,
+        "standalone_threshold": 0.55,
+        "camera_iou": 0.0
+      },
+      "camera_supported": {
+        "confirmed_threshold": 0.4,
+        "standalone_threshold": 0.7,
+        "camera_iou": 0.3
+      }
+    },
+    "Cyclist": {
+      "original": {
+        "confirmed_threshold": 0.3,
+        "standalone_threshold": 0.3,
+        "camera_iou": 0.0
+      },
+      "threshold_only": {
+        "confirmed_threshold": 0.65,
+        "standalone_threshold": 0.65,
+        "camera_iou": 0.0
+      },
+      "camera_supported": {
+        "confirmed_threshold": 0.6,
+        "standalone_threshold": 0.8,
+        "camera_iou": 0.3
+      }
+    }
+  },
+  "validation": {
+    "Car": {
+      "original": {
+        "tp": 2483,
+        "fp": 2016,
+        "fn": 497,
+        "precision": 0.5519004223160703,
+        "recall": 0.8332214765100671,
+        "f0_5": 0.5918668954996187
+      },
+      "threshold_only": {
+        "tp": 2097,
+        "fp": 391,
+        "fn": 889,
+        "precision": 0.8428456591639871,
+        "recall": 0.702277294038848,
+        "f0_5": 0.8104034626681096
+      },
+      "camera_supported": {
+        "tp": 2178,
+        "fp": 435,
+        "fn": 807,
+        "precision": 0.8335246842709529,
+        "recall": 0.7296482412060301,
+        "f0_5": 0.810448760884126
+      }
+    },
+    "Pedestrian": {
+      "original": {
+        "tp": 688,
+        "fp": 2951,
+        "fn": 534,
+        "precision": 0.18906292937620225,
+        "recall": 0.563011456628478,
+        "f0_5": 0.218025098238053
+      },
+      "threshold_only": {
+        "tp": 558,
+        "fp": 811,
+        "fn": 664,
+        "precision": 0.40759678597516436,
+        "recall": 0.45662847790507366,
+        "f0_5": 0.4165422514183338
+      },
+      "camera_supported": {
+        "tp": 578,
+        "fp": 568,
+        "fn": 644,
+        "precision": 0.5043630017452007,
+        "recall": 0.47299509001636664,
+        "f0_5": 0.4977609369617637
+      }
+    },
+    "Cyclist": {
+      "original": {
+        "tp": 104,
+        "fp": 254,
+        "fn": 21,
+        "precision": 0.2905027932960894,
+        "recall": 0.832,
+        "f0_5": 0.33397559409120103
+      },
+      "threshold_only": {
+        "tp": 84,
+        "fp": 19,
+        "fn": 41,
+        "precision": 0.8155339805825242,
+        "recall": 0.672,
+        "f0_5": 0.782122905027933
+      },
+      "camera_supported": {
+        "tp": 85,
+        "fp": 11,
+        "fn": 40,
+        "precision": 0.8854166666666666,
+        "recall": 0.68,
+        "f0_5": 0.8349705304518663
+      }
+    }
+  },
+  "holdout": {
+    "Car": {
+      "original": {
+        "tp": 1824,
+        "fp": 1511,
+        "fn": 306,
+        "precision": 0.5469265367316342,
+        "recall": 0.856338028169014,
+        "f0_5": 0.5895281189398837
+      },
+      "threshold_only": {
+        "tp": 1726,
+        "fp": 310,
+        "fn": 408,
+        "precision": 0.8477406679764243,
+        "recall": 0.8088097469540768,
+        "f0_5": 0.8396575209184665
+      },
+      "camera_supported": {
+        "tp": 1735,
+        "fp": 319,
+        "fn": 396,
+        "precision": 0.8446932814021422,
+        "recall": 0.8141717503519474,
+        "f0_5": 0.8384072678070938
+      }
+    },
+    "Pedestrian": {
+      "original": {
+        "tp": 529,
+        "fp": 1855,
+        "fn": 446,
+        "precision": 0.2218959731543624,
+        "recall": 0.5425641025641026,
+        "f0_5": 0.2516411378555799
+      },
+      "threshold_only": {
+        "tp": 390,
+        "fp": 510,
+        "fn": 585,
+        "precision": 0.43333333333333335,
+        "recall": 0.4,
+        "f0_5": 0.4262295081967214
+      },
+      "camera_supported": {
+        "tp": 451,
+        "fp": 331,
+        "fn": 524,
+        "precision": 0.5767263427109974,
+        "recall": 0.4625641025641026,
+        "f0_5": 0.549597855227882
+      }
+    },
+    "Cyclist": {
+      "original": {
+        "tp": 323,
+        "fp": 342,
+        "fn": 99,
+        "precision": 0.4857142857142857,
+        "recall": 0.7654028436018957,
+        "f0_5": 0.5240103828682673
+      },
+      "threshold_only": {
+        "tp": 230,
+        "fp": 56,
+        "fn": 193,
+        "precision": 0.8041958041958042,
+        "recall": 0.5437352245862884,
+        "f0_5": 0.7338864071474155
+      },
+      "camera_supported": {
+        "tp": 182,
+        "fp": 26,
+        "fn": 242,
+        "precision": 0.875,
+        "recall": 0.42924528301886794,
+        "f0_5": 0.7245222929936306
+      }
+    }
+  },
+  "case_000085": {
+    "Car": {
+      "original": [
+        {
+          "status": "FP",
+          "prediction_index": 4,
+          "score": 0.5956955552101135,
+          "camera_iou": 0.0
+        },
+        {
+          "status": "FP",
+          "prediction_index": 7,
+          "score": 0.319720596075058,
+          "camera_iou": 0.0
+        },
+        {
+          "status": "FP",
+          "prediction_index": 8,
+          "score": 0.31394267082214355,
+          "camera_iou": 0.0
+        }
+      ],
+      "threshold_only": [],
+      "camera_supported": []
+    },
+    "Pedestrian": {
+      "original": [
+        {
+          "status": "TP",
+          "prediction_index": 0,
+          "score": 0.7878022193908691,
+          "camera_iou": 0.8674387705440219
+        },
+        {
+          "status": "FP",
+          "prediction_index": 2,
+          "score": 0.7412673830986023,
+          "camera_iou": 0.0
+        },
+        {
+          "status": "FP",
+          "prediction_index": 3,
+          "score": 0.613107442855835,
+          "camera_iou": 0.0
+        },
+        {
+          "status": "FP",
+          "prediction_index": 6,
+          "score": 0.3614856004714966,
+          "camera_iou": 0.0
+        },
+        {
+          "status": "FP",
+          "prediction_index": 9,
+          "score": 0.3091140687465668,
+          "camera_iou": 0.0
+        }
+      ],
+      "threshold_only": [
+        {
+          "status": "TP",
+          "prediction_index": 0,
+          "score": 0.7878022193908691,
+          "camera_iou": 0.8674387705440219
+        },
+        {
+          "status": "FP",
+          "prediction_index": 2,
+          "score": 0.7412673830986023,
+          "camera_iou": 0.0
+        },
+        {
+          "status": "FP",
+          "prediction_index": 3,
+          "score": 0.613107442855835,
+          "camera_iou": 0.0
+        }
+      ],
+      "camera_supported": [
+        {
+          "status": "TP",
+          "prediction_index": 0,
+          "score": 0.7878022193908691,
+          "camera_iou": 0.8674387705440219
+        },
+        {
+          "status": "FP",
+          "prediction_index": 2,
+          "score": 0.7412673830986023,
+          "camera_iou": 0.0
+        }
+      ]
+    },
+    "Cyclist": {
+      "original": [
+        {
+          "status": "TP",
+          "prediction_index": 1,
+          "score": 0.7854435443878174,
+          "camera_iou": 0.77693038551929
+        }
+      ],
+      "threshold_only": [
+        {
+          "status": "TP",
+          "prediction_index": 1,
+          "score": 0.7854435443878174,
+          "camera_iou": 0.77693038551929
+        }
+      ],
+      "camera_supported": [
+        {
+          "status": "TP",
+          "prediction_index": 1,
+          "score": 0.7854435443878174,
+          "camera_iou": 0.77693038551929
+        }
+      ]
+    }
+  }
+}

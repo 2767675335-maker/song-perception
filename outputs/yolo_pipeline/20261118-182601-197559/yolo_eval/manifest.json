@@ -1,0 +1,17 @@
+{
+  "status": "complete",
+  "checkpoint": "/home/sti/桌面/Song/outputs/yolo/yolov8n_car_seed666/weights/last.pt",
+  "sha256": "af0e9d295263263fd6bec422b9ec020ed48a46d804c3b8095733ad0162a963c2",
+  "standard_metrics": {
+    "metrics/precision(B)": 0.9337884709352451,
+    "metrics/recall(B)": 0.9013079115781218,
+    "metrics/mAP50(B)": 0.9601218886252407,
+    "metrics/mAP50-95(B)": 0.7856404509717032,
+    "fitness": 0.803088594737057
+  },
+  "protocol": "Ultralytics standard 2D metrics; no KITTI Van/DontCare/difficulty ignore rules",
+  "prediction_conf_floor": 0.001,
+  "nms_iou": 0.7,
+  "max_det": 300,
+  "frames": 1497
+}

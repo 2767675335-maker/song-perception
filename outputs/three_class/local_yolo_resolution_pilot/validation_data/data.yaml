@@ -1,0 +1,7 @@
+names:
+  0: Car
+  1: Pedestrian
+  2: Cyclist
+path: "/home/sti/\u684C\u9762/Song/outputs/three_class/local_yolo_resolution_pilot/validation_data"
+train: images/train
+val: images/val

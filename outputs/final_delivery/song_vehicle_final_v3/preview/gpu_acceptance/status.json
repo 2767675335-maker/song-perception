@@ -1,0 +1,29 @@
+{
+  "status": "complete",
+  "sample": "000003",
+  "commands": [
+    [
+      "/home/sti/miniconda3/bin/python",
+      "/home/sti/桌面/Song/scripts/demo.py",
+      "pointpillars",
+      "--input",
+      "/home/sti/桌面/Song/data/processed/kitti_format/training/velodyne/000003.bin",
+      "--output",
+      "/home/sti/桌面/Song/outputs/demo_acceptance/1795055774730790333/pointpillars",
+      "--score-thresh",
+      "0.5"
+    ],
+    [
+      "/home/sti/miniconda3/bin/python",
+      "/home/sti/桌面/Song/scripts/demo.py",
+      "yolo",
+      "--input",
+      "/home/sti/桌面/Song/data/processed/kitti_format/training/image_2/000003.png",
+      "--output",
+      "/home/sti/桌面/Song/outputs/demo_acceptance/1795055774730790333/yolo",
+      "--score-thresh",
+      "0.5"
+    ]
+  ],
+  "note": "One-frame integration check, not accuracy evaluation, benchmark or independent generalization test."
+}

@@ -1,0 +1,242 @@
+{
+  "schema": "song_pedestrian_duplicate_geometry_v1",
+  "difficulty": "KITTI Moderate",
+  "iou_3d": 0.5,
+  "prior_report_sha256": "63af225f323b522456971c35f3d66786122ba768375123d566275b7aff68a3d8",
+  "selected_rule": {
+    "mode": "either",
+    "deduplication_iou_3d": 0.2
+  },
+  "validation": {
+    "frames": 1218,
+    "inputs": {
+      "baseline_sha256": "4bc879d43aeb809c40ee1b5c37e4e526028801e705c7805ca9f7840b5636220b",
+      "alternative_sha256": "ff73fbcd13de1553fd04f58986ccc0c8cf586481c2805995de84a082962da9f2",
+      "camera_sha256": "7a50da6e986ff5154bcaf5b068eab1c6cdda64f8a7e6c685270ed12fa17ed6d2"
+    },
+    "baseline": {
+      "threshold": 1.175,
+      "tp": 747,
+      "fp": 322,
+      "fn": 475,
+      "precision": 0.6987839101964453,
+      "recall": 0.6112929623567921,
+      "f0_5": 0.6793379410694796,
+      "f1": 0.6521169794849411,
+      "3d_ap_r40_percent": 59.937358931655446
+    },
+    "candidate": {
+      "threshold": 1.175,
+      "tp": 747,
+      "fp": 322,
+      "fn": 475,
+      "precision": 0.6987839101964453,
+      "recall": 0.6112929623567921,
+      "f0_5": 0.6793379410694796,
+      "f1": 0.6521169794849411,
+      "3d_ap_r40_percent": 59.93877344121221
+    },
+    "grid": [
+      {
+        "mode": "projection",
+        "deduplication_iou_3d": 0.0,
+        "threshold": 1.175,
+        "tp": 747,
+        "fp": 322,
+        "fn": 475,
+        "precision": 0.6987839101964453,
+        "recall": 0.6112929623567921,
+        "f0_5": 0.6793379410694796,
+        "f1": 0.6521169794849411,
+        "3d_ap_r40_percent": 59.937358931655446
+      },
+      {
+        "mode": "3d",
+        "deduplication_iou_3d": 0.1,
+        "threshold": 1.325,
+        "tp": 705,
+        "fp": 321,
+        "fn": 517,
+        "precision": 0.6871345029239766,
+        "recall": 0.5769230769230769,
+        "f0_5": 0.661847540368006,
+        "f1": 0.6272241992882562,
+        "3d_ap_r40_percent": 55.361345492081846
+      },
+      {
+        "mode": "3d",
+        "deduplication_iou_3d": 0.2,
+        "threshold": 1.365,
+        "tp": 696,
+        "fp": 316,
+        "fn": 526,
+        "precision": 0.6877470355731226,
+        "recall": 0.5695581014729951,
+        "f0_5": 0.6603415559772297,
+        "f1": 0.6230975828111012,
+        "3d_ap_r40_percent": 54.81926616822681
+      },
+      {
+        "mode": "3d",
+        "deduplication_iou_3d": 0.3,
+        "threshold": 1.385,
+        "tp": 692,
+        "fp": 318,
+        "fn": 530,
+        "precision": 0.6851485148514852,
+        "recall": 0.5662847790507365,
+        "f0_5": 0.6575446598251615,
+        "f1": 0.6200716845878136,
+        "3d_ap_r40_percent": 54.10474573047165
+      },
+      {
+        "mode": "3d",
+        "deduplication_iou_3d": 0.4,
+        "threshold": 1.54,
+        "tp": 636,
+        "fp": 322,
+        "fn": 586,
+        "precision": 0.6638830897703549,
+        "recall": 0.5204582651391162,
+        "f0_5": 0.629204590423427,
+        "f1": 0.5834862385321101,
+        "3d_ap_r40_percent": 49.84897131799485
+      },
+      {
+        "mode": "either",
+        "deduplication_iou_3d": 0.1,
+        "threshold": 1.175,
+        "tp": 743,
+        "fp": 322,
+        "fn": 479,
+        "precision": 0.6976525821596244,
+        "recall": 0.6080196399345336,
+        "f0_5": 0.6776723823422108,
+        "f1": 0.6497595102754701,
+        "3d_ap_r40_percent": 59.44758761990705
+      },
+      {
+        "mode": "either",
+        "deduplication_iou_3d": 0.2,
+        "threshold": 1.175,
+        "tp": 747,
+        "fp": 322,
+        "fn": 475,
+        "precision": 0.6987839101964453,
+        "recall": 0.6112929623567921,
+        "f0_5": 0.6793379410694796,
+        "f1": 0.6521169794849411,
+        "3d_ap_r40_percent": 59.93877344121221
+      },
+      {
+        "mode": "either",
+        "deduplication_iou_3d": 0.3,
+        "threshold": 1.175,
+        "tp": 747,
+        "fp": 322,
+        "fn": 475,
+        "precision": 0.6987839101964453,
+        "recall": 0.6112929623567921,
+        "f0_5": 0.6793379410694796,
+        "f1": 0.6521169794849411,
+        "3d_ap_r40_percent": 59.93799551810497
+      },
+      {
+        "mode": "either",
+        "deduplication_iou_3d": 0.4,
+        "threshold": 1.175,
+        "tp": 747,
+        "fp": 322,
+        "fn": 475,
+        "precision": 0.6987839101964453,
+        "recall": 0.6112929623567921,
+        "f0_5": 0.6793379410694796,
+        "f1": 0.6521169794849411,
+        "3d_ap_r40_percent": 59.93749831723459
+      },
+      {
+        "mode": "both",
+        "deduplication_iou_3d": 0.1,
+        "threshold": 1.325,
+        "tp": 709,
+        "fp": 321,
+        "fn": 513,
+        "precision": 0.6883495145631068,
+        "recall": 0.5801963993453355,
+        "f0_5": 0.6636091351553725,
+        "f1": 0.6296625222024866,
+        "3d_ap_r40_percent": 55.81236537897735
+      },
+      {
+        "mode": "both",
+        "deduplication_iou_3d": 0.2,
+        "threshold": 1.365,
+        "tp": 696,
+        "fp": 316,
+        "fn": 526,
+        "precision": 0.6877470355731226,
+        "recall": 0.5695581014729951,
+        "f0_5": 0.6603415559772297,
+        "f1": 0.6230975828111012,
+        "3d_ap_r40_percent": 54.81811489225865
+      },
+      {
+        "mode": "both",
+        "deduplication_iou_3d": 0.3,
+        "threshold": 1.385,
+        "tp": 692,
+        "fp": 318,
+        "fn": 530,
+        "precision": 0.6851485148514852,
+        "recall": 0.5662847790507365,
+        "f0_5": 0.6575446598251615,
+        "f1": 0.6200716845878136,
+        "3d_ap_r40_percent": 54.10424253875635
+      },
+      {
+        "mode": "both",
+        "deduplication_iou_3d": 0.4,
+        "threshold": 1.54,
+        "tp": 636,
+        "fp": 322,
+        "fn": 586,
+        "precision": 0.6638830897703549,
+        "recall": 0.5204582651391162,
+        "f0_5": 0.629204590423427,
+        "f1": 0.5834862385321101,
+        "3d_ap_r40_percent": 49.84887752422078
+      }
+    ]
+  },
+  "holdout": {
+    "frames": 986,
+    "inputs": {
+      "baseline_sha256": "f71ff94bdf05cbbafe631389c37185d9bae108731a2da3d150e488592002ebb2",
+      "alternative_sha256": "2da6de9acd5530ea0ffff7ceb1ce346a79df58b9e6b07fe5dcc3b3c2fa928cde",
+      "camera_sha256": "bd3d9c2110c636e1b91db8ee1928556d529b00b96f69a19e56b49d90ad1e60e6"
+    },
+    "baseline": {
+      "threshold": 1.175,
+      "tp": 521,
+      "fp": 236,
+      "fn": 454,
+      "precision": 0.6882430647291942,
+      "recall": 0.5343589743589744,
+      "f0_5": 0.650761928553585,
+      "f1": 0.6016166281755196,
+      "3d_ap_r40_percent": 50.66772645603705
+    },
+    "candidate": {
+      "threshold": 1.175,
+      "tp": 521,
+      "fp": 235,
+      "fn": 454,
+      "precision": 0.6891534391534392,
+      "recall": 0.5343589743589744,
+      "f0_5": 0.6514128532133033,
+      "f1": 0.6019641825534373,
+      "3d_ap_r40_percent": 50.60257119050724
+    }
+  },
+  "scope": "Previously used drive-disjoint holdout. Fixed scores and box geometry before deduplication."
+}

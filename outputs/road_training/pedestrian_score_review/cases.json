@@ -1,0 +1,271 @@
+{
+  "input_sha256": "453ea216a174c9b3c56fdebb220bc676879002477fe162afae42b0e8815b0c55",
+  "rule": {
+    "score_margin": 0.025,
+    "predicted_depth_band": "near",
+    "camera_support_min": 0.0,
+    "candidate_source": "added"
+  },
+  "counts": {
+    "false_positive": 1,
+    "recovered": 8
+  },
+  "cases": [
+    {
+      "kind": "false_positive",
+      "frame": "002476",
+      "target_index": null,
+      "prediction_index": 19,
+      "from_new_nms": true,
+      "admitted_by_rule": true,
+      "best_3d_iou": 0.0,
+      "lidar_score": 0.12663447856903076,
+      "camera_support": 0.5706268697440985,
+      "predicted_depth_m": 15.995988845825195,
+      "focus_box": [
+        398.6313781738281,
+        180.3928680419922,
+        432.1229248046875,
+        261.0250549316406
+      ],
+      "label_box": null,
+      "images": {
+        "full": "frame-002476.jpg",
+        "before": "002476-0-before.jpg",
+        "after": "002476-0-after.jpg"
+      }
+    },
+    {
+      "kind": "recovered",
+      "frame": "002707",
+      "target_index": 10,
+      "prediction_index": 45,
+      "from_new_nms": true,
+      "admitted_by_rule": true,
+      "best_3d_iou": 0.6226242516619637,
+      "lidar_score": 0.2786948084831238,
+      "camera_support": 0.40956577470926336,
+      "predicted_depth_m": 10.500306129455566,
+      "focus_box": [
+        501.8443603515625,
+        154.96554565429688,
+        571.4574584960938,
+        281.62554931640625
+      ],
+      "label_box": [
+        511.8800048828125,
+        152.94000244140625,
+        541.8099975585938,
+        268.3800048828125
+      ],
+      "images": {
+        "full": "frame-002707.jpg",
+        "before": "002707-1-before.jpg",
+        "after": "002707-1-after.jpg"
+      }
+    },
+    {
+      "kind": "recovered",
+      "frame": "003199",
+      "target_index": 9,
+      "prediction_index": 35,
+      "from_new_nms": true,
+      "admitted_by_rule": true,
+      "best_3d_iou": 0.5535492633857958,
+      "lidar_score": 0.24525265395641327,
+      "camera_support": 0.43006442155650193,
+      "predicted_depth_m": 13.09844970703125,
+      "focus_box": [
+        446.8147888183594,
+        147.23081970214844,
+        497.4415588378906,
+        255.45802307128906
+      ],
+      "label_box": [
+        453.8699951171875,
+        140.3300018310547,
+        485.4100036621094,
+        242.5500030517578
+      ],
+      "images": {
+        "full": "frame-003199.jpg",
+        "before": "003199-2-before.jpg",
+        "after": "003199-2-after.jpg"
+      }
+    },
+    {
+      "kind": "recovered",
+      "frame": "004142",
+      "target_index": 6,
+      "prediction_index": 34,
+      "from_new_nms": true,
+      "admitted_by_rule": true,
+      "best_3d_iou": 0.5450200192751641,
+      "lidar_score": 0.35237637162208557,
+      "camera_support": 0.33830094817996376,
+      "predicted_depth_m": 17.43856430053711,
+      "focus_box": [
+        507.3979187011719,
+        153.97947692871094,
+        536.631591796875,
+        230.31411743164062
+      ],
+      "label_box": [
+        515.9099731445312,
+        149.5500030517578,
+        539.9099731445312,
+        218.27999877929688
+      ],
+      "images": {
+        "full": "frame-004142.jpg",
+        "before": "004142-3-before.jpg",
+        "after": "004142-3-after.jpg"
+      }
+    },
+    {
+      "kind": "recovered",
+      "frame": "004602",
+      "target_index": 3,
+      "prediction_index": 30,
+      "from_new_nms": true,
+      "admitted_by_rule": true,
+      "best_3d_iou": 0.6238203963595378,
+      "lidar_score": 0.31043770909309387,
+      "camera_support": 0.37397747301008116,
+      "predicted_depth_m": 18.658205032348633,
+      "focus_box": [
+        704.16259765625,
+        167.1734619140625,
+        740.9856567382812,
+        237.5035858154297
+      ],
+      "label_box": [
+        708.9099731445312,
+        166.16000366210938,
+        734.3900146484375,
+        243.08999633789062
+      ],
+      "images": {
+        "full": "frame-004602.jpg",
+        "before": "004602-4-before.jpg",
+        "after": "004602-4-after.jpg"
+      }
+    },
+    {
+      "kind": "recovered",
+      "frame": "004950",
+      "target_index": 4,
+      "prediction_index": 34,
+      "from_new_nms": true,
+      "admitted_by_rule": true,
+      "best_3d_iou": 0.5718143623462176,
+      "lidar_score": 0.3213794529438019,
+      "camera_support": 0.3764279083829717,
+      "predicted_depth_m": 17.280040740966797,
+      "focus_box": [
+        712.5673217773438,
+        166.55020141601562,
+        751.1647338867188,
+        241.76565551757812
+      ],
+      "label_box": [
+        719.530029296875,
+        166.47999572753906,
+        749.8900146484375,
+        249.8300018310547
+      ],
+      "images": {
+        "full": "frame-004950.jpg",
+        "before": "004950-5-before.jpg",
+        "after": "004950-5-after.jpg"
+      }
+    },
+    {
+      "kind": "recovered",
+      "frame": "005226",
+      "target_index": 7,
+      "prediction_index": 35,
+      "from_new_nms": true,
+      "admitted_by_rule": true,
+      "best_3d_iou": 0.5594268506026628,
+      "lidar_score": 0.31303340196609497,
+      "camera_support": 0.37384512038335366,
+      "predicted_depth_m": 12.554940223693848,
+      "focus_box": [
+        529.82080078125,
+        145.78109741210938,
+        587.4253540039062,
+        257.335205078125
+      ],
+      "label_box": [
+        536.5999755859375,
+        138.0500030517578,
+        572.27001953125,
+        245.55999755859375
+      ],
+      "images": {
+        "full": "frame-005226.jpg",
+        "before": "005226-6-before.jpg",
+        "after": "005226-6-after.jpg"
+      }
+    },
+    {
+      "kind": "recovered",
+      "frame": "006268",
+      "target_index": 4,
+      "prediction_index": 36,
+      "from_new_nms": true,
+      "admitted_by_rule": true,
+      "best_3d_iou": 0.5714842183093164,
+      "lidar_score": 0.3110102713108063,
+      "camera_support": 0.38298329520643876,
+      "predicted_depth_m": 12.800758361816406,
+      "focus_box": [
+        774.8955688476562,
+        153.4300994873047,
+        835.716552734375,
+        264.59307861328125
+      ],
+      "label_box": [
+        775.47998046875,
+        155.44000244140625,
+        818.8599853515625,
+        268.4800109863281
+      ],
+      "images": {
+        "full": "frame-006268.jpg",
+        "before": "006268-7-before.jpg",
+        "after": "006268-7-after.jpg"
+      }
+    },
+    {
+      "kind": "recovered",
+      "frame": "007333",
+      "target_index": 4,
+      "prediction_index": 37,
+      "from_new_nms": true,
+      "admitted_by_rule": true,
+      "best_3d_iou": 0.5235263896872342,
+      "lidar_score": 0.3258744180202484,
+      "camera_support": 0.35856815811604387,
+      "predicted_depth_m": 15.785472869873047,
+      "focus_box": [
+        724.3917236328125,
+        165.3773956298828,
+        766.8926391601562,
+        247.1185760498047
+      ],
+      "label_box": [
+        732.9400024414062,
+        165.6300048828125,
+        766.6900024414062,
+        257.07000732421875
+      ],
+      "images": {
+        "full": "frame-007333.jpg",
+        "before": "007333-8-before.jpg",
+        "after": "007333-8-after.jpg"
+      }
+    }
+  ]
+}

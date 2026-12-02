@@ -1,0 +1,15 @@
+{
+  "status": "prepared_not_started",
+  "baseline_config": "/home/sti/桌面/Song/external/OpenPCDet/output/custom_models/song_pointpillar_car/thesis_pp_car/song_pointpillar_car.yaml",
+  "baseline_config_sha256": "17cf6719ea60e28f40395f38c5002b3e09281649086f2f1f1995e6d025d3d33d",
+  "variant_config": "/home/sti/桌面/Song/external/OpenPCDet/tools/cfgs/custom_models/song_pointpillar_center15.yaml",
+  "output": "/home/sti/桌面/Song/external/OpenPCDet/output/custom_models/song_pointpillar_center15/center15_seed666",
+  "working_directory": "/home/sti/桌面/Song/external/OpenPCDet/tools",
+  "change": "box residual x/y/z code weights 1 -> 1.5; all other config fields unchanged",
+  "initialization": "from scratch, no checkpoint resume",
+  "environment": "activate song before running the command",
+  "train_command": "python train.py --cfg_file cfgs/custom_models/song_pointpillar_center15.yaml --extra_tag center15_seed666 --batch_size 1 --workers 0 --epochs 80 --fix_random_seed --ckpt_save_interval 5 --wo_gpu_stat",
+  "limitations": "Hypothesis only, no expected improvement guaranteed. Loss targets are encoded normalized residuals. Same random frame split; not independent test. About 35h baseline runtime, variant not timed.",
+  "train_split_sha256": "2f7de3eaef2f3eceae10c113cddb91df698b544cb768f4db89862d7cd2776502",
+  "val_split_sha256": "26068c668ad3eae708207efc9ad34abea381fa080abdb8238171a9f3a67f0596"
+}

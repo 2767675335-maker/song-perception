@@ -1,0 +1,77 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "name": "train_indices",
+      "passed": true,
+      "detail": {
+        "info_frames": 5984,
+        "split_frames": 5984
+      }
+    },
+    {
+      "name": "val_indices",
+      "passed": true,
+      "detail": {
+        "info_frames": 1497,
+        "split_frames": 1497
+      }
+    },
+    {
+      "name": "train_val_disjoint",
+      "passed": true,
+      "detail": {
+        "overlap_frames": []
+      }
+    },
+    {
+      "name": "augmentation_train_only",
+      "passed": true,
+      "detail": {
+        "source_frames": 5984,
+        "outside_train": [],
+        "val_overlap": []
+      }
+    },
+    {
+      "name": "prediction_coverage",
+      "passed": true,
+      "detail": {
+        "files": 1497,
+        "missing": [],
+        "unexpected": []
+      }
+    },
+    {
+      "name": "prediction_format",
+      "passed": true,
+      "detail": {
+        "invalid_files": []
+      }
+    },
+    {
+      "name": "strict_car_ap_r40_present",
+      "passed": true,
+      "detail": {
+        "log": "/home/sti/桌面/Song/external/OpenPCDet/output/custom_models/song_pointpillar_car/thesis_pp_car/eval/epoch_80/val/val/log_eval_20261115-045944.txt"
+      }
+    },
+    {
+      "name": "checkpoint_present",
+      "passed": true,
+      "detail": "/home/sti/桌面/Song/external/OpenPCDet/output/custom_models/song_pointpillar_car/thesis_pp_car/ckpt/checkpoint_epoch_80.pth"
+    }
+  ],
+  "checkpoint": "/home/sti/桌面/Song/external/OpenPCDet/output/custom_models/song_pointpillar_car/thesis_pp_car/ckpt/checkpoint_epoch_80.pth",
+  "checkpoint_sha256": "bef4a73758b653c8e65dd5189242f6e662e6d692b64d8f17e30ba59dc71ef5a8",
+  "car_3d_ap_r40_iou07": {
+    "Easy": 96.2541,
+    "Moderate": 88.5647,
+    "Hard": 85.7122
+  },
+  "limitations": [
+    "Random frame split; scene/sequence independence not established.",
+    "This checks saved artifacts, not a rerun of GPU inference or AP.",
+    "No per-epoch validation curve; no claim of best epoch or no overfitting."
+  ]
+}

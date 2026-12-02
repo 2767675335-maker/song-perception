@@ -1,0 +1,5 @@
+path: "/home/sti/\u684C\u9762/Song/data/processed/kitti_sequence_seed666/yolo"
+train: images/train
+val: images/val
+names:
+  0: Car

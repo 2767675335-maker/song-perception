@@ -1,0 +1,416 @@
+{
+  "device": "CPU",
+  "difficulty": "Moderate",
+  "inputs_sha256": {
+    "checkpoint": "eb1c118e5c966bd04677654d5ca3b8ce2b31bc413811a03028df15c70a5b09a2",
+    "model_config": "fc228d97b6c928bbf6eb956ebb3c7adb9db6ad3e2e60ce9a63954ab97be5b616",
+    "combined_policy": "1350a686d832fca3cded0734b93028028776b2fc3e1eb56c871ed2de4e7a121e",
+    "val_camera_cache": "7a50da6e986ff5154bcaf5b068eab1c6cdda64f8a7e6c685270ed12fa17ed6d2",
+    "holdout_camera_cache": "bd3d9c2110c636e1b91db8ee1928556d529b00b96f69a19e56b49d90ad1e60e6"
+  },
+  "rules": {
+    "joint_0.01": null,
+    "per_class_ped_0.01": 0.01,
+    "per_class_ped_0.05": 0.05,
+    "per_class_ped_0.10": 0.1,
+    "per_class_ped_0.20": 0.2
+  },
+  "score_cutoff": 0.1,
+  "shared_pre_limit": 4096,
+  "shared_post_limit": 500,
+  "unchanged_car_cyclist_nms_threshold": 0.01,
+  "combined_policies": {
+    "Car": {
+      "length_blend": 0.0,
+      "camera_weight": 0.5,
+      "threshold": 1.0
+    },
+    "Pedestrian": {
+      "length_blend": 1.0,
+      "camera_weight": 1.0,
+      "threshold": 0.75
+    },
+    "Cyclist": {
+      "length_blend": 0.0,
+      "camera_weight": 0.75,
+      "threshold": 0.75
+    }
+  },
+  "selection": "Highest validation pedestrian combined-filter F1 among alternatives, then fewer pedestrian false positives. Compare baseline and selected rule on holdout.",
+  "validation": {
+    "reference_predictions_sha256": "4bc879d43aeb809c40ee1b5c37e4e526028801e705c7805ca9f7840b5636220b",
+    "baseline_frame_mismatches": [
+      "005537",
+      "005572"
+    ],
+    "results": {
+      "joint_0.01": {
+        "frames": 1218,
+        "predictions_sha256": "6fa23d8d4f91fa9b5b0bfb0f6c5b23042db349895e549f87c5d7415f2a2b987f",
+        "classes": {
+          "Car": {
+            "raw_3d_ap_r40_percent": 76.73555111741358,
+            "raw_score_0.30": {
+              "tp": 2483,
+              "fp": 2016,
+              "fn": 497,
+              "precision": 0.5519004223160703,
+              "recall": 0.8332214765100671,
+              "f0_5": 0.5918668954996187,
+              "f1": 0.6639925123679636,
+              "3d_ap_r40_percent": 76.73555111741358
+            },
+            "combined_filter": {
+              "tp": 2214,
+              "fp": 376,
+              "fn": 770,
+              "precision": 0.8548262548262548,
+              "recall": 0.7419571045576407,
+              "f0_5": 0.8295863309352519,
+              "f1": 0.7944025834230355
+            }
+          },
+          "Pedestrian": {
+            "raw_3d_ap_r40_percent": 33.141916139870936,
+            "raw_score_0.30": {
+              "tp": 688,
+              "fp": 2951,
+              "fn": 534,
+              "precision": 0.18906292937620225,
+              "recall": 0.563011456628478,
+              "f0_5": 0.218025098238053,
+              "f1": 0.2830693272989097,
+              "3d_ap_r40_percent": 33.141916139870936
+            },
+            "combined_filter": {
+              "tp": 706,
+              "fp": 324,
+              "fn": 516,
+              "precision": 0.6854368932038835,
+              "recall": 0.5777414075286416,
+              "f0_5": 0.6608011980531636,
+              "f1": 0.6269982238010657
+            }
+          },
+          "Cyclist": {
+            "raw_3d_ap_r40_percent": 70.56666957726667,
+            "raw_score_0.30": {
+              "tp": 104,
+              "fp": 254,
+              "fn": 21,
+              "precision": 0.2905027932960894,
+              "recall": 0.832,
+              "f0_5": 0.33397559409120103,
+              "f1": 0.4306418219461698,
+              "3d_ap_r40_percent": 70.56666957726667
+            },
+            "combined_filter": {
+              "tp": 99,
+              "fp": 17,
+              "fn": 26,
+              "precision": 0.853448275862069,
+              "recall": 0.792,
+              "f0_5": 0.840407470288625,
+              "f1": 0.8215767634854771
+            }
+          }
+        },
+        "boxes": 26070
+      },
+      "per_class_ped_0.01": {
+        "frames": 1218,
+        "predictions_sha256": "e3b00195b1e8333752dd996686c5af7066252801138eeecab6f5b465c38154e4",
+        "classes": {
+          "Car": {
+            "raw_3d_ap_r40_percent": 76.68014317094574,
+            "raw_score_0.30": {
+              "tp": 2483,
+              "fp": 2031,
+              "fn": 497,
+              "precision": 0.5500664599025255,
+              "recall": 0.8332214765100671,
+              "f0_5": 0.5901787412055524,
+              "f1": 0.6626634641046171,
+              "3d_ap_r40_percent": 76.68014317094574
+            },
+            "combined_filter": {
+              "tp": 2214,
+              "fp": 376,
+              "fn": 770,
+              "precision": 0.8548262548262548,
+              "recall": 0.7419571045576407,
+              "f0_5": 0.8295863309352519,
+              "f1": 0.7944025834230355
+            }
+          },
+          "Pedestrian": {
+            "raw_3d_ap_r40_percent": 33.23915916986188,
+            "raw_score_0.30": {
+              "tp": 690,
+              "fp": 2983,
+              "fn": 532,
+              "precision": 0.18785733732643617,
+              "recall": 0.5646481178396072,
+              "f0_5": 0.21679024758074653,
+              "f1": 0.2819203268641471,
+              "3d_ap_r40_percent": 33.23915916986188
+            },
+            "combined_filter": {
+              "tp": 708,
+              "fp": 330,
+              "fn": 514,
+              "precision": 0.6820809248554913,
+              "recall": 0.5793780687397708,
+              "f0_5": 0.6587272050614067,
+              "f1": 0.6265486725663717
+            }
+          },
+          "Cyclist": {
+            "raw_3d_ap_r40_percent": 71.92201686046953,
+            "raw_score_0.30": {
+              "tp": 109,
+              "fp": 293,
+              "fn": 16,
+              "precision": 0.27114427860696516,
+              "recall": 0.872,
+              "f0_5": 0.3144835545297172,
+              "f1": 0.41366223908918404,
+              "3d_ap_r40_percent": 71.92201686046953
+            },
+            "combined_filter": {
+              "tp": 100,
+              "fp": 20,
+              "fn": 25,
+              "precision": 0.8333333333333334,
+              "recall": 0.8,
+              "f0_5": 0.8264462809917357,
+              "f1": 0.8163265306122449
+            }
+          }
+        },
+        "boxes": 29808
+      },
+      "per_class_ped_0.05": {
+        "frames": 1218,
+        "predictions_sha256": "738ecd272e7cb0d15f83efe91a1ec0d77cd02481fd84085cdcd77b95de785a36",
+        "classes": {
+          "Car": {
+            "raw_3d_ap_r40_percent": 76.68014317094574,
+            "raw_score_0.30": {
+              "tp": 2483,
+              "fp": 2031,
+              "fn": 497,
+              "precision": 0.5500664599025255,
+              "recall": 0.8332214765100671,
+              "f0_5": 0.5901787412055524,
+              "f1": 0.6626634641046171,
+              "3d_ap_r40_percent": 76.68014317094574
+            },
+            "combined_filter": {
+              "tp": 2214,
+              "fp": 376,
+              "fn": 770,
+              "precision": 0.8548262548262548,
+              "recall": 0.7419571045576407,
+              "f0_5": 0.8295863309352519,
+              "f1": 0.7944025834230355
+            }
+          },
+          "Pedestrian": {
+            "raw_3d_ap_r40_percent": 33.53427737715775,
+            "raw_score_0.30": {
+              "tp": 702,
+              "fp": 3012,
+              "fn": 520,
+              "precision": 0.1890145395799677,
+              "recall": 0.574468085106383,
+              "f0_5": 0.21831073516606547,
+              "f1": 0.28444084278768234,
+              "3d_ap_r40_percent": 33.53427737715775
+            },
+            "combined_filter": {
+              "tp": 718,
+              "fp": 332,
+              "fn": 504,
+              "precision": 0.6838095238095238,
+              "recall": 0.5875613747954174,
+              "f0_5": 0.6621172998893398,
+              "f1": 0.6320422535211268
+            }
+          },
+          "Cyclist": {
+            "raw_3d_ap_r40_percent": 71.92201686046953,
+            "raw_score_0.30": {
+              "tp": 109,
+              "fp": 293,
+              "fn": 16,
+              "precision": 0.27114427860696516,
+              "recall": 0.872,
+              "f0_5": 0.3144835545297172,
+              "f1": 0.41366223908918404,
+              "3d_ap_r40_percent": 71.92201686046953
+            },
+            "combined_filter": {
+              "tp": 100,
+              "fp": 20,
+              "fn": 25,
+              "precision": 0.8333333333333334,
+              "recall": 0.8,
+              "f0_5": 0.8264462809917357,
+              "f1": 0.8163265306122449
+            }
+          }
+        },
+        "boxes": 30148
+      },
+      "per_class_ped_0.10": {
+        "frames": 1218,
+        "predictions_sha256": "3128f49811e26f40895c9cf5aaa0180edd3b33df232690f076c8740ba58b124e",
+        "classes": {
+          "Car": {
+            "raw_3d_ap_r40_percent": 76.68014317094574,
+            "raw_score_0.30": {
+              "tp": 2483,
+              "fp": 2031,
+              "fn": 497,
+              "precision": 0.5500664599025255,
+              "recall": 0.8332214765100671,
+              "f0_5": 0.5901787412055524,
+              "f1": 0.6626634641046171,
+              "3d_ap_r40_percent": 76.68014317094574
+            },
+            "combined_filter": {
+              "tp": 2214,
+              "fp": 376,
+              "fn": 770,
+              "precision": 0.8548262548262548,
+              "recall": 0.7419571045576407,
+              "f0_5": 0.8295863309352519,
+              "f1": 0.7944025834230355
+            }
+          },
+          "Pedestrian": {
+            "raw_3d_ap_r40_percent": 33.85033086724745,
+            "raw_score_0.30": {
+              "tp": 707,
+              "fp": 3026,
+              "fn": 515,
+              "precision": 0.18939190999196356,
+              "recall": 0.5785597381342062,
+              "f0_5": 0.21883124922619784,
+              "f1": 0.2853683148335015,
+              "3d_ap_r40_percent": 33.85033086724745
+            },
+            "combined_filter": {
+              "tp": 722,
+              "fp": 333,
+              "fn": 500,
+              "precision": 0.6843601895734597,
+              "recall": 0.5908346972176759,
+              "f0_5": 0.663359059169423,
+              "f1": 0.6341677646025472
+            }
+          },
+          "Cyclist": {
+            "raw_3d_ap_r40_percent": 71.92201686046953,
+            "raw_score_0.30": {
+              "tp": 109,
+              "fp": 293,
+              "fn": 16,
+              "precision": 0.27114427860696516,
+              "recall": 0.872,
+              "f0_5": 0.3144835545297172,
+              "f1": 0.41366223908918404,
+              "3d_ap_r40_percent": 71.92201686046953
+            },
+            "combined_filter": {
+              "tp": 100,
+              "fp": 20,
+              "fn": 25,
+              "precision": 0.8333333333333334,
+              "recall": 0.8,
+              "f0_5": 0.8264462809917357,
+              "f1": 0.8163265306122449
+            }
+          }
+        },
+        "boxes": 30382
+      },
+      "per_class_ped_0.20": {
+        "frames": 1218,
+        "predictions_sha256": "ff73fbcd13de1553fd04f58986ccc0c8cf586481c2805995de84a082962da9f2",
+        "classes": {
+          "Car": {
+            "raw_3d_ap_r40_percent": 76.68014317094574,
+            "raw_score_0.30": {
+              "tp": 2483,
+              "fp": 2031,
+              "fn": 497,
+              "precision": 0.5500664599025255,
+              "recall": 0.8332214765100671,
+              "f0_5": 0.5901787412055524,
+              "f1": 0.6626634641046171,
+              "3d_ap_r40_percent": 76.68014317094574
+            },
+            "combined_filter": {
+              "tp": 2214,
+              "fp": 376,
+              "fn": 770,
+              "precision": 0.8548262548262548,
+              "recall": 0.7419571045576407,
+              "f0_5": 0.8295863309352519,
+              "f1": 0.7944025834230355
+            }
+          },
+          "Pedestrian": {
+            "raw_3d_ap_r40_percent": 34.03493289008435,
+            "raw_score_0.30": {
+              "tp": 715,
+              "fp": 3035,
+              "fn": 507,
+              "precision": 0.19066666666666668,
+              "recall": 0.5851063829787234,
+              "f0_5": 0.22037973122919494,
+              "f1": 0.28761061946902655,
+              "3d_ap_r40_percent": 34.03493289008435
+            },
+            "combined_filter": {
+              "tp": 726,
+              "fp": 334,
+              "fn": 496,
+              "precision": 0.6849056603773584,
+              "recall": 0.5941080196399345,
+              "f0_5": 0.664591724642988,
+              "f1": 0.6362839614373357
+            }
+          },
+          "Cyclist": {
+            "raw_3d_ap_r40_percent": 71.92201686046953,
+            "raw_score_0.30": {
+              "tp": 109,
+              "fp": 293,
+              "fn": 16,
+              "precision": 0.27114427860696516,
+              "recall": 0.872,
+              "f0_5": 0.3144835545297172,
+              "f1": 0.41366223908918404,
+              "3d_ap_r40_percent": 71.92201686046953
+            },
+            "combined_filter": {
+              "tp": 100,
+              "fp": 20,
+              "fn": 25,
+              "precision": 0.8333333333333334,
+              "recall": 0.8,
+              "f0_5": 0.8264462809917357,
+              "f1": 0.8163265306122449
+            }
+          }
+        },
+        "boxes": 30784
+      }
+    }
+  },
+  "selected_alternative": "per_class_ped_0.20",
+  "holdout_reuse": "This holdout has already been used in prior development comparisons."
+}

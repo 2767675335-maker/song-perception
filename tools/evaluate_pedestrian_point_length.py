@@ -18,6 +18,7 @@ from evaluate_added_pedestrians import (
 )
 from evaluate_three_class_holdout import load_split
 from evaluate_three_class_nms import digest, write_report
+from pcdet.utils.box_utils import boxes3d_kitti_camera_to_imageboxes
 from visualize_predictions import module
 
 
@@ -52,7 +53,6 @@ def replace_lengths(match, indexes, camera, lengths, gt, names, calib, image_sha
     adjusted = camera.copy()
     # Camera coordinates use [h, w, l, x, y, z, yaw] in the IoU helper.
     adjusted[:, 2] = lengths
-    from pcdet.utils.box_utils import boxes3d_kitti_camera_to_imageboxes
     projected = boxes3d_kitti_camera_to_imageboxes(adjusted[:, [3, 4, 5, 2, 0, 1, 6]], calib, image_shape)
     matrix = matrix.copy()
     matrix[indexes] = overlaps({'name': names[indexes], 'boxes': adjusted}, gt)

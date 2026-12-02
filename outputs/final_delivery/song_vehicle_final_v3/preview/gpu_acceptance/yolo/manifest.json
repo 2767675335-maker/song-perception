@@ -1,0 +1,15 @@
+{
+  "status": "complete",
+  "checkpoint": "/home/sti/桌面/Song/outputs/yolo/yolov8n_car_seed666/weights/last.pt",
+  "checkpoint_sha256": "af0e9d295263263fd6bec422b9ec020ed48a46d804c3b8095733ad0162a963c2",
+  "score_threshold": 0.5,
+  "frames": [
+    {
+      "frame_id": "000003",
+      "file": "predictions/000003.json",
+      "detections": 2
+    }
+  ],
+  "coordinate_system": "original image pixels, xyxy",
+  "note": "Fresh inference, not AP evaluation or a speed benchmark."
+}

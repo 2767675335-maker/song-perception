@@ -1,0 +1,45 @@
+{
+  "frames": 986,
+  "predictions_sha256": "f71ff94bdf05cbbafe631389c37185d9bae108731a2da3d150e488592002ebb2",
+  "mode": "exploratory follow-up on the previously used holdout",
+  "weights_hwl": [
+    0.0,
+    0.0,
+    1.0
+  ],
+  "metrics_percent": {
+    "Car": {
+      "eligible_gt": 2144,
+      "bev_ap_r40": {
+        "original": 91.94730696578135,
+        "length_only": 91.94730696578135
+      },
+      "3d_ap_r40": {
+        "original": 82.35653158663938,
+        "length_only": 82.35653158663938
+      }
+    },
+    "Pedestrian": {
+      "eligible_gt": 975,
+      "bev_ap_r40": {
+        "original": 36.55787599937271,
+        "length_only": 40.980593450564456
+      },
+      "3d_ap_r40": {
+        "original": 30.610853596798915,
+        "length_only": 33.48440759320074
+      }
+    },
+    "Cyclist": {
+      "eligible_gt": 425,
+      "bev_ap_r40": {
+        "original": 68.25026437376198,
+        "length_only": 68.25026437376198
+      },
+      "3d_ap_r40": {
+        "original": 62.993657489820556,
+        "length_only": 62.993657489820556
+      }
+    }
+  }
+}

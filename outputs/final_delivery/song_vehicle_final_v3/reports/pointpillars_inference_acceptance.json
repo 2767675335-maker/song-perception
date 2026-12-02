@@ -1,0 +1,63 @@
+{
+  "passed": true,
+  "reference": "/home/sti/桌面/Song/external/OpenPCDet/output/custom_models/song_pointpillar_car/thesis_pp_car/eval/epoch_80/val/val/result.pkl",
+  "frames": [
+    {
+      "frame_id": "000003",
+      "passed": true,
+      "detail": "匹配 1/1；框容差0.02（米/弧度），分数容差0.002",
+      "forward_seconds": 0.33551567094400525,
+      "peak_torch_allocated_mib": 265.45068359375
+    },
+    {
+      "frame_id": "001073",
+      "passed": true,
+      "detail": "匹配 1/1；框容差0.02（米/弧度），分数容差0.002",
+      "forward_seconds": 0.03993300721049309,
+      "peak_torch_allocated_mib": 272.65185546875
+    },
+    {
+      "frame_id": "002162",
+      "passed": true,
+      "detail": "匹配 1/1；框容差0.02（米/弧度），分数容差0.002",
+      "forward_seconds": 0.040373836643993855,
+      "peak_torch_allocated_mib": 272.578125
+    },
+    {
+      "frame_id": "003227",
+      "passed": true,
+      "detail": "匹配 5/5；框容差0.02（米/弧度），分数容差0.002",
+      "forward_seconds": 0.038404809311032295,
+      "peak_torch_allocated_mib": 272.08740234375
+    },
+    {
+      "frame_id": "004274",
+      "passed": true,
+      "detail": "匹配 2/2；框容差0.02（米/弧度），分数容差0.002",
+      "forward_seconds": 0.03832149924710393,
+      "peak_torch_allocated_mib": 272.49853515625
+    },
+    {
+      "frame_id": "005339",
+      "passed": true,
+      "detail": "匹配 1/1；框容差0.02（米/弧度），分数容差0.002",
+      "forward_seconds": 0.037421406246721745,
+      "peak_torch_allocated_mib": 272.67333984375
+    },
+    {
+      "frame_id": "006335",
+      "passed": true,
+      "detail": "匹配 4/4；框容差0.02（米/弧度），分数容差0.002",
+      "forward_seconds": 0.03696090495213866,
+      "peak_torch_allocated_mib": 272.7744140625
+    },
+    {
+      "frame_id": "007473",
+      "passed": true,
+      "detail": "匹配 2/2；框容差0.02（米/弧度），分数容差0.002",
+      "forward_seconds": 0.033740905579179525,
+      "peak_torch_allocated_mib": 271.93017578125
+    }
+  ],
+  "note": "验证当前样本的推理一致性，不代表独立泛化测试；计时含首帧冷启动。"
+}

@@ -1,0 +1,2654 @@
+{
+  "method": "Preserve the existing 768 camera fusion. Consider suppressed pedestrians with zero 768 camera support. Exclude projection duplicates at similar depths and 768 cyclist overlap. Use 1024 camera support and cyclist conflict scores on the remaining boxes. Select on validation and replay the selected rules on the previously reviewed holdout.",
+  "inputs_sha256": {
+    "nms": "73695ed41761ce9f7ea38eb2b35508c3c0732dacbf3f3028df9a2956adcc554f",
+    "score": "b926baf4c700a4ab36ac0e13799ecddbed59605d8a910a0e6671aeccf2ad8f82",
+    "margin": "453ea216a174c9b3c56fdebb220bc676879002477fe162afae42b0e8815b0c55",
+    "conflicts": "834ba83ce43ec5f49c17ed51228b42c14b4ae567a3a253412de7fee2da5f45f7",
+    "resolution": "2d93193027f3cd8608f14e2bec360be73ee0335a2ec59617701e30e5fd987c2c"
+  },
+  "validation": {
+    "frames": 1218,
+    "frames_with_fallback_candidates": 532,
+    "input_sha256": {
+      "768": "7a50da6e986ff5154bcaf5b068eab1c6cdda64f8a7e6c685270ed12fa17ed6d2",
+      "1024": "2d4638fb7f0c4c42c0aae8cde9c6ed463175e888a3770c899810eb9c1715034d"
+    },
+    "baseline": {
+      "metrics": {
+        "tp": 731,
+        "fp": 335,
+        "fn": 491,
+        "precision": 0.6857410881801126,
+        "recall": 0.5981996726677578,
+        "f0_5": 0.6662413415967918,
+        "f1": 0.638986013986014
+      },
+      "admitted_boxes": 0
+    },
+    "grid": [
+      {
+        "rule": {
+          "fused_score_min": 0.65,
+          "lidar_score_min": 0.35,
+          "camera_depth_lt_m": 15.0,
+          "camera_support_min": 0.15
+        },
+        "metrics": {
+          "tp": 736,
+          "fp": 338,
+          "fn": 486,
+          "precision": 0.6852886405959032,
+          "recall": 0.602291325695581,
+          "f0_5": 0.666908300108735,
+          "f1": 0.6411149825783972
+        },
+        "admitted_boxes": 9
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.65,
+          "lidar_score_min": 0.35,
+          "camera_depth_lt_m": 15.0,
+          "camera_support_min": 0.2
+        },
+        "metrics": {
+          "tp": 734,
+          "fp": 338,
+          "fn": 488,
+          "precision": 0.6847014925373134,
+          "recall": 0.6006546644844517,
+          "f0_5": 0.6660617059891106,
+          "f1": 0.6399302528334786
+        },
+        "admitted_boxes": 7
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.65,
+          "lidar_score_min": 0.35,
+          "camera_depth_lt_m": 15.0,
+          "camera_support_min": 0.25
+        },
+        "metrics": {
+          "tp": 734,
+          "fp": 336,
+          "fn": 488,
+          "precision": 0.685981308411215,
+          "recall": 0.6006546644844517,
+          "f0_5": 0.6670301708469647,
+          "f1": 0.6404886561954625
+        },
+        "admitted_boxes": 5
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.65,
+          "lidar_score_min": 0.35,
+          "camera_depth_lt_m": 20.0,
+          "camera_support_min": 0.15
+        },
+        "metrics": {
+          "tp": 738,
+          "fp": 345,
+          "fn": 484,
+          "precision": 0.6814404432132964,
+          "recall": 0.6039279869067103,
+          "f0_5": 0.6643860280878646,
+          "f1": 0.6403470715835141
+        },
+        "admitted_boxes": 19
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.65,
+          "lidar_score_min": 0.35,
+          "camera_depth_lt_m": 20.0,
+          "camera_support_min": 0.2
+        },
+        "metrics": {
+          "tp": 736,
+          "fp": 341,
+          "fn": 486,
+          "precision": 0.6833797585886723,
+          "recall": 0.602291325695581,
+          "f0_5": 0.6654611211573237,
+          "f1": 0.6402783819051762
+        },
+        "admitted_boxes": 13
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.65,
+          "lidar_score_min": 0.35,
+          "camera_depth_lt_m": 20.0,
+          "camera_support_min": 0.25
+        },
+        "metrics": {
+          "tp": 734,
+          "fp": 338,
+          "fn": 488,
+          "precision": 0.6847014925373134,
+          "recall": 0.6006546644844517,
+          "f0_5": 0.6660617059891106,
+          "f1": 0.6399302528334786
+        },
+        "admitted_boxes": 7
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.65,
+          "lidar_score_min": 0.35,
+          "camera_depth_lt_m": 30.0,
+          "camera_support_min": 0.15
+        },
+        "metrics": {
+          "tp": 747,
+          "fp": 361,
+          "fn": 475,
+          "precision": 0.674187725631769,
+          "recall": 0.6112929623567921,
+          "f0_5": 0.6605942695436858,
+          "f1": 0.6412017167381975
+        },
+        "admitted_boxes": 44
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.65,
+          "lidar_score_min": 0.35,
+          "camera_depth_lt_m": 30.0,
+          "camera_support_min": 0.2
+        },
+        "metrics": {
+          "tp": 745,
+          "fp": 353,
+          "fn": 477,
+          "precision": 0.6785063752276868,
+          "recall": 0.6096563011456628,
+          "f0_5": 0.663519771998575,
+          "f1": 0.6422413793103449
+        },
+        "admitted_boxes": 34
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.65,
+          "lidar_score_min": 0.35,
+          "camera_depth_lt_m": 30.0,
+          "camera_support_min": 0.25
+        },
+        "metrics": {
+          "tp": 742,
+          "fp": 347,
+          "fn": 480,
+          "precision": 0.6813590449954087,
+          "recall": 0.6072013093289689,
+          "f0_5": 0.6651129437074221,
+          "f1": 0.642146257031588
+        },
+        "admitted_boxes": 24
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.65,
+          "lidar_score_min": 0.45,
+          "camera_depth_lt_m": 15.0,
+          "camera_support_min": 0.15
+        },
+        "metrics": {
+          "tp": 735,
+          "fp": 338,
+          "fn": 487,
+          "precision": 0.684995340167754,
+          "recall": 0.6014729950900164,
+          "f0_5": 0.6664853101196954,
+          "f1": 0.6405228758169934
+        },
+        "admitted_boxes": 8
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.65,
+          "lidar_score_min": 0.45,
+          "camera_depth_lt_m": 15.0,
+          "camera_support_min": 0.2
+        },
+        "metrics": {
+          "tp": 733,
+          "fp": 338,
+          "fn": 489,
+          "precision": 0.6844070961718021,
+          "recall": 0.599836333878887,
+          "f0_5": 0.6656374863784962,
+          "f1": 0.639337112952464
+        },
+        "admitted_boxes": 6
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.65,
+          "lidar_score_min": 0.45,
+          "camera_depth_lt_m": 15.0,
+          "camera_support_min": 0.25
+        },
+        "metrics": {
+          "tp": 733,
+          "fp": 336,
+          "fn": 489,
+          "precision": 0.6856875584658559,
+          "recall": 0.599836333878887,
+          "f0_5": 0.6666060385594762,
+          "f1": 0.6398952422522916
+        },
+        "admitted_boxes": 4
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.65,
+          "lidar_score_min": 0.45,
+          "camera_depth_lt_m": 20.0,
+          "camera_support_min": 0.15
+        },
+        "metrics": {
+          "tp": 737,
+          "fp": 345,
+          "fn": 485,
+          "precision": 0.6811460258780037,
+          "recall": 0.6031096563011457,
+          "f0_5": 0.663963963963964,
+          "f1": 0.6397569444444444
+        },
+        "admitted_boxes": 18
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.65,
+          "lidar_score_min": 0.45,
+          "camera_depth_lt_m": 20.0,
+          "camera_support_min": 0.2
+        },
+        "metrics": {
+          "tp": 735,
+          "fp": 341,
+          "fn": 487,
+          "precision": 0.6830855018587361,
+          "recall": 0.6014729950900164,
+          "f0_5": 0.6650380021715526,
+          "f1": 0.639686684073107
+        },
+        "admitted_boxes": 12
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.65,
+          "lidar_score_min": 0.45,
+          "camera_depth_lt_m": 20.0,
+          "camera_support_min": 0.25
+        },
+        "metrics": {
+          "tp": 733,
+          "fp": 338,
+          "fn": 489,
+          "precision": 0.6844070961718021,
+          "recall": 0.599836333878887,
+          "f0_5": 0.6656374863784962,
+          "f1": 0.639337112952464
+        },
+        "admitted_boxes": 6
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.65,
+          "lidar_score_min": 0.45,
+          "camera_depth_lt_m": 30.0,
+          "camera_support_min": 0.15
+        },
+        "metrics": {
+          "tp": 746,
+          "fp": 359,
+          "fn": 476,
+          "precision": 0.6751131221719457,
+          "recall": 0.6104746317512275,
+          "f0_5": 0.6611130804679192,
+          "f1": 0.6411688869789428
+        },
+        "admitted_boxes": 41
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.65,
+          "lidar_score_min": 0.45,
+          "camera_depth_lt_m": 30.0,
+          "camera_support_min": 0.2
+        },
+        "metrics": {
+          "tp": 744,
+          "fp": 351,
+          "fn": 478,
+          "precision": 0.6794520547945205,
+          "recall": 0.6088379705400983,
+          "f0_5": 0.6640485540878257,
+          "f1": 0.6422097539922313
+        },
+        "admitted_boxes": 31
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.65,
+          "lidar_score_min": 0.45,
+          "camera_depth_lt_m": 30.0,
+          "camera_support_min": 0.25
+        },
+        "metrics": {
+          "tp": 741,
+          "fp": 346,
+          "fn": 481,
+          "precision": 0.6816927322907084,
+          "recall": 0.6063829787234043,
+          "f0_5": 0.6651705565529624,
+          "f1": 0.6418362927674318
+        },
+        "admitted_boxes": 22
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.65,
+          "lidar_score_min": 0.55,
+          "camera_depth_lt_m": 15.0,
+          "camera_support_min": 0.15
+        },
+        "metrics": {
+          "tp": 734,
+          "fp": 336,
+          "fn": 488,
+          "precision": 0.685981308411215,
+          "recall": 0.6006546644844517,
+          "f0_5": 0.6670301708469647,
+          "f1": 0.6404886561954625
+        },
+        "admitted_boxes": 5
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.65,
+          "lidar_score_min": 0.55,
+          "camera_depth_lt_m": 15.0,
+          "camera_support_min": 0.2
+        },
+        "metrics": {
+          "tp": 732,
+          "fp": 336,
+          "fn": 490,
+          "precision": 0.6853932584269663,
+          "recall": 0.5990180032733224,
+          "f0_5": 0.6661812886785584,
+          "f1": 0.6393013100436681
+        },
+        "admitted_boxes": 3
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.65,
+          "lidar_score_min": 0.55,
+          "camera_depth_lt_m": 15.0,
+          "camera_support_min": 0.25
+        },
+        "metrics": {
+          "tp": 732,
+          "fp": 335,
+          "fn": 490,
+          "precision": 0.6860356138706654,
+          "recall": 0.5990180032733224,
+          "f0_5": 0.6666666666666665,
+          "f1": 0.6395806028833552
+        },
+        "admitted_boxes": 2
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.65,
+          "lidar_score_min": 0.55,
+          "camera_depth_lt_m": 20.0,
+          "camera_support_min": 0.15
+        },
+        "metrics": {
+          "tp": 736,
+          "fp": 340,
+          "fn": 486,
+          "precision": 0.6840148698884758,
+          "recall": 0.602291325695581,
+          "f0_5": 0.6659428157799494,
+          "f1": 0.6405570060922542
+        },
+        "admitted_boxes": 12
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.65,
+          "lidar_score_min": 0.55,
+          "camera_depth_lt_m": 20.0,
+          "camera_support_min": 0.2
+        },
+        "metrics": {
+          "tp": 734,
+          "fp": 337,
+          "fn": 488,
+          "precision": 0.6853408029878618,
+          "recall": 0.6006546644844517,
+          "f0_5": 0.6665455866327642,
+          "f1": 0.6402093327518534
+        },
+        "admitted_boxes": 7
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.65,
+          "lidar_score_min": 0.55,
+          "camera_depth_lt_m": 20.0,
+          "camera_support_min": 0.25
+        },
+        "metrics": {
+          "tp": 732,
+          "fp": 336,
+          "fn": 490,
+          "precision": 0.6853932584269663,
+          "recall": 0.5990180032733224,
+          "f0_5": 0.6661812886785584,
+          "f1": 0.6393013100436681
+        },
+        "admitted_boxes": 3
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.65,
+          "lidar_score_min": 0.55,
+          "camera_depth_lt_m": 30.0,
+          "camera_support_min": 0.15
+        },
+        "metrics": {
+          "tp": 743,
+          "fp": 352,
+          "fn": 479,
+          "precision": 0.6785388127853881,
+          "recall": 0.6080196399345336,
+          "f0_5": 0.6631560157086753,
+          "f1": 0.641346568839016
+        },
+        "admitted_boxes": 31
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.65,
+          "lidar_score_min": 0.55,
+          "camera_depth_lt_m": 30.0,
+          "camera_support_min": 0.2
+        },
+        "metrics": {
+          "tp": 741,
+          "fp": 345,
+          "fn": 481,
+          "precision": 0.6823204419889503,
+          "recall": 0.6063829787234043,
+          "f0_5": 0.6656485806683435,
+          "f1": 0.6421143847487002
+        },
+        "admitted_boxes": 22
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.65,
+          "lidar_score_min": 0.55,
+          "camera_depth_lt_m": 30.0,
+          "camera_support_min": 0.25
+        },
+        "metrics": {
+          "tp": 739,
+          "fp": 343,
+          "fn": 483,
+          "precision": 0.6829944547134935,
+          "recall": 0.6047463175122749,
+          "f0_5": 0.6657657657657658,
+          "f1": 0.6414930555555556
+        },
+        "admitted_boxes": 17
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.675,
+          "lidar_score_min": 0.35,
+          "camera_depth_lt_m": 15.0,
+          "camera_support_min": 0.15
+        },
+        "metrics": {
+          "tp": 736,
+          "fp": 338,
+          "fn": 486,
+          "precision": 0.6852886405959032,
+          "recall": 0.602291325695581,
+          "f0_5": 0.666908300108735,
+          "f1": 0.6411149825783972
+        },
+        "admitted_boxes": 9
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.675,
+          "lidar_score_min": 0.35,
+          "camera_depth_lt_m": 15.0,
+          "camera_support_min": 0.2
+        },
+        "metrics": {
+          "tp": 734,
+          "fp": 338,
+          "fn": 488,
+          "precision": 0.6847014925373134,
+          "recall": 0.6006546644844517,
+          "f0_5": 0.6660617059891106,
+          "f1": 0.6399302528334786
+        },
+        "admitted_boxes": 7
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.675,
+          "lidar_score_min": 0.35,
+          "camera_depth_lt_m": 15.0,
+          "camera_support_min": 0.25
+        },
+        "metrics": {
+          "tp": 734,
+          "fp": 336,
+          "fn": 488,
+          "precision": 0.685981308411215,
+          "recall": 0.6006546644844517,
+          "f0_5": 0.6670301708469647,
+          "f1": 0.6404886561954625
+        },
+        "admitted_boxes": 5
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.675,
+          "lidar_score_min": 0.35,
+          "camera_depth_lt_m": 20.0,
+          "camera_support_min": 0.15
+        },
+        "metrics": {
+          "tp": 738,
+          "fp": 344,
+          "fn": 484,
+          "precision": 0.6820702402957486,
+          "recall": 0.6039279869067103,
+          "f0_5": 0.6648648648648648,
+          "f1": 0.640625
+        },
+        "admitted_boxes": 18
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.675,
+          "lidar_score_min": 0.35,
+          "camera_depth_lt_m": 20.0,
+          "camera_support_min": 0.2
+        },
+        "metrics": {
+          "tp": 736,
+          "fp": 341,
+          "fn": 486,
+          "precision": 0.6833797585886723,
+          "recall": 0.602291325695581,
+          "f0_5": 0.6654611211573237,
+          "f1": 0.6402783819051762
+        },
+        "admitted_boxes": 13
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.675,
+          "lidar_score_min": 0.35,
+          "camera_depth_lt_m": 20.0,
+          "camera_support_min": 0.25
+        },
+        "metrics": {
+          "tp": 734,
+          "fp": 338,
+          "fn": 488,
+          "precision": 0.6847014925373134,
+          "recall": 0.6006546644844517,
+          "f0_5": 0.6660617059891106,
+          "f1": 0.6399302528334786
+        },
+        "admitted_boxes": 7
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.675,
+          "lidar_score_min": 0.35,
+          "camera_depth_lt_m": 30.0,
+          "camera_support_min": 0.15
+        },
+        "metrics": {
+          "tp": 747,
+          "fp": 360,
+          "fn": 475,
+          "precision": 0.6747967479674797,
+          "recall": 0.6112929623567921,
+          "f0_5": 0.6610619469026549,
+          "f1": 0.6414770287677115
+        },
+        "admitted_boxes": 43
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.675,
+          "lidar_score_min": 0.35,
+          "camera_depth_lt_m": 30.0,
+          "camera_support_min": 0.2
+        },
+        "metrics": {
+          "tp": 745,
+          "fp": 353,
+          "fn": 477,
+          "precision": 0.6785063752276868,
+          "recall": 0.6096563011456628,
+          "f0_5": 0.663519771998575,
+          "f1": 0.6422413793103449
+        },
+        "admitted_boxes": 34
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.675,
+          "lidar_score_min": 0.35,
+          "camera_depth_lt_m": 30.0,
+          "camera_support_min": 0.25
+        },
+        "metrics": {
+          "tp": 742,
+          "fp": 347,
+          "fn": 480,
+          "precision": 0.6813590449954087,
+          "recall": 0.6072013093289689,
+          "f0_5": 0.6651129437074221,
+          "f1": 0.642146257031588
+        },
+        "admitted_boxes": 24
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.675,
+          "lidar_score_min": 0.45,
+          "camera_depth_lt_m": 15.0,
+          "camera_support_min": 0.15
+        },
+        "metrics": {
+          "tp": 735,
+          "fp": 338,
+          "fn": 487,
+          "precision": 0.684995340167754,
+          "recall": 0.6014729950900164,
+          "f0_5": 0.6664853101196954,
+          "f1": 0.6405228758169934
+        },
+        "admitted_boxes": 8
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.675,
+          "lidar_score_min": 0.45,
+          "camera_depth_lt_m": 15.0,
+          "camera_support_min": 0.2
+        },
+        "metrics": {
+          "tp": 733,
+          "fp": 338,
+          "fn": 489,
+          "precision": 0.6844070961718021,
+          "recall": 0.599836333878887,
+          "f0_5": 0.6656374863784962,
+          "f1": 0.639337112952464
+        },
+        "admitted_boxes": 6
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.675,
+          "lidar_score_min": 0.45,
+          "camera_depth_lt_m": 15.0,
+          "camera_support_min": 0.25
+        },
+        "metrics": {
+          "tp": 733,
+          "fp": 336,
+          "fn": 489,
+          "precision": 0.6856875584658559,
+          "recall": 0.599836333878887,
+          "f0_5": 0.6666060385594762,
+          "f1": 0.6398952422522916
+        },
+        "admitted_boxes": 4
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.675,
+          "lidar_score_min": 0.45,
+          "camera_depth_lt_m": 20.0,
+          "camera_support_min": 0.15
+        },
+        "metrics": {
+          "tp": 737,
+          "fp": 344,
+          "fn": 485,
+          "precision": 0.6817761332099908,
+          "recall": 0.6031096563011457,
+          "f0_5": 0.6644428416877028,
+          "f1": 0.640034737299175
+        },
+        "admitted_boxes": 17
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.675,
+          "lidar_score_min": 0.45,
+          "camera_depth_lt_m": 20.0,
+          "camera_support_min": 0.2
+        },
+        "metrics": {
+          "tp": 735,
+          "fp": 341,
+          "fn": 487,
+          "precision": 0.6830855018587361,
+          "recall": 0.6014729950900164,
+          "f0_5": 0.6650380021715526,
+          "f1": 0.639686684073107
+        },
+        "admitted_boxes": 12
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.675,
+          "lidar_score_min": 0.45,
+          "camera_depth_lt_m": 20.0,
+          "camera_support_min": 0.25
+        },
+        "metrics": {
+          "tp": 733,
+          "fp": 338,
+          "fn": 489,
+          "precision": 0.6844070961718021,
+          "recall": 0.599836333878887,
+          "f0_5": 0.6656374863784962,
+          "f1": 0.639337112952464
+        },
+        "admitted_boxes": 6
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.675,
+          "lidar_score_min": 0.45,
+          "camera_depth_lt_m": 30.0,
+          "camera_support_min": 0.15
+        },
+        "metrics": {
+          "tp": 746,
+          "fp": 358,
+          "fn": 476,
+          "precision": 0.6757246376811594,
+          "recall": 0.6104746317512275,
+          "f0_5": 0.6615821213196169,
+          "f1": 0.641444539982803
+        },
+        "admitted_boxes": 40
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.675,
+          "lidar_score_min": 0.45,
+          "camera_depth_lt_m": 30.0,
+          "camera_support_min": 0.2
+        },
+        "metrics": {
+          "tp": 744,
+          "fp": 351,
+          "fn": 478,
+          "precision": 0.6794520547945205,
+          "recall": 0.6088379705400983,
+          "f0_5": 0.6640485540878257,
+          "f1": 0.6422097539922313
+        },
+        "admitted_boxes": 31
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.675,
+          "lidar_score_min": 0.45,
+          "camera_depth_lt_m": 30.0,
+          "camera_support_min": 0.25
+        },
+        "metrics": {
+          "tp": 741,
+          "fp": 346,
+          "fn": 481,
+          "precision": 0.6816927322907084,
+          "recall": 0.6063829787234043,
+          "f0_5": 0.6651705565529624,
+          "f1": 0.6418362927674318
+        },
+        "admitted_boxes": 22
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.675,
+          "lidar_score_min": 0.55,
+          "camera_depth_lt_m": 15.0,
+          "camera_support_min": 0.15
+        },
+        "metrics": {
+          "tp": 734,
+          "fp": 336,
+          "fn": 488,
+          "precision": 0.685981308411215,
+          "recall": 0.6006546644844517,
+          "f0_5": 0.6670301708469647,
+          "f1": 0.6404886561954625
+        },
+        "admitted_boxes": 5
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.675,
+          "lidar_score_min": 0.55,
+          "camera_depth_lt_m": 15.0,
+          "camera_support_min": 0.2
+        },
+        "metrics": {
+          "tp": 732,
+          "fp": 336,
+          "fn": 490,
+          "precision": 0.6853932584269663,
+          "recall": 0.5990180032733224,
+          "f0_5": 0.6661812886785584,
+          "f1": 0.6393013100436681
+        },
+        "admitted_boxes": 3
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.675,
+          "lidar_score_min": 0.55,
+          "camera_depth_lt_m": 15.0,
+          "camera_support_min": 0.25
+        },
+        "metrics": {
+          "tp": 732,
+          "fp": 335,
+          "fn": 490,
+          "precision": 0.6860356138706654,
+          "recall": 0.5990180032733224,
+          "f0_5": 0.6666666666666665,
+          "f1": 0.6395806028833552
+        },
+        "admitted_boxes": 2
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.675,
+          "lidar_score_min": 0.55,
+          "camera_depth_lt_m": 20.0,
+          "camera_support_min": 0.15
+        },
+        "metrics": {
+          "tp": 736,
+          "fp": 340,
+          "fn": 486,
+          "precision": 0.6840148698884758,
+          "recall": 0.602291325695581,
+          "f0_5": 0.6659428157799494,
+          "f1": 0.6405570060922542
+        },
+        "admitted_boxes": 12
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.675,
+          "lidar_score_min": 0.55,
+          "camera_depth_lt_m": 20.0,
+          "camera_support_min": 0.2
+        },
+        "metrics": {
+          "tp": 734,
+          "fp": 337,
+          "fn": 488,
+          "precision": 0.6853408029878618,
+          "recall": 0.6006546644844517,
+          "f0_5": 0.6665455866327642,
+          "f1": 0.6402093327518534
+        },
+        "admitted_boxes": 7
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.675,
+          "lidar_score_min": 0.55,
+          "camera_depth_lt_m": 20.0,
+          "camera_support_min": 0.25
+        },
+        "metrics": {
+          "tp": 732,
+          "fp": 336,
+          "fn": 490,
+          "precision": 0.6853932584269663,
+          "recall": 0.5990180032733224,
+          "f0_5": 0.6661812886785584,
+          "f1": 0.6393013100436681
+        },
+        "admitted_boxes": 3
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.675,
+          "lidar_score_min": 0.55,
+          "camera_depth_lt_m": 30.0,
+          "camera_support_min": 0.15
+        },
+        "metrics": {
+          "tp": 743,
+          "fp": 352,
+          "fn": 479,
+          "precision": 0.6785388127853881,
+          "recall": 0.6080196399345336,
+          "f0_5": 0.6631560157086753,
+          "f1": 0.641346568839016
+        },
+        "admitted_boxes": 31
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.675,
+          "lidar_score_min": 0.55,
+          "camera_depth_lt_m": 30.0,
+          "camera_support_min": 0.2
+        },
+        "metrics": {
+          "tp": 741,
+          "fp": 345,
+          "fn": 481,
+          "precision": 0.6823204419889503,
+          "recall": 0.6063829787234043,
+          "f0_5": 0.6656485806683435,
+          "f1": 0.6421143847487002
+        },
+        "admitted_boxes": 22
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.675,
+          "lidar_score_min": 0.55,
+          "camera_depth_lt_m": 30.0,
+          "camera_support_min": 0.25
+        },
+        "metrics": {
+          "tp": 739,
+          "fp": 343,
+          "fn": 483,
+          "precision": 0.6829944547134935,
+          "recall": 0.6047463175122749,
+          "f0_5": 0.6657657657657658,
+          "f1": 0.6414930555555556
+        },
+        "admitted_boxes": 17
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.7,
+          "lidar_score_min": 0.35,
+          "camera_depth_lt_m": 15.0,
+          "camera_support_min": 0.15
+        },
+        "metrics": {
+          "tp": 736,
+          "fp": 338,
+          "fn": 486,
+          "precision": 0.6852886405959032,
+          "recall": 0.602291325695581,
+          "f0_5": 0.666908300108735,
+          "f1": 0.6411149825783972
+        },
+        "admitted_boxes": 9
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.7,
+          "lidar_score_min": 0.35,
+          "camera_depth_lt_m": 15.0,
+          "camera_support_min": 0.2
+        },
+        "metrics": {
+          "tp": 734,
+          "fp": 338,
+          "fn": 488,
+          "precision": 0.6847014925373134,
+          "recall": 0.6006546644844517,
+          "f0_5": 0.6660617059891106,
+          "f1": 0.6399302528334786
+        },
+        "admitted_boxes": 7
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.7,
+          "lidar_score_min": 0.35,
+          "camera_depth_lt_m": 15.0,
+          "camera_support_min": 0.25
+        },
+        "metrics": {
+          "tp": 734,
+          "fp": 336,
+          "fn": 488,
+          "precision": 0.685981308411215,
+          "recall": 0.6006546644844517,
+          "f0_5": 0.6670301708469647,
+          "f1": 0.6404886561954625
+        },
+        "admitted_boxes": 5
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.7,
+          "lidar_score_min": 0.35,
+          "camera_depth_lt_m": 20.0,
+          "camera_support_min": 0.15
+        },
+        "metrics": {
+          "tp": 738,
+          "fp": 344,
+          "fn": 484,
+          "precision": 0.6820702402957486,
+          "recall": 0.6039279869067103,
+          "f0_5": 0.6648648648648648,
+          "f1": 0.640625
+        },
+        "admitted_boxes": 18
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.7,
+          "lidar_score_min": 0.35,
+          "camera_depth_lt_m": 20.0,
+          "camera_support_min": 0.2
+        },
+        "metrics": {
+          "tp": 736,
+          "fp": 341,
+          "fn": 486,
+          "precision": 0.6833797585886723,
+          "recall": 0.602291325695581,
+          "f0_5": 0.6654611211573237,
+          "f1": 0.6402783819051762
+        },
+        "admitted_boxes": 13
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.7,
+          "lidar_score_min": 0.35,
+          "camera_depth_lt_m": 20.0,
+          "camera_support_min": 0.25
+        },
+        "metrics": {
+          "tp": 734,
+          "fp": 338,
+          "fn": 488,
+          "precision": 0.6847014925373134,
+          "recall": 0.6006546644844517,
+          "f0_5": 0.6660617059891106,
+          "f1": 0.6399302528334786
+        },
+        "admitted_boxes": 7
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.7,
+          "lidar_score_min": 0.35,
+          "camera_depth_lt_m": 30.0,
+          "camera_support_min": 0.15
+        },
+        "metrics": {
+          "tp": 747,
+          "fp": 359,
+          "fn": 475,
+          "precision": 0.6754068716094033,
+          "recall": 0.6112929623567921,
+          "f0_5": 0.661530286928799,
+          "f1": 0.6417525773195877
+        },
+        "admitted_boxes": 42
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.7,
+          "lidar_score_min": 0.35,
+          "camera_depth_lt_m": 30.0,
+          "camera_support_min": 0.2
+        },
+        "metrics": {
+          "tp": 745,
+          "fp": 352,
+          "fn": 477,
+          "precision": 0.6791248860528715,
+          "recall": 0.6096563011456628,
+          "f0_5": 0.6639928698752229,
+          "f1": 0.6425183268650281
+        },
+        "admitted_boxes": 33
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.7,
+          "lidar_score_min": 0.35,
+          "camera_depth_lt_m": 30.0,
+          "camera_support_min": 0.25
+        },
+        "metrics": {
+          "tp": 742,
+          "fp": 347,
+          "fn": 480,
+          "precision": 0.6813590449954087,
+          "recall": 0.6072013093289689,
+          "f0_5": 0.6651129437074221,
+          "f1": 0.642146257031588
+        },
+        "admitted_boxes": 24
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.7,
+          "lidar_score_min": 0.45,
+          "camera_depth_lt_m": 15.0,
+          "camera_support_min": 0.15
+        },
+        "metrics": {
+          "tp": 735,
+          "fp": 338,
+          "fn": 487,
+          "precision": 0.684995340167754,
+          "recall": 0.6014729950900164,
+          "f0_5": 0.6664853101196954,
+          "f1": 0.6405228758169934
+        },
+        "admitted_boxes": 8
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.7,
+          "lidar_score_min": 0.45,
+          "camera_depth_lt_m": 15.0,
+          "camera_support_min": 0.2
+        },
+        "metrics": {
+          "tp": 733,
+          "fp": 338,
+          "fn": 489,
+          "precision": 0.6844070961718021,
+          "recall": 0.599836333878887,
+          "f0_5": 0.6656374863784962,
+          "f1": 0.639337112952464
+        },
+        "admitted_boxes": 6
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.7,
+          "lidar_score_min": 0.45,
+          "camera_depth_lt_m": 15.0,
+          "camera_support_min": 0.25
+        },
+        "metrics": {
+          "tp": 733,
+          "fp": 336,
+          "fn": 489,
+          "precision": 0.6856875584658559,
+          "recall": 0.599836333878887,
+          "f0_5": 0.6666060385594762,
+          "f1": 0.6398952422522916
+        },
+        "admitted_boxes": 4
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.7,
+          "lidar_score_min": 0.45,
+          "camera_depth_lt_m": 20.0,
+          "camera_support_min": 0.15
+        },
+        "metrics": {
+          "tp": 737,
+          "fp": 344,
+          "fn": 485,
+          "precision": 0.6817761332099908,
+          "recall": 0.6031096563011457,
+          "f0_5": 0.6644428416877028,
+          "f1": 0.640034737299175
+        },
+        "admitted_boxes": 17
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.7,
+          "lidar_score_min": 0.45,
+          "camera_depth_lt_m": 20.0,
+          "camera_support_min": 0.2
+        },
+        "metrics": {
+          "tp": 735,
+          "fp": 341,
+          "fn": 487,
+          "precision": 0.6830855018587361,
+          "recall": 0.6014729950900164,
+          "f0_5": 0.6650380021715526,
+          "f1": 0.639686684073107
+        },
+        "admitted_boxes": 12
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.7,
+          "lidar_score_min": 0.45,
+          "camera_depth_lt_m": 20.0,
+          "camera_support_min": 0.25
+        },
+        "metrics": {
+          "tp": 733,
+          "fp": 338,
+          "fn": 489,
+          "precision": 0.6844070961718021,
+          "recall": 0.599836333878887,
+          "f0_5": 0.6656374863784962,
+          "f1": 0.639337112952464
+        },
+        "admitted_boxes": 6
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.7,
+          "lidar_score_min": 0.45,
+          "camera_depth_lt_m": 30.0,
+          "camera_support_min": 0.15
+        },
+        "metrics": {
+          "tp": 746,
+          "fp": 358,
+          "fn": 476,
+          "precision": 0.6757246376811594,
+          "recall": 0.6104746317512275,
+          "f0_5": 0.6615821213196169,
+          "f1": 0.641444539982803
+        },
+        "admitted_boxes": 40
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.7,
+          "lidar_score_min": 0.45,
+          "camera_depth_lt_m": 30.0,
+          "camera_support_min": 0.2
+        },
+        "metrics": {
+          "tp": 744,
+          "fp": 351,
+          "fn": 478,
+          "precision": 0.6794520547945205,
+          "recall": 0.6088379705400983,
+          "f0_5": 0.6640485540878257,
+          "f1": 0.6422097539922313
+        },
+        "admitted_boxes": 31
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.7,
+          "lidar_score_min": 0.45,
+          "camera_depth_lt_m": 30.0,
+          "camera_support_min": 0.25
+        },
+        "metrics": {
+          "tp": 741,
+          "fp": 346,
+          "fn": 481,
+          "precision": 0.6816927322907084,
+          "recall": 0.6063829787234043,
+          "f0_5": 0.6651705565529624,
+          "f1": 0.6418362927674318
+        },
+        "admitted_boxes": 22
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.7,
+          "lidar_score_min": 0.55,
+          "camera_depth_lt_m": 15.0,
+          "camera_support_min": 0.15
+        },
+        "metrics": {
+          "tp": 734,
+          "fp": 336,
+          "fn": 488,
+          "precision": 0.685981308411215,
+          "recall": 0.6006546644844517,
+          "f0_5": 0.6670301708469647,
+          "f1": 0.6404886561954625
+        },
+        "admitted_boxes": 5
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.7,
+          "lidar_score_min": 0.55,
+          "camera_depth_lt_m": 15.0,
+          "camera_support_min": 0.2
+        },
+        "metrics": {
+          "tp": 732,
+          "fp": 336,
+          "fn": 490,
+          "precision": 0.6853932584269663,
+          "recall": 0.5990180032733224,
+          "f0_5": 0.6661812886785584,
+          "f1": 0.6393013100436681
+        },
+        "admitted_boxes": 3
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.7,
+          "lidar_score_min": 0.55,
+          "camera_depth_lt_m": 15.0,
+          "camera_support_min": 0.25
+        },
+        "metrics": {
+          "tp": 732,
+          "fp": 335,
+          "fn": 490,
+          "precision": 0.6860356138706654,
+          "recall": 0.5990180032733224,
+          "f0_5": 0.6666666666666665,
+          "f1": 0.6395806028833552
+        },
+        "admitted_boxes": 2
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.7,
+          "lidar_score_min": 0.55,
+          "camera_depth_lt_m": 20.0,
+          "camera_support_min": 0.15
+        },
+        "metrics": {
+          "tp": 736,
+          "fp": 340,
+          "fn": 486,
+          "precision": 0.6840148698884758,
+          "recall": 0.602291325695581,
+          "f0_5": 0.6659428157799494,
+          "f1": 0.6405570060922542
+        },
+        "admitted_boxes": 12
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.7,
+          "lidar_score_min": 0.55,
+          "camera_depth_lt_m": 20.0,
+          "camera_support_min": 0.2
+        },
+        "metrics": {
+          "tp": 734,
+          "fp": 337,
+          "fn": 488,
+          "precision": 0.6853408029878618,
+          "recall": 0.6006546644844517,
+          "f0_5": 0.6665455866327642,
+          "f1": 0.6402093327518534
+        },
+        "admitted_boxes": 7
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.7,
+          "lidar_score_min": 0.55,
+          "camera_depth_lt_m": 20.0,
+          "camera_support_min": 0.25
+        },
+        "metrics": {
+          "tp": 732,
+          "fp": 336,
+          "fn": 490,
+          "precision": 0.6853932584269663,
+          "recall": 0.5990180032733224,
+          "f0_5": 0.6661812886785584,
+          "f1": 0.6393013100436681
+        },
+        "admitted_boxes": 3
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.7,
+          "lidar_score_min": 0.55,
+          "camera_depth_lt_m": 30.0,
+          "camera_support_min": 0.15
+        },
+        "metrics": {
+          "tp": 743,
+          "fp": 352,
+          "fn": 479,
+          "precision": 0.6785388127853881,
+          "recall": 0.6080196399345336,
+          "f0_5": 0.6631560157086753,
+          "f1": 0.641346568839016
+        },
+        "admitted_boxes": 31
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.7,
+          "lidar_score_min": 0.55,
+          "camera_depth_lt_m": 30.0,
+          "camera_support_min": 0.2
+        },
+        "metrics": {
+          "tp": 741,
+          "fp": 345,
+          "fn": 481,
+          "precision": 0.6823204419889503,
+          "recall": 0.6063829787234043,
+          "f0_5": 0.6656485806683435,
+          "f1": 0.6421143847487002
+        },
+        "admitted_boxes": 22
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.7,
+          "lidar_score_min": 0.55,
+          "camera_depth_lt_m": 30.0,
+          "camera_support_min": 0.25
+        },
+        "metrics": {
+          "tp": 739,
+          "fp": 343,
+          "fn": 483,
+          "precision": 0.6829944547134935,
+          "recall": 0.6047463175122749,
+          "f0_5": 0.6657657657657658,
+          "f1": 0.6414930555555556
+        },
+        "admitted_boxes": 17
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.725,
+          "lidar_score_min": 0.35,
+          "camera_depth_lt_m": 15.0,
+          "camera_support_min": 0.15
+        },
+        "metrics": {
+          "tp": 736,
+          "fp": 338,
+          "fn": 486,
+          "precision": 0.6852886405959032,
+          "recall": 0.602291325695581,
+          "f0_5": 0.666908300108735,
+          "f1": 0.6411149825783972
+        },
+        "admitted_boxes": 9
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.725,
+          "lidar_score_min": 0.35,
+          "camera_depth_lt_m": 15.0,
+          "camera_support_min": 0.2
+        },
+        "metrics": {
+          "tp": 734,
+          "fp": 338,
+          "fn": 488,
+          "precision": 0.6847014925373134,
+          "recall": 0.6006546644844517,
+          "f0_5": 0.6660617059891106,
+          "f1": 0.6399302528334786
+        },
+        "admitted_boxes": 7
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.725,
+          "lidar_score_min": 0.35,
+          "camera_depth_lt_m": 15.0,
+          "camera_support_min": 0.25
+        },
+        "metrics": {
+          "tp": 734,
+          "fp": 336,
+          "fn": 488,
+          "precision": 0.685981308411215,
+          "recall": 0.6006546644844517,
+          "f0_5": 0.6670301708469647,
+          "f1": 0.6404886561954625
+        },
+        "admitted_boxes": 5
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.725,
+          "lidar_score_min": 0.35,
+          "camera_depth_lt_m": 20.0,
+          "camera_support_min": 0.15
+        },
+        "metrics": {
+          "tp": 738,
+          "fp": 343,
+          "fn": 484,
+          "precision": 0.6827012025901943,
+          "recall": 0.6039279869067103,
+          "f0_5": 0.6653443923548504,
+          "f1": 0.6409031697785497
+        },
+        "admitted_boxes": 17
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.725,
+          "lidar_score_min": 0.35,
+          "camera_depth_lt_m": 20.0,
+          "camera_support_min": 0.2
+        },
+        "metrics": {
+          "tp": 736,
+          "fp": 340,
+          "fn": 486,
+          "precision": 0.6840148698884758,
+          "recall": 0.602291325695581,
+          "f0_5": 0.6659428157799494,
+          "f1": 0.6405570060922542
+        },
+        "admitted_boxes": 12
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.725,
+          "lidar_score_min": 0.35,
+          "camera_depth_lt_m": 20.0,
+          "camera_support_min": 0.25
+        },
+        "metrics": {
+          "tp": 734,
+          "fp": 338,
+          "fn": 488,
+          "precision": 0.6847014925373134,
+          "recall": 0.6006546644844517,
+          "f0_5": 0.6660617059891106,
+          "f1": 0.6399302528334786
+        },
+        "admitted_boxes": 7
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.725,
+          "lidar_score_min": 0.35,
+          "camera_depth_lt_m": 30.0,
+          "camera_support_min": 0.15
+        },
+        "metrics": {
+          "tp": 747,
+          "fp": 357,
+          "fn": 475,
+          "precision": 0.6766304347826086,
+          "recall": 0.6112929623567921,
+          "f0_5": 0.6624689606243348,
+          "f1": 0.6423043852106621
+        },
+        "admitted_boxes": 40
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.725,
+          "lidar_score_min": 0.35,
+          "camera_depth_lt_m": 30.0,
+          "camera_support_min": 0.2
+        },
+        "metrics": {
+          "tp": 745,
+          "fp": 351,
+          "fn": 477,
+          "precision": 0.6797445255474452,
+          "recall": 0.6096563011456628,
+          "f0_5": 0.6644666428826258,
+          "f1": 0.642795513373598
+        },
+        "admitted_boxes": 32
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.725,
+          "lidar_score_min": 0.35,
+          "camera_depth_lt_m": 30.0,
+          "camera_support_min": 0.25
+        },
+        "metrics": {
+          "tp": 742,
+          "fp": 347,
+          "fn": 480,
+          "precision": 0.6813590449954087,
+          "recall": 0.6072013093289689,
+          "f0_5": 0.6651129437074221,
+          "f1": 0.642146257031588
+        },
+        "admitted_boxes": 24
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.725,
+          "lidar_score_min": 0.45,
+          "camera_depth_lt_m": 15.0,
+          "camera_support_min": 0.15
+        },
+        "metrics": {
+          "tp": 735,
+          "fp": 338,
+          "fn": 487,
+          "precision": 0.684995340167754,
+          "recall": 0.6014729950900164,
+          "f0_5": 0.6664853101196954,
+          "f1": 0.6405228758169934
+        },
+        "admitted_boxes": 8
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.725,
+          "lidar_score_min": 0.45,
+          "camera_depth_lt_m": 15.0,
+          "camera_support_min": 0.2
+        },
+        "metrics": {
+          "tp": 733,
+          "fp": 338,
+          "fn": 489,
+          "precision": 0.6844070961718021,
+          "recall": 0.599836333878887,
+          "f0_5": 0.6656374863784962,
+          "f1": 0.639337112952464
+        },
+        "admitted_boxes": 6
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.725,
+          "lidar_score_min": 0.45,
+          "camera_depth_lt_m": 15.0,
+          "camera_support_min": 0.25
+        },
+        "metrics": {
+          "tp": 733,
+          "fp": 336,
+          "fn": 489,
+          "precision": 0.6856875584658559,
+          "recall": 0.599836333878887,
+          "f0_5": 0.6666060385594762,
+          "f1": 0.6398952422522916
+        },
+        "admitted_boxes": 4
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.725,
+          "lidar_score_min": 0.45,
+          "camera_depth_lt_m": 20.0,
+          "camera_support_min": 0.15
+        },
+        "metrics": {
+          "tp": 737,
+          "fp": 343,
+          "fn": 485,
+          "precision": 0.6824074074074075,
+          "recall": 0.6031096563011457,
+          "f0_5": 0.6649224106820643,
+          "f1": 0.6403127715030409
+        },
+        "admitted_boxes": 16
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.725,
+          "lidar_score_min": 0.45,
+          "camera_depth_lt_m": 20.0,
+          "camera_support_min": 0.2
+        },
+        "metrics": {
+          "tp": 735,
+          "fp": 340,
+          "fn": 487,
+          "precision": 0.6837209302325581,
+          "recall": 0.6014729950900164,
+          "f0_5": 0.6655197392249185,
+          "f1": 0.6399651719634306
+        },
+        "admitted_boxes": 11
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.725,
+          "lidar_score_min": 0.45,
+          "camera_depth_lt_m": 20.0,
+          "camera_support_min": 0.25
+        },
+        "metrics": {
+          "tp": 733,
+          "fp": 338,
+          "fn": 489,
+          "precision": 0.6844070961718021,
+          "recall": 0.599836333878887,
+          "f0_5": 0.6656374863784962,
+          "f1": 0.639337112952464
+        },
+        "admitted_boxes": 6
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.725,
+          "lidar_score_min": 0.45,
+          "camera_depth_lt_m": 30.0,
+          "camera_support_min": 0.15
+        },
+        "metrics": {
+          "tp": 746,
+          "fp": 356,
+          "fn": 476,
+          "precision": 0.676950998185118,
+          "recall": 0.6104746317512275,
+          "f0_5": 0.6625222024866785,
+          "f1": 0.6419965576592083
+        },
+        "admitted_boxes": 38
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.725,
+          "lidar_score_min": 0.45,
+          "camera_depth_lt_m": 30.0,
+          "camera_support_min": 0.2
+        },
+        "metrics": {
+          "tp": 744,
+          "fp": 350,
+          "fn": 478,
+          "precision": 0.680073126142596,
+          "recall": 0.6088379705400983,
+          "f0_5": 0.6645230439442658,
+          "f1": 0.6424870466321243
+        },
+        "admitted_boxes": 30
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.725,
+          "lidar_score_min": 0.45,
+          "camera_depth_lt_m": 30.0,
+          "camera_support_min": 0.25
+        },
+        "metrics": {
+          "tp": 741,
+          "fp": 346,
+          "fn": 481,
+          "precision": 0.6816927322907084,
+          "recall": 0.6063829787234043,
+          "f0_5": 0.6651705565529624,
+          "f1": 0.6418362927674318
+        },
+        "admitted_boxes": 22
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.725,
+          "lidar_score_min": 0.55,
+          "camera_depth_lt_m": 15.0,
+          "camera_support_min": 0.15
+        },
+        "metrics": {
+          "tp": 734,
+          "fp": 336,
+          "fn": 488,
+          "precision": 0.685981308411215,
+          "recall": 0.6006546644844517,
+          "f0_5": 0.6670301708469647,
+          "f1": 0.6404886561954625
+        },
+        "admitted_boxes": 5
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.725,
+          "lidar_score_min": 0.55,
+          "camera_depth_lt_m": 15.0,
+          "camera_support_min": 0.2
+        },
+        "metrics": {
+          "tp": 732,
+          "fp": 336,
+          "fn": 490,
+          "precision": 0.6853932584269663,
+          "recall": 0.5990180032733224,
+          "f0_5": 0.6661812886785584,
+          "f1": 0.6393013100436681
+        },
+        "admitted_boxes": 3
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.725,
+          "lidar_score_min": 0.55,
+          "camera_depth_lt_m": 15.0,
+          "camera_support_min": 0.25
+        },
+        "metrics": {
+          "tp": 732,
+          "fp": 335,
+          "fn": 490,
+          "precision": 0.6860356138706654,
+          "recall": 0.5990180032733224,
+          "f0_5": 0.6666666666666665,
+          "f1": 0.6395806028833552
+        },
+        "admitted_boxes": 2
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.725,
+          "lidar_score_min": 0.55,
+          "camera_depth_lt_m": 20.0,
+          "camera_support_min": 0.15
+        },
+        "metrics": {
+          "tp": 736,
+          "fp": 340,
+          "fn": 486,
+          "precision": 0.6840148698884758,
+          "recall": 0.602291325695581,
+          "f0_5": 0.6659428157799494,
+          "f1": 0.6405570060922542
+        },
+        "admitted_boxes": 12
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.725,
+          "lidar_score_min": 0.55,
+          "camera_depth_lt_m": 20.0,
+          "camera_support_min": 0.2
+        },
+        "metrics": {
+          "tp": 734,
+          "fp": 337,
+          "fn": 488,
+          "precision": 0.6853408029878618,
+          "recall": 0.6006546644844517,
+          "f0_5": 0.6665455866327642,
+          "f1": 0.6402093327518534
+        },
+        "admitted_boxes": 7
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.725,
+          "lidar_score_min": 0.55,
+          "camera_depth_lt_m": 20.0,
+          "camera_support_min": 0.25
+        },
+        "metrics": {
+          "tp": 732,
+          "fp": 336,
+          "fn": 490,
+          "precision": 0.6853932584269663,
+          "recall": 0.5990180032733224,
+          "f0_5": 0.6661812886785584,
+          "f1": 0.6393013100436681
+        },
+        "admitted_boxes": 3
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.725,
+          "lidar_score_min": 0.55,
+          "camera_depth_lt_m": 30.0,
+          "camera_support_min": 0.15
+        },
+        "metrics": {
+          "tp": 743,
+          "fp": 351,
+          "fn": 479,
+          "precision": 0.6791590493601463,
+          "recall": 0.6080196399345336,
+          "f0_5": 0.6636298678099323,
+          "f1": 0.6416234887737479
+        },
+        "admitted_boxes": 30
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.725,
+          "lidar_score_min": 0.55,
+          "camera_depth_lt_m": 30.0,
+          "camera_support_min": 0.2
+        },
+        "metrics": {
+          "tp": 741,
+          "fp": 345,
+          "fn": 481,
+          "precision": 0.6823204419889503,
+          "recall": 0.6063829787234043,
+          "f0_5": 0.6656485806683435,
+          "f1": 0.6421143847487002
+        },
+        "admitted_boxes": 22
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.725,
+          "lidar_score_min": 0.55,
+          "camera_depth_lt_m": 30.0,
+          "camera_support_min": 0.25
+        },
+        "metrics": {
+          "tp": 739,
+          "fp": 343,
+          "fn": 483,
+          "precision": 0.6829944547134935,
+          "recall": 0.6047463175122749,
+          "f0_5": 0.6657657657657658,
+          "f1": 0.6414930555555556
+        },
+        "admitted_boxes": 17
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.75,
+          "lidar_score_min": 0.35,
+          "camera_depth_lt_m": 15.0,
+          "camera_support_min": 0.15
+        },
+        "metrics": {
+          "tp": 736,
+          "fp": 337,
+          "fn": 486,
+          "precision": 0.6859273066169618,
+          "recall": 0.602291325695581,
+          "f0_5": 0.6673920928545519,
+          "f1": 0.6413943355119825
+        },
+        "admitted_boxes": 8
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.75,
+          "lidar_score_min": 0.35,
+          "camera_depth_lt_m": 15.0,
+          "camera_support_min": 0.2
+        },
+        "metrics": {
+          "tp": 734,
+          "fp": 337,
+          "fn": 488,
+          "precision": 0.6853408029878618,
+          "recall": 0.6006546644844517,
+          "f0_5": 0.6665455866327642,
+          "f1": 0.6402093327518534
+        },
+        "admitted_boxes": 6
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.75,
+          "lidar_score_min": 0.35,
+          "camera_depth_lt_m": 15.0,
+          "camera_support_min": 0.25
+        },
+        "metrics": {
+          "tp": 734,
+          "fp": 336,
+          "fn": 488,
+          "precision": 0.685981308411215,
+          "recall": 0.6006546644844517,
+          "f0_5": 0.6670301708469647,
+          "f1": 0.6404886561954625
+        },
+        "admitted_boxes": 5
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.75,
+          "lidar_score_min": 0.35,
+          "camera_depth_lt_m": 20.0,
+          "camera_support_min": 0.15
+        },
+        "metrics": {
+          "tp": 738,
+          "fp": 341,
+          "fn": 484,
+          "precision": 0.6839666357738647,
+          "recall": 0.6039279869067103,
+          "f0_5": 0.666305525460455,
+          "f1": 0.6414602346805737
+        },
+        "admitted_boxes": 15
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.75,
+          "lidar_score_min": 0.35,
+          "camera_depth_lt_m": 20.0,
+          "camera_support_min": 0.2
+        },
+        "metrics": {
+          "tp": 736,
+          "fp": 339,
+          "fn": 486,
+          "precision": 0.6846511627906977,
+          "recall": 0.602291325695581,
+          "f0_5": 0.6664252082578777,
+          "f1": 0.6408358728776665
+        },
+        "admitted_boxes": 11
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.75,
+          "lidar_score_min": 0.35,
+          "camera_depth_lt_m": 20.0,
+          "camera_support_min": 0.25
+        },
+        "metrics": {
+          "tp": 734,
+          "fp": 338,
+          "fn": 488,
+          "precision": 0.6847014925373134,
+          "recall": 0.6006546644844517,
+          "f0_5": 0.6660617059891106,
+          "f1": 0.6399302528334786
+        },
+        "admitted_boxes": 7
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.75,
+          "lidar_score_min": 0.35,
+          "camera_depth_lt_m": 30.0,
+          "camera_support_min": 0.15
+        },
+        "metrics": {
+          "tp": 746,
+          "fp": 353,
+          "fn": 476,
+          "precision": 0.6787989080982711,
+          "recall": 0.6104746317512275,
+          "f0_5": 0.663937344250623,
+          "f1": 0.6428263679448514
+        },
+        "admitted_boxes": 35
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.75,
+          "lidar_score_min": 0.35,
+          "camera_depth_lt_m": 30.0,
+          "camera_support_min": 0.2
+        },
+        "metrics": {
+          "tp": 744,
+          "fp": 348,
+          "fn": 478,
+          "precision": 0.6813186813186813,
+          "recall": 0.6088379705400983,
+          "f0_5": 0.6654740608228982,
+          "f1": 0.6430423509075195
+        },
+        "admitted_boxes": 28
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.75,
+          "lidar_score_min": 0.35,
+          "camera_depth_lt_m": 30.0,
+          "camera_support_min": 0.25
+        },
+        "metrics": {
+          "tp": 742,
+          "fp": 346,
+          "fn": 480,
+          "precision": 0.6819852941176471,
+          "recall": 0.6072013093289689,
+          "f0_5": 0.6655902404018658,
+          "f1": 0.6424242424242425
+        },
+        "admitted_boxes": 23
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.75,
+          "lidar_score_min": 0.45,
+          "camera_depth_lt_m": 15.0,
+          "camera_support_min": 0.15
+        },
+        "metrics": {
+          "tp": 735,
+          "fp": 337,
+          "fn": 487,
+          "precision": 0.6856343283582089,
+          "recall": 0.6014729950900164,
+          "f0_5": 0.6669691470054446,
+          "f1": 0.6408020924149956
+        },
+        "admitted_boxes": 7
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.75,
+          "lidar_score_min": 0.45,
+          "camera_depth_lt_m": 15.0,
+          "camera_support_min": 0.2
+        },
+        "metrics": {
+          "tp": 733,
+          "fp": 337,
+          "fn": 489,
+          "precision": 0.6850467289719626,
+          "recall": 0.599836333878887,
+          "f0_5": 0.6661214103962195,
+          "f1": 0.6396160558464223
+        },
+        "admitted_boxes": 5
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.75,
+          "lidar_score_min": 0.45,
+          "camera_depth_lt_m": 15.0,
+          "camera_support_min": 0.25
+        },
+        "metrics": {
+          "tp": 733,
+          "fp": 336,
+          "fn": 489,
+          "precision": 0.6856875584658559,
+          "recall": 0.599836333878887,
+          "f0_5": 0.6666060385594762,
+          "f1": 0.6398952422522916
+        },
+        "admitted_boxes": 4
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.75,
+          "lidar_score_min": 0.45,
+          "camera_depth_lt_m": 20.0,
+          "camera_support_min": 0.15
+        },
+        "metrics": {
+          "tp": 737,
+          "fp": 341,
+          "fn": 485,
+          "precision": 0.6836734693877551,
+          "recall": 0.6031096563011457,
+          "f0_5": 0.6658836284784966,
+          "f1": 0.6408695652173914
+        },
+        "admitted_boxes": 14
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.75,
+          "lidar_score_min": 0.45,
+          "camera_depth_lt_m": 20.0,
+          "camera_support_min": 0.2
+        },
+        "metrics": {
+          "tp": 735,
+          "fp": 339,
+          "fn": 487,
+          "precision": 0.6843575418994413,
+          "recall": 0.6014729950900164,
+          "f0_5": 0.6660021747009787,
+          "f1": 0.6402439024390244
+        },
+        "admitted_boxes": 10
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.75,
+          "lidar_score_min": 0.45,
+          "camera_depth_lt_m": 20.0,
+          "camera_support_min": 0.25
+        },
+        "metrics": {
+          "tp": 733,
+          "fp": 338,
+          "fn": 489,
+          "precision": 0.6844070961718021,
+          "recall": 0.599836333878887,
+          "f0_5": 0.6656374863784962,
+          "f1": 0.639337112952464
+        },
+        "admitted_boxes": 6
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.75,
+          "lidar_score_min": 0.45,
+          "camera_depth_lt_m": 30.0,
+          "camera_support_min": 0.15
+        },
+        "metrics": {
+          "tp": 745,
+          "fp": 353,
+          "fn": 477,
+          "precision": 0.6785063752276868,
+          "recall": 0.6096563011456628,
+          "f0_5": 0.663519771998575,
+          "f1": 0.6422413793103449
+        },
+        "admitted_boxes": 34
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.75,
+          "lidar_score_min": 0.45,
+          "camera_depth_lt_m": 30.0,
+          "camera_support_min": 0.2
+        },
+        "metrics": {
+          "tp": 743,
+          "fp": 348,
+          "fn": 479,
+          "precision": 0.6810265811182401,
+          "recall": 0.6080196399345336,
+          "f0_5": 0.6650554958825634,
+          "f1": 0.6424556852572417
+        },
+        "admitted_boxes": 27
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.75,
+          "lidar_score_min": 0.45,
+          "camera_depth_lt_m": 30.0,
+          "camera_support_min": 0.25
+        },
+        "metrics": {
+          "tp": 741,
+          "fp": 346,
+          "fn": 481,
+          "precision": 0.6816927322907084,
+          "recall": 0.6063829787234043,
+          "f0_5": 0.6651705565529624,
+          "f1": 0.6418362927674318
+        },
+        "admitted_boxes": 22
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.75,
+          "lidar_score_min": 0.55,
+          "camera_depth_lt_m": 15.0,
+          "camera_support_min": 0.15
+        },
+        "metrics": {
+          "tp": 734,
+          "fp": 336,
+          "fn": 488,
+          "precision": 0.685981308411215,
+          "recall": 0.6006546644844517,
+          "f0_5": 0.6670301708469647,
+          "f1": 0.6404886561954625
+        },
+        "admitted_boxes": 5
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.75,
+          "lidar_score_min": 0.55,
+          "camera_depth_lt_m": 15.0,
+          "camera_support_min": 0.2
+        },
+        "metrics": {
+          "tp": 732,
+          "fp": 336,
+          "fn": 490,
+          "precision": 0.6853932584269663,
+          "recall": 0.5990180032733224,
+          "f0_5": 0.6661812886785584,
+          "f1": 0.6393013100436681
+        },
+        "admitted_boxes": 3
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.75,
+          "lidar_score_min": 0.55,
+          "camera_depth_lt_m": 15.0,
+          "camera_support_min": 0.25
+        },
+        "metrics": {
+          "tp": 732,
+          "fp": 335,
+          "fn": 490,
+          "precision": 0.6860356138706654,
+          "recall": 0.5990180032733224,
+          "f0_5": 0.6666666666666665,
+          "f1": 0.6395806028833552
+        },
+        "admitted_boxes": 2
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.75,
+          "lidar_score_min": 0.55,
+          "camera_depth_lt_m": 20.0,
+          "camera_support_min": 0.15
+        },
+        "metrics": {
+          "tp": 736,
+          "fp": 339,
+          "fn": 486,
+          "precision": 0.6846511627906977,
+          "recall": 0.602291325695581,
+          "f0_5": 0.6664252082578777,
+          "f1": 0.6408358728776665
+        },
+        "admitted_boxes": 11
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.75,
+          "lidar_score_min": 0.55,
+          "camera_depth_lt_m": 20.0,
+          "camera_support_min": 0.2
+        },
+        "metrics": {
+          "tp": 734,
+          "fp": 337,
+          "fn": 488,
+          "precision": 0.6853408029878618,
+          "recall": 0.6006546644844517,
+          "f0_5": 0.6665455866327642,
+          "f1": 0.6402093327518534
+        },
+        "admitted_boxes": 7
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.75,
+          "lidar_score_min": 0.55,
+          "camera_depth_lt_m": 20.0,
+          "camera_support_min": 0.25
+        },
+        "metrics": {
+          "tp": 732,
+          "fp": 336,
+          "fn": 490,
+          "precision": 0.6853932584269663,
+          "recall": 0.5990180032733224,
+          "f0_5": 0.6661812886785584,
+          "f1": 0.6393013100436681
+        },
+        "admitted_boxes": 3
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.75,
+          "lidar_score_min": 0.55,
+          "camera_depth_lt_m": 30.0,
+          "camera_support_min": 0.15
+        },
+        "metrics": {
+          "tp": 743,
+          "fp": 350,
+          "fn": 479,
+          "precision": 0.6797804208600183,
+          "recall": 0.6080196399345336,
+          "f0_5": 0.6641043975688238,
+          "f1": 0.6419006479481641
+        },
+        "admitted_boxes": 29
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.75,
+          "lidar_score_min": 0.55,
+          "camera_depth_lt_m": 30.0,
+          "camera_support_min": 0.2
+        },
+        "metrics": {
+          "tp": 741,
+          "fp": 345,
+          "fn": 481,
+          "precision": 0.6823204419889503,
+          "recall": 0.6063829787234043,
+          "f0_5": 0.6656485806683435,
+          "f1": 0.6421143847487002
+        },
+        "admitted_boxes": 22
+      },
+      {
+        "rule": {
+          "fused_score_min": 0.75,
+          "lidar_score_min": 0.55,
+          "camera_depth_lt_m": 30.0,
+          "camera_support_min": 0.25
+        },
+        "metrics": {
+          "tp": 739,
+          "fp": 343,
+          "fn": 483,
+          "precision": 0.6829944547134935,
+          "recall": 0.6047463175122749,
+          "f0_5": 0.6657657657657658,
+          "f1": 0.6414930555555556
+        },
+        "admitted_boxes": 17
+      }
+    ],
+    "qualifying_rules_with_no_extra_fp": 5,
+    "qualifying_rules_with_up_to_three_extra_fp": 65,
+    "selected": {
+      "no_extra_fp": {
+        "rule": {
+          "fused_score_min": 0.65,
+          "lidar_score_min": 0.55,
+          "camera_depth_lt_m": 15.0,
+          "camera_support_min": 0.25
+        },
+        "metrics": {
+          "tp": 732,
+          "fp": 335,
+          "fn": 490,
+          "precision": 0.6860356138706654,
+          "recall": 0.5990180032733224,
+          "f0_5": 0.6666666666666665,
+          "f1": 0.6395806028833552
+        },
+        "admitted_boxes": 2
+      },
+      "up_to_three_extra_fp": {
+        "rule": {
+          "fused_score_min": 0.75,
+          "lidar_score_min": 0.35,
+          "camera_depth_lt_m": 15.0,
+          "camera_support_min": 0.15
+        },
+        "metrics": {
+          "tp": 736,
+          "fp": 337,
+          "fn": 486,
+          "precision": 0.6859273066169618,
+          "recall": 0.602291325695581,
+          "f0_5": 0.6673920928545519,
+          "f1": 0.6413943355119825
+        },
+        "admitted_boxes": 8
+      },
+      "best_f1_among_recall_gains": {
+        "rule": {
+          "fused_score_min": 0.75,
+          "lidar_score_min": 0.35,
+          "camera_depth_lt_m": 30.0,
+          "camera_support_min": 0.2
+        },
+        "metrics": {
+          "tp": 744,
+          "fp": 348,
+          "fn": 478,
+          "precision": 0.6813186813186813,
+          "recall": 0.6088379705400983,
+          "f0_5": 0.6654740608228982,
+          "f1": 0.6430423509075195
+        },
+        "admitted_boxes": 28
+      }
+    }
+  },
+  "holdout": {
+    "frames": 986,
+    "frames_with_fallback_candidates": 380,
+    "input_sha256": {
+      "768": "bd3d9c2110c636e1b91db8ee1928556d529b00b96f69a19e56b49d90ad1e60e6",
+      "1024": "5d7808f16e5e809ea6ccb5c71fc885aca141e1c8d8076ad297851a3440f3bd95"
+    },
+    "baseline": {
+      "metrics": {
+        "tp": 517,
+        "fp": 255,
+        "fn": 458,
+        "precision": 0.6696891191709845,
+        "recall": 0.5302564102564102,
+        "f0_5": 0.6362293871523504,
+        "f1": 0.5918717801946194
+      },
+      "admitted_boxes": 0,
+      "new_matches": [],
+      "lost_matches": []
+    },
+    "selected": {
+      "no_extra_fp": {
+        "rule": {
+          "fused_score_min": 0.65,
+          "lidar_score_min": 0.55,
+          "camera_depth_lt_m": 15.0,
+          "camera_support_min": 0.25
+        },
+        "metrics": {
+          "tp": 518,
+          "fp": 256,
+          "fn": 457,
+          "precision": 0.6692506459948321,
+          "recall": 0.5312820512820513,
+          "f0_5": 0.6362073200687792,
+          "f1": 0.592338479130932
+        },
+        "admitted_boxes": 2,
+        "new_matches": [
+          [
+            "002626",
+            5
+          ]
+        ],
+        "lost_matches": []
+      },
+      "up_to_three_extra_fp": {
+        "rule": {
+          "fused_score_min": 0.75,
+          "lidar_score_min": 0.35,
+          "camera_depth_lt_m": 15.0,
+          "camera_support_min": 0.15
+        },
+        "metrics": {
+          "tp": 518,
+          "fp": 256,
+          "fn": 457,
+          "precision": 0.6692506459948321,
+          "recall": 0.5312820512820513,
+          "f0_5": 0.6362073200687792,
+          "f1": 0.592338479130932
+        },
+        "admitted_boxes": 2,
+        "new_matches": [
+          [
+            "002626",
+            5
+          ]
+        ],
+        "lost_matches": []
+      },
+      "best_f1_among_recall_gains": {
+        "rule": {
+          "fused_score_min": 0.75,
+          "lidar_score_min": 0.35,
+          "camera_depth_lt_m": 30.0,
+          "camera_support_min": 0.2
+        },
+        "metrics": {
+          "tp": 523,
+          "fp": 275,
+          "fn": 452,
+          "precision": 0.6553884711779449,
+          "recall": 0.5364102564102564,
+          "f0_5": 0.6275497960163187,
+          "f1": 0.589960518894529
+        },
+        "admitted_boxes": 27,
+        "new_matches": [
+          [
+            "000177",
+            4
+          ],
+          [
+            "002626",
+            5
+          ],
+          [
+            "002707",
+            8
+          ],
+          [
+            "003586",
+            1
+          ],
+          [
+            "005380",
+            1
+          ],
+          [
+            "005846",
+            4
+          ]
+        ],
+        "lost_matches": []
+      }
+    },
+    "reviewed_target": {
+      "frame": "005391",
+      "target_index": 1,
+      "candidates": [
+        {
+          "prediction_index": 12,
+          "lidar_score": 0.4620477557182312,
+          "depth_m": 13.198887825012207,
+          "camera_support_1024": 0.230622942432237,
+          "cyclist_support_1024": 0.0,
+          "fused_score": 0.6926706981504682,
+          "iou_3d": 0.61889636152178
+        }
+      ]
+    }
+  }
+}

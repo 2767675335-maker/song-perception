@@ -1,0 +1,21 @@
+{
+  "frame_count": 986,
+  "baseline_predictions_sha256": "f71ff94bdf05cbbafe631389c37185d9bae108731a2da3d150e488592002ebb2",
+  "modified_predictions": 986,
+  "counts": {
+    "matched_length_changed": 9576,
+    "not_matched_after_nms": 78
+  },
+  "metrics_percent": {
+    "Pedestrian": {
+      "eligible_gt": 975,
+      "bev_ap_r40": {
+        "original": 35.47410756551629
+      },
+      "3d_ap_r40": {
+        "original": 29.49846354727085
+      }
+    }
+  },
+  "scope": "Baseline NMS survivors. Transplant learned lengths only for identical-score, same-centre, same-yaw survivors matched across both runs. Baseline-only detections retain their lengths."
+}

@@ -1,0 +1,71 @@
+{
+  "status": "complete",
+  "selection": "evenly spaced validation IDs, not ranked by accuracy",
+  "pointpillars": "/home/sti/桌面/Song/external/OpenPCDet/output/custom_models/song_pointpillar_car/thesis_pp_car/eval/epoch_80/val/val/result.pkl",
+  "pointpillars_sha256": "f2c362732b2027aacf7bf7d48be9f5b1b53ee7aabfb09e7bb3fbbcd2df79fe01",
+  "pointpillars_name": "PointPillars epoch80",
+  "yolo_name": "YOLOv8n epoch80",
+  "yolo_predictions": "/home/sti/桌面/Song/outputs/yolo_pipeline/20261118-182601-197559/yolo_eval/predictions",
+  "yolo_provided": true,
+  "score_threshold": 0.3,
+  "split_sha256": "26068c668ad3eae708207efc9ad34abea381fa080abdb8238171a9f3a67f0596",
+  "notes": "Same images, saved real predictions. GT includes difficulty-ignored/out-of-range Car. Source colors are not matching labels. Missing YOLO differs from empty prediction. No inference, metrics or timing computed.",
+  "samples": [
+    {
+      "sample": "000003",
+      "image": "000003_comparison.jpg",
+      "gt_car_count": 1,
+      "pointpillars_count": 1,
+      "yolo_count": 2
+    },
+    {
+      "sample": "001073",
+      "image": "001073_comparison.jpg",
+      "gt_car_count": 1,
+      "pointpillars_count": 2,
+      "yolo_count": 1
+    },
+    {
+      "sample": "002162",
+      "image": "002162_comparison.jpg",
+      "gt_car_count": 1,
+      "pointpillars_count": 1,
+      "yolo_count": 1
+    },
+    {
+      "sample": "003227",
+      "image": "003227_comparison.jpg",
+      "gt_car_count": 5,
+      "pointpillars_count": 5,
+      "yolo_count": 6
+    },
+    {
+      "sample": "004274",
+      "image": "004274_comparison.jpg",
+      "gt_car_count": 3,
+      "pointpillars_count": 2,
+      "yolo_count": 4
+    },
+    {
+      "sample": "005339",
+      "image": "005339_comparison.jpg",
+      "gt_car_count": 1,
+      "pointpillars_count": 1,
+      "yolo_count": 1
+    },
+    {
+      "sample": "006335",
+      "image": "006335_comparison.jpg",
+      "gt_car_count": 4,
+      "pointpillars_count": 4,
+      "yolo_count": 5
+    },
+    {
+      "sample": "007473",
+      "image": "007473_comparison.jpg",
+      "gt_car_count": 2,
+      "pointpillars_count": 2,
+      "yolo_count": 2
+    }
+  ]
+}

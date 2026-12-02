@@ -1,0 +1,34 @@
+{
+  "archive": "/home/sti/桌面/Song-Windows-成果包-20261122.zip",
+  "zip_crc_passed": true,
+  "windows_pointpillars_sha256": "18a834e96b8d570004df7a1a2168a0378349230269b3562ac1c7335db96b6de5",
+  "yolo_sha256": "af0e9d295263263fd6bec422b9ec020ed48a46d804c3b8095733ad0162a963c2",
+  "strict_car_ap_r40_iou07_from_log": {
+    "bbox": [
+      99.4902,
+      95.5313,
+      95.1371
+    ],
+    "bev": [
+      99.1549,
+      94.2716,
+      92.0959
+    ],
+    "3d": [
+      96.0146,
+      88.5731,
+      85.8472
+    ]
+  },
+  "prediction_pickle_included": false,
+  "model_config_except_data_path_matches_linux": true,
+  "limitations": [
+    "No GPU rerun performed.",
+    "1497 frame validation result from supplied training log; actual split IDs and result.pkl not included.",
+    "Historical TRAINING_MANIFEST is not a current validation of Windows run split.",
+    "Different official validation split invalidates direct leaderboard comparison.",
+    "Single run per platform does not establish statistical equivalence.",
+    "99.5334 is relaxed BEV IoU0.5 Easy AP_R40, not strict 3D result.",
+    "Tracking and three-class configs are not evidence of completed training or inference."
+  ]
+}

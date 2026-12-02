@@ -1,0 +1,73 @@
+{
+  "status": "complete",
+  "commands": [
+    [
+      "exporting",
+      [
+        "/home/sti/miniconda3/envs/song-yolo/bin/python",
+        "scripts/eval_yolo.py",
+        "--checkpoint",
+        "/home/sti/桌面/Song/outputs/yolo/yolov8n_car_seed666/weights/last.pt",
+        "--output",
+        "/home/sti/桌面/Song/outputs/yolo_pipeline/20261118-182601-197559/yolo_eval",
+        "--execute"
+      ]
+    ],
+    [
+      "baseline_evaluation",
+      [
+        "/home/sti/miniconda3/envs/song-yolo/bin/python",
+        "tools/evaluate_2d.py",
+        "--reference-log",
+        "/home/sti/桌面/Song/external/OpenPCDet/output/custom_models/song_pointpillar_car/thesis_pp_car/eval/epoch_80/val/val/log_eval_20261115-045944.txt",
+        "--output",
+        "/home/sti/桌面/Song/outputs/yolo_pipeline/20261118-182601-197559/pointpillars_unified"
+      ]
+    ],
+    [
+      "yolo_evaluation",
+      [
+        "/home/sti/miniconda3/envs/song-yolo/bin/python",
+        "tools/evaluate_2d.py",
+        "--format",
+        "yolo-json",
+        "--predictions",
+        "/home/sti/桌面/Song/outputs/yolo_pipeline/20261118-182601-197559/yolo_eval/predictions",
+        "--name",
+        "YOLOv8n last checkpoint",
+        "--output",
+        "/home/sti/桌面/Song/outputs/yolo_pipeline/20261118-182601-197559/yolo_unified"
+      ]
+    ],
+    [
+      "comparing",
+      [
+        "/home/sti/miniconda3/envs/song-yolo/bin/python",
+        "tools/compare_2d_reports.py",
+        "/home/sti/桌面/Song/outputs/yolo_pipeline/20261118-182601-197559/pointpillars_unified/report.json",
+        "/home/sti/桌面/Song/outputs/yolo_pipeline/20261118-182601-197559/yolo_unified/report.json",
+        "--output",
+        "/home/sti/桌面/Song/outputs/yolo_pipeline/20261118-182601-197559/comparison.md"
+      ]
+    ],
+    [
+      "visualizing",
+      [
+        "/home/sti/miniconda3/envs/song-yolo/bin/python",
+        "tools/visualize_2d_comparison.py",
+        "--yolo-predictions",
+        "/home/sti/桌面/Song/outputs/yolo_pipeline/20261118-182601-197559/yolo_eval/predictions",
+        "--yolo-name",
+        "YOLOv8n last checkpoint",
+        "--output",
+        "/home/sti/桌面/Song/outputs/yolo_pipeline/20261118-182601-197559/visual_comparison"
+      ]
+    ]
+  ],
+  "started_at": "2026-11-18T18:26:06.765252",
+  "error": "Command '['/home/sti/miniconda3/envs/song-yolo/bin/python', 'tools/evaluate_2d.py', '--format', 'yolo-json', '--predictions', '/home/sti/桌面/Song/outputs/yolo_pipeline/20261118-182601-197559/yolo_eval/predictions', '--name', 'YOLOv8n last checkpoint', '--output', '/home/sti/桌面/Song/outputs/yolo_pipeline/20261118-182601-197559/yolo_unified']' returned non-zero exit status 1.",
+  "updated_at": "2026-11-19T09:45:26.524260",
+  "comparison": "/home/sti/桌面/Song/outputs/yolo_pipeline/20261118-182601-197559/comparison.md",
+  "visualization": "/home/sti/桌面/Song/outputs/yolo_pipeline/20261118-182601-197559/visual_comparison/index.html",
+  "recovery_note": "CPU continuation after low-score zero-area validation fix; original JSON predictions unchanged."
+}

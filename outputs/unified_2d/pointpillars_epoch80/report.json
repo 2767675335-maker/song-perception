@@ -1,0 +1,27 @@
+{
+  "model": "PointPillars epoch80 projection",
+  "metric": "KITTI Car bbox AP_R40 @ IoU 0.7",
+  "ap_percent": {
+    "Easy": 99.41699820630146,
+    "Moderate": 95.67874118044726,
+    "Hard": 95.2862323846761
+  },
+  "frames": 1497,
+  "score_floor": 0.1,
+  "predictions": "/home/sti/桌面/Song/external/OpenPCDet/output/custom_models/song_pointpillar_car/thesis_pp_car/eval/epoch_80/val/val/final_result/data",
+  "format": "kitti",
+  "split_sha256": "26068c668ad3eae708207efc9ad34abea381fa080abdb8238171a9f3a67f0596",
+  "evaluator_sha256": "d9260a41f68083d685fc43fecac1c417b14a1bc53df4915a46b2924f3a6a3c64",
+  "rules": "Original KITTI clean_data, matching, DontCare suppression, thresholds and 40 recall interpolation. Camera pixel xyxy; no inclusive +1 area.",
+  "limitations": "Same random-frame validation split, sequence independence not established. Projection rectangles and image annotations differ; training/pretraining and sensor differences remain. Not 3D AP; no AOS.",
+  "reference_check": {
+    "passed": false,
+    "expected": {
+      "Easy": 99.4189,
+      "Moderate": 95.6789,
+      "Hard": 95.2881
+    },
+    "log": "/home/sti/桌面/Song/external/OpenPCDet/output/custom_models/song_pointpillar_car/thesis_pp_car/eval/epoch_80/val/val/log_eval_20261115-045944.txt",
+    "tolerance_percentage_points": 0.00011
+  }
+}

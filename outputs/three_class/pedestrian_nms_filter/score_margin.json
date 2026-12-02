@@ -1,0 +1,2221 @@
+{
+  "nms_comparison_sha256": "73695ed41761ce9f7ea38eb2b35508c3c0732dacbf3f3028df9a2956adcc554f",
+  "point_filter_sha256": "b926baf4c700a4ab36ac0e13799ecddbed59605d8a910a0e6671aeccf2ad8f82",
+  "residual_sha256": "6d94bf6f5e8e4c7f165325959a8dec6bfb2a8ffd9a6cdbe0794f597ff3fca174",
+  "gate_audit_sha256": "56747c79e4f8677799689a574d0f8aa5ec3deec9e2be9fcf326417259fcb40e7",
+  "mode": "point_support_best_f1_score_only",
+  "method": "Relax only the score gate using predicted camera depth, weighted YOLO projection overlap, and box source. Keep geometry and existing detections fixed; reuse the original duplicate gate on all added boxes. Evaluate every frame using KITTI Moderate, select rules on validation, and replay only selected rules and a uniform 0.05 control on the previously explored holdout.",
+  "validation_no_extra_fp_qualifying_rules": 8,
+  "validation_limited_fp_cap": 338,
+  "validation": {
+    "frames": 1218,
+    "current": {
+      "metrics": {
+        "tp": 728,
+        "fp": 335,
+        "fn": 494,
+        "precision": 0.6848541862652869,
+        "recall": 0.5957446808510638,
+        "f0_5": 0.6649616368286445,
+        "f1": 0.637199124726477
+      },
+      "admitted_boxes": 0
+    },
+    "rules": {
+      "no_extra_fp": {
+        "rule": {
+          "score_margin": 0.025,
+          "predicted_depth_band": "near",
+          "camera_support_min": 0.0,
+          "candidate_source": "added"
+        },
+        "metrics": {
+          "tp": 731,
+          "fp": 335,
+          "fn": 491,
+          "precision": 0.6857410881801126,
+          "recall": 0.5981996726677578,
+          "f0_5": 0.6662413415967918,
+          "f1": 0.638986013986014
+        },
+        "admitted_boxes": 5
+      },
+      "limited_fp": {
+        "rule": {
+          "score_margin": 0.025,
+          "predicted_depth_band": "all",
+          "camera_support_min": 0.0,
+          "candidate_source": "added"
+        },
+        "metrics": {
+          "tp": 732,
+          "fp": 336,
+          "fn": 490,
+          "precision": 0.6853932584269663,
+          "recall": 0.5990180032733224,
+          "f0_5": 0.6661812886785584,
+          "f1": 0.6393013100436681
+        },
+        "admitted_boxes": 7
+      },
+      "best_f1_among_recall_gains": {
+        "rule": {
+          "score_margin": 0.05,
+          "predicted_depth_band": "all",
+          "camera_support_min": 0.3,
+          "candidate_source": "all"
+        },
+        "metrics": {
+          "tp": 739,
+          "fp": 343,
+          "fn": 483,
+          "precision": 0.6829944547134935,
+          "recall": 0.6047463175122749,
+          "f0_5": 0.6657657657657658,
+          "f1": 0.6414930555555556
+        },
+        "admitted_boxes": 23
+      },
+      "uniform_half_tenth": {
+        "rule": {
+          "score_margin": 0.05,
+          "predicted_depth_band": "all",
+          "camera_support_min": 0.0,
+          "candidate_source": "all"
+        },
+        "metrics": {
+          "tp": 766,
+          "fp": 436,
+          "fn": 456,
+          "precision": 0.6372712146422629,
+          "recall": 0.6268412438625205,
+          "f0_5": 0.6351575456053068,
+          "f1": 0.6320132013201321
+        },
+        "admitted_boxes": 156
+      }
+    }
+  },
+  "holdout": {
+    "frames": 986,
+    "current": {
+      "metrics": {
+        "tp": 509,
+        "fp": 255,
+        "fn": 466,
+        "precision": 0.6662303664921466,
+        "recall": 0.522051282051282,
+        "f0_5": 0.6313569833788142,
+        "f1": 0.5853939045428407
+      },
+      "admitted_boxes": 0,
+      "new_matches": [],
+      "lost_matches": [],
+      "recovered_from_filtered_audit": 0
+    },
+    "rules": {
+      "no_extra_fp": {
+        "rule": {
+          "score_margin": 0.025,
+          "predicted_depth_band": "near",
+          "camera_support_min": 0.0,
+          "candidate_source": "added"
+        },
+        "metrics": {
+          "tp": 517,
+          "fp": 256,
+          "fn": 458,
+          "precision": 0.6688227684346701,
+          "recall": 0.5302564102564102,
+          "f0_5": 0.6356036390459798,
+          "f1": 0.5915331807780321
+        },
+        "admitted_boxes": 9,
+        "new_matches": [
+          [
+            "002707",
+            10
+          ],
+          [
+            "003199",
+            9
+          ],
+          [
+            "004142",
+            6
+          ],
+          [
+            "004602",
+            3
+          ],
+          [
+            "004950",
+            4
+          ],
+          [
+            "005226",
+            7
+          ],
+          [
+            "006268",
+            4
+          ],
+          [
+            "007333",
+            4
+          ]
+        ],
+        "lost_matches": [],
+        "recovered_from_filtered_audit": 8
+      },
+      "limited_fp": {
+        "rule": {
+          "score_margin": 0.025,
+          "predicted_depth_band": "all",
+          "camera_support_min": 0.0,
+          "candidate_source": "added"
+        },
+        "metrics": {
+          "tp": 518,
+          "fp": 256,
+          "fn": 457,
+          "precision": 0.6692506459948321,
+          "recall": 0.5312820512820513,
+          "f0_5": 0.6362073200687792,
+          "f1": 0.592338479130932
+        },
+        "admitted_boxes": 10,
+        "new_matches": [
+          [
+            "002707",
+            10
+          ],
+          [
+            "003199",
+            9
+          ],
+          [
+            "004142",
+            6
+          ],
+          [
+            "004602",
+            3
+          ],
+          [
+            "004950",
+            4
+          ],
+          [
+            "005226",
+            7
+          ],
+          [
+            "006268",
+            4
+          ],
+          [
+            "007129",
+            4
+          ],
+          [
+            "007333",
+            4
+          ]
+        ],
+        "lost_matches": [],
+        "recovered_from_filtered_audit": 9
+      },
+      "best_f1_among_recall_gains": {
+        "rule": {
+          "score_margin": 0.05,
+          "predicted_depth_band": "all",
+          "camera_support_min": 0.3,
+          "candidate_source": "all"
+        },
+        "metrics": {
+          "tp": 526,
+          "fp": 272,
+          "fn": 449,
+          "precision": 0.6591478696741855,
+          "recall": 0.5394871794871795,
+          "f0_5": 0.6311495080393569,
+          "f1": 0.5933446136491822
+        },
+        "admitted_boxes": 36,
+        "new_matches": [
+          [
+            "000861",
+            3
+          ],
+          [
+            "001544",
+            0
+          ],
+          [
+            "002707",
+            10
+          ],
+          [
+            "003199",
+            6
+          ],
+          [
+            "003199",
+            9
+          ],
+          [
+            "004142",
+            6
+          ],
+          [
+            "004602",
+            3
+          ],
+          [
+            "004950",
+            4
+          ],
+          [
+            "005226",
+            7
+          ],
+          [
+            "006139",
+            3
+          ],
+          [
+            "006139",
+            7
+          ],
+          [
+            "006139",
+            12
+          ],
+          [
+            "006268",
+            4
+          ],
+          [
+            "006583",
+            8
+          ],
+          [
+            "007129",
+            4
+          ],
+          [
+            "007333",
+            4
+          ],
+          [
+            "007333",
+            5
+          ]
+        ],
+        "lost_matches": [],
+        "recovered_from_filtered_audit": 17
+      },
+      "uniform_half_tenth": {
+        "rule": {
+          "score_margin": 0.05,
+          "predicted_depth_band": "all",
+          "camera_support_min": 0.0,
+          "candidate_source": "all"
+        },
+        "metrics": {
+          "tp": 546,
+          "fp": 328,
+          "fn": 429,
+          "precision": 0.6247139588100686,
+          "recall": 0.56,
+          "f0_5": 0.6106016551107134,
+          "f1": 0.5905895078420768
+        },
+        "admitted_boxes": 114,
+        "new_matches": [
+          [
+            "000073",
+            6
+          ],
+          [
+            "000134",
+            12
+          ],
+          [
+            "000277",
+            4
+          ],
+          [
+            "000625",
+            7
+          ],
+          [
+            "000861",
+            3
+          ],
+          [
+            "001544",
+            0
+          ],
+          [
+            "001624",
+            5
+          ],
+          [
+            "002149",
+            4
+          ],
+          [
+            "002626",
+            5
+          ],
+          [
+            "002634",
+            2
+          ],
+          [
+            "002707",
+            10
+          ],
+          [
+            "003199",
+            6
+          ],
+          [
+            "003199",
+            9
+          ],
+          [
+            "003199",
+            12
+          ],
+          [
+            "003489",
+            2
+          ],
+          [
+            "003502",
+            14
+          ],
+          [
+            "003502",
+            15
+          ],
+          [
+            "003759",
+            6
+          ],
+          [
+            "003765",
+            8
+          ],
+          [
+            "004142",
+            6
+          ],
+          [
+            "004338",
+            11
+          ],
+          [
+            "004338",
+            12
+          ],
+          [
+            "004602",
+            3
+          ],
+          [
+            "004950",
+            4
+          ],
+          [
+            "005226",
+            7
+          ],
+          [
+            "005633",
+            5
+          ],
+          [
+            "005988",
+            12
+          ],
+          [
+            "005988",
+            14
+          ],
+          [
+            "006139",
+            3
+          ],
+          [
+            "006139",
+            7
+          ],
+          [
+            "006139",
+            12
+          ],
+          [
+            "006268",
+            4
+          ],
+          [
+            "006583",
+            8
+          ],
+          [
+            "006605",
+            6
+          ],
+          [
+            "007129",
+            4
+          ],
+          [
+            "007333",
+            4
+          ],
+          [
+            "007333",
+            5
+          ]
+        ],
+        "lost_matches": [],
+        "recovered_from_filtered_audit": 37
+      }
+    }
+  },
+  "validation_grid": [
+    {
+      "rule": {
+        "score_margin": 0.025,
+        "predicted_depth_band": "all",
+        "camera_support_min": 0.0,
+        "candidate_source": "all"
+      },
+      "metrics": {
+        "tp": 751,
+        "fp": 383,
+        "fn": 471,
+        "precision": 0.6622574955908289,
+        "recall": 0.6145662847790507,
+        "f0_5": 0.6521361583883292,
+        "f1": 0.6375212224108658
+      },
+      "admitted_boxes": 80
+    },
+    {
+      "rule": {
+        "score_margin": 0.025,
+        "predicted_depth_band": "all",
+        "camera_support_min": 0.0,
+        "candidate_source": "original"
+      },
+      "metrics": {
+        "tp": 747,
+        "fp": 382,
+        "fn": 475,
+        "precision": 0.6616474756421612,
+        "recall": 0.6112929623567921,
+        "f0_5": 0.6509236667828512,
+        "f1": 0.6354742662696725
+      },
+      "admitted_boxes": 73
+    },
+    {
+      "rule": {
+        "score_margin": 0.025,
+        "predicted_depth_band": "all",
+        "camera_support_min": 0.0,
+        "candidate_source": "added"
+      },
+      "metrics": {
+        "tp": 732,
+        "fp": 336,
+        "fn": 490,
+        "precision": 0.6853932584269663,
+        "recall": 0.5990180032733224,
+        "f0_5": 0.6661812886785584,
+        "f1": 0.6393013100436681
+      },
+      "admitted_boxes": 7
+    },
+    {
+      "rule": {
+        "score_margin": 0.025,
+        "predicted_depth_band": "all",
+        "camera_support_min": 0.1,
+        "candidate_source": "all"
+      },
+      "metrics": {
+        "tp": 738,
+        "fp": 353,
+        "fn": 484,
+        "precision": 0.6764436296975253,
+        "recall": 0.6039279869067103,
+        "f0_5": 0.6605800214822771,
+        "f1": 0.6381322957198443
+      },
+      "admitted_boxes": 33
+    },
+    {
+      "rule": {
+        "score_margin": 0.025,
+        "predicted_depth_band": "all",
+        "camera_support_min": 0.1,
+        "candidate_source": "original"
+      },
+      "metrics": {
+        "tp": 734,
+        "fp": 352,
+        "fn": 488,
+        "precision": 0.6758747697974218,
+        "recall": 0.6006546644844517,
+        "f0_5": 0.6593604024434064,
+        "f1": 0.6360485268630849
+      },
+      "admitted_boxes": 26
+    },
+    {
+      "rule": {
+        "score_margin": 0.025,
+        "predicted_depth_band": "all",
+        "camera_support_min": 0.1,
+        "candidate_source": "added"
+      },
+      "metrics": {
+        "tp": 732,
+        "fp": 336,
+        "fn": 490,
+        "precision": 0.6853932584269663,
+        "recall": 0.5990180032733224,
+        "f0_5": 0.6661812886785584,
+        "f1": 0.6393013100436681
+      },
+      "admitted_boxes": 7
+    },
+    {
+      "rule": {
+        "score_margin": 0.025,
+        "predicted_depth_band": "all",
+        "camera_support_min": 0.2,
+        "candidate_source": "all"
+      },
+      "metrics": {
+        "tp": 738,
+        "fp": 348,
+        "fn": 484,
+        "precision": 0.6795580110497238,
+        "recall": 0.6039279869067103,
+        "f0_5": 0.6629536471433705,
+        "f1": 0.6395147313691508
+      },
+      "admitted_boxes": 27
+    },
+    {
+      "rule": {
+        "score_margin": 0.025,
+        "predicted_depth_band": "all",
+        "camera_support_min": 0.2,
+        "candidate_source": "original"
+      },
+      "metrics": {
+        "tp": 734,
+        "fp": 347,
+        "fn": 488,
+        "precision": 0.6790009250693803,
+        "recall": 0.6006546644844517,
+        "f0_5": 0.6617381896862603,
+        "f1": 0.6374294398610508
+      },
+      "admitted_boxes": 20
+    },
+    {
+      "rule": {
+        "score_margin": 0.025,
+        "predicted_depth_band": "all",
+        "camera_support_min": 0.2,
+        "candidate_source": "added"
+      },
+      "metrics": {
+        "tp": 732,
+        "fp": 336,
+        "fn": 490,
+        "precision": 0.6853932584269663,
+        "recall": 0.5990180032733224,
+        "f0_5": 0.6661812886785584,
+        "f1": 0.6393013100436681
+      },
+      "admitted_boxes": 7
+    },
+    {
+      "rule": {
+        "score_margin": 0.025,
+        "predicted_depth_band": "all",
+        "camera_support_min": 0.3,
+        "candidate_source": "all"
+      },
+      "metrics": {
+        "tp": 736,
+        "fp": 342,
+        "fn": 486,
+        "precision": 0.6827458256029685,
+        "recall": 0.602291325695581,
+        "f0_5": 0.6649801228767619,
+        "f1": 0.64
+      },
+      "admitted_boxes": 17
+    },
+    {
+      "rule": {
+        "score_margin": 0.025,
+        "predicted_depth_band": "all",
+        "camera_support_min": 0.3,
+        "candidate_source": "original"
+      },
+      "metrics": {
+        "tp": 733,
+        "fp": 341,
+        "fn": 489,
+        "precision": 0.6824953445065177,
+        "recall": 0.599836333878887,
+        "f0_5": 0.6641899238854657,
+        "f1": 0.6385017421602788
+      },
+      "admitted_boxes": 11
+    },
+    {
+      "rule": {
+        "score_margin": 0.025,
+        "predicted_depth_band": "all",
+        "camera_support_min": 0.3,
+        "candidate_source": "added"
+      },
+      "metrics": {
+        "tp": 731,
+        "fp": 336,
+        "fn": 491,
+        "precision": 0.6850984067478912,
+        "recall": 0.5981996726677578,
+        "f0_5": 0.6657559198542805,
+        "f1": 0.6387068588903452
+      },
+      "admitted_boxes": 6
+    },
+    {
+      "rule": {
+        "score_margin": 0.025,
+        "predicted_depth_band": "near",
+        "camera_support_min": 0.0,
+        "candidate_source": "all"
+      },
+      "metrics": {
+        "tp": 744,
+        "fp": 361,
+        "fn": 478,
+        "precision": 0.6733031674208145,
+        "recall": 0.6088379705400983,
+        "f0_5": 0.6593406593406596,
+        "f1": 0.6394499355393211
+      },
+      "admitted_boxes": 47
+    },
+    {
+      "rule": {
+        "score_margin": 0.025,
+        "predicted_depth_band": "near",
+        "camera_support_min": 0.0,
+        "candidate_source": "original"
+      },
+      "metrics": {
+        "tp": 741,
+        "fp": 361,
+        "fn": 481,
+        "precision": 0.6724137931034483,
+        "recall": 0.6063829787234043,
+        "f0_5": 0.658081705150977,
+        "f1": 0.6376936316695353
+      },
+      "admitted_boxes": 42
+    },
+    {
+      "rule": {
+        "score_margin": 0.025,
+        "predicted_depth_band": "near",
+        "camera_support_min": 0.0,
+        "candidate_source": "added"
+      },
+      "metrics": {
+        "tp": 731,
+        "fp": 335,
+        "fn": 491,
+        "precision": 0.6857410881801126,
+        "recall": 0.5981996726677578,
+        "f0_5": 0.6662413415967918,
+        "f1": 0.638986013986014
+      },
+      "admitted_boxes": 5
+    },
+    {
+      "rule": {
+        "score_margin": 0.025,
+        "predicted_depth_band": "near",
+        "camera_support_min": 0.1,
+        "candidate_source": "all"
+      },
+      "metrics": {
+        "tp": 735,
+        "fp": 348,
+        "fn": 487,
+        "precision": 0.6786703601108033,
+        "recall": 0.6014729950900164,
+        "f0_5": 0.6616852718761252,
+        "f1": 0.6377440347071583
+      },
+      "admitted_boxes": 23
+    },
+    {
+      "rule": {
+        "score_margin": 0.025,
+        "predicted_depth_band": "near",
+        "camera_support_min": 0.1,
+        "candidate_source": "original"
+      },
+      "metrics": {
+        "tp": 732,
+        "fp": 348,
+        "fn": 490,
+        "precision": 0.6777777777777778,
+        "recall": 0.5990180032733224,
+        "f0_5": 0.6604114038253339,
+        "f1": 0.635968722849696
+      },
+      "admitted_boxes": 18
+    },
+    {
+      "rule": {
+        "score_margin": 0.025,
+        "predicted_depth_band": "near",
+        "camera_support_min": 0.1,
+        "candidate_source": "added"
+      },
+      "metrics": {
+        "tp": 731,
+        "fp": 335,
+        "fn": 491,
+        "precision": 0.6857410881801126,
+        "recall": 0.5981996726677578,
+        "f0_5": 0.6662413415967918,
+        "f1": 0.638986013986014
+      },
+      "admitted_boxes": 5
+    },
+    {
+      "rule": {
+        "score_margin": 0.025,
+        "predicted_depth_band": "near",
+        "camera_support_min": 0.2,
+        "candidate_source": "all"
+      },
+      "metrics": {
+        "tp": 735,
+        "fp": 344,
+        "fn": 487,
+        "precision": 0.6811862835959221,
+        "recall": 0.6014729950900164,
+        "f0_5": 0.6635969664138678,
+        "f1": 0.6388526727509778
+      },
+      "admitted_boxes": 18
+    },
+    {
+      "rule": {
+        "score_margin": 0.025,
+        "predicted_depth_band": "near",
+        "camera_support_min": 0.2,
+        "candidate_source": "original"
+      },
+      "metrics": {
+        "tp": 732,
+        "fp": 344,
+        "fn": 490,
+        "precision": 0.6802973977695167,
+        "recall": 0.5990180032733224,
+        "f0_5": 0.6623235613463627,
+        "f1": 0.6370757180156658
+      },
+      "admitted_boxes": 13
+    },
+    {
+      "rule": {
+        "score_margin": 0.025,
+        "predicted_depth_band": "near",
+        "camera_support_min": 0.2,
+        "candidate_source": "added"
+      },
+      "metrics": {
+        "tp": 731,
+        "fp": 335,
+        "fn": 491,
+        "precision": 0.6857410881801126,
+        "recall": 0.5981996726677578,
+        "f0_5": 0.6662413415967918,
+        "f1": 0.638986013986014
+      },
+      "admitted_boxes": 5
+    },
+    {
+      "rule": {
+        "score_margin": 0.025,
+        "predicted_depth_band": "near",
+        "camera_support_min": 0.3,
+        "candidate_source": "all"
+      },
+      "metrics": {
+        "tp": 733,
+        "fp": 340,
+        "fn": 489,
+        "precision": 0.6831314072693383,
+        "recall": 0.599836333878887,
+        "f0_5": 0.6646717446499819,
+        "f1": 0.6387799564270152
+      },
+      "admitted_boxes": 12
+    },
+    {
+      "rule": {
+        "score_margin": 0.025,
+        "predicted_depth_band": "near",
+        "camera_support_min": 0.3,
+        "candidate_source": "original"
+      },
+      "metrics": {
+        "tp": 731,
+        "fp": 340,
+        "fn": 491,
+        "precision": 0.6825396825396826,
+        "recall": 0.5981996726677578,
+        "f0_5": 0.6638212858699601,
+        "f1": 0.6375926733536851
+      },
+      "admitted_boxes": 8
+    },
+    {
+      "rule": {
+        "score_margin": 0.025,
+        "predicted_depth_band": "near",
+        "camera_support_min": 0.3,
+        "candidate_source": "added"
+      },
+      "metrics": {
+        "tp": 730,
+        "fp": 335,
+        "fn": 492,
+        "precision": 0.6854460093896714,
+        "recall": 0.5973813420621932,
+        "f0_5": 0.665815395840934,
+        "f1": 0.6383909051158724
+      },
+      "admitted_boxes": 4
+    },
+    {
+      "rule": {
+        "score_margin": 0.025,
+        "predicted_depth_band": "middle",
+        "camera_support_min": 0.0,
+        "candidate_source": "all"
+      },
+      "metrics": {
+        "tp": 735,
+        "fp": 357,
+        "fn": 487,
+        "precision": 0.6730769230769231,
+        "recall": 0.6014729950900164,
+        "f0_5": 0.6574239713774598,
+        "f1": 0.6352636127917026
+      },
+      "admitted_boxes": 33
+    },
+    {
+      "rule": {
+        "score_margin": 0.025,
+        "predicted_depth_band": "middle",
+        "camera_support_min": 0.0,
+        "candidate_source": "original"
+      },
+      "metrics": {
+        "tp": 734,
+        "fp": 356,
+        "fn": 488,
+        "precision": 0.673394495412844,
+        "recall": 0.6006546644844517,
+        "f0_5": 0.6574704407022572,
+        "f1": 0.6349480968858131
+      },
+      "admitted_boxes": 31
+    },
+    {
+      "rule": {
+        "score_margin": 0.025,
+        "predicted_depth_band": "middle",
+        "camera_support_min": 0.0,
+        "candidate_source": "added"
+      },
+      "metrics": {
+        "tp": 729,
+        "fp": 336,
+        "fn": 493,
+        "precision": 0.6845070422535211,
+        "recall": 0.5965630114566285,
+        "f0_5": 0.6649033199562203,
+        "f1": 0.6375163970266725
+      },
+      "admitted_boxes": 2
+    },
+    {
+      "rule": {
+        "score_margin": 0.025,
+        "predicted_depth_band": "middle",
+        "camera_support_min": 0.1,
+        "candidate_source": "all"
+      },
+      "metrics": {
+        "tp": 731,
+        "fp": 340,
+        "fn": 491,
+        "precision": 0.6825396825396826,
+        "recall": 0.5981996726677578,
+        "f0_5": 0.6638212858699601,
+        "f1": 0.6375926733536851
+      },
+      "admitted_boxes": 10
+    },
+    {
+      "rule": {
+        "score_margin": 0.025,
+        "predicted_depth_band": "middle",
+        "camera_support_min": 0.1,
+        "candidate_source": "original"
+      },
+      "metrics": {
+        "tp": 730,
+        "fp": 339,
+        "fn": 492,
+        "precision": 0.6828811973807296,
+        "recall": 0.5973813420621932,
+        "f0_5": 0.6638777737359041,
+        "f1": 0.637276298559581
+      },
+      "admitted_boxes": 8
+    },
+    {
+      "rule": {
+        "score_margin": 0.025,
+        "predicted_depth_band": "middle",
+        "camera_support_min": 0.1,
+        "candidate_source": "added"
+      },
+      "metrics": {
+        "tp": 729,
+        "fp": 336,
+        "fn": 493,
+        "precision": 0.6845070422535211,
+        "recall": 0.5965630114566285,
+        "f0_5": 0.6649033199562203,
+        "f1": 0.6375163970266725
+      },
+      "admitted_boxes": 2
+    },
+    {
+      "rule": {
+        "score_margin": 0.025,
+        "predicted_depth_band": "middle",
+        "camera_support_min": 0.2,
+        "candidate_source": "all"
+      },
+      "metrics": {
+        "tp": 731,
+        "fp": 339,
+        "fn": 491,
+        "precision": 0.6831775700934579,
+        "recall": 0.5981996726677578,
+        "f0_5": 0.6643038894947291,
+        "f1": 0.6378708551483421
+      },
+      "admitted_boxes": 9
+    },
+    {
+      "rule": {
+        "score_margin": 0.025,
+        "predicted_depth_band": "middle",
+        "camera_support_min": 0.2,
+        "candidate_source": "original"
+      },
+      "metrics": {
+        "tp": 730,
+        "fp": 338,
+        "fn": 492,
+        "precision": 0.6835205992509363,
+        "recall": 0.5973813420621932,
+        "f0_5": 0.6643611212231526,
+        "f1": 0.6375545851528385
+      },
+      "admitted_boxes": 7
+    },
+    {
+      "rule": {
+        "score_margin": 0.025,
+        "predicted_depth_band": "middle",
+        "camera_support_min": 0.2,
+        "candidate_source": "added"
+      },
+      "metrics": {
+        "tp": 729,
+        "fp": 336,
+        "fn": 493,
+        "precision": 0.6845070422535211,
+        "recall": 0.5965630114566285,
+        "f0_5": 0.6649033199562203,
+        "f1": 0.6375163970266725
+      },
+      "admitted_boxes": 2
+    },
+    {
+      "rule": {
+        "score_margin": 0.025,
+        "predicted_depth_band": "middle",
+        "camera_support_min": 0.3,
+        "candidate_source": "all"
+      },
+      "metrics": {
+        "tp": 731,
+        "fp": 337,
+        "fn": 491,
+        "precision": 0.6844569288389513,
+        "recall": 0.5981996726677578,
+        "f0_5": 0.6652712049508556,
+        "f1": 0.6384279475982533
+      },
+      "admitted_boxes": 5
+    },
+    {
+      "rule": {
+        "score_margin": 0.025,
+        "predicted_depth_band": "middle",
+        "camera_support_min": 0.3,
+        "candidate_source": "original"
+      },
+      "metrics": {
+        "tp": 730,
+        "fp": 336,
+        "fn": 492,
+        "precision": 0.6848030018761726,
+        "recall": 0.5973813420621932,
+        "f0_5": 0.6653299307327744,
+        "f1": 0.6381118881118881
+      },
+      "admitted_boxes": 3
+    },
+    {
+      "rule": {
+        "score_margin": 0.025,
+        "predicted_depth_band": "middle",
+        "camera_support_min": 0.3,
+        "candidate_source": "added"
+      },
+      "metrics": {
+        "tp": 729,
+        "fp": 336,
+        "fn": 493,
+        "precision": 0.6845070422535211,
+        "recall": 0.5965630114566285,
+        "f0_5": 0.6649033199562203,
+        "f1": 0.6375163970266725
+      },
+      "admitted_boxes": 2
+    },
+    {
+      "rule": {
+        "score_margin": 0.025,
+        "predicted_depth_band": "under_40",
+        "camera_support_min": 0.0,
+        "candidate_source": "all"
+      },
+      "metrics": {
+        "tp": 751,
+        "fp": 383,
+        "fn": 471,
+        "precision": 0.6622574955908289,
+        "recall": 0.6145662847790507,
+        "f0_5": 0.6521361583883292,
+        "f1": 0.6375212224108658
+      },
+      "admitted_boxes": 80
+    },
+    {
+      "rule": {
+        "score_margin": 0.025,
+        "predicted_depth_band": "under_40",
+        "camera_support_min": 0.0,
+        "candidate_source": "original"
+      },
+      "metrics": {
+        "tp": 747,
+        "fp": 382,
+        "fn": 475,
+        "precision": 0.6616474756421612,
+        "recall": 0.6112929623567921,
+        "f0_5": 0.6509236667828512,
+        "f1": 0.6354742662696725
+      },
+      "admitted_boxes": 73
+    },
+    {
+      "rule": {
+        "score_margin": 0.025,
+        "predicted_depth_band": "under_40",
+        "camera_support_min": 0.0,
+        "candidate_source": "added"
+      },
+      "metrics": {
+        "tp": 732,
+        "fp": 336,
+        "fn": 490,
+        "precision": 0.6853932584269663,
+        "recall": 0.5990180032733224,
+        "f0_5": 0.6661812886785584,
+        "f1": 0.6393013100436681
+      },
+      "admitted_boxes": 7
+    },
+    {
+      "rule": {
+        "score_margin": 0.025,
+        "predicted_depth_band": "under_40",
+        "camera_support_min": 0.1,
+        "candidate_source": "all"
+      },
+      "metrics": {
+        "tp": 738,
+        "fp": 353,
+        "fn": 484,
+        "precision": 0.6764436296975253,
+        "recall": 0.6039279869067103,
+        "f0_5": 0.6605800214822771,
+        "f1": 0.6381322957198443
+      },
+      "admitted_boxes": 33
+    },
+    {
+      "rule": {
+        "score_margin": 0.025,
+        "predicted_depth_band": "under_40",
+        "camera_support_min": 0.1,
+        "candidate_source": "original"
+      },
+      "metrics": {
+        "tp": 734,
+        "fp": 352,
+        "fn": 488,
+        "precision": 0.6758747697974218,
+        "recall": 0.6006546644844517,
+        "f0_5": 0.6593604024434064,
+        "f1": 0.6360485268630849
+      },
+      "admitted_boxes": 26
+    },
+    {
+      "rule": {
+        "score_margin": 0.025,
+        "predicted_depth_band": "under_40",
+        "camera_support_min": 0.1,
+        "candidate_source": "added"
+      },
+      "metrics": {
+        "tp": 732,
+        "fp": 336,
+        "fn": 490,
+        "precision": 0.6853932584269663,
+        "recall": 0.5990180032733224,
+        "f0_5": 0.6661812886785584,
+        "f1": 0.6393013100436681
+      },
+      "admitted_boxes": 7
+    },
+    {
+      "rule": {
+        "score_margin": 0.025,
+        "predicted_depth_band": "under_40",
+        "camera_support_min": 0.2,
+        "candidate_source": "all"
+      },
+      "metrics": {
+        "tp": 738,
+        "fp": 348,
+        "fn": 484,
+        "precision": 0.6795580110497238,
+        "recall": 0.6039279869067103,
+        "f0_5": 0.6629536471433705,
+        "f1": 0.6395147313691508
+      },
+      "admitted_boxes": 27
+    },
+    {
+      "rule": {
+        "score_margin": 0.025,
+        "predicted_depth_band": "under_40",
+        "camera_support_min": 0.2,
+        "candidate_source": "original"
+      },
+      "metrics": {
+        "tp": 734,
+        "fp": 347,
+        "fn": 488,
+        "precision": 0.6790009250693803,
+        "recall": 0.6006546644844517,
+        "f0_5": 0.6617381896862603,
+        "f1": 0.6374294398610508
+      },
+      "admitted_boxes": 20
+    },
+    {
+      "rule": {
+        "score_margin": 0.025,
+        "predicted_depth_band": "under_40",
+        "camera_support_min": 0.2,
+        "candidate_source": "added"
+      },
+      "metrics": {
+        "tp": 732,
+        "fp": 336,
+        "fn": 490,
+        "precision": 0.6853932584269663,
+        "recall": 0.5990180032733224,
+        "f0_5": 0.6661812886785584,
+        "f1": 0.6393013100436681
+      },
+      "admitted_boxes": 7
+    },
+    {
+      "rule": {
+        "score_margin": 0.025,
+        "predicted_depth_band": "under_40",
+        "camera_support_min": 0.3,
+        "candidate_source": "all"
+      },
+      "metrics": {
+        "tp": 736,
+        "fp": 342,
+        "fn": 486,
+        "precision": 0.6827458256029685,
+        "recall": 0.602291325695581,
+        "f0_5": 0.6649801228767619,
+        "f1": 0.64
+      },
+      "admitted_boxes": 17
+    },
+    {
+      "rule": {
+        "score_margin": 0.025,
+        "predicted_depth_band": "under_40",
+        "camera_support_min": 0.3,
+        "candidate_source": "original"
+      },
+      "metrics": {
+        "tp": 733,
+        "fp": 341,
+        "fn": 489,
+        "precision": 0.6824953445065177,
+        "recall": 0.599836333878887,
+        "f0_5": 0.6641899238854657,
+        "f1": 0.6385017421602788
+      },
+      "admitted_boxes": 11
+    },
+    {
+      "rule": {
+        "score_margin": 0.025,
+        "predicted_depth_band": "under_40",
+        "camera_support_min": 0.3,
+        "candidate_source": "added"
+      },
+      "metrics": {
+        "tp": 731,
+        "fp": 336,
+        "fn": 491,
+        "precision": 0.6850984067478912,
+        "recall": 0.5981996726677578,
+        "f0_5": 0.6657559198542805,
+        "f1": 0.6387068588903452
+      },
+      "admitted_boxes": 6
+    },
+    {
+      "rule": {
+        "score_margin": 0.05,
+        "predicted_depth_band": "all",
+        "camera_support_min": 0.0,
+        "candidate_source": "all"
+      },
+      "metrics": {
+        "tp": 766,
+        "fp": 436,
+        "fn": 456,
+        "precision": 0.6372712146422629,
+        "recall": 0.6268412438625205,
+        "f0_5": 0.6351575456053068,
+        "f1": 0.6320132013201321
+      },
+      "admitted_boxes": 156
+    },
+    {
+      "rule": {
+        "score_margin": 0.05,
+        "predicted_depth_band": "all",
+        "camera_support_min": 0.0,
+        "candidate_source": "original"
+      },
+      "metrics": {
+        "tp": 762,
+        "fp": 435,
+        "fn": 460,
+        "precision": 0.6365914786967418,
+        "recall": 0.6235679214402619,
+        "f0_5": 0.6339434276206323,
+        "f1": 0.6300124018189335
+      },
+      "admitted_boxes": 148
+    },
+    {
+      "rule": {
+        "score_margin": 0.05,
+        "predicted_depth_band": "all",
+        "camera_support_min": 0.0,
+        "candidate_source": "added"
+      },
+      "metrics": {
+        "tp": 732,
+        "fp": 336,
+        "fn": 490,
+        "precision": 0.6853932584269663,
+        "recall": 0.5990180032733224,
+        "f0_5": 0.6661812886785584,
+        "f1": 0.6393013100436681
+      },
+      "admitted_boxes": 8
+    },
+    {
+      "rule": {
+        "score_margin": 0.05,
+        "predicted_depth_band": "all",
+        "camera_support_min": 0.1,
+        "candidate_source": "all"
+      },
+      "metrics": {
+        "tp": 743,
+        "fp": 373,
+        "fn": 479,
+        "precision": 0.6657706093189965,
+        "recall": 0.6080196399345336,
+        "f0_5": 0.6533591276820261,
+        "f1": 0.6355859709153122
+      },
+      "admitted_boxes": 64
+    },
+    {
+      "rule": {
+        "score_margin": 0.05,
+        "predicted_depth_band": "all",
+        "camera_support_min": 0.1,
+        "candidate_source": "original"
+      },
+      "metrics": {
+        "tp": 739,
+        "fp": 372,
+        "fn": 483,
+        "precision": 0.6651665166516652,
+        "recall": 0.6047463175122749,
+        "f0_5": 0.6521355453582774,
+        "f1": 0.6335190741534505
+      },
+      "admitted_boxes": 56
+    },
+    {
+      "rule": {
+        "score_margin": 0.05,
+        "predicted_depth_band": "all",
+        "camera_support_min": 0.1,
+        "candidate_source": "added"
+      },
+      "metrics": {
+        "tp": 732,
+        "fp": 336,
+        "fn": 490,
+        "precision": 0.6853932584269663,
+        "recall": 0.5990180032733224,
+        "f0_5": 0.6661812886785584,
+        "f1": 0.6393013100436681
+      },
+      "admitted_boxes": 8
+    },
+    {
+      "rule": {
+        "score_margin": 0.05,
+        "predicted_depth_band": "all",
+        "camera_support_min": 0.2,
+        "candidate_source": "all"
+      },
+      "metrics": {
+        "tp": 742,
+        "fp": 358,
+        "fn": 480,
+        "precision": 0.6745454545454546,
+        "recall": 0.6072013093289689,
+        "f0_5": 0.6599075062255426,
+        "f1": 0.6391042204995694
+      },
+      "admitted_boxes": 46
+    },
+    {
+      "rule": {
+        "score_margin": 0.05,
+        "predicted_depth_band": "all",
+        "camera_support_min": 0.2,
+        "candidate_source": "original"
+      },
+      "metrics": {
+        "tp": 738,
+        "fp": 357,
+        "fn": 484,
+        "precision": 0.673972602739726,
+        "recall": 0.6039279869067103,
+        "f0_5": 0.658693323812924,
+        "f1": 0.6370306430729391
+      },
+      "admitted_boxes": 38
+    },
+    {
+      "rule": {
+        "score_margin": 0.05,
+        "predicted_depth_band": "all",
+        "camera_support_min": 0.2,
+        "candidate_source": "added"
+      },
+      "metrics": {
+        "tp": 732,
+        "fp": 336,
+        "fn": 490,
+        "precision": 0.6853932584269663,
+        "recall": 0.5990180032733224,
+        "f0_5": 0.6661812886785584,
+        "f1": 0.6393013100436681
+      },
+      "admitted_boxes": 8
+    },
+    {
+      "rule": {
+        "score_margin": 0.05,
+        "predicted_depth_band": "all",
+        "camera_support_min": 0.3,
+        "candidate_source": "all"
+      },
+      "metrics": {
+        "tp": 739,
+        "fp": 343,
+        "fn": 483,
+        "precision": 0.6829944547134935,
+        "recall": 0.6047463175122749,
+        "f0_5": 0.6657657657657658,
+        "f1": 0.6414930555555556
+      },
+      "admitted_boxes": 23
+    },
+    {
+      "rule": {
+        "score_margin": 0.05,
+        "predicted_depth_band": "all",
+        "camera_support_min": 0.3,
+        "candidate_source": "original"
+      },
+      "metrics": {
+        "tp": 736,
+        "fp": 342,
+        "fn": 486,
+        "precision": 0.6827458256029685,
+        "recall": 0.602291325695581,
+        "f0_5": 0.6649801228767619,
+        "f1": 0.64
+      },
+      "admitted_boxes": 16
+    },
+    {
+      "rule": {
+        "score_margin": 0.05,
+        "predicted_depth_band": "all",
+        "camera_support_min": 0.3,
+        "candidate_source": "added"
+      },
+      "metrics": {
+        "tp": 731,
+        "fp": 336,
+        "fn": 491,
+        "precision": 0.6850984067478912,
+        "recall": 0.5981996726677578,
+        "f0_5": 0.6657559198542805,
+        "f1": 0.6387068588903452
+      },
+      "admitted_boxes": 7
+    },
+    {
+      "rule": {
+        "score_margin": 0.05,
+        "predicted_depth_band": "near",
+        "camera_support_min": 0.0,
+        "candidate_source": "all"
+      },
+      "metrics": {
+        "tp": 753,
+        "fp": 389,
+        "fn": 469,
+        "precision": 0.659369527145359,
+        "recall": 0.61620294599018,
+        "f0_5": 0.650259067357513,
+        "f1": 0.6370558375634517
+      },
+      "admitted_boxes": 92
+    },
+    {
+      "rule": {
+        "score_margin": 0.05,
+        "predicted_depth_band": "near",
+        "camera_support_min": 0.0,
+        "candidate_source": "original"
+      },
+      "metrics": {
+        "tp": 750,
+        "fp": 389,
+        "fn": 472,
+        "precision": 0.6584723441615452,
+        "recall": 0.613747954173486,
+        "f0_5": 0.6490134994807892,
+        "f1": 0.6353240152477764
+      },
+      "admitted_boxes": 86
+    },
+    {
+      "rule": {
+        "score_margin": 0.05,
+        "predicted_depth_band": "near",
+        "camera_support_min": 0.0,
+        "candidate_source": "added"
+      },
+      "metrics": {
+        "tp": 731,
+        "fp": 335,
+        "fn": 491,
+        "precision": 0.6857410881801126,
+        "recall": 0.5981996726677578,
+        "f0_5": 0.6662413415967918,
+        "f1": 0.638986013986014
+      },
+      "admitted_boxes": 6
+    },
+    {
+      "rule": {
+        "score_margin": 0.05,
+        "predicted_depth_band": "near",
+        "camera_support_min": 0.1,
+        "candidate_source": "all"
+      },
+      "metrics": {
+        "tp": 739,
+        "fp": 361,
+        "fn": 483,
+        "precision": 0.6718181818181819,
+        "recall": 0.6047463175122749,
+        "f0_5": 0.6572394165777303,
+        "f1": 0.6365202411714039
+      },
+      "admitted_boxes": 46
+    },
+    {
+      "rule": {
+        "score_margin": 0.05,
+        "predicted_depth_band": "near",
+        "camera_support_min": 0.1,
+        "candidate_source": "original"
+      },
+      "metrics": {
+        "tp": 736,
+        "fp": 361,
+        "fn": 486,
+        "precision": 0.6709206927985415,
+        "recall": 0.602291325695581,
+        "f0_5": 0.6559714795008913,
+        "f1": 0.6347563605002156
+      },
+      "admitted_boxes": 40
+    },
+    {
+      "rule": {
+        "score_margin": 0.05,
+        "predicted_depth_band": "near",
+        "camera_support_min": 0.1,
+        "candidate_source": "added"
+      },
+      "metrics": {
+        "tp": 731,
+        "fp": 335,
+        "fn": 491,
+        "precision": 0.6857410881801126,
+        "recall": 0.5981996726677578,
+        "f0_5": 0.6662413415967918,
+        "f1": 0.638986013986014
+      },
+      "admitted_boxes": 6
+    },
+    {
+      "rule": {
+        "score_margin": 0.05,
+        "predicted_depth_band": "near",
+        "camera_support_min": 0.2,
+        "candidate_source": "all"
+      },
+      "metrics": {
+        "tp": 738,
+        "fp": 353,
+        "fn": 484,
+        "precision": 0.6764436296975253,
+        "recall": 0.6039279869067103,
+        "f0_5": 0.6605800214822771,
+        "f1": 0.6381322957198443
+      },
+      "admitted_boxes": 35
+    },
+    {
+      "rule": {
+        "score_margin": 0.05,
+        "predicted_depth_band": "near",
+        "camera_support_min": 0.2,
+        "candidate_source": "original"
+      },
+      "metrics": {
+        "tp": 735,
+        "fp": 353,
+        "fn": 487,
+        "precision": 0.6755514705882353,
+        "recall": 0.6014729950900164,
+        "f0_5": 0.6593110871905274,
+        "f1": 0.6363636363636364
+      },
+      "admitted_boxes": 29
+    },
+    {
+      "rule": {
+        "score_margin": 0.05,
+        "predicted_depth_band": "near",
+        "camera_support_min": 0.2,
+        "candidate_source": "added"
+      },
+      "metrics": {
+        "tp": 731,
+        "fp": 335,
+        "fn": 491,
+        "precision": 0.6857410881801126,
+        "recall": 0.5981996726677578,
+        "f0_5": 0.6662413415967918,
+        "f1": 0.638986013986014
+      },
+      "admitted_boxes": 6
+    },
+    {
+      "rule": {
+        "score_margin": 0.05,
+        "predicted_depth_band": "near",
+        "camera_support_min": 0.3,
+        "candidate_source": "all"
+      },
+      "metrics": {
+        "tp": 736,
+        "fp": 341,
+        "fn": 486,
+        "precision": 0.6833797585886723,
+        "recall": 0.602291325695581,
+        "f0_5": 0.6654611211573237,
+        "f1": 0.6402783819051762
+      },
+      "admitted_boxes": 18
+    },
+    {
+      "rule": {
+        "score_margin": 0.05,
+        "predicted_depth_band": "near",
+        "camera_support_min": 0.3,
+        "candidate_source": "original"
+      },
+      "metrics": {
+        "tp": 734,
+        "fp": 341,
+        "fn": 488,
+        "precision": 0.6827906976744186,
+        "recall": 0.6006546644844517,
+        "f0_5": 0.6646142701919594,
+        "f1": 0.6390944710491946
+      },
+      "admitted_boxes": 13
+    },
+    {
+      "rule": {
+        "score_margin": 0.05,
+        "predicted_depth_band": "near",
+        "camera_support_min": 0.3,
+        "candidate_source": "added"
+      },
+      "metrics": {
+        "tp": 730,
+        "fp": 335,
+        "fn": 492,
+        "precision": 0.6854460093896714,
+        "recall": 0.5973813420621932,
+        "f0_5": 0.665815395840934,
+        "f1": 0.6383909051158724
+      },
+      "admitted_boxes": 5
+    },
+    {
+      "rule": {
+        "score_margin": 0.05,
+        "predicted_depth_band": "middle",
+        "camera_support_min": 0.0,
+        "candidate_source": "all"
+      },
+      "metrics": {
+        "tp": 741,
+        "fp": 382,
+        "fn": 481,
+        "precision": 0.659839715048976,
+        "recall": 0.6063829787234043,
+        "f0_5": 0.6484074203710186,
+        "f1": 0.6319829424307036
+      },
+      "admitted_boxes": 64
+    },
+    {
+      "rule": {
+        "score_margin": 0.05,
+        "predicted_depth_band": "middle",
+        "camera_support_min": 0.0,
+        "candidate_source": "original"
+      },
+      "metrics": {
+        "tp": 740,
+        "fp": 381,
+        "fn": 482,
+        "precision": 0.6601248884924175,
+        "recall": 0.6055646481178396,
+        "f0_5": 0.6484402383456012,
+        "f1": 0.6316688006828852
+      },
+      "admitted_boxes": 62
+    },
+    {
+      "rule": {
+        "score_margin": 0.05,
+        "predicted_depth_band": "middle",
+        "camera_support_min": 0.0,
+        "candidate_source": "added"
+      },
+      "metrics": {
+        "tp": 729,
+        "fp": 336,
+        "fn": 493,
+        "precision": 0.6845070422535211,
+        "recall": 0.5965630114566285,
+        "f0_5": 0.6649033199562203,
+        "f1": 0.6375163970266725
+      },
+      "admitted_boxes": 2
+    },
+    {
+      "rule": {
+        "score_margin": 0.05,
+        "predicted_depth_band": "middle",
+        "camera_support_min": 0.1,
+        "candidate_source": "all"
+      },
+      "metrics": {
+        "tp": 732,
+        "fp": 347,
+        "fn": 490,
+        "precision": 0.6784059314179796,
+        "recall": 0.5990180032733224,
+        "f0_5": 0.6608884073672806,
+        "f1": 0.636245110821382
+      },
+      "admitted_boxes": 18
+    },
+    {
+      "rule": {
+        "score_margin": 0.05,
+        "predicted_depth_band": "middle",
+        "camera_support_min": 0.1,
+        "candidate_source": "original"
+      },
+      "metrics": {
+        "tp": 731,
+        "fp": 346,
+        "fn": 491,
+        "precision": 0.6787372330547818,
+        "recall": 0.5981996726677578,
+        "f0_5": 0.6609403254972875,
+        "f1": 0.6359286646367986
+      },
+      "admitted_boxes": 16
+    },
+    {
+      "rule": {
+        "score_margin": 0.05,
+        "predicted_depth_band": "middle",
+        "camera_support_min": 0.1,
+        "candidate_source": "added"
+      },
+      "metrics": {
+        "tp": 729,
+        "fp": 336,
+        "fn": 493,
+        "precision": 0.6845070422535211,
+        "recall": 0.5965630114566285,
+        "f0_5": 0.6649033199562203,
+        "f1": 0.6375163970266725
+      },
+      "admitted_boxes": 2
+    },
+    {
+      "rule": {
+        "score_margin": 0.05,
+        "predicted_depth_band": "middle",
+        "camera_support_min": 0.2,
+        "candidate_source": "all"
+      },
+      "metrics": {
+        "tp": 732,
+        "fp": 340,
+        "fn": 490,
+        "precision": 0.6828358208955224,
+        "recall": 0.5990180032733224,
+        "f0_5": 0.664246823956443,
+        "f1": 0.6381865736704446
+      },
+      "admitted_boxes": 11
+    },
+    {
+      "rule": {
+        "score_margin": 0.05,
+        "predicted_depth_band": "middle",
+        "camera_support_min": 0.2,
+        "candidate_source": "original"
+      },
+      "metrics": {
+        "tp": 731,
+        "fp": 339,
+        "fn": 491,
+        "precision": 0.6831775700934579,
+        "recall": 0.5981996726677578,
+        "f0_5": 0.6643038894947291,
+        "f1": 0.6378708551483421
+      },
+      "admitted_boxes": 9
+    },
+    {
+      "rule": {
+        "score_margin": 0.05,
+        "predicted_depth_band": "middle",
+        "camera_support_min": 0.2,
+        "candidate_source": "added"
+      },
+      "metrics": {
+        "tp": 729,
+        "fp": 336,
+        "fn": 493,
+        "precision": 0.6845070422535211,
+        "recall": 0.5965630114566285,
+        "f0_5": 0.6649033199562203,
+        "f1": 0.6375163970266725
+      },
+      "admitted_boxes": 2
+    },
+    {
+      "rule": {
+        "score_margin": 0.05,
+        "predicted_depth_band": "middle",
+        "camera_support_min": 0.3,
+        "candidate_source": "all"
+      },
+      "metrics": {
+        "tp": 731,
+        "fp": 337,
+        "fn": 491,
+        "precision": 0.6844569288389513,
+        "recall": 0.5981996726677578,
+        "f0_5": 0.6652712049508556,
+        "f1": 0.6384279475982533
+      },
+      "admitted_boxes": 5
+    },
+    {
+      "rule": {
+        "score_margin": 0.05,
+        "predicted_depth_band": "middle",
+        "camera_support_min": 0.3,
+        "candidate_source": "original"
+      },
+      "metrics": {
+        "tp": 730,
+        "fp": 336,
+        "fn": 492,
+        "precision": 0.6848030018761726,
+        "recall": 0.5973813420621932,
+        "f0_5": 0.6653299307327744,
+        "f1": 0.6381118881118881
+      },
+      "admitted_boxes": 3
+    },
+    {
+      "rule": {
+        "score_margin": 0.05,
+        "predicted_depth_band": "middle",
+        "camera_support_min": 0.3,
+        "candidate_source": "added"
+      },
+      "metrics": {
+        "tp": 729,
+        "fp": 336,
+        "fn": 493,
+        "precision": 0.6845070422535211,
+        "recall": 0.5965630114566285,
+        "f0_5": 0.6649033199562203,
+        "f1": 0.6375163970266725
+      },
+      "admitted_boxes": 2
+    },
+    {
+      "rule": {
+        "score_margin": 0.05,
+        "predicted_depth_band": "under_40",
+        "camera_support_min": 0.0,
+        "candidate_source": "all"
+      },
+      "metrics": {
+        "tp": 766,
+        "fp": 436,
+        "fn": 456,
+        "precision": 0.6372712146422629,
+        "recall": 0.6268412438625205,
+        "f0_5": 0.6351575456053068,
+        "f1": 0.6320132013201321
+      },
+      "admitted_boxes": 156
+    },
+    {
+      "rule": {
+        "score_margin": 0.05,
+        "predicted_depth_band": "under_40",
+        "camera_support_min": 0.0,
+        "candidate_source": "original"
+      },
+      "metrics": {
+        "tp": 762,
+        "fp": 435,
+        "fn": 460,
+        "precision": 0.6365914786967418,
+        "recall": 0.6235679214402619,
+        "f0_5": 0.6339434276206323,
+        "f1": 0.6300124018189335
+      },
+      "admitted_boxes": 148
+    },
+    {
+      "rule": {
+        "score_margin": 0.05,
+        "predicted_depth_band": "under_40",
+        "camera_support_min": 0.0,
+        "candidate_source": "added"
+      },
+      "metrics": {
+        "tp": 732,
+        "fp": 336,
+        "fn": 490,
+        "precision": 0.6853932584269663,
+        "recall": 0.5990180032733224,
+        "f0_5": 0.6661812886785584,
+        "f1": 0.6393013100436681
+      },
+      "admitted_boxes": 8
+    },
+    {
+      "rule": {
+        "score_margin": 0.05,
+        "predicted_depth_band": "under_40",
+        "camera_support_min": 0.1,
+        "candidate_source": "all"
+      },
+      "metrics": {
+        "tp": 743,
+        "fp": 373,
+        "fn": 479,
+        "precision": 0.6657706093189965,
+        "recall": 0.6080196399345336,
+        "f0_5": 0.6533591276820261,
+        "f1": 0.6355859709153122
+      },
+      "admitted_boxes": 64
+    },
+    {
+      "rule": {
+        "score_margin": 0.05,
+        "predicted_depth_band": "under_40",
+        "camera_support_min": 0.1,
+        "candidate_source": "original"
+      },
+      "metrics": {
+        "tp": 739,
+        "fp": 372,
+        "fn": 483,
+        "precision": 0.6651665166516652,
+        "recall": 0.6047463175122749,
+        "f0_5": 0.6521355453582774,
+        "f1": 0.6335190741534505
+      },
+      "admitted_boxes": 56
+    },
+    {
+      "rule": {
+        "score_margin": 0.05,
+        "predicted_depth_band": "under_40",
+        "camera_support_min": 0.1,
+        "candidate_source": "added"
+      },
+      "metrics": {
+        "tp": 732,
+        "fp": 336,
+        "fn": 490,
+        "precision": 0.6853932584269663,
+        "recall": 0.5990180032733224,
+        "f0_5": 0.6661812886785584,
+        "f1": 0.6393013100436681
+      },
+      "admitted_boxes": 8
+    },
+    {
+      "rule": {
+        "score_margin": 0.05,
+        "predicted_depth_band": "under_40",
+        "camera_support_min": 0.2,
+        "candidate_source": "all"
+      },
+      "metrics": {
+        "tp": 742,
+        "fp": 358,
+        "fn": 480,
+        "precision": 0.6745454545454546,
+        "recall": 0.6072013093289689,
+        "f0_5": 0.6599075062255426,
+        "f1": 0.6391042204995694
+      },
+      "admitted_boxes": 46
+    },
+    {
+      "rule": {
+        "score_margin": 0.05,
+        "predicted_depth_band": "under_40",
+        "camera_support_min": 0.2,
+        "candidate_source": "original"
+      },
+      "metrics": {
+        "tp": 738,
+        "fp": 357,
+        "fn": 484,
+        "precision": 0.673972602739726,
+        "recall": 0.6039279869067103,
+        "f0_5": 0.658693323812924,
+        "f1": 0.6370306430729391
+      },
+      "admitted_boxes": 38
+    },
+    {
+      "rule": {
+        "score_margin": 0.05,
+        "predicted_depth_band": "under_40",
+        "camera_support_min": 0.2,
+        "candidate_source": "added"
+      },
+      "metrics": {
+        "tp": 732,
+        "fp": 336,
+        "fn": 490,
+        "precision": 0.6853932584269663,
+        "recall": 0.5990180032733224,
+        "f0_5": 0.6661812886785584,
+        "f1": 0.6393013100436681
+      },
+      "admitted_boxes": 8
+    },
+    {
+      "rule": {
+        "score_margin": 0.05,
+        "predicted_depth_band": "under_40",
+        "camera_support_min": 0.3,
+        "candidate_source": "all"
+      },
+      "metrics": {
+        "tp": 739,
+        "fp": 343,
+        "fn": 483,
+        "precision": 0.6829944547134935,
+        "recall": 0.6047463175122749,
+        "f0_5": 0.6657657657657658,
+        "f1": 0.6414930555555556
+      },
+      "admitted_boxes": 23
+    },
+    {
+      "rule": {
+        "score_margin": 0.05,
+        "predicted_depth_band": "under_40",
+        "camera_support_min": 0.3,
+        "candidate_source": "original"
+      },
+      "metrics": {
+        "tp": 736,
+        "fp": 342,
+        "fn": 486,
+        "precision": 0.6827458256029685,
+        "recall": 0.602291325695581,
+        "f0_5": 0.6649801228767619,
+        "f1": 0.64
+      },
+      "admitted_boxes": 16
+    },
+    {
+      "rule": {
+        "score_margin": 0.05,
+        "predicted_depth_band": "under_40",
+        "camera_support_min": 0.3,
+        "candidate_source": "added"
+      },
+      "metrics": {
+        "tp": 731,
+        "fp": 336,
+        "fn": 491,
+        "precision": 0.6850984067478912,
+        "recall": 0.5981996726677578,
+        "f0_5": 0.6657559198542805,
+        "f1": 0.6387068588903452
+      },
+      "admitted_boxes": 7
+    }
+  ]
+}

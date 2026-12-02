@@ -1,0 +1,43 @@
+{
+  "device": "cpu",
+  "initial_checkpoint_epoch": 80,
+  "game_plan": "Full model and original training data augmentation. Compare output gradients on the same forward pass; perform one weighted step per frame.",
+  "frames": [
+    {
+      "frame": "000035",
+      "positive_anchors": {
+        "Car": 128,
+        "Pedestrian": 20,
+        "Cyclist": 24
+      },
+      "changed_gradient_cells": 20,
+      "optimizer_step_completed": true,
+      "control_rpn_loss": 0.2276139110326767,
+      "weighted_rpn_loss": 0.24540439248085022
+    },
+    {
+      "frame": "000114",
+      "positive_anchors": {
+        "Car": 113,
+        "Pedestrian": 31,
+        "Cyclist": 21
+      },
+      "changed_gradient_cells": 31,
+      "optimizer_step_completed": true,
+      "control_rpn_loss": 0.20371051132678986,
+      "weighted_rpn_loss": 0.21181753277778625
+    },
+    {
+      "frame": "000127",
+      "positive_anchors": {
+        "Car": 133,
+        "Pedestrian": 25,
+        "Cyclist": 27
+      },
+      "changed_gradient_cells": 25,
+      "optimizer_step_completed": true,
+      "control_rpn_loss": 0.19479727745056152,
+      "weighted_rpn_loss": 0.20542529225349426
+    }
+  ]
+}

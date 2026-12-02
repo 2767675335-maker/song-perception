@@ -1,0 +1,66 @@
+{
+  "status": "prepared_not_started",
+  "drive_intersections": {
+    "train_val": 0,
+    "train_holdout": 0,
+    "val_holdout": 0
+  },
+  "stats": {
+    "train": {
+      "frames": 5277,
+      "drives": 83,
+      "label_counts": {
+        "Pedestrian": 1758,
+        "Truck": 793,
+        "Car": 19394,
+        "Cyclist": 976,
+        "DontCare": 7601,
+        "Misc": 685,
+        "Van": 1938,
+        "Tram": 367,
+        "Person_sitting": 17
+      },
+      "frames_without_car": 314
+    },
+    "val": {
+      "frames": 1218,
+      "drives": 31,
+      "label_counts": {
+        "Pedestrian": 1566,
+        "DontCare": 1906,
+        "Car": 5682,
+        "Van": 439,
+        "Cyclist": 146,
+        "Truck": 224,
+        "Tram": 97,
+        "Person_sitting": 149,
+        "Misc": 21
+      },
+      "frames_without_car": 246
+    },
+    "holdout": {
+      "frames": 986,
+      "drives": 27,
+      "label_counts": {
+        "Car": 3666,
+        "DontCare": 1788,
+        "Truck": 77,
+        "Tram": 47,
+        "Van": 537,
+        "Cyclist": 505,
+        "Pedestrian": 1163,
+        "Misc": 267,
+        "Person_sitting": 56
+      },
+      "frames_without_car": 237
+    }
+  },
+  "augmentation": {
+    "entries": 19394,
+    "train_only": true,
+    "dbinfo_sha256": "b3a846c04aa183ad6e2966d0ac51b4230fb55b92f7f7328d61e2bdf6358c86fd"
+  },
+  "yolo_status": "complete",
+  "tests": "43 passed",
+  "gpu_training_started": false
+}

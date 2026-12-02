@@ -1,0 +1,175 @@
+{
+  "status": "passed",
+  "device": "cpu",
+  "frame_count": 20,
+  "frames": [
+    {
+      "frame": "000085",
+      "yolo_count": 2,
+      "pointpillars_count": 38,
+      "base_count": 2,
+      "added_pedestrians": 0,
+      "cyclist_veto_count": 0
+    },
+    {
+      "frame": "002531",
+      "yolo_count": 7,
+      "pointpillars_count": 26,
+      "base_count": 3,
+      "added_pedestrians": 0,
+      "cyclist_veto_count": 0
+    },
+    {
+      "frame": "004788",
+      "yolo_count": 7,
+      "pointpillars_count": 35,
+      "base_count": 3,
+      "added_pedestrians": 0,
+      "cyclist_veto_count": 0
+    },
+    {
+      "frame": "007414",
+      "yolo_count": 16,
+      "pointpillars_count": 25,
+      "base_count": 9,
+      "added_pedestrians": 0,
+      "cyclist_veto_count": 0
+    },
+    {
+      "frame": "000003",
+      "yolo_count": 2,
+      "pointpillars_count": 17,
+      "base_count": 1,
+      "added_pedestrians": 0,
+      "cyclist_veto_count": 0
+    },
+    {
+      "frame": "002331",
+      "yolo_count": 8,
+      "pointpillars_count": 30,
+      "base_count": 4,
+      "added_pedestrians": 0,
+      "cyclist_veto_count": 0
+    },
+    {
+      "frame": "004764",
+      "yolo_count": 9,
+      "pointpillars_count": 26,
+      "base_count": 6,
+      "added_pedestrians": 0,
+      "cyclist_veto_count": 0
+    },
+    {
+      "frame": "007477",
+      "yolo_count": 1,
+      "pointpillars_count": 11,
+      "base_count": 1,
+      "added_pedestrians": 0,
+      "cyclist_veto_count": 0
+    },
+    {
+      "frame": "002180",
+      "yolo_count": 12,
+      "pointpillars_count": 24,
+      "base_count": 5,
+      "added_pedestrians": 0,
+      "cyclist_veto_count": 0
+    },
+    {
+      "frame": "002476",
+      "yolo_count": 9,
+      "pointpillars_count": 19,
+      "base_count": 7,
+      "added_pedestrians": 0,
+      "cyclist_veto_count": 1
+    },
+    {
+      "frame": "002707",
+      "yolo_count": 19,
+      "pointpillars_count": 42,
+      "base_count": 8,
+      "added_pedestrians": 1,
+      "cyclist_veto_count": 0
+    },
+    {
+      "frame": "003199",
+      "yolo_count": 19,
+      "pointpillars_count": 34,
+      "base_count": 4,
+      "added_pedestrians": 1,
+      "cyclist_veto_count": 0
+    },
+    {
+      "frame": "004142",
+      "yolo_count": 8,
+      "pointpillars_count": 34,
+      "base_count": 3,
+      "added_pedestrians": 1,
+      "cyclist_veto_count": 0
+    },
+    {
+      "frame": "004338",
+      "yolo_count": 6,
+      "pointpillars_count": 28,
+      "base_count": 2,
+      "added_pedestrians": 0,
+      "cyclist_veto_count": 0
+    },
+    {
+      "frame": "004602",
+      "yolo_count": 16,
+      "pointpillars_count": 30,
+      "base_count": 6,
+      "added_pedestrians": 1,
+      "cyclist_veto_count": 0
+    },
+    {
+      "frame": "004950",
+      "yolo_count": 11,
+      "pointpillars_count": 34,
+      "base_count": 6,
+      "added_pedestrians": 1,
+      "cyclist_veto_count": 0
+    },
+    {
+      "frame": "005226",
+      "yolo_count": 26,
+      "pointpillars_count": 34,
+      "base_count": 4,
+      "added_pedestrians": 1,
+      "cyclist_veto_count": 0
+    },
+    {
+      "frame": "005391",
+      "yolo_count": 12,
+      "pointpillars_count": 31,
+      "base_count": 6,
+      "added_pedestrians": 0,
+      "cyclist_veto_count": 0
+    },
+    {
+      "frame": "006268",
+      "yolo_count": 21,
+      "pointpillars_count": 36,
+      "base_count": 8,
+      "added_pedestrians": 1,
+      "cyclist_veto_count": 0
+    },
+    {
+      "frame": "007333",
+      "yolo_count": 17,
+      "pointpillars_count": 37,
+      "base_count": 6,
+      "added_pedestrians": 1,
+      "cyclist_veto_count": 0
+    }
+  ],
+  "inputs_sha256": {
+    "pointpillars": "eb1c118e5c966bd04677654d5ca3b8ce2b31bc413811a03028df15c70a5b09a2",
+    "yolo": "ac6dd1379afbb907b39dd6866141289178633793c6c8781ae5e81d26bebbeb6f",
+    "pointpillars_config": "fc228d97b6c928bbf6eb956ebb3c7adb9db6ad3e2e60ce9a63954ab97be5b616",
+    "demo_reference": "714b218df224389e767a7151df0e292a62cb182d24f9b20f09e6236ff4ec8253",
+    "score_margin": "453ea216a174c9b3c56fdebb220bc676879002477fe162afae42b0e8815b0c55",
+    "cyclist_conflicts": "834ba83ce43ec5f49c17ed51228b42c14b4ae567a3a253412de7fee2da5f45f7"
+  }
+}

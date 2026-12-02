@@ -21,19 +21,19 @@ RIDGE = .1
 MAX_CORRECTION = np.log(1.5)
 
 
-def setup():
+def setup(checkpoint=CHECKPOINT, splits=('train', 'val', 'holdout'), model_config=MODEL_CONFIG):
     from easydict import EasyDict
     from pcdet.config import cfg_from_yaml_file
     from pcdet.datasets.kitti.kitti_dataset import KittiDataset
     from pcdet.models import build_network
     from pcdet.utils.common_utils import create_logger
 
-    cfg = cfg_from_yaml_file(str(MODEL_CONFIG), EasyDict())
+    cfg = cfg_from_yaml_file(str(model_config), EasyDict())
     if cfg.CLASS_NAMES != CLASSES or cfg.MODEL.DENSE_HEAD.TARGET_ASSIGNER_CONFIG.MATCH_HEIGHT:
         raise ValueError('Expected the three-class PointPillars configuration with BEV anchor matching')
     datasets = {}
-    for split in ('train', 'val', 'holdout'):
-        cfg_from_yaml_file(str(MODEL_CONFIG), cfg)
+    for split in splits:
+        cfg_from_yaml_file(str(model_config), cfg)
         cfg.DATA_CONFIG.DATA_SPLIT.test = split
         cfg.DATA_CONFIG.INFO_PATH.test = [f'kitti_infos_{split}.pkl']
         datasets[split] = KittiDataset(cfg.DATA_CONFIG, CLASSES, training=False, root_path=DATA)
@@ -41,8 +41,8 @@ def setup():
         if ids != datasets[split].sample_id_list or len(ids) != len(set(ids)):
             raise ValueError(f'Inconsistent {split} frame list')
     with patch.object(torch.Tensor, 'cuda', lambda tensor: tensor):
-        model = build_network(cfg.MODEL, num_class=len(CLASSES), dataset=datasets['train'])
-    model.load_params_from_file(str(CHECKPOINT), logger=create_logger(), to_cpu=True)
+        model = build_network(cfg.MODEL, num_class=len(CLASSES), dataset=next(iter(datasets.values())))
+    model.load_params_from_file(str(checkpoint), logger=create_logger(), to_cpu=True)
     return model.eval().requires_grad_(False), datasets
 
 

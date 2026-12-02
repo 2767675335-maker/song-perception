@@ -1,0 +1,59 @@
+{
+  "frames": 1218,
+  "predictions_sha256": "4bc879d43aeb809c40ee1b5c37e4e526028801e705c7805ca9f7840b5636220b",
+  "selection_metric": "KITTI Pedestrian Moderate 3D AP_R40 at IoU 0.50",
+  "training_median_hwl_m": [
+    1.78,
+    0.61,
+    0.84
+  ],
+  "candidate_weights_hwl": {
+    "pedestrian_size_prior": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "width_only": [
+      0.0,
+      1.0,
+      0.0
+    ],
+    "length_only": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "width_and_length": [
+      0.0,
+      1.0,
+      1.0
+    ],
+    "half_width_and_length": [
+      0.0,
+      0.5,
+      0.5
+    ]
+  },
+  "selected_variant": "pedestrian_size_prior",
+  "metrics_percent": {
+    "Pedestrian": {
+      "eligible_gt": 1222,
+      "bev_ap_r40": {
+        "original": 37.841855887666554,
+        "pedestrian_size_prior": 55.81167202395033,
+        "width_only": 39.564866492530385,
+        "length_only": 53.13305146099895,
+        "width_and_length": 55.75659348204468,
+        "half_width_and_length": 49.7592561072014
+      },
+      "3d_ap_r40": {
+        "original": 33.141916139870936,
+        "pedestrian_size_prior": 45.69383477564837,
+        "width_only": 32.084517838875485,
+        "length_only": 45.08424531138755,
+        "width_and_length": 45.212438728999665,
+        "half_width_and_length": 39.713499266891795
+      }
+    }
+  }
+}

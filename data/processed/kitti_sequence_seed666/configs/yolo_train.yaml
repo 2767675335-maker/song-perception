@@ -1,0 +1,13 @@
+model: checkpoints/yolo_pretrained/yolov8n.pt
+data: "/home/sti/\u684C\u9762/Song/data/processed/kitti_sequence_seed666/yolo/dataset.yaml"
+epochs: 80
+imgsz: 640
+batch: 4
+workers: 0
+device: 0
+seed: 666
+deterministic: true
+amp: false
+cache: false
+project: outputs/yolo_sequence
+name: yolov8n_drive_seed666

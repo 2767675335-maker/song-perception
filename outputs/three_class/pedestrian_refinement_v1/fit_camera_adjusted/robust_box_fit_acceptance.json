@@ -1,0 +1,46 @@
+{
+  "box_fit_sha256": "1afe3c5bf3dfa5a689f200768fc289bb83bc3dcd95191aa709a16711536c6bc1",
+  "score_checkpoint_sha256": "44ed48f492f1f9bf4aa092c403ee6754ecb28af9b257f0e387e79bb8160c2a49",
+  "task": "pedestrian detection",
+  "difficulty": "KITTI Moderate",
+  "iou_3d": 0.5,
+  "scope": "Runtime replay from frozen detector proposals, LiDAR point clouds and YOLO predictions.",
+  "validation": {
+    "frames": 1218,
+    "inputs": {
+      "baseline_sha256": "4bc879d43aeb809c40ee1b5c37e4e526028801e705c7805ca9f7840b5636220b",
+      "alternative_sha256": "ff73fbcd13de1553fd04f58986ccc0c8cf586481c2805995de84a082962da9f2",
+      "camera_sha256": "7a50da6e986ff5154bcaf5b068eab1c6cdda64f8a7e6c685270ed12fa17ed6d2"
+    },
+    "metrics": {
+      "tp": 750,
+      "fp": 315,
+      "fn": 472,
+      "precision": 0.704225352112676,
+      "recall": 0.613747954173486,
+      "f0_5": 0.684056913535206,
+      "f1": 0.6558810668998688,
+      "3d_ap_r40_percent": 60.21932665512206
+    },
+    "3d_ap_r11_percent": 60.34948747320441
+  },
+  "holdout": {
+    "frames": 986,
+    "inputs": {
+      "baseline_sha256": "f71ff94bdf05cbbafe631389c37185d9bae108731a2da3d150e488592002ebb2",
+      "alternative_sha256": "2da6de9acd5530ea0ffff7ceb1ce346a79df58b9e6b07fe5dcc3b3c2fa928cde",
+      "camera_sha256": "bd3d9c2110c636e1b91db8ee1928556d529b00b96f69a19e56b49d90ad1e60e6"
+    },
+    "metrics": {
+      "tp": 527,
+      "fp": 228,
+      "fn": 448,
+      "precision": 0.6980132450331126,
+      "recall": 0.5405128205128205,
+      "f0_5": 0.6595744680851063,
+      "f1": 0.6092485549132948,
+      "3d_ap_r40_percent": 52.36152786937793
+    },
+    "3d_ap_r11_percent": 53.39296034019569
+  }
+}

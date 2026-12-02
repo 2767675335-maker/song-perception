@@ -1,0 +1,1547 @@
+{
+  "method": "Use fixed box geometry, fixed old output masks and the prior depth-aware duplicate gate. Reserve camera boxes for visible original pedestrians at IoU >= 0.30, by descending weighted IoU. Assign remaining camera boxes to at most one added pedestrian by descending fused score. Allow strong LiDAR predictions through independently. Select rules on validation and replay on the previously explored holdout. The same-threshold ablation disables reservation and exclusive assignment. Camera and LiDAR matching uses predictions only.",
+  "source_nms_comparison_sha256": "73695ed41761ce9f7ea38eb2b35508c3c0732dacbf3f3028df9a2956adcc554f",
+  "source_filter_sha256": "b4358b117bd7f43b5ab93bc9902813ae50dac63e539dee0710d9f4c3875f7856",
+  "validation_frames": 1218,
+  "holdout_frames": 986,
+  "validation_meets_original_fp_budget": false,
+  "validation": {
+    "original": {
+      "metrics": {
+        "tp": 706,
+        "fp": 324,
+        "fn": 516,
+        "precision": 0.6854368932038835,
+        "recall": 0.5777414075286416,
+        "f0_5": 0.6608011980531636,
+        "f1": 0.6269982238010657
+      },
+      "added_boxes": 0
+    },
+    "independent_camera": {
+      "metrics": {
+        "tp": 726,
+        "fp": 332,
+        "fn": 496,
+        "precision": 0.6862003780718336,
+        "recall": 0.5941080196399345,
+        "f0_5": 0.6655665566556657,
+        "f1": 0.6368421052631579
+      },
+      "added_boxes": 31
+    },
+    "same_thresholds_without_exclusivity": {
+      "metrics": {
+        "tp": 726,
+        "fp": 332,
+        "fn": 496,
+        "precision": 0.6862003780718336,
+        "recall": 0.5941080196399345,
+        "f0_5": 0.6655665566556657,
+        "f1": 0.6368421052631579
+      },
+      "added_boxes": 31
+    },
+    "fixed_thresholds": {
+      "rule": {
+        "fused_score_min": 0.75,
+        "camera_iou_min": 0.25,
+        "standalone_lidar_score_min": 0.75
+      },
+      "metrics": {
+        "tp": 724,
+        "fp": 330,
+        "fn": 498,
+        "precision": 0.6869070208728653,
+        "recall": 0.5924713584288053,
+        "f0_5": 0.665685913938948,
+        "f1": 0.6362038664323374
+      },
+      "added_boxes": 26
+    },
+    "best_validation": {
+      "rule": {
+        "fused_score_min": 0.7,
+        "camera_iou_min": 0.25,
+        "standalone_lidar_score_min": 0.75
+      },
+      "metrics": {
+        "tp": 725,
+        "fp": 331,
+        "fn": 497,
+        "precision": 0.6865530303030303,
+        "recall": 0.5932896890343698,
+        "f0_5": 0.665626147631289,
+        "f1": 0.636523266022827
+      },
+      "added_boxes": 29
+    }
+  },
+  "holdout": {
+    "original": {
+      "metrics": {
+        "tp": 464,
+        "fp": 242,
+        "fn": 511,
+        "precision": 0.6572237960339944,
+        "recall": 0.4758974358974359,
+        "f0_5": 0.6106870229007634,
+        "f1": 0.5520523497917906
+      },
+      "added_boxes": 0
+    },
+    "independent_camera": {
+      "metrics": {
+        "tp": 502,
+        "fp": 252,
+        "fn": 473,
+        "precision": 0.6657824933687002,
+        "recall": 0.5148717948717949,
+        "f0_5": 0.6289150588824856,
+        "f1": 0.5806824754193175
+      },
+      "added_boxes": 48
+    },
+    "same_thresholds_without_exclusivity": {
+      "metrics": {
+        "tp": 502,
+        "fp": 252,
+        "fn": 473,
+        "precision": 0.6657824933687002,
+        "recall": 0.5148717948717949,
+        "f0_5": 0.6289150588824856,
+        "f1": 0.5806824754193175
+      },
+      "added_boxes": 48
+    },
+    "fixed_thresholds": {
+      "rule": {
+        "fused_score_min": 0.75,
+        "camera_iou_min": 0.25,
+        "standalone_lidar_score_min": 0.75
+      },
+      "metrics": {
+        "tp": 500,
+        "fp": 251,
+        "fn": 475,
+        "precision": 0.6657789613848203,
+        "recall": 0.5128205128205128,
+        "f0_5": 0.6282985674792662,
+        "f1": 0.5793742757821553
+      },
+      "added_boxes": 45,
+      "compared_with_original": {
+        "new_matches": [
+          [
+            "000043",
+            1
+          ],
+          [
+            "000073",
+            1
+          ],
+          [
+            "000675",
+            1
+          ],
+          [
+            "000892",
+            3
+          ],
+          [
+            "000937",
+            5
+          ],
+          [
+            "000966",
+            11
+          ],
+          [
+            "001211",
+            1
+          ],
+          [
+            "001504",
+            3
+          ],
+          [
+            "001572",
+            2
+          ],
+          [
+            "001910",
+            1
+          ],
+          [
+            "002007",
+            1
+          ],
+          [
+            "002015",
+            0
+          ],
+          [
+            "002149",
+            2
+          ],
+          [
+            "002180",
+            3
+          ],
+          [
+            "002379",
+            2
+          ],
+          [
+            "002626",
+            2
+          ],
+          [
+            "002666",
+            11
+          ],
+          [
+            "002870",
+            0
+          ],
+          [
+            "002943",
+            1
+          ],
+          [
+            "002979",
+            12
+          ],
+          [
+            "003065",
+            2
+          ],
+          [
+            "003235",
+            1
+          ],
+          [
+            "003249",
+            5
+          ],
+          [
+            "003502",
+            6
+          ],
+          [
+            "003759",
+            1
+          ],
+          [
+            "003759",
+            5
+          ],
+          [
+            "003955",
+            1
+          ],
+          [
+            "004924",
+            5
+          ],
+          [
+            "004955",
+            0
+          ],
+          [
+            "005837",
+            0
+          ],
+          [
+            "005840",
+            5
+          ],
+          [
+            "005988",
+            5
+          ],
+          [
+            "006121",
+            7
+          ],
+          [
+            "006583",
+            4
+          ],
+          [
+            "006605",
+            1
+          ],
+          [
+            "006825",
+            1
+          ]
+        ],
+        "lost_matches": []
+      },
+      "compared_with_independent_camera": {
+        "new_matches": [],
+        "lost_matches": [
+          [
+            "002707",
+            5
+          ],
+          [
+            "007094",
+            7
+          ]
+        ]
+      }
+    },
+    "best_validation": {
+      "rule": {
+        "fused_score_min": 0.7,
+        "camera_iou_min": 0.25,
+        "standalone_lidar_score_min": 0.75
+      },
+      "metrics": {
+        "tp": 506,
+        "fp": 254,
+        "fn": 469,
+        "precision": 0.6657894736842105,
+        "recall": 0.518974358974359,
+        "f0_5": 0.6301369863013698,
+        "f1": 0.58328530259366
+      },
+      "added_boxes": 54,
+      "compared_with_original": {
+        "new_matches": [
+          [
+            "000043",
+            1
+          ],
+          [
+            "000073",
+            1
+          ],
+          [
+            "000675",
+            1
+          ],
+          [
+            "000874",
+            5
+          ],
+          [
+            "000892",
+            3
+          ],
+          [
+            "000937",
+            5
+          ],
+          [
+            "000966",
+            11
+          ],
+          [
+            "001211",
+            1
+          ],
+          [
+            "001454",
+            5
+          ],
+          [
+            "001467",
+            4
+          ],
+          [
+            "001504",
+            3
+          ],
+          [
+            "001572",
+            2
+          ],
+          [
+            "001910",
+            1
+          ],
+          [
+            "002007",
+            1
+          ],
+          [
+            "002015",
+            0
+          ],
+          [
+            "002149",
+            2
+          ],
+          [
+            "002180",
+            3
+          ],
+          [
+            "002189",
+            4
+          ],
+          [
+            "002379",
+            2
+          ],
+          [
+            "002626",
+            2
+          ],
+          [
+            "002666",
+            11
+          ],
+          [
+            "002870",
+            0
+          ],
+          [
+            "002943",
+            1
+          ],
+          [
+            "002979",
+            12
+          ],
+          [
+            "003065",
+            2
+          ],
+          [
+            "003235",
+            1
+          ],
+          [
+            "003249",
+            5
+          ],
+          [
+            "003502",
+            6
+          ],
+          [
+            "003759",
+            1
+          ],
+          [
+            "003759",
+            5
+          ],
+          [
+            "003955",
+            1
+          ],
+          [
+            "004924",
+            5
+          ],
+          [
+            "004955",
+            0
+          ],
+          [
+            "005837",
+            0
+          ],
+          [
+            "005837",
+            2
+          ],
+          [
+            "005840",
+            5
+          ],
+          [
+            "005988",
+            5
+          ],
+          [
+            "006121",
+            7
+          ],
+          [
+            "006139",
+            10
+          ],
+          [
+            "006583",
+            4
+          ],
+          [
+            "006605",
+            1
+          ],
+          [
+            "006825",
+            1
+          ]
+        ],
+        "lost_matches": []
+      },
+      "compared_with_independent_camera": {
+        "new_matches": [
+          [
+            "000874",
+            5
+          ],
+          [
+            "001454",
+            5
+          ],
+          [
+            "001467",
+            4
+          ],
+          [
+            "002189",
+            4
+          ],
+          [
+            "005837",
+            2
+          ],
+          [
+            "006139",
+            10
+          ]
+        ],
+        "lost_matches": [
+          [
+            "002707",
+            5
+          ],
+          [
+            "007094",
+            7
+          ]
+        ]
+      }
+    }
+  },
+  "validation_grid": [
+    {
+      "rule": {
+        "fused_score_min": 0.7,
+        "camera_iou_min": 0.25,
+        "standalone_lidar_score_min": 0.75
+      },
+      "metrics": {
+        "tp": 725,
+        "fp": 331,
+        "fn": 497,
+        "precision": 0.6865530303030303,
+        "recall": 0.5932896890343698,
+        "f0_5": 0.665626147631289,
+        "f1": 0.636523266022827
+      },
+      "added_boxes": 29
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.7,
+        "camera_iou_min": 0.25,
+        "standalone_lidar_score_min": 0.9
+      },
+      "metrics": {
+        "tp": 725,
+        "fp": 331,
+        "fn": 497,
+        "precision": 0.6865530303030303,
+        "recall": 0.5932896890343698,
+        "f0_5": 0.665626147631289,
+        "f1": 0.636523266022827
+      },
+      "added_boxes": 29
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.7,
+        "camera_iou_min": 0.25,
+        "standalone_lidar_score_min": null
+      },
+      "metrics": {
+        "tp": 725,
+        "fp": 331,
+        "fn": 497,
+        "precision": 0.6865530303030303,
+        "recall": 0.5932896890343698,
+        "f0_5": 0.665626147631289,
+        "f1": 0.636523266022827
+      },
+      "added_boxes": 29
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.7,
+        "camera_iou_min": 0.35,
+        "standalone_lidar_score_min": 0.75
+      },
+      "metrics": {
+        "tp": 725,
+        "fp": 331,
+        "fn": 497,
+        "precision": 0.6865530303030303,
+        "recall": 0.5932896890343698,
+        "f0_5": 0.665626147631289,
+        "f1": 0.636523266022827
+      },
+      "added_boxes": 29
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.7,
+        "camera_iou_min": 0.35,
+        "standalone_lidar_score_min": 0.9
+      },
+      "metrics": {
+        "tp": 725,
+        "fp": 331,
+        "fn": 497,
+        "precision": 0.6865530303030303,
+        "recall": 0.5932896890343698,
+        "f0_5": 0.665626147631289,
+        "f1": 0.636523266022827
+      },
+      "added_boxes": 29
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.7,
+        "camera_iou_min": 0.35,
+        "standalone_lidar_score_min": null
+      },
+      "metrics": {
+        "tp": 725,
+        "fp": 331,
+        "fn": 497,
+        "precision": 0.6865530303030303,
+        "recall": 0.5932896890343698,
+        "f0_5": 0.665626147631289,
+        "f1": 0.636523266022827
+      },
+      "added_boxes": 29
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.7,
+        "camera_iou_min": 0.45,
+        "standalone_lidar_score_min": 0.75
+      },
+      "metrics": {
+        "tp": 725,
+        "fp": 331,
+        "fn": 497,
+        "precision": 0.6865530303030303,
+        "recall": 0.5932896890343698,
+        "f0_5": 0.665626147631289,
+        "f1": 0.636523266022827
+      },
+      "added_boxes": 29
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.7,
+        "camera_iou_min": 0.45,
+        "standalone_lidar_score_min": 0.9
+      },
+      "metrics": {
+        "tp": 725,
+        "fp": 331,
+        "fn": 497,
+        "precision": 0.6865530303030303,
+        "recall": 0.5932896890343698,
+        "f0_5": 0.665626147631289,
+        "f1": 0.636523266022827
+      },
+      "added_boxes": 29
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.7,
+        "camera_iou_min": 0.45,
+        "standalone_lidar_score_min": null
+      },
+      "metrics": {
+        "tp": 725,
+        "fp": 331,
+        "fn": 497,
+        "precision": 0.6865530303030303,
+        "recall": 0.5932896890343698,
+        "f0_5": 0.665626147631289,
+        "f1": 0.636523266022827
+      },
+      "added_boxes": 29
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.7,
+        "camera_iou_min": 0.55,
+        "standalone_lidar_score_min": 0.75
+      },
+      "metrics": {
+        "tp": 723,
+        "fp": 331,
+        "fn": 499,
+        "precision": 0.6859582542694497,
+        "recall": 0.5916530278232406,
+        "f0_5": 0.664766458256712,
+        "f1": 0.6353251318101933
+      },
+      "added_boxes": 27
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.7,
+        "camera_iou_min": 0.55,
+        "standalone_lidar_score_min": 0.9
+      },
+      "metrics": {
+        "tp": 723,
+        "fp": 331,
+        "fn": 499,
+        "precision": 0.6859582542694497,
+        "recall": 0.5916530278232406,
+        "f0_5": 0.664766458256712,
+        "f1": 0.6353251318101933
+      },
+      "added_boxes": 27
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.7,
+        "camera_iou_min": 0.55,
+        "standalone_lidar_score_min": null
+      },
+      "metrics": {
+        "tp": 723,
+        "fp": 331,
+        "fn": 499,
+        "precision": 0.6859582542694497,
+        "recall": 0.5916530278232406,
+        "f0_5": 0.664766458256712,
+        "f1": 0.6353251318101933
+      },
+      "added_boxes": 27
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.75,
+        "camera_iou_min": 0.25,
+        "standalone_lidar_score_min": 0.75
+      },
+      "metrics": {
+        "tp": 724,
+        "fp": 330,
+        "fn": 498,
+        "precision": 0.6869070208728653,
+        "recall": 0.5924713584288053,
+        "f0_5": 0.665685913938948,
+        "f1": 0.6362038664323374
+      },
+      "added_boxes": 26
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.75,
+        "camera_iou_min": 0.25,
+        "standalone_lidar_score_min": 0.9
+      },
+      "metrics": {
+        "tp": 724,
+        "fp": 330,
+        "fn": 498,
+        "precision": 0.6869070208728653,
+        "recall": 0.5924713584288053,
+        "f0_5": 0.665685913938948,
+        "f1": 0.6362038664323374
+      },
+      "added_boxes": 26
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.75,
+        "camera_iou_min": 0.25,
+        "standalone_lidar_score_min": null
+      },
+      "metrics": {
+        "tp": 724,
+        "fp": 330,
+        "fn": 498,
+        "precision": 0.6869070208728653,
+        "recall": 0.5924713584288053,
+        "f0_5": 0.665685913938948,
+        "f1": 0.6362038664323374
+      },
+      "added_boxes": 26
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.75,
+        "camera_iou_min": 0.35,
+        "standalone_lidar_score_min": 0.75
+      },
+      "metrics": {
+        "tp": 724,
+        "fp": 330,
+        "fn": 498,
+        "precision": 0.6869070208728653,
+        "recall": 0.5924713584288053,
+        "f0_5": 0.665685913938948,
+        "f1": 0.6362038664323374
+      },
+      "added_boxes": 26
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.75,
+        "camera_iou_min": 0.35,
+        "standalone_lidar_score_min": 0.9
+      },
+      "metrics": {
+        "tp": 724,
+        "fp": 330,
+        "fn": 498,
+        "precision": 0.6869070208728653,
+        "recall": 0.5924713584288053,
+        "f0_5": 0.665685913938948,
+        "f1": 0.6362038664323374
+      },
+      "added_boxes": 26
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.75,
+        "camera_iou_min": 0.35,
+        "standalone_lidar_score_min": null
+      },
+      "metrics": {
+        "tp": 724,
+        "fp": 330,
+        "fn": 498,
+        "precision": 0.6869070208728653,
+        "recall": 0.5924713584288053,
+        "f0_5": 0.665685913938948,
+        "f1": 0.6362038664323374
+      },
+      "added_boxes": 26
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.75,
+        "camera_iou_min": 0.45,
+        "standalone_lidar_score_min": 0.75
+      },
+      "metrics": {
+        "tp": 724,
+        "fp": 330,
+        "fn": 498,
+        "precision": 0.6869070208728653,
+        "recall": 0.5924713584288053,
+        "f0_5": 0.665685913938948,
+        "f1": 0.6362038664323374
+      },
+      "added_boxes": 26
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.75,
+        "camera_iou_min": 0.45,
+        "standalone_lidar_score_min": 0.9
+      },
+      "metrics": {
+        "tp": 724,
+        "fp": 330,
+        "fn": 498,
+        "precision": 0.6869070208728653,
+        "recall": 0.5924713584288053,
+        "f0_5": 0.665685913938948,
+        "f1": 0.6362038664323374
+      },
+      "added_boxes": 26
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.75,
+        "camera_iou_min": 0.45,
+        "standalone_lidar_score_min": null
+      },
+      "metrics": {
+        "tp": 724,
+        "fp": 330,
+        "fn": 498,
+        "precision": 0.6869070208728653,
+        "recall": 0.5924713584288053,
+        "f0_5": 0.665685913938948,
+        "f1": 0.6362038664323374
+      },
+      "added_boxes": 26
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.75,
+        "camera_iou_min": 0.55,
+        "standalone_lidar_score_min": 0.75
+      },
+      "metrics": {
+        "tp": 722,
+        "fp": 330,
+        "fn": 500,
+        "precision": 0.6863117870722434,
+        "recall": 0.5908346972176759,
+        "f0_5": 0.6648250460405157,
+        "f1": 0.635004397537379
+      },
+      "added_boxes": 24
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.75,
+        "camera_iou_min": 0.55,
+        "standalone_lidar_score_min": 0.9
+      },
+      "metrics": {
+        "tp": 722,
+        "fp": 330,
+        "fn": 500,
+        "precision": 0.6863117870722434,
+        "recall": 0.5908346972176759,
+        "f0_5": 0.6648250460405157,
+        "f1": 0.635004397537379
+      },
+      "added_boxes": 24
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.75,
+        "camera_iou_min": 0.55,
+        "standalone_lidar_score_min": null
+      },
+      "metrics": {
+        "tp": 722,
+        "fp": 330,
+        "fn": 500,
+        "precision": 0.6863117870722434,
+        "recall": 0.5908346972176759,
+        "f0_5": 0.6648250460405157,
+        "f1": 0.635004397537379
+      },
+      "added_boxes": 24
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.8,
+        "camera_iou_min": 0.25,
+        "standalone_lidar_score_min": 0.75
+      },
+      "metrics": {
+        "tp": 721,
+        "fp": 325,
+        "fn": 501,
+        "precision": 0.6892925430210325,
+        "recall": 0.5900163666121113,
+        "f0_5": 0.6668516463189049,
+        "f1": 0.6358024691358025
+      },
+      "added_boxes": 17
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.8,
+        "camera_iou_min": 0.25,
+        "standalone_lidar_score_min": 0.9
+      },
+      "metrics": {
+        "tp": 721,
+        "fp": 325,
+        "fn": 501,
+        "precision": 0.6892925430210325,
+        "recall": 0.5900163666121113,
+        "f0_5": 0.6668516463189049,
+        "f1": 0.6358024691358025
+      },
+      "added_boxes": 17
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.8,
+        "camera_iou_min": 0.25,
+        "standalone_lidar_score_min": null
+      },
+      "metrics": {
+        "tp": 721,
+        "fp": 325,
+        "fn": 501,
+        "precision": 0.6892925430210325,
+        "recall": 0.5900163666121113,
+        "f0_5": 0.6668516463189049,
+        "f1": 0.6358024691358025
+      },
+      "added_boxes": 17
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.8,
+        "camera_iou_min": 0.35,
+        "standalone_lidar_score_min": 0.75
+      },
+      "metrics": {
+        "tp": 721,
+        "fp": 325,
+        "fn": 501,
+        "precision": 0.6892925430210325,
+        "recall": 0.5900163666121113,
+        "f0_5": 0.6668516463189049,
+        "f1": 0.6358024691358025
+      },
+      "added_boxes": 17
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.8,
+        "camera_iou_min": 0.35,
+        "standalone_lidar_score_min": 0.9
+      },
+      "metrics": {
+        "tp": 721,
+        "fp": 325,
+        "fn": 501,
+        "precision": 0.6892925430210325,
+        "recall": 0.5900163666121113,
+        "f0_5": 0.6668516463189049,
+        "f1": 0.6358024691358025
+      },
+      "added_boxes": 17
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.8,
+        "camera_iou_min": 0.35,
+        "standalone_lidar_score_min": null
+      },
+      "metrics": {
+        "tp": 721,
+        "fp": 325,
+        "fn": 501,
+        "precision": 0.6892925430210325,
+        "recall": 0.5900163666121113,
+        "f0_5": 0.6668516463189049,
+        "f1": 0.6358024691358025
+      },
+      "added_boxes": 17
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.8,
+        "camera_iou_min": 0.45,
+        "standalone_lidar_score_min": 0.75
+      },
+      "metrics": {
+        "tp": 721,
+        "fp": 325,
+        "fn": 501,
+        "precision": 0.6892925430210325,
+        "recall": 0.5900163666121113,
+        "f0_5": 0.6668516463189049,
+        "f1": 0.6358024691358025
+      },
+      "added_boxes": 17
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.8,
+        "camera_iou_min": 0.45,
+        "standalone_lidar_score_min": 0.9
+      },
+      "metrics": {
+        "tp": 721,
+        "fp": 325,
+        "fn": 501,
+        "precision": 0.6892925430210325,
+        "recall": 0.5900163666121113,
+        "f0_5": 0.6668516463189049,
+        "f1": 0.6358024691358025
+      },
+      "added_boxes": 17
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.8,
+        "camera_iou_min": 0.45,
+        "standalone_lidar_score_min": null
+      },
+      "metrics": {
+        "tp": 721,
+        "fp": 325,
+        "fn": 501,
+        "precision": 0.6892925430210325,
+        "recall": 0.5900163666121113,
+        "f0_5": 0.6668516463189049,
+        "f1": 0.6358024691358025
+      },
+      "added_boxes": 17
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.8,
+        "camera_iou_min": 0.55,
+        "standalone_lidar_score_min": 0.75
+      },
+      "metrics": {
+        "tp": 720,
+        "fp": 325,
+        "fn": 502,
+        "precision": 0.6889952153110048,
+        "recall": 0.5891980360065466,
+        "f0_5": 0.6664198445020363,
+        "f1": 0.635200705778562
+      },
+      "added_boxes": 16
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.8,
+        "camera_iou_min": 0.55,
+        "standalone_lidar_score_min": 0.9
+      },
+      "metrics": {
+        "tp": 720,
+        "fp": 325,
+        "fn": 502,
+        "precision": 0.6889952153110048,
+        "recall": 0.5891980360065466,
+        "f0_5": 0.6664198445020363,
+        "f1": 0.635200705778562
+      },
+      "added_boxes": 16
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.8,
+        "camera_iou_min": 0.55,
+        "standalone_lidar_score_min": null
+      },
+      "metrics": {
+        "tp": 720,
+        "fp": 325,
+        "fn": 502,
+        "precision": 0.6889952153110048,
+        "recall": 0.5891980360065466,
+        "f0_5": 0.6664198445020363,
+        "f1": 0.635200705778562
+      },
+      "added_boxes": 16
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.85,
+        "camera_iou_min": 0.25,
+        "standalone_lidar_score_min": 0.75
+      },
+      "metrics": {
+        "tp": 717,
+        "fp": 325,
+        "fn": 505,
+        "precision": 0.6880998080614203,
+        "recall": 0.5867430441898527,
+        "f0_5": 0.6651205936920223,
+        "f1": 0.6333922261484098
+      },
+      "added_boxes": 13
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.85,
+        "camera_iou_min": 0.25,
+        "standalone_lidar_score_min": 0.9
+      },
+      "metrics": {
+        "tp": 717,
+        "fp": 325,
+        "fn": 505,
+        "precision": 0.6880998080614203,
+        "recall": 0.5867430441898527,
+        "f0_5": 0.6651205936920223,
+        "f1": 0.6333922261484098
+      },
+      "added_boxes": 13
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.85,
+        "camera_iou_min": 0.25,
+        "standalone_lidar_score_min": null
+      },
+      "metrics": {
+        "tp": 717,
+        "fp": 325,
+        "fn": 505,
+        "precision": 0.6880998080614203,
+        "recall": 0.5867430441898527,
+        "f0_5": 0.6651205936920223,
+        "f1": 0.6333922261484098
+      },
+      "added_boxes": 13
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.85,
+        "camera_iou_min": 0.35,
+        "standalone_lidar_score_min": 0.75
+      },
+      "metrics": {
+        "tp": 717,
+        "fp": 325,
+        "fn": 505,
+        "precision": 0.6880998080614203,
+        "recall": 0.5867430441898527,
+        "f0_5": 0.6651205936920223,
+        "f1": 0.6333922261484098
+      },
+      "added_boxes": 13
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.85,
+        "camera_iou_min": 0.35,
+        "standalone_lidar_score_min": 0.9
+      },
+      "metrics": {
+        "tp": 717,
+        "fp": 325,
+        "fn": 505,
+        "precision": 0.6880998080614203,
+        "recall": 0.5867430441898527,
+        "f0_5": 0.6651205936920223,
+        "f1": 0.6333922261484098
+      },
+      "added_boxes": 13
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.85,
+        "camera_iou_min": 0.35,
+        "standalone_lidar_score_min": null
+      },
+      "metrics": {
+        "tp": 717,
+        "fp": 325,
+        "fn": 505,
+        "precision": 0.6880998080614203,
+        "recall": 0.5867430441898527,
+        "f0_5": 0.6651205936920223,
+        "f1": 0.6333922261484098
+      },
+      "added_boxes": 13
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.85,
+        "camera_iou_min": 0.45,
+        "standalone_lidar_score_min": 0.75
+      },
+      "metrics": {
+        "tp": 717,
+        "fp": 325,
+        "fn": 505,
+        "precision": 0.6880998080614203,
+        "recall": 0.5867430441898527,
+        "f0_5": 0.6651205936920223,
+        "f1": 0.6333922261484098
+      },
+      "added_boxes": 13
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.85,
+        "camera_iou_min": 0.45,
+        "standalone_lidar_score_min": 0.9
+      },
+      "metrics": {
+        "tp": 717,
+        "fp": 325,
+        "fn": 505,
+        "precision": 0.6880998080614203,
+        "recall": 0.5867430441898527,
+        "f0_5": 0.6651205936920223,
+        "f1": 0.6333922261484098
+      },
+      "added_boxes": 13
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.85,
+        "camera_iou_min": 0.45,
+        "standalone_lidar_score_min": null
+      },
+      "metrics": {
+        "tp": 717,
+        "fp": 325,
+        "fn": 505,
+        "precision": 0.6880998080614203,
+        "recall": 0.5867430441898527,
+        "f0_5": 0.6651205936920223,
+        "f1": 0.6333922261484098
+      },
+      "added_boxes": 13
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.85,
+        "camera_iou_min": 0.55,
+        "standalone_lidar_score_min": 0.75
+      },
+      "metrics": {
+        "tp": 717,
+        "fp": 325,
+        "fn": 505,
+        "precision": 0.6880998080614203,
+        "recall": 0.5867430441898527,
+        "f0_5": 0.6651205936920223,
+        "f1": 0.6333922261484098
+      },
+      "added_boxes": 13
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.85,
+        "camera_iou_min": 0.55,
+        "standalone_lidar_score_min": 0.9
+      },
+      "metrics": {
+        "tp": 717,
+        "fp": 325,
+        "fn": 505,
+        "precision": 0.6880998080614203,
+        "recall": 0.5867430441898527,
+        "f0_5": 0.6651205936920223,
+        "f1": 0.6333922261484098
+      },
+      "added_boxes": 13
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.85,
+        "camera_iou_min": 0.55,
+        "standalone_lidar_score_min": null
+      },
+      "metrics": {
+        "tp": 717,
+        "fp": 325,
+        "fn": 505,
+        "precision": 0.6880998080614203,
+        "recall": 0.5867430441898527,
+        "f0_5": 0.6651205936920223,
+        "f1": 0.6333922261484098
+      },
+      "added_boxes": 13
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.9,
+        "camera_iou_min": 0.25,
+        "standalone_lidar_score_min": 0.75
+      },
+      "metrics": {
+        "tp": 712,
+        "fp": 325,
+        "fn": 510,
+        "precision": 0.686595949855352,
+        "recall": 0.5826513911620295,
+        "f0_5": 0.6629422718808194,
+        "f1": 0.6303674192120408
+      },
+      "added_boxes": 7
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.9,
+        "camera_iou_min": 0.25,
+        "standalone_lidar_score_min": 0.9
+      },
+      "metrics": {
+        "tp": 712,
+        "fp": 325,
+        "fn": 510,
+        "precision": 0.686595949855352,
+        "recall": 0.5826513911620295,
+        "f0_5": 0.6629422718808194,
+        "f1": 0.6303674192120408
+      },
+      "added_boxes": 7
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.9,
+        "camera_iou_min": 0.25,
+        "standalone_lidar_score_min": null
+      },
+      "metrics": {
+        "tp": 712,
+        "fp": 325,
+        "fn": 510,
+        "precision": 0.686595949855352,
+        "recall": 0.5826513911620295,
+        "f0_5": 0.6629422718808194,
+        "f1": 0.6303674192120408
+      },
+      "added_boxes": 7
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.9,
+        "camera_iou_min": 0.35,
+        "standalone_lidar_score_min": 0.75
+      },
+      "metrics": {
+        "tp": 712,
+        "fp": 325,
+        "fn": 510,
+        "precision": 0.686595949855352,
+        "recall": 0.5826513911620295,
+        "f0_5": 0.6629422718808194,
+        "f1": 0.6303674192120408
+      },
+      "added_boxes": 7
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.9,
+        "camera_iou_min": 0.35,
+        "standalone_lidar_score_min": 0.9
+      },
+      "metrics": {
+        "tp": 712,
+        "fp": 325,
+        "fn": 510,
+        "precision": 0.686595949855352,
+        "recall": 0.5826513911620295,
+        "f0_5": 0.6629422718808194,
+        "f1": 0.6303674192120408
+      },
+      "added_boxes": 7
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.9,
+        "camera_iou_min": 0.35,
+        "standalone_lidar_score_min": null
+      },
+      "metrics": {
+        "tp": 712,
+        "fp": 325,
+        "fn": 510,
+        "precision": 0.686595949855352,
+        "recall": 0.5826513911620295,
+        "f0_5": 0.6629422718808194,
+        "f1": 0.6303674192120408
+      },
+      "added_boxes": 7
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.9,
+        "camera_iou_min": 0.45,
+        "standalone_lidar_score_min": 0.75
+      },
+      "metrics": {
+        "tp": 712,
+        "fp": 325,
+        "fn": 510,
+        "precision": 0.686595949855352,
+        "recall": 0.5826513911620295,
+        "f0_5": 0.6629422718808194,
+        "f1": 0.6303674192120408
+      },
+      "added_boxes": 7
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.9,
+        "camera_iou_min": 0.45,
+        "standalone_lidar_score_min": 0.9
+      },
+      "metrics": {
+        "tp": 712,
+        "fp": 325,
+        "fn": 510,
+        "precision": 0.686595949855352,
+        "recall": 0.5826513911620295,
+        "f0_5": 0.6629422718808194,
+        "f1": 0.6303674192120408
+      },
+      "added_boxes": 7
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.9,
+        "camera_iou_min": 0.45,
+        "standalone_lidar_score_min": null
+      },
+      "metrics": {
+        "tp": 712,
+        "fp": 325,
+        "fn": 510,
+        "precision": 0.686595949855352,
+        "recall": 0.5826513911620295,
+        "f0_5": 0.6629422718808194,
+        "f1": 0.6303674192120408
+      },
+      "added_boxes": 7
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.9,
+        "camera_iou_min": 0.55,
+        "standalone_lidar_score_min": 0.75
+      },
+      "metrics": {
+        "tp": 712,
+        "fp": 325,
+        "fn": 510,
+        "precision": 0.686595949855352,
+        "recall": 0.5826513911620295,
+        "f0_5": 0.6629422718808194,
+        "f1": 0.6303674192120408
+      },
+      "added_boxes": 7
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.9,
+        "camera_iou_min": 0.55,
+        "standalone_lidar_score_min": 0.9
+      },
+      "metrics": {
+        "tp": 712,
+        "fp": 325,
+        "fn": 510,
+        "precision": 0.686595949855352,
+        "recall": 0.5826513911620295,
+        "f0_5": 0.6629422718808194,
+        "f1": 0.6303674192120408
+      },
+      "added_boxes": 7
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.9,
+        "camera_iou_min": 0.55,
+        "standalone_lidar_score_min": null
+      },
+      "metrics": {
+        "tp": 712,
+        "fp": 325,
+        "fn": 510,
+        "precision": 0.686595949855352,
+        "recall": 0.5826513911620295,
+        "f0_5": 0.6629422718808194,
+        "f1": 0.6303674192120408
+      },
+      "added_boxes": 7
+    }
+  ]
+}

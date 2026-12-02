@@ -1,0 +1,7 @@
+path: /home/sti/桌面/Song/data/processed/kitti_three_class_seed666/yolo
+train: images/train
+val: images/val
+names:
+  0: Car
+  1: Pedestrian
+  2: Cyclist

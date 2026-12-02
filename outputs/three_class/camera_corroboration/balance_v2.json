@@ -1,0 +1,319 @@
+{
+  "val_frames": 1218,
+  "holdout_frames": 986,
+  "val_predictions_sha256": "4bc879d43aeb809c40ee1b5c37e4e526028801e705c7805ca9f7840b5636220b",
+  "holdout_predictions_sha256": "f71ff94bdf05cbbafe631389c37185d9bae108731a2da3d150e488592002ebb2",
+  "policies": {
+    "Car": {
+      "length_blend": 0.0,
+      "camera_weight": 0.5,
+      "threshold": 1.0
+    },
+    "Pedestrian": {
+      "length_blend": 1.0,
+      "camera_weight": 1.0,
+      "threshold": 0.75
+    },
+    "Cyclist": {
+      "length_blend": 0.0,
+      "camera_weight": 0.75,
+      "threshold": 0.75
+    }
+  },
+  "validation_selection": {
+    "Car": {
+      "reference_mode": "camera_supported",
+      "reference": {
+        "tp": 2178,
+        "fp": 435,
+        "fn": 807,
+        "precision": 0.8335246842709529,
+        "recall": 0.7296482412060301,
+        "f0_5": 0.810448760884126,
+        "f1": 0.7781350482315113
+      },
+      "balanced": {
+        "tp": 2214,
+        "fp": 376,
+        "fn": 770,
+        "precision": 0.8548262548262548,
+        "recall": 0.7419571045576407,
+        "f0_5": 0.8295863309352519,
+        "f1": 0.7944025834230355
+      },
+      "matched_both_validation_constraints": true
+    },
+    "Pedestrian": {
+      "reference_mode": "camera_supported",
+      "reference": {
+        "tp": 578,
+        "fp": 568,
+        "fn": 644,
+        "precision": 0.5043630017452007,
+        "recall": 0.47299509001636664,
+        "f0_5": 0.4977609369617637,
+        "f1": 0.48817567567567566
+      },
+      "balanced": {
+        "tp": 706,
+        "fp": 324,
+        "fn": 516,
+        "precision": 0.6854368932038835,
+        "recall": 0.5777414075286416,
+        "f0_5": 0.6608011980531636,
+        "f1": 0.6269982238010657
+      },
+      "matched_both_validation_constraints": true
+    },
+    "Cyclist": {
+      "reference_mode": "threshold_only",
+      "reference": {
+        "tp": 84,
+        "fp": 19,
+        "fn": 41,
+        "precision": 0.8155339805825242,
+        "recall": 0.672,
+        "f0_5": 0.782122905027933,
+        "f1": 0.7368421052631579
+      },
+      "balanced": {
+        "tp": 99,
+        "fp": 17,
+        "fn": 26,
+        "precision": 0.853448275862069,
+        "recall": 0.792,
+        "f0_5": 0.840407470288625,
+        "f1": 0.8215767634854771
+      },
+      "matched_both_validation_constraints": true
+    }
+  },
+  "holdout": {
+    "Car": {
+      "original": {
+        "tp": 1824,
+        "fp": 1511,
+        "fn": 306,
+        "precision": 0.5469265367316342,
+        "recall": 0.856338028169014,
+        "f0_5": 0.5895281189398837,
+        "f1": 0.6675205855443733,
+        "3d_ap_r40_percent": 82.35653158663938
+      },
+      "previous": {
+        "tp": 1735,
+        "fp": 319,
+        "fn": 396,
+        "precision": 0.8446932814021422,
+        "recall": 0.8141717503519474,
+        "f0_5": 0.8384072678070938,
+        "f1": 0.8291517323775388
+      },
+      "threshold_only": {
+        "tp": 1726,
+        "fp": 310,
+        "fn": 408,
+        "precision": 0.8477406679764243,
+        "recall": 0.8088097469540768,
+        "f0_5": 0.8396575209184665,
+        "f1": 0.8278177458033573
+      },
+      "balanced": {
+        "tp": 1711,
+        "fp": 272,
+        "fn": 422,
+        "precision": 0.8628340897629854,
+        "recall": 0.8021565869667135,
+        "f0_5": 0.8499751614505713,
+        "f1": 0.8313896987366375,
+        "3d_ap_r40_percent": 82.71867040083686
+      }
+    },
+    "Pedestrian": {
+      "original": {
+        "tp": 529,
+        "fp": 1855,
+        "fn": 446,
+        "precision": 0.2218959731543624,
+        "recall": 0.5425641025641026,
+        "f0_5": 0.2516411378555799,
+        "f1": 0.3149746948496576,
+        "3d_ap_r40_percent": 30.610853596798915
+      },
+      "previous": {
+        "tp": 451,
+        "fp": 331,
+        "fn": 524,
+        "precision": 0.5767263427109974,
+        "recall": 0.4625641025641026,
+        "f0_5": 0.549597855227882,
+        "f1": 0.5133750711439955
+      },
+      "threshold_only": {
+        "tp": 390,
+        "fp": 510,
+        "fn": 585,
+        "precision": 0.43333333333333335,
+        "recall": 0.4,
+        "f0_5": 0.4262295081967214,
+        "f1": 0.416
+      },
+      "balanced": {
+        "tp": 464,
+        "fp": 242,
+        "fn": 511,
+        "precision": 0.6572237960339944,
+        "recall": 0.4758974358974359,
+        "f0_5": 0.6106870229007634,
+        "f1": 0.5520523497917906,
+        "3d_ap_r40_percent": 43.7302990948435
+      }
+    },
+    "Cyclist": {
+      "original": {
+        "tp": 323,
+        "fp": 342,
+        "fn": 99,
+        "precision": 0.4857142857142857,
+        "recall": 0.7654028436018957,
+        "f0_5": 0.5240103828682673,
+        "f1": 0.594296228150874,
+        "3d_ap_r40_percent": 62.993657489820556
+      },
+      "previous": {
+        "tp": 182,
+        "fp": 26,
+        "fn": 242,
+        "precision": 0.875,
+        "recall": 0.42924528301886794,
+        "f0_5": 0.7245222929936306,
+        "f1": 0.5759493670886076
+      },
+      "threshold_only": {
+        "tp": 230,
+        "fp": 56,
+        "fn": 193,
+        "precision": 0.8041958041958042,
+        "recall": 0.5437352245862884,
+        "f0_5": 0.7338864071474155,
+        "f1": 0.6488011283497884
+      },
+      "balanced": {
+        "tp": 216,
+        "fp": 43,
+        "fn": 208,
+        "precision": 0.833976833976834,
+        "recall": 0.5094339622641509,
+        "f0_5": 0.7397260273972602,
+        "f1": 0.6325036603221084,
+        "3d_ap_r40_percent": 65.23188119588866
+      }
+    }
+  },
+  "previous_joint_modes": {
+    "Car": {
+      "original": {
+        "tp": 1824,
+        "fp": 1511,
+        "fn": 306,
+        "precision": 0.5469265367316342,
+        "recall": 0.856338028169014,
+        "f0_5": 0.5895281189398837
+      },
+      "threshold_only": {
+        "tp": 1726,
+        "fp": 310,
+        "fn": 408,
+        "precision": 0.8477406679764243,
+        "recall": 0.8088097469540768,
+        "f0_5": 0.8396575209184665
+      },
+      "camera_supported": {
+        "tp": 1735,
+        "fp": 319,
+        "fn": 396,
+        "precision": 0.8446932814021422,
+        "recall": 0.8141717503519474,
+        "f0_5": 0.8384072678070938
+      },
+      "camera_required": {
+        "tp": 1725,
+        "fp": 316,
+        "fn": 406,
+        "precision": 0.8451739343459088,
+        "recall": 0.8094791177850774,
+        "f0_5": 0.8377853326857698
+      }
+    },
+    "Pedestrian": {
+      "original": {
+        "tp": 529,
+        "fp": 1855,
+        "fn": 446,
+        "precision": 0.2218959731543624,
+        "recall": 0.5425641025641026,
+        "f0_5": 0.2516411378555799
+      },
+      "threshold_only": {
+        "tp": 390,
+        "fp": 510,
+        "fn": 585,
+        "precision": 0.43333333333333335,
+        "recall": 0.4,
+        "f0_5": 0.4262295081967214
+      },
+      "camera_supported": {
+        "tp": 451,
+        "fp": 331,
+        "fn": 524,
+        "precision": 0.5767263427109974,
+        "recall": 0.4625641025641026,
+        "f0_5": 0.549597855227882
+      },
+      "camera_required": {
+        "tp": 421,
+        "fp": 272,
+        "fn": 554,
+        "precision": 0.6075036075036075,
+        "recall": 0.4317948717948718,
+        "f0_5": 0.5617827595409662
+      }
+    },
+    "Cyclist": {
+      "original": {
+        "tp": 323,
+        "fp": 342,
+        "fn": 99,
+        "precision": 0.4857142857142857,
+        "recall": 0.7654028436018957,
+        "f0_5": 0.5240103828682673
+      },
+      "threshold_only": {
+        "tp": 230,
+        "fp": 56,
+        "fn": 193,
+        "precision": 0.8041958041958042,
+        "recall": 0.5437352245862884,
+        "f0_5": 0.7338864071474155
+      },
+      "camera_supported": {
+        "tp": 182,
+        "fp": 26,
+        "fn": 242,
+        "precision": 0.875,
+        "recall": 0.42924528301886794,
+        "f0_5": 0.7245222929936306
+      },
+      "camera_required": {
+        "tp": 126,
+        "fp": 12,
+        "fn": 299,
+        "precision": 0.9130434782608695,
+        "recall": 0.2964705882352941,
+        "f0_5": 0.6448311156601843
+      }
+    }
+  },
+  "selection": "Validation F1 with preference for candidates reducing both errors versus earlier camera assistance. Each class is evaluated separately.",
+  "holdout_reuse": "The same holdout was previously used for earlier experiments."
+}

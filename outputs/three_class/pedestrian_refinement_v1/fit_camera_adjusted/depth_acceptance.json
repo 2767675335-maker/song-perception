@@ -1,0 +1,15 @@
+{
+  "val": {
+    "frames": 1218,
+    "3d_ap_r11_baseline": 56.377420246696765,
+    "3d_ap_r11_candidate": 60.03428337781984,
+    "runtime_selection_matches_evaluator": true
+  },
+  "holdout": {
+    "frames": 986,
+    "3d_ap_r11_baseline": 45.78352513112623,
+    "3d_ap_r11_candidate": 51.88218430885816,
+    "runtime_selection_matches_evaluator": true
+  },
+  "scope": "Song KITTI drive-isolated partitions. OpenPCDet public model zoo uses its own KITTI validation partition."
+}

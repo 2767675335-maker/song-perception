@@ -1,0 +1,9 @@
+{
+  "checkpoint_sha256": "943d07fd92993c49218edaa407c93cf5c02785d3ce97d0654c96b35a09547c9c",
+  "primary_reference_sha256": "7e1c62e98f7ad9cf080f362b320bc6c337e11d8bd43e80c2974b2e28e70624b5",
+  "primary_reference_mismatches": [],
+  "predictions_sha256": {
+    "joint_0.01": "2c92f417e0625b648e08df0aed7a499c77b0f559da0d70a4aa989a4b3c333791",
+    "per_class_ped_0.20": "a551c756855f84e26b80acc0b9d8d77c04c7550d602b3d0674db67d3da170c6d"
+  }
+}

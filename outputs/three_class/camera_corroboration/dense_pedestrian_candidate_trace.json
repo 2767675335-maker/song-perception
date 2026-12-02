@@ -1,0 +1,3748 @@
+{
+  "frames": 49,
+  "targets": 76,
+  "device": "CPU",
+  "inputs_sha256": {
+    "audit": "1be94831ad3e881d27501e138c13b37c0ee267ee9963696bcf2782c0e2b9cd18",
+    "saved_predictions": "f71ff94bdf05cbbafe631389c37185d9bae108731a2da3d150e488592002ebb2",
+    "checkpoint": "eb1c118e5c966bd04677654d5ca3b8ce2b31bc413811a03028df15c70a5b09a2",
+    "model_config": "fc228d97b6c928bbf6eb956ebb3c7adb9db6ad3e2e60ce9a63954ab97be5b616"
+  },
+  "first_empty_stage_counts": {
+    "0.10": {
+      "nms_output_500": 66,
+      "score_threshold": 10
+    },
+    "0.50": {
+      "nms_output_500": 60,
+      "decoded_box": 8,
+      "score_threshold": 7,
+      "pedestrian_class": 1
+    }
+  },
+  "method": "Apply the existing pedestrian length prior as a class-agnostic geometry probe only. Use original class scores and raw LiDAR boxes for NMS. First empty stage counts targets, not causal attribution to training. GT is only used to trace and evaluate candidates.",
+  "rows": [
+    {
+      "frame": "000043",
+      "target_index": 1,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 76,
+            "pedestrian_class": 21,
+            "score_threshold": 7,
+            "nms_input_4096": 7,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.7125745643378485,
+            "pedestrian_class": 0.7021790752249061,
+            "score_threshold": 0.7021790752249061,
+            "nms_input_4096": 0.7021790752249061,
+            "nms_output_500": 0.031371404100181854,
+            "kitti_eligible": 0.031371404100181854
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.38243842124938965,
+          "blocker_bev_iou": 0.07768506556749344
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 8,
+            "pedestrian_class": 6,
+            "score_threshold": 4,
+            "nms_input_4096": 4,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.7125745643378485,
+            "pedestrian_class": 0.7021790752249061,
+            "score_threshold": 0.7021790752249061,
+            "nms_input_4096": 0.7021790752249061,
+            "nms_output_500": 0.031371404100181854,
+            "kitti_eligible": 0.031371404100181854
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.38243842124938965,
+          "blocker_bev_iou": 0.07768506556749344
+        }
+      }
+    },
+    {
+      "frame": "000073",
+      "target_index": 1,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 59,
+            "pedestrian_class": 19,
+            "score_threshold": 8,
+            "nms_input_4096": 8,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.5812493511703105,
+            "pedestrian_class": 0.5475835594602716,
+            "score_threshold": 0.5475835594602716,
+            "nms_input_4096": 0.5475835594602716,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.5187601447105408,
+          "blocker_bev_iou": 0.10501862317323685
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 6,
+            "pedestrian_class": 4,
+            "score_threshold": 3,
+            "nms_input_4096": 3,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.5812493511703105,
+            "pedestrian_class": 0.5475835594602716,
+            "score_threshold": 0.5475835594602716,
+            "nms_input_4096": 0.5475835594602716,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.5187601447105408,
+          "blocker_bev_iou": 0.10501862317323685
+        }
+      }
+    },
+    {
+      "frame": "000287",
+      "target_index": 1,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 82,
+            "pedestrian_class": 27,
+            "score_threshold": 2,
+            "nms_input_4096": 2,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.5636372207576182,
+            "pedestrian_class": 0.5324687399419197,
+            "score_threshold": 0.5324687399419197,
+            "nms_input_4096": 0.5324687399419197,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          },
+          "nms_blocker_class": "Cyclist",
+          "suppressed_score": 0.1557491272687912,
+          "blocker_bev_iou": 0.42820990085601807
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 9,
+            "pedestrian_class": 4,
+            "score_threshold": 2,
+            "nms_input_4096": 2,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.5636372207576182,
+            "pedestrian_class": 0.5324687399419197,
+            "score_threshold": 0.5324687399419197,
+            "nms_input_4096": 0.5324687399419197,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          },
+          "nms_blocker_class": "Cyclist",
+          "suppressed_score": 0.1557491272687912,
+          "blocker_bev_iou": 0.42820990085601807
+        }
+      }
+    },
+    {
+      "frame": "000663",
+      "target_index": 0,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 86,
+            "pedestrian_class": 26,
+            "score_threshold": 6,
+            "nms_input_4096": 6,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.5849977797340427,
+            "pedestrian_class": 0.5362224713254496,
+            "score_threshold": 0.5362224713254496,
+            "nms_input_4096": 0.5362224713254496,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          },
+          "nms_blocker_class": "Cyclist",
+          "suppressed_score": 0.2707808017730713,
+          "blocker_bev_iou": 0.469918429851532
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 16,
+            "pedestrian_class": 6,
+            "score_threshold": 6,
+            "nms_input_4096": 6,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.5849977797340427,
+            "pedestrian_class": 0.5362224713254496,
+            "score_threshold": 0.5362224713254496,
+            "nms_input_4096": 0.5362224713254496,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          },
+          "nms_blocker_class": "Cyclist",
+          "suppressed_score": 0.2707808017730713,
+          "blocker_bev_iou": 0.469918429851532
+        }
+      }
+    },
+    {
+      "frame": "000663",
+      "target_index": 1,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 82,
+            "pedestrian_class": 25,
+            "score_threshold": 1,
+            "nms_input_4096": 1,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.5986539025259259,
+            "pedestrian_class": 0.5435664394592884,
+            "score_threshold": 0.5435664394592884,
+            "nms_input_4096": 0.5435664394592884,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          },
+          "nms_blocker_class": "Cyclist",
+          "suppressed_score": 0.11049386113882065,
+          "blocker_bev_iou": 0.3802206516265869
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 10,
+            "pedestrian_class": 6,
+            "score_threshold": 1,
+            "nms_input_4096": 1,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.5986539025259259,
+            "pedestrian_class": 0.5435664394592884,
+            "score_threshold": 0.5435664394592884,
+            "nms_input_4096": 0.5435664394592884,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          },
+          "nms_blocker_class": "Cyclist",
+          "suppressed_score": 0.11049386113882065,
+          "blocker_bev_iou": 0.3802206516265869
+        }
+      }
+    },
+    {
+      "frame": "000675",
+      "target_index": 1,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 79,
+            "pedestrian_class": 20,
+            "score_threshold": 7,
+            "nms_input_4096": 7,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.71334670851677,
+            "pedestrian_class": 0.71334670851677,
+            "score_threshold": 0.71334670851677,
+            "nms_input_4096": 0.71334670851677,
+            "nms_output_500": 0.0444601745528531,
+            "kitti_eligible": 0.0444601745528531
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.3481844663619995,
+          "blocker_bev_iou": 0.3835080564022064
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 10,
+            "pedestrian_class": 7,
+            "score_threshold": 3,
+            "nms_input_4096": 3,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.71334670851677,
+            "pedestrian_class": 0.71334670851677,
+            "score_threshold": 0.71334670851677,
+            "nms_input_4096": 0.71334670851677,
+            "nms_output_500": 0.0444601745528531,
+            "kitti_eligible": 0.0444601745528531
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.2902795970439911,
+          "blocker_bev_iou": 0.10272209346294403
+        }
+      }
+    },
+    {
+      "frame": "000874",
+      "target_index": 1,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 68,
+            "pedestrian_class": 20,
+            "score_threshold": 5,
+            "nms_input_4096": 5,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6327321348995792,
+            "pedestrian_class": 0.6327321348995792,
+            "score_threshold": 0.6327321348995792,
+            "nms_input_4096": 0.6327321348995792,
+            "nms_output_500": 0.0038537555080722843,
+            "kitti_eligible": 0.0038537555080722843
+          },
+          "nms_blocker_class": "Cyclist",
+          "suppressed_score": 0.31097331643104553,
+          "blocker_bev_iou": 0.44823887944221497
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 12,
+            "pedestrian_class": 7,
+            "score_threshold": 4,
+            "nms_input_4096": 4,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6327321348995792,
+            "pedestrian_class": 0.6327321348995792,
+            "score_threshold": 0.6327321348995792,
+            "nms_input_4096": 0.6327321348995792,
+            "nms_output_500": 0.0038537555080722843,
+            "kitti_eligible": 0.0038537555080722843
+          },
+          "nms_blocker_class": "Cyclist",
+          "suppressed_score": 0.31097331643104553,
+          "blocker_bev_iou": 0.44823887944221497
+        }
+      }
+    },
+    {
+      "frame": "000874",
+      "target_index": 5,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 72,
+            "pedestrian_class": 22,
+            "score_threshold": 8,
+            "nms_input_4096": 8,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6305330562176481,
+            "pedestrian_class": 0.6305330562176481,
+            "score_threshold": 0.6305330562176481,
+            "nms_input_4096": 0.6305330562176481,
+            "nms_output_500": 0.005189012871418915,
+            "kitti_eligible": 0.005189012871418915
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.4083385467529297,
+          "blocker_bev_iou": 0.035259269177913666
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 8,
+            "pedestrian_class": 8,
+            "score_threshold": 8,
+            "nms_input_4096": 8,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6305330562176481,
+            "pedestrian_class": 0.6305330562176481,
+            "score_threshold": 0.6305330562176481,
+            "nms_input_4096": 0.6305330562176481,
+            "nms_output_500": 0.005189012871418915,
+            "kitti_eligible": 0.005189012871418915
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.4083385467529297,
+          "blocker_bev_iou": 0.035259269177913666
+        }
+      }
+    },
+    {
+      "frame": "000928",
+      "target_index": 1,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 71,
+            "pedestrian_class": 20,
+            "score_threshold": 7,
+            "nms_input_4096": 7,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6100667072265579,
+            "pedestrian_class": 0.6100667072265579,
+            "score_threshold": 0.6100667072265579,
+            "nms_input_4096": 0.6100667072265579,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          },
+          "nms_blocker_class": "Cyclist",
+          "suppressed_score": 0.3756704330444336,
+          "blocker_bev_iou": 0.4439108371734619
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 5,
+            "pedestrian_class": 4,
+            "score_threshold": 4,
+            "nms_input_4096": 4,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6100667072265579,
+            "pedestrian_class": 0.6100667072265579,
+            "score_threshold": 0.6100667072265579,
+            "nms_input_4096": 0.6100667072265579,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          },
+          "nms_blocker_class": "Cyclist",
+          "suppressed_score": 0.3756704330444336,
+          "blocker_bev_iou": 0.4439108371734619
+        }
+      }
+    },
+    {
+      "frame": "000928",
+      "target_index": 9,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 76,
+            "pedestrian_class": 19,
+            "score_threshold": 2,
+            "nms_input_4096": 2,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.5892465630026757,
+            "pedestrian_class": 0.5892465630026757,
+            "score_threshold": 0.5027938834272869,
+            "nms_input_4096": 0.5027938834272869,
+            "nms_output_500": 0.08996008681401757,
+            "kitti_eligible": 0.08996008681401757
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.31649741530418396,
+          "blocker_bev_iou": 0.06520054489374161
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 3,
+            "pedestrian_class": 3,
+            "score_threshold": 1,
+            "nms_input_4096": 1,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.5892465630026757,
+            "pedestrian_class": 0.5892465630026757,
+            "score_threshold": 0.5027938834272869,
+            "nms_input_4096": 0.5027938834272869,
+            "nms_output_500": 0.08996008681401757,
+            "kitti_eligible": 0.08996008681401757
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.23396024107933044,
+          "blocker_bev_iou": 0.07076065242290497
+        }
+      }
+    },
+    {
+      "frame": "000928",
+      "target_index": 13,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 57,
+            "pedestrian_class": 17,
+            "score_threshold": 7,
+            "nms_input_4096": 7,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.43534838952458776,
+            "pedestrian_class": 0.43534838952458776,
+            "score_threshold": 0.43534838952458776,
+            "nms_input_4096": 0.43534838952458776,
+            "nms_output_500": 0.05440749793632239,
+            "kitti_eligible": 0.05440749793632239
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.4420900344848633,
+          "blocker_bev_iou": 0.0671660378575325
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 0,
+            "pedestrian_class": 0,
+            "score_threshold": 0,
+            "nms_input_4096": 0,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "decoded_box",
+          "best_iou_after_stage": {
+            "decoded_box": 0.43534838952458776,
+            "pedestrian_class": 0.43534838952458776,
+            "score_threshold": 0.43534838952458776,
+            "nms_input_4096": 0.43534838952458776,
+            "nms_output_500": 0.05440749793632239,
+            "kitti_eligible": 0.05440749793632239
+          }
+        }
+      }
+    },
+    {
+      "frame": "000966",
+      "target_index": 1,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 72,
+            "pedestrian_class": 21,
+            "score_threshold": 4,
+            "nms_input_4096": 4,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6428501743997812,
+            "pedestrian_class": 0.6428501743997812,
+            "score_threshold": 0.6428501743997812,
+            "nms_input_4096": 0.6428501743997812,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          },
+          "nms_blocker_class": "Cyclist",
+          "suppressed_score": 0.3839791715145111,
+          "blocker_bev_iou": 0.39385756850242615
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 11,
+            "pedestrian_class": 6,
+            "score_threshold": 4,
+            "nms_input_4096": 4,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6428501743997812,
+            "pedestrian_class": 0.6428501743997812,
+            "score_threshold": 0.6428501743997812,
+            "nms_input_4096": 0.6428501743997812,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          },
+          "nms_blocker_class": "Cyclist",
+          "suppressed_score": 0.3839791715145111,
+          "blocker_bev_iou": 0.39385756850242615
+        }
+      }
+    },
+    {
+      "frame": "000966",
+      "target_index": 11,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 64,
+            "pedestrian_class": 18,
+            "score_threshold": 6,
+            "nms_input_4096": 6,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6898074386437326,
+            "pedestrian_class": 0.6898074386437326,
+            "score_threshold": 0.5980744531360742,
+            "nms_input_4096": 0.5980744531360742,
+            "nms_output_500": 0.04255769665255289,
+            "kitti_eligible": 0.04255769665255289
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.46383336186408997,
+          "blocker_bev_iou": 0.14297273755073547
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 9,
+            "pedestrian_class": 6,
+            "score_threshold": 4,
+            "nms_input_4096": 4,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6898074386437326,
+            "pedestrian_class": 0.6898074386437326,
+            "score_threshold": 0.5980744531360742,
+            "nms_input_4096": 0.5980744531360742,
+            "nms_output_500": 0.04255769665255289,
+            "kitti_eligible": 0.04255769665255289
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.46383336186408997,
+          "blocker_bev_iou": 0.14297273755073547
+        }
+      }
+    },
+    {
+      "frame": "000966",
+      "target_index": 15,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 71,
+            "pedestrian_class": 22,
+            "score_threshold": 0,
+            "nms_input_4096": 0,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "score_threshold",
+          "best_iou_after_stage": {
+            "decoded_box": 0.5844602134696142,
+            "pedestrian_class": 0.5844602134696142,
+            "score_threshold": 0.0,
+            "nms_input_4096": 0.0,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          }
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 1,
+            "pedestrian_class": 1,
+            "score_threshold": 0,
+            "nms_input_4096": 0,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "score_threshold",
+          "best_iou_after_stage": {
+            "decoded_box": 0.5844602134696142,
+            "pedestrian_class": 0.5844602134696142,
+            "score_threshold": 0.0,
+            "nms_input_4096": 0.0,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          }
+        }
+      }
+    },
+    {
+      "frame": "001467",
+      "target_index": 4,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 100,
+            "pedestrian_class": 28,
+            "score_threshold": 7,
+            "nms_input_4096": 7,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.58761824063586,
+            "pedestrian_class": 0.5776274752486007,
+            "score_threshold": 0.5776274752486007,
+            "nms_input_4096": 0.5776274752486007,
+            "nms_output_500": 0.010106840008752895,
+            "kitti_eligible": 0.010106840008752895
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.45854341983795166,
+          "blocker_bev_iou": 0.06056327745318413
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 14,
+            "pedestrian_class": 8,
+            "score_threshold": 5,
+            "nms_input_4096": 5,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.58761824063586,
+            "pedestrian_class": 0.5776274752486007,
+            "score_threshold": 0.5776274752486007,
+            "nms_input_4096": 0.5776274752486007,
+            "nms_output_500": 0.010106840008752895,
+            "kitti_eligible": 0.010106840008752895
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.45854341983795166,
+          "blocker_bev_iou": 0.06056327745318413
+        }
+      }
+    },
+    {
+      "frame": "001790",
+      "target_index": 0,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 90,
+            "pedestrian_class": 26,
+            "score_threshold": 2,
+            "nms_input_4096": 2,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.5638552918885102,
+            "pedestrian_class": 0.5547327475867553,
+            "score_threshold": 0.48857827390554676,
+            "nms_input_4096": 0.48857827390554676,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          },
+          "nms_blocker_class": "Cyclist",
+          "suppressed_score": 0.2686142921447754,
+          "blocker_bev_iou": 0.5072942972183228
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 11,
+            "pedestrian_class": 3,
+            "score_threshold": 0,
+            "nms_input_4096": 0,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "score_threshold",
+          "best_iou_after_stage": {
+            "decoded_box": 0.5638552918885102,
+            "pedestrian_class": 0.5547327475867553,
+            "score_threshold": 0.48857827390554676,
+            "nms_input_4096": 0.48857827390554676,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          }
+        }
+      }
+    },
+    {
+      "frame": "001790",
+      "target_index": 1,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 81,
+            "pedestrian_class": 27,
+            "score_threshold": 2,
+            "nms_input_4096": 2,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6164196120114745,
+            "pedestrian_class": 0.5360589502728186,
+            "score_threshold": 0.5189235604049695,
+            "nms_input_4096": 0.5189235604049695,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          },
+          "nms_blocker_class": "Cyclist",
+          "suppressed_score": 0.15099136531352997,
+          "blocker_bev_iou": 0.4205531179904938
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 12,
+            "pedestrian_class": 6,
+            "score_threshold": 2,
+            "nms_input_4096": 2,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6164196120114745,
+            "pedestrian_class": 0.5360589502728186,
+            "score_threshold": 0.5189235604049695,
+            "nms_input_4096": 0.5189235604049695,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          },
+          "nms_blocker_class": "Cyclist",
+          "suppressed_score": 0.15099136531352997,
+          "blocker_bev_iou": 0.4205531179904938
+        }
+      }
+    },
+    {
+      "frame": "001910",
+      "target_index": 1,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 69,
+            "pedestrian_class": 19,
+            "score_threshold": 6,
+            "nms_input_4096": 6,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.767918371198924,
+            "pedestrian_class": 0.767918371198924,
+            "score_threshold": 0.767918371198924,
+            "nms_input_4096": 0.767918371198924,
+            "nms_output_500": 0.04582615029537357,
+            "kitti_eligible": 0.04582615029537357
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.23455360531806946,
+          "blocker_bev_iou": 0.4642363488674164
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 8,
+            "pedestrian_class": 5,
+            "score_threshold": 4,
+            "nms_input_4096": 4,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.767918371198924,
+            "pedestrian_class": 0.767918371198924,
+            "score_threshold": 0.767918371198924,
+            "nms_input_4096": 0.767918371198924,
+            "nms_output_500": 0.04582615029537357,
+            "kitti_eligible": 0.04582615029537357
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.21846212446689606,
+          "blocker_bev_iou": 0.0966668576002121
+        }
+      }
+    },
+    {
+      "frame": "002007",
+      "target_index": 1,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 60,
+            "pedestrian_class": 19,
+            "score_threshold": 6,
+            "nms_input_4096": 6,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.5597216628508708,
+            "pedestrian_class": 0.5525048788040903,
+            "score_threshold": 0.5525048788040903,
+            "nms_input_4096": 0.5525048788040903,
+            "nms_output_500": 0.0028493312328296,
+            "kitti_eligible": 0.0028493312328296
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.4843003451824188,
+          "blocker_bev_iou": 0.05960928276181221
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 8,
+            "pedestrian_class": 5,
+            "score_threshold": 4,
+            "nms_input_4096": 4,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.5597216628508708,
+            "pedestrian_class": 0.5525048788040903,
+            "score_threshold": 0.5525048788040903,
+            "nms_input_4096": 0.5525048788040903,
+            "nms_output_500": 0.0028493312328296,
+            "kitti_eligible": 0.0028493312328296
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.4843003451824188,
+          "blocker_bev_iou": 0.05960928276181221
+        }
+      }
+    },
+    {
+      "frame": "002015",
+      "target_index": 0,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 74,
+            "pedestrian_class": 19,
+            "score_threshold": 6,
+            "nms_input_4096": 6,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.656092804325997,
+            "pedestrian_class": 0.656092804325997,
+            "score_threshold": 0.656092804325997,
+            "nms_input_4096": 0.656092804325997,
+            "nms_output_500": 0.08314674655400763,
+            "kitti_eligible": 0.08314674655400763
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.2886146903038025,
+          "blocker_bev_iou": 0.050699084997177124
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 11,
+            "pedestrian_class": 7,
+            "score_threshold": 4,
+            "nms_input_4096": 4,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.656092804325997,
+            "pedestrian_class": 0.656092804325997,
+            "score_threshold": 0.656092804325997,
+            "nms_input_4096": 0.656092804325997,
+            "nms_output_500": 0.08314674655400763,
+            "kitti_eligible": 0.08314674655400763
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.2886146903038025,
+          "blocker_bev_iou": 0.050699084997177124
+        }
+      }
+    },
+    {
+      "frame": "002626",
+      "target_index": 2,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 91,
+            "pedestrian_class": 25,
+            "score_threshold": 5,
+            "nms_input_4096": 5,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6560258581714544,
+            "pedestrian_class": 0.5858736760410126,
+            "score_threshold": 0.5858736760410126,
+            "nms_input_4096": 0.5858736760410126,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.6750508546829224,
+          "blocker_bev_iou": 0.05820978805422783
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 10,
+            "pedestrian_class": 6,
+            "score_threshold": 4,
+            "nms_input_4096": 4,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6560258581714544,
+            "pedestrian_class": 0.5858736760410126,
+            "score_threshold": 0.5858736760410126,
+            "nms_input_4096": 0.5858736760410126,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.6750508546829224,
+          "blocker_bev_iou": 0.05820978805422783
+        }
+      }
+    },
+    {
+      "frame": "002663",
+      "target_index": 1,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 65,
+            "pedestrian_class": 18,
+            "score_threshold": 6,
+            "nms_input_4096": 6,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6269911375304116,
+            "pedestrian_class": 0.6269911375304116,
+            "score_threshold": 0.6269911375304116,
+            "nms_input_4096": 0.6269911375304116,
+            "nms_output_500": 0.009801346146894282,
+            "kitti_eligible": 0.009801346146894282
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.402637779712677,
+          "blocker_bev_iou": 0.03624028339982033
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 5,
+            "pedestrian_class": 4,
+            "score_threshold": 4,
+            "nms_input_4096": 4,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6269911375304116,
+            "pedestrian_class": 0.6269911375304116,
+            "score_threshold": 0.6269911375304116,
+            "nms_input_4096": 0.6269911375304116,
+            "nms_output_500": 0.009801346146894282,
+            "kitti_eligible": 0.009801346146894282
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.402637779712677,
+          "blocker_bev_iou": 0.03624028339982033
+        }
+      }
+    },
+    {
+      "frame": "002663",
+      "target_index": 9,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 71,
+            "pedestrian_class": 21,
+            "score_threshold": 0,
+            "nms_input_4096": 0,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "score_threshold",
+          "best_iou_after_stage": {
+            "decoded_box": 0.4855591181190145,
+            "pedestrian_class": 0.4855591181190145,
+            "score_threshold": 0.0,
+            "nms_input_4096": 0.0,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          }
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 0,
+            "pedestrian_class": 0,
+            "score_threshold": 0,
+            "nms_input_4096": 0,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "decoded_box",
+          "best_iou_after_stage": {
+            "decoded_box": 0.4855591181190145,
+            "pedestrian_class": 0.4855591181190145,
+            "score_threshold": 0.0,
+            "nms_input_4096": 0.0,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          }
+        }
+      }
+    },
+    {
+      "frame": "002666",
+      "target_index": 1,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 77,
+            "pedestrian_class": 24,
+            "score_threshold": 10,
+            "nms_input_4096": 10,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6615605941365159,
+            "pedestrian_class": 0.6615605941365159,
+            "score_threshold": 0.6615605941365159,
+            "nms_input_4096": 0.6615605941365159,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          },
+          "nms_blocker_class": "Cyclist",
+          "suppressed_score": 0.29800093173980713,
+          "blocker_bev_iou": 0.3832809627056122
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 8,
+            "pedestrian_class": 4,
+            "score_threshold": 4,
+            "nms_input_4096": 4,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6615605941365159,
+            "pedestrian_class": 0.6615605941365159,
+            "score_threshold": 0.6615605941365159,
+            "nms_input_4096": 0.6615605941365159,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          },
+          "nms_blocker_class": "Cyclist",
+          "suppressed_score": 0.2810284495353699,
+          "blocker_bev_iou": 0.410107284784317
+        }
+      }
+    },
+    {
+      "frame": "002707",
+      "target_index": 1,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 82,
+            "pedestrian_class": 24,
+            "score_threshold": 9,
+            "nms_input_4096": 9,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.5980970115521882,
+            "pedestrian_class": 0.5980970115521882,
+            "score_threshold": 0.5980970115521882,
+            "nms_input_4096": 0.5980970115521882,
+            "nms_output_500": 0.004684051603888756,
+            "kitti_eligible": 0.004684051603888756
+          },
+          "nms_blocker_class": "Cyclist",
+          "suppressed_score": 0.3780186176300049,
+          "blocker_bev_iou": 0.42723995447158813
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 6,
+            "pedestrian_class": 6,
+            "score_threshold": 6,
+            "nms_input_4096": 6,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.5980970115521882,
+            "pedestrian_class": 0.5980970115521882,
+            "score_threshold": 0.5980970115521882,
+            "nms_input_4096": 0.5980970115521882,
+            "nms_output_500": 0.004684051603888756,
+            "kitti_eligible": 0.004684051603888756
+          },
+          "nms_blocker_class": "Cyclist",
+          "suppressed_score": 0.3780186176300049,
+          "blocker_bev_iou": 0.42723995447158813
+        }
+      }
+    },
+    {
+      "frame": "002707",
+      "target_index": 5,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 79,
+            "pedestrian_class": 19,
+            "score_threshold": 8,
+            "nms_input_4096": 8,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6210970566604322,
+            "pedestrian_class": 0.6210970566604322,
+            "score_threshold": 0.6210970566604322,
+            "nms_input_4096": 0.6210970566604322,
+            "nms_output_500": 0.055011493021942484,
+            "kitti_eligible": 0.055011493021942484
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.5249800086021423,
+          "blocker_bev_iou": 0.06591644138097763
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 7,
+            "pedestrian_class": 6,
+            "score_threshold": 6,
+            "nms_input_4096": 6,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6210970566604322,
+            "pedestrian_class": 0.6210970566604322,
+            "score_threshold": 0.6210970566604322,
+            "nms_input_4096": 0.6210970566604322,
+            "nms_output_500": 0.055011493021942484,
+            "kitti_eligible": 0.055011493021942484
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.5249800086021423,
+          "blocker_bev_iou": 0.06591644138097763
+        }
+      }
+    },
+    {
+      "frame": "002707",
+      "target_index": 13,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 70,
+            "pedestrian_class": 21,
+            "score_threshold": 9,
+            "nms_input_4096": 9,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.5644015877781309,
+            "pedestrian_class": 0.5644015877781309,
+            "score_threshold": 0.5644015877781309,
+            "nms_input_4096": 0.5644015877781309,
+            "nms_output_500": 0.08473371208507449,
+            "kitti_eligible": 0.08473371208507449
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.3428337275981903,
+          "blocker_bev_iou": 0.5651732087135315
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 4,
+            "pedestrian_class": 4,
+            "score_threshold": 4,
+            "nms_input_4096": 4,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.5644015877781309,
+            "pedestrian_class": 0.5644015877781309,
+            "score_threshold": 0.5644015877781309,
+            "nms_input_4096": 0.5644015877781309,
+            "nms_output_500": 0.08473371208507449,
+            "kitti_eligible": 0.08473371208507449
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.20767360925674438,
+          "blocker_bev_iou": 0.018147172406315804
+        }
+      }
+    },
+    {
+      "frame": "002742",
+      "target_index": 1,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 70,
+            "pedestrian_class": 21,
+            "score_threshold": 6,
+            "nms_input_4096": 6,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.5674788135664623,
+            "pedestrian_class": 0.5674788135664623,
+            "score_threshold": 0.5674788135664623,
+            "nms_input_4096": 0.5674788135664623,
+            "nms_output_500": 0.0006342053392992306,
+            "kitti_eligible": 0.0006342053392992306
+          },
+          "nms_blocker_class": "Cyclist",
+          "suppressed_score": 0.3892941176891327,
+          "blocker_bev_iou": 0.41127821803092957
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 11,
+            "pedestrian_class": 7,
+            "score_threshold": 4,
+            "nms_input_4096": 4,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.5674788135664623,
+            "pedestrian_class": 0.5674788135664623,
+            "score_threshold": 0.5674788135664623,
+            "nms_input_4096": 0.5674788135664623,
+            "nms_output_500": 0.0006342053392992306,
+            "kitti_eligible": 0.0006342053392992306
+          },
+          "nms_blocker_class": "Cyclist",
+          "suppressed_score": 0.3892941176891327,
+          "blocker_bev_iou": 0.41127821803092957
+        }
+      }
+    },
+    {
+      "frame": "002742",
+      "target_index": 7,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 65,
+            "pedestrian_class": 19,
+            "score_threshold": 8,
+            "nms_input_4096": 8,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.518212473565408,
+            "pedestrian_class": 0.518212473565408,
+            "score_threshold": 0.518212473565408,
+            "nms_input_4096": 0.518212473565408,
+            "nms_output_500": 0.07486803292156749,
+            "kitti_eligible": 0.07486803292156749
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.2142821103334427,
+          "blocker_bev_iou": 0.18349841237068176
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 1,
+            "pedestrian_class": 1,
+            "score_threshold": 1,
+            "nms_input_4096": 1,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.518212473565408,
+            "pedestrian_class": 0.518212473565408,
+            "score_threshold": 0.518212473565408,
+            "nms_input_4096": 0.518212473565408,
+            "nms_output_500": 0.07486803292156749,
+            "kitti_eligible": 0.07486803292156749
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.1716967672109604,
+          "blocker_bev_iou": 0.17922256886959076
+        }
+      }
+    },
+    {
+      "frame": "002742",
+      "target_index": 10,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 59,
+            "pedestrian_class": 16,
+            "score_threshold": 0,
+            "nms_input_4096": 0,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "score_threshold",
+          "best_iou_after_stage": {
+            "decoded_box": 0.43418449870875464,
+            "pedestrian_class": 0.4298400113387698,
+            "score_threshold": 0.0,
+            "nms_input_4096": 0.0,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          }
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 0,
+            "pedestrian_class": 0,
+            "score_threshold": 0,
+            "nms_input_4096": 0,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "decoded_box",
+          "best_iou_after_stage": {
+            "decoded_box": 0.43418449870875464,
+            "pedestrian_class": 0.4298400113387698,
+            "score_threshold": 0.0,
+            "nms_input_4096": 0.0,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          }
+        }
+      }
+    },
+    {
+      "frame": "002943",
+      "target_index": 1,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 58,
+            "pedestrian_class": 16,
+            "score_threshold": 6,
+            "nms_input_4096": 6,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.5625878191506806,
+            "pedestrian_class": 0.5609549013030762,
+            "score_threshold": 0.5609549013030762,
+            "nms_input_4096": 0.5609549013030762,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.5069398880004883,
+          "blocker_bev_iou": 0.07412396371364594
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 9,
+            "pedestrian_class": 6,
+            "score_threshold": 6,
+            "nms_input_4096": 6,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.5625878191506806,
+            "pedestrian_class": 0.5609549013030762,
+            "score_threshold": 0.5609549013030762,
+            "nms_input_4096": 0.5609549013030762,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.5069398880004883,
+          "blocker_bev_iou": 0.07412396371364594
+        }
+      }
+    },
+    {
+      "frame": "002954",
+      "target_index": 1,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 86,
+            "pedestrian_class": 24,
+            "score_threshold": 4,
+            "nms_input_4096": 4,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6088079688004571,
+            "pedestrian_class": 0.5509752441448917,
+            "score_threshold": 0.5019030553492064,
+            "nms_input_4096": 0.5019030553492064,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          },
+          "nms_blocker_class": "Cyclist",
+          "suppressed_score": 0.19564305245876312,
+          "blocker_bev_iou": 0.38519287109375
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 8,
+            "pedestrian_class": 5,
+            "score_threshold": 1,
+            "nms_input_4096": 1,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6088079688004571,
+            "pedestrian_class": 0.5509752441448917,
+            "score_threshold": 0.5019030553492064,
+            "nms_input_4096": 0.5019030553492064,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          },
+          "nms_blocker_class": "Cyclist",
+          "suppressed_score": 0.19564305245876312,
+          "blocker_bev_iou": 0.38519287109375
+        }
+      }
+    },
+    {
+      "frame": "003065",
+      "target_index": 2,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 82,
+            "pedestrian_class": 26,
+            "score_threshold": 6,
+            "nms_input_4096": 6,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6424641055809369,
+            "pedestrian_class": 0.5709203948542612,
+            "score_threshold": 0.5709203948542612,
+            "nms_input_4096": 0.5709203948542612,
+            "nms_output_500": 0.002043150362043547,
+            "kitti_eligible": 0.002043150362043547
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.44216567277908325,
+          "blocker_bev_iou": 0.48145008087158203
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 6,
+            "pedestrian_class": 5,
+            "score_threshold": 3,
+            "nms_input_4096": 3,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6424641055809369,
+            "pedestrian_class": 0.5709203948542612,
+            "score_threshold": 0.5709203948542612,
+            "nms_input_4096": 0.5709203948542612,
+            "nms_output_500": 0.002043150362043547,
+            "kitti_eligible": 0.002043150362043547
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.4347473680973053,
+          "blocker_bev_iou": 0.11656515300273895
+        }
+      }
+    },
+    {
+      "frame": "003199",
+      "target_index": 1,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 75,
+            "pedestrian_class": 24,
+            "score_threshold": 8,
+            "nms_input_4096": 8,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6014920238737972,
+            "pedestrian_class": 0.6014920238737972,
+            "score_threshold": 0.6014920238737972,
+            "nms_input_4096": 0.6014920238737972,
+            "nms_output_500": 0.060426084957127,
+            "kitti_eligible": 0.060426084957127
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.3215583264827728,
+          "blocker_bev_iou": 0.08227932453155518
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 5,
+            "pedestrian_class": 4,
+            "score_threshold": 4,
+            "nms_input_4096": 4,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6014920238737972,
+            "pedestrian_class": 0.6014920238737972,
+            "score_threshold": 0.6014920238737972,
+            "nms_input_4096": 0.6014920238737972,
+            "nms_output_500": 0.060426084957127,
+            "kitti_eligible": 0.060426084957127
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.3215583264827728,
+          "blocker_bev_iou": 0.08227932453155518
+        }
+      }
+    },
+    {
+      "frame": "003199",
+      "target_index": 5,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 77,
+            "pedestrian_class": 24,
+            "score_threshold": 8,
+            "nms_input_4096": 8,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.5213020397865796,
+            "pedestrian_class": 0.5213020397865796,
+            "score_threshold": 0.5213020397865796,
+            "nms_input_4096": 0.5213020397865796,
+            "nms_output_500": 0.05326682711700356,
+            "kitti_eligible": 0.05326682711700356
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.15652240812778473,
+          "blocker_bev_iou": 0.5307555794715881
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 1,
+            "pedestrian_class": 1,
+            "score_threshold": 1,
+            "nms_input_4096": 1,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.5213020397865796,
+            "pedestrian_class": 0.5213020397865796,
+            "score_threshold": 0.5213020397865796,
+            "nms_input_4096": 0.5213020397865796,
+            "nms_output_500": 0.05326682711700356,
+            "kitti_eligible": 0.05326682711700356
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.11920700967311859,
+          "blocker_bev_iou": 0.06198129802942276
+        }
+      }
+    },
+    {
+      "frame": "003199",
+      "target_index": 11,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 57,
+            "pedestrian_class": 16,
+            "score_threshold": 1,
+            "nms_input_4096": 1,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.41872614018314275,
+            "pedestrian_class": 0.41872614018314275,
+            "score_threshold": 0.41872614018314275,
+            "nms_input_4096": 0.41872614018314275,
+            "nms_output_500": 0.049343954741301335,
+            "kitti_eligible": 0.049343954741301335
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.1041293814778328,
+          "blocker_bev_iou": 0.08651246875524521
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 0,
+            "pedestrian_class": 0,
+            "score_threshold": 0,
+            "nms_input_4096": 0,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "decoded_box",
+          "best_iou_after_stage": {
+            "decoded_box": 0.41872614018314275,
+            "pedestrian_class": 0.41872614018314275,
+            "score_threshold": 0.41872614018314275,
+            "nms_input_4096": 0.41872614018314275,
+            "nms_output_500": 0.049343954741301335,
+            "kitti_eligible": 0.049343954741301335
+          }
+        }
+      }
+    },
+    {
+      "frame": "003235",
+      "target_index": 1,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 58,
+            "pedestrian_class": 20,
+            "score_threshold": 8,
+            "nms_input_4096": 8,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.5752090799983812,
+            "pedestrian_class": 0.5462707554572598,
+            "score_threshold": 0.5462707554572598,
+            "nms_input_4096": 0.5462707554572598,
+            "nms_output_500": 0.01181104930110549,
+            "kitti_eligible": 0.01181104930110549
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.46815863251686096,
+          "blocker_bev_iou": 0.17676712572574615
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 13,
+            "pedestrian_class": 8,
+            "score_threshold": 8,
+            "nms_input_4096": 8,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.5752090799983812,
+            "pedestrian_class": 0.5462707554572598,
+            "score_threshold": 0.5462707554572598,
+            "nms_input_4096": 0.5462707554572598,
+            "nms_output_500": 0.01181104930110549,
+            "kitti_eligible": 0.01181104930110549
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.46815863251686096,
+          "blocker_bev_iou": 0.17676712572574615
+        }
+      }
+    },
+    {
+      "frame": "003249",
+      "target_index": 5,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 97,
+            "pedestrian_class": 25,
+            "score_threshold": 4,
+            "nms_input_4096": 4,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6966132902788909,
+            "pedestrian_class": 0.6966132902788909,
+            "score_threshold": 0.6966132902788909,
+            "nms_input_4096": 0.6966132902788909,
+            "nms_output_500": 0.06014089908539328,
+            "kitti_eligible": 0.06014089908539328
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.44152605533599854,
+          "blocker_bev_iou": 0.06188424676656723
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 10,
+            "pedestrian_class": 7,
+            "score_threshold": 4,
+            "nms_input_4096": 4,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6966132902788909,
+            "pedestrian_class": 0.6966132902788909,
+            "score_threshold": 0.6966132902788909,
+            "nms_input_4096": 0.6966132902788909,
+            "nms_output_500": 0.06014089908539328,
+            "kitti_eligible": 0.06014089908539328
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.44152605533599854,
+          "blocker_bev_iou": 0.06188424676656723
+        }
+      }
+    },
+    {
+      "frame": "003256",
+      "target_index": 1,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 83,
+            "pedestrian_class": 25,
+            "score_threshold": 4,
+            "nms_input_4096": 4,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.5736711447494706,
+            "pedestrian_class": 0.5356399129090457,
+            "score_threshold": 0.5356399129090457,
+            "nms_input_4096": 0.5356399129090457,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          },
+          "nms_blocker_class": "Cyclist",
+          "suppressed_score": 0.2508206069469452,
+          "blocker_bev_iou": 0.5197114944458008
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 8,
+            "pedestrian_class": 5,
+            "score_threshold": 4,
+            "nms_input_4096": 4,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.5736711447494706,
+            "pedestrian_class": 0.5356399129090457,
+            "score_threshold": 0.5356399129090457,
+            "nms_input_4096": 0.5356399129090457,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          },
+          "nms_blocker_class": "Cyclist",
+          "suppressed_score": 0.2508206069469452,
+          "blocker_bev_iou": 0.5197114944458008
+        }
+      }
+    },
+    {
+      "frame": "003502",
+      "target_index": 6,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 73,
+            "pedestrian_class": 21,
+            "score_threshold": 7,
+            "nms_input_4096": 7,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6109873629778889,
+            "pedestrian_class": 0.6109873629778889,
+            "score_threshold": 0.6109873629778889,
+            "nms_input_4096": 0.6109873629778889,
+            "nms_output_500": 0.09425013953449866,
+            "kitti_eligible": 0.09425013953449866
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.5312930345535278,
+          "blocker_bev_iou": 0.8784675002098083
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 2,
+            "pedestrian_class": 2,
+            "score_threshold": 2,
+            "nms_input_4096": 2,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6109873629778889,
+            "pedestrian_class": 0.6109873629778889,
+            "score_threshold": 0.6109873629778889,
+            "nms_input_4096": 0.6109873629778889,
+            "nms_output_500": 0.09425013953449866,
+            "kitti_eligible": 0.09425013953449866
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.48176777362823486,
+          "blocker_bev_iou": 0.1311461478471756
+        }
+      }
+    },
+    {
+      "frame": "003502",
+      "target_index": 8,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 65,
+            "pedestrian_class": 19,
+            "score_threshold": 6,
+            "nms_input_4096": 6,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6314311219701172,
+            "pedestrian_class": 0.6314311219701172,
+            "score_threshold": 0.5418195423103854,
+            "nms_input_4096": 0.5418195423103854,
+            "nms_output_500": 0.029354011824297824,
+            "kitti_eligible": 0.029354011824297824
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.259147047996521,
+          "blocker_bev_iou": 0.5534112453460693
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 6,
+            "pedestrian_class": 4,
+            "score_threshold": 1,
+            "nms_input_4096": 1,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6314311219701172,
+            "pedestrian_class": 0.6314311219701172,
+            "score_threshold": 0.5418195423103854,
+            "nms_input_4096": 0.5418195423103854,
+            "nms_output_500": 0.029354011824297824,
+            "kitti_eligible": 0.029354011824297824
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.12829464673995972,
+          "blocker_bev_iou": 0.134613499045372
+        }
+      }
+    },
+    {
+      "frame": "003668",
+      "target_index": 3,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 71,
+            "pedestrian_class": 21,
+            "score_threshold": 6,
+            "nms_input_4096": 6,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6366237867676147,
+            "pedestrian_class": 0.6366237867676147,
+            "score_threshold": 0.6366237867676147,
+            "nms_input_4096": 0.6366237867676147,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          },
+          "nms_blocker_class": "Cyclist",
+          "suppressed_score": 0.19819268584251404,
+          "blocker_bev_iou": 0.3796510696411133
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 6,
+            "pedestrian_class": 4,
+            "score_threshold": 2,
+            "nms_input_4096": 2,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6366237867676147,
+            "pedestrian_class": 0.6366237867676147,
+            "score_threshold": 0.6366237867676147,
+            "nms_input_4096": 0.6366237867676147,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          },
+          "nms_blocker_class": "Cyclist",
+          "suppressed_score": 0.14733076095581055,
+          "blocker_bev_iou": 0.23649081587791443
+        }
+      }
+    },
+    {
+      "frame": "003740",
+      "target_index": 0,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 76,
+            "pedestrian_class": 21,
+            "score_threshold": 5,
+            "nms_input_4096": 5,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6234235736880352,
+            "pedestrian_class": 0.6234235736880352,
+            "score_threshold": 0.59658993839486,
+            "nms_input_4096": 0.59658993839486,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          },
+          "nms_blocker_class": "Car",
+          "suppressed_score": 0.3447011411190033,
+          "blocker_bev_iou": 0.09446555376052856
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 6,
+            "pedestrian_class": 4,
+            "score_threshold": 1,
+            "nms_input_4096": 1,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6234235736880352,
+            "pedestrian_class": 0.6234235736880352,
+            "score_threshold": 0.59658993839486,
+            "nms_input_4096": 0.59658993839486,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          },
+          "nms_blocker_class": "Car",
+          "suppressed_score": 0.1790625900030136,
+          "blocker_bev_iou": 0.07942992448806763
+        }
+      }
+    },
+    {
+      "frame": "003740",
+      "target_index": 1,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 78,
+            "pedestrian_class": 22,
+            "score_threshold": 5,
+            "nms_input_4096": 5,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.7834652501040489,
+            "pedestrian_class": 0.7834652501040489,
+            "score_threshold": 0.5426094795502212,
+            "nms_input_4096": 0.5426094795502212,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          },
+          "nms_blocker_class": "Car",
+          "suppressed_score": 0.3447011411190033,
+          "blocker_bev_iou": 0.09446555376052856
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 6,
+            "pedestrian_class": 6,
+            "score_threshold": 2,
+            "nms_input_4096": 2,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.7834652501040489,
+            "pedestrian_class": 0.7834652501040489,
+            "score_threshold": 0.5426094795502212,
+            "nms_input_4096": 0.5426094795502212,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          },
+          "nms_blocker_class": "Car",
+          "suppressed_score": 0.15179859101772308,
+          "blocker_bev_iou": 0.09190022200345993
+        }
+      }
+    },
+    {
+      "frame": "003759",
+      "target_index": 1,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 60,
+            "pedestrian_class": 16,
+            "score_threshold": 8,
+            "nms_input_4096": 8,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.5241597087226375,
+            "pedestrian_class": 0.5241597087226375,
+            "score_threshold": 0.5226958248044677,
+            "nms_input_4096": 0.5226958248044677,
+            "nms_output_500": 0.0003756210871773201,
+            "kitti_eligible": 0.0003756210871773201
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.642753005027771,
+          "blocker_bev_iou": 0.11483749002218246
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 7,
+            "pedestrian_class": 6,
+            "score_threshold": 5,
+            "nms_input_4096": 5,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.5241597087226375,
+            "pedestrian_class": 0.5241597087226375,
+            "score_threshold": 0.5226958248044677,
+            "nms_input_4096": 0.5226958248044677,
+            "nms_output_500": 0.0003756210871773201,
+            "kitti_eligible": 0.0003756210871773201
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.642753005027771,
+          "blocker_bev_iou": 0.11483749002218246
+        }
+      }
+    },
+    {
+      "frame": "003955",
+      "target_index": 1,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 76,
+            "pedestrian_class": 21,
+            "score_threshold": 4,
+            "nms_input_4096": 4,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6755550905803749,
+            "pedestrian_class": 0.5500257977547485,
+            "score_threshold": 0.5500257977547485,
+            "nms_input_4096": 0.5500257977547485,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          },
+          "nms_blocker_class": "Cyclist",
+          "suppressed_score": 0.4192860722541809,
+          "blocker_bev_iou": 0.42897555232048035
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 8,
+            "pedestrian_class": 4,
+            "score_threshold": 4,
+            "nms_input_4096": 4,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6755550905803749,
+            "pedestrian_class": 0.5500257977547485,
+            "score_threshold": 0.5500257977547485,
+            "nms_input_4096": 0.5500257977547485,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          },
+          "nms_blocker_class": "Cyclist",
+          "suppressed_score": 0.4192860722541809,
+          "blocker_bev_iou": 0.42897555232048035
+        }
+      }
+    },
+    {
+      "frame": "004024",
+      "target_index": 0,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 84,
+            "pedestrian_class": 26,
+            "score_threshold": 2,
+            "nms_input_4096": 2,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6459384681589713,
+            "pedestrian_class": 0.6304004659464176,
+            "score_threshold": 0.5166394527629427,
+            "nms_input_4096": 0.5166394527629427,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          },
+          "nms_blocker_class": "Cyclist",
+          "suppressed_score": 0.18225857615470886,
+          "blocker_bev_iou": 0.4346972405910492
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 11,
+            "pedestrian_class": 4,
+            "score_threshold": 2,
+            "nms_input_4096": 2,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6459384681589713,
+            "pedestrian_class": 0.6304004659464176,
+            "score_threshold": 0.5166394527629427,
+            "nms_input_4096": 0.5166394527629427,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          },
+          "nms_blocker_class": "Cyclist",
+          "suppressed_score": 0.18225857615470886,
+          "blocker_bev_iou": 0.4346972405910492
+        }
+      }
+    },
+    {
+      "frame": "004024",
+      "target_index": 1,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 85,
+            "pedestrian_class": 24,
+            "score_threshold": 0,
+            "nms_input_4096": 0,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "score_threshold",
+          "best_iou_after_stage": {
+            "decoded_box": 0.5579668366979932,
+            "pedestrian_class": 0.5338666745799011,
+            "score_threshold": 0.0,
+            "nms_input_4096": 0.0,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          }
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 9,
+            "pedestrian_class": 4,
+            "score_threshold": 0,
+            "nms_input_4096": 0,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "score_threshold",
+          "best_iou_after_stage": {
+            "decoded_box": 0.5579668366979932,
+            "pedestrian_class": 0.5338666745799011,
+            "score_threshold": 0.0,
+            "nms_input_4096": 0.0,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          }
+        }
+      }
+    },
+    {
+      "frame": "004142",
+      "target_index": 4,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 71,
+            "pedestrian_class": 22,
+            "score_threshold": 5,
+            "nms_input_4096": 5,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.5994399326044234,
+            "pedestrian_class": 0.5994399326044234,
+            "score_threshold": 0.5994399326044234,
+            "nms_input_4096": 0.5994399326044234,
+            "nms_output_500": 0.0011669267436950528,
+            "kitti_eligible": 0.0011669267436950528
+          },
+          "nms_blocker_class": "Cyclist",
+          "suppressed_score": 0.30344563722610474,
+          "blocker_bev_iou": 0.3713380992412567
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 14,
+            "pedestrian_class": 8,
+            "score_threshold": 4,
+            "nms_input_4096": 4,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.5994399326044234,
+            "pedestrian_class": 0.5994399326044234,
+            "score_threshold": 0.5994399326044234,
+            "nms_input_4096": 0.5994399326044234,
+            "nms_output_500": 0.0011669267436950528,
+            "kitti_eligible": 0.0011669267436950528
+          },
+          "nms_blocker_class": "Cyclist",
+          "suppressed_score": 0.30344563722610474,
+          "blocker_bev_iou": 0.3713380992412567
+        }
+      }
+    },
+    {
+      "frame": "004602",
+      "target_index": 3,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 87,
+            "pedestrian_class": 26,
+            "score_threshold": 4,
+            "nms_input_4096": 4,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6286001564681465,
+            "pedestrian_class": 0.6286001564681465,
+            "score_threshold": 0.6286001564681465,
+            "nms_input_4096": 0.6286001564681465,
+            "nms_output_500": 0.09532776054342927,
+            "kitti_eligible": 0.09532776054342927
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.31043770909309387,
+          "blocker_bev_iou": 0.09862195700407028
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 4,
+            "pedestrian_class": 4,
+            "score_threshold": 2,
+            "nms_input_4096": 2,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6286001564681465,
+            "pedestrian_class": 0.6286001564681465,
+            "score_threshold": 0.6286001564681465,
+            "nms_input_4096": 0.6286001564681465,
+            "nms_output_500": 0.09532776054342927,
+            "kitti_eligible": 0.09532776054342927
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.31043770909309387,
+          "blocker_bev_iou": 0.09862195700407028
+        }
+      }
+    },
+    {
+      "frame": "004924",
+      "target_index": 1,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 72,
+            "pedestrian_class": 22,
+            "score_threshold": 5,
+            "nms_input_4096": 5,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.5996558196882966,
+            "pedestrian_class": 0.5996558196882966,
+            "score_threshold": 0.5996558196882966,
+            "nms_input_4096": 0.5996558196882966,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          },
+          "nms_blocker_class": "Cyclist",
+          "suppressed_score": 0.3768755793571472,
+          "blocker_bev_iou": 0.45706018805503845
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 10,
+            "pedestrian_class": 7,
+            "score_threshold": 4,
+            "nms_input_4096": 4,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.5996558196882966,
+            "pedestrian_class": 0.5996558196882966,
+            "score_threshold": 0.5996558196882966,
+            "nms_input_4096": 0.5996558196882966,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          },
+          "nms_blocker_class": "Cyclist",
+          "suppressed_score": 0.3768755793571472,
+          "blocker_bev_iou": 0.45706018805503845
+        }
+      }
+    },
+    {
+      "frame": "004924",
+      "target_index": 5,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 66,
+            "pedestrian_class": 18,
+            "score_threshold": 3,
+            "nms_input_4096": 3,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6583553409279066,
+            "pedestrian_class": 0.6583553409279066,
+            "score_threshold": 0.6583553409279066,
+            "nms_input_4096": 0.6583553409279066,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.24664753675460815,
+          "blocker_bev_iou": 0.01565442979335785
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 6,
+            "pedestrian_class": 5,
+            "score_threshold": 3,
+            "nms_input_4096": 3,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6583553409279066,
+            "pedestrian_class": 0.6583553409279066,
+            "score_threshold": 0.6583553409279066,
+            "nms_input_4096": 0.6583553409279066,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.24664753675460815,
+          "blocker_bev_iou": 0.01565442979335785
+        }
+      }
+    },
+    {
+      "frame": "004928",
+      "target_index": 2,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 64,
+            "pedestrian_class": 18,
+            "score_threshold": 7,
+            "nms_input_4096": 7,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6122578217424046,
+            "pedestrian_class": 0.5168376071601768,
+            "score_threshold": 0.5168376071601768,
+            "nms_input_4096": 0.5168376071601768,
+            "nms_output_500": 0.01961468796567546,
+            "kitti_eligible": 0.01961468796567546
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.5298123955726624,
+          "blocker_bev_iou": 0.12178902328014374
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 4,
+            "pedestrian_class": 1,
+            "score_threshold": 1,
+            "nms_input_4096": 1,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6122578217424046,
+            "pedestrian_class": 0.5168376071601768,
+            "score_threshold": 0.5168376071601768,
+            "nms_input_4096": 0.5168376071601768,
+            "nms_output_500": 0.01961468796567546,
+            "kitti_eligible": 0.01961468796567546
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.30057430267333984,
+          "blocker_bev_iou": 0.05933842062950134
+        }
+      }
+    },
+    {
+      "frame": "004955",
+      "target_index": 0,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 87,
+            "pedestrian_class": 23,
+            "score_threshold": 6,
+            "nms_input_4096": 6,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.7162354123904158,
+            "pedestrian_class": 0.7162354123904158,
+            "score_threshold": 0.7162354123904158,
+            "nms_input_4096": 0.7162354123904158,
+            "nms_output_500": 0.049151376894290846,
+            "kitti_eligible": 0.049151376894290846
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.4015575647354126,
+          "blocker_bev_iou": 0.6395617127418518
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 10,
+            "pedestrian_class": 6,
+            "score_threshold": 2,
+            "nms_input_4096": 2,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.7162354123904158,
+            "pedestrian_class": 0.7162354123904158,
+            "score_threshold": 0.7162354123904158,
+            "nms_input_4096": 0.7162354123904158,
+            "nms_output_500": 0.049151376894290846,
+            "kitti_eligible": 0.049151376894290846
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.19183334708213806,
+          "blocker_bev_iou": 0.029626432806253433
+        }
+      }
+    },
+    {
+      "frame": "005495",
+      "target_index": 4,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 71,
+            "pedestrian_class": 18,
+            "score_threshold": 4,
+            "nms_input_4096": 4,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6472468985468846,
+            "pedestrian_class": 0.5553626814000946,
+            "score_threshold": 0.508914875338651,
+            "nms_input_4096": 0.508914875338651,
+            "nms_output_500": 0.0007882537316901069,
+            "kitti_eligible": 0.0007882537316901069
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.4954974949359894,
+          "blocker_bev_iou": 0.2678612768650055
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 8,
+            "pedestrian_class": 5,
+            "score_threshold": 1,
+            "nms_input_4096": 1,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6472468985468846,
+            "pedestrian_class": 0.5553626814000946,
+            "score_threshold": 0.508914875338651,
+            "nms_input_4096": 0.508914875338651,
+            "nms_output_500": 0.0007882537316901069,
+            "kitti_eligible": 0.0007882537316901069
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.41688838601112366,
+          "blocker_bev_iou": 0.07014109939336777
+        }
+      }
+    },
+    {
+      "frame": "005692",
+      "target_index": 8,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 50,
+            "pedestrian_class": 17,
+            "score_threshold": 0,
+            "nms_input_4096": 0,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "score_threshold",
+          "best_iou_after_stage": {
+            "decoded_box": 0.547756957358555,
+            "pedestrian_class": 0.3639033206514105,
+            "score_threshold": 0.0,
+            "nms_input_4096": 0.0,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          }
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 2,
+            "pedestrian_class": 0,
+            "score_threshold": 0,
+            "nms_input_4096": 0,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "pedestrian_class",
+          "best_iou_after_stage": {
+            "decoded_box": 0.547756957358555,
+            "pedestrian_class": 0.3639033206514105,
+            "score_threshold": 0.0,
+            "nms_input_4096": 0.0,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          }
+        }
+      }
+    },
+    {
+      "frame": "005692",
+      "target_index": 9,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 50,
+            "pedestrian_class": 15,
+            "score_threshold": 0,
+            "nms_input_4096": 0,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "score_threshold",
+          "best_iou_after_stage": {
+            "decoded_box": 0.496199302829563,
+            "pedestrian_class": 0.4069890251525816,
+            "score_threshold": 0.0,
+            "nms_input_4096": 0.0,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          }
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 0,
+            "pedestrian_class": 0,
+            "score_threshold": 0,
+            "nms_input_4096": 0,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "decoded_box",
+          "best_iou_after_stage": {
+            "decoded_box": 0.496199302829563,
+            "pedestrian_class": 0.4069890251525816,
+            "score_threshold": 0.0,
+            "nms_input_4096": 0.0,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          }
+        }
+      }
+    },
+    {
+      "frame": "005813",
+      "target_index": 1,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 70,
+            "pedestrian_class": 19,
+            "score_threshold": 6,
+            "nms_input_4096": 6,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6222191330863008,
+            "pedestrian_class": 0.5614215827013012,
+            "score_threshold": 0.5317453652204086,
+            "nms_input_4096": 0.5317453652204086,
+            "nms_output_500": 0.011236400061685867,
+            "kitti_eligible": 0.011236400061685867
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.6081302165985107,
+          "blocker_bev_iou": 0.0703192725777626
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 10,
+            "pedestrian_class": 5,
+            "score_threshold": 3,
+            "nms_input_4096": 3,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6222191330863008,
+            "pedestrian_class": 0.5614215827013012,
+            "score_threshold": 0.5317453652204086,
+            "nms_input_4096": 0.5317453652204086,
+            "nms_output_500": 0.011236400061685867,
+            "kitti_eligible": 0.011236400061685867
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.4413078725337982,
+          "blocker_bev_iou": 0.07406163215637207
+        }
+      }
+    },
+    {
+      "frame": "005824",
+      "target_index": 1,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 75,
+            "pedestrian_class": 20,
+            "score_threshold": 3,
+            "nms_input_4096": 3,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6422041727035855,
+            "pedestrian_class": 0.5636894477024151,
+            "score_threshold": 0.5636894477024151,
+            "nms_input_4096": 0.5636894477024151,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          },
+          "nms_blocker_class": "Cyclist",
+          "suppressed_score": 0.21588332951068878,
+          "blocker_bev_iou": 0.3948899209499359
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 7,
+            "pedestrian_class": 4,
+            "score_threshold": 3,
+            "nms_input_4096": 3,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6422041727035855,
+            "pedestrian_class": 0.5636894477024151,
+            "score_threshold": 0.5636894477024151,
+            "nms_input_4096": 0.5636894477024151,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          },
+          "nms_blocker_class": "Cyclist",
+          "suppressed_score": 0.21588332951068878,
+          "blocker_bev_iou": 0.3948899209499359
+        }
+      }
+    },
+    {
+      "frame": "005837",
+      "target_index": 0,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 81,
+            "pedestrian_class": 22,
+            "score_threshold": 7,
+            "nms_input_4096": 7,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6612028520560613,
+            "pedestrian_class": 0.6612028520560613,
+            "score_threshold": 0.6612028520560613,
+            "nms_input_4096": 0.6612028520560613,
+            "nms_output_500": 0.07028818511164701,
+            "kitti_eligible": 0.07028818511164701
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.2735006809234619,
+          "blocker_bev_iou": 0.027018491178750992
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 10,
+            "pedestrian_class": 6,
+            "score_threshold": 5,
+            "nms_input_4096": 5,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6612028520560613,
+            "pedestrian_class": 0.6612028520560613,
+            "score_threshold": 0.6612028520560613,
+            "nms_input_4096": 0.6612028520560613,
+            "nms_output_500": 0.07028818511164701,
+            "kitti_eligible": 0.07028818511164701
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.2735006809234619,
+          "blocker_bev_iou": 0.027018491178750992
+        }
+      }
+    },
+    {
+      "frame": "005837",
+      "target_index": 2,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 72,
+            "pedestrian_class": 23,
+            "score_threshold": 6,
+            "nms_input_4096": 6,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6619595949324859,
+            "pedestrian_class": 0.5705899929357315,
+            "score_threshold": 0.5705899929357315,
+            "nms_input_4096": 0.5705899929357315,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          },
+          "nms_blocker_class": "Cyclist",
+          "suppressed_score": 0.26235270500183105,
+          "blocker_bev_iou": 0.43597131967544556
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 11,
+            "pedestrian_class": 6,
+            "score_threshold": 4,
+            "nms_input_4096": 4,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6619595949324859,
+            "pedestrian_class": 0.5705899929357315,
+            "score_threshold": 0.5705899929357315,
+            "nms_input_4096": 0.5705899929357315,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          },
+          "nms_blocker_class": "Cyclist",
+          "suppressed_score": 0.26235270500183105,
+          "blocker_bev_iou": 0.43597131967544556
+        }
+      }
+    },
+    {
+      "frame": "005840",
+      "target_index": 2,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 87,
+            "pedestrian_class": 24,
+            "score_threshold": 9,
+            "nms_input_4096": 9,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.5955164490438741,
+            "pedestrian_class": 0.5955164490438741,
+            "score_threshold": 0.5955164490438741,
+            "nms_input_4096": 0.5955164490438741,
+            "nms_output_500": 0.05635869469496057,
+            "kitti_eligible": 0.05635869469496057
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.48302632570266724,
+          "blocker_bev_iou": 0.16698016226291656
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 7,
+            "pedestrian_class": 4,
+            "score_threshold": 4,
+            "nms_input_4096": 4,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.5955164490438741,
+            "pedestrian_class": 0.5955164490438741,
+            "score_threshold": 0.5955164490438741,
+            "nms_input_4096": 0.5955164490438741,
+            "nms_output_500": 0.05635869469496057,
+            "kitti_eligible": 0.05635869469496057
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.39191848039627075,
+          "blocker_bev_iou": 0.15303656458854675
+        }
+      }
+    },
+    {
+      "frame": "005840",
+      "target_index": 5,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 73,
+            "pedestrian_class": 21,
+            "score_threshold": 4,
+            "nms_input_4096": 4,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.7032386318478239,
+            "pedestrian_class": 0.5964107582671938,
+            "score_threshold": 0.5964107582671938,
+            "nms_input_4096": 0.5964107582671938,
+            "nms_output_500": 0.038571528595542366,
+            "kitti_eligible": 0.038571528595542366
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.6471035480499268,
+          "blocker_bev_iou": 0.03201783448457718
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 8,
+            "pedestrian_class": 5,
+            "score_threshold": 2,
+            "nms_input_4096": 2,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.7032386318478239,
+            "pedestrian_class": 0.5964107582671938,
+            "score_threshold": 0.5964107582671938,
+            "nms_input_4096": 0.5964107582671938,
+            "nms_output_500": 0.038571528595542366,
+            "kitti_eligible": 0.038571528595542366
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.6471035480499268,
+          "blocker_bev_iou": 0.03201783448457718
+        }
+      }
+    },
+    {
+      "frame": "005988",
+      "target_index": 1,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 78,
+            "pedestrian_class": 21,
+            "score_threshold": 2,
+            "nms_input_4096": 2,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.5668885763036873,
+            "pedestrian_class": 0.5668885763036873,
+            "score_threshold": 0.5668885763036873,
+            "nms_input_4096": 0.5668885763036873,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          },
+          "nms_blocker_class": "Cyclist",
+          "suppressed_score": 0.11324572563171387,
+          "blocker_bev_iou": 0.35787686705589294
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 6,
+            "pedestrian_class": 4,
+            "score_threshold": 2,
+            "nms_input_4096": 2,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.5668885763036873,
+            "pedestrian_class": 0.5668885763036873,
+            "score_threshold": 0.5668885763036873,
+            "nms_input_4096": 0.5668885763036873,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          },
+          "nms_blocker_class": "Cyclist",
+          "suppressed_score": 0.11324572563171387,
+          "blocker_bev_iou": 0.35787686705589294
+        }
+      }
+    },
+    {
+      "frame": "005988",
+      "target_index": 11,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 54,
+            "pedestrian_class": 15,
+            "score_threshold": 4,
+            "nms_input_4096": 4,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.4581776629856387,
+            "pedestrian_class": 0.4581776629856387,
+            "score_threshold": 0.4581776629856387,
+            "nms_input_4096": 0.4581776629856387,
+            "nms_output_500": 0.03134623505740681,
+            "kitti_eligible": 0.03134623505740681
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.1761399805545807,
+          "blocker_bev_iou": 0.02223713882267475
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 0,
+            "pedestrian_class": 0,
+            "score_threshold": 0,
+            "nms_input_4096": 0,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "decoded_box",
+          "best_iou_after_stage": {
+            "decoded_box": 0.4581776629856387,
+            "pedestrian_class": 0.4581776629856387,
+            "score_threshold": 0.4581776629856387,
+            "nms_input_4096": 0.4581776629856387,
+            "nms_output_500": 0.03134623505740681,
+            "kitti_eligible": 0.03134623505740681
+          }
+        }
+      }
+    },
+    {
+      "frame": "005988",
+      "target_index": 13,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 62,
+            "pedestrian_class": 21,
+            "score_threshold": 0,
+            "nms_input_4096": 0,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "score_threshold",
+          "best_iou_after_stage": {
+            "decoded_box": 0.49694976983648026,
+            "pedestrian_class": 0.49694976983648026,
+            "score_threshold": 0.0027014357241370336,
+            "nms_input_4096": 0.0027014357241370336,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          }
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 0,
+            "pedestrian_class": 0,
+            "score_threshold": 0,
+            "nms_input_4096": 0,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "decoded_box",
+          "best_iou_after_stage": {
+            "decoded_box": 0.49694976983648026,
+            "pedestrian_class": 0.49694976983648026,
+            "score_threshold": 0.0027014357241370336,
+            "nms_input_4096": 0.0027014357241370336,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          }
+        }
+      }
+    },
+    {
+      "frame": "006121",
+      "target_index": 1,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 74,
+            "pedestrian_class": 22,
+            "score_threshold": 5,
+            "nms_input_4096": 5,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6049509887596864,
+            "pedestrian_class": 0.6049509887596864,
+            "score_threshold": 0.5995521693929736,
+            "nms_input_4096": 0.5995521693929736,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          },
+          "nms_blocker_class": "Cyclist",
+          "suppressed_score": 0.4054363965988159,
+          "blocker_bev_iou": 0.4453445076942444
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 8,
+            "pedestrian_class": 6,
+            "score_threshold": 5,
+            "nms_input_4096": 5,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6049509887596864,
+            "pedestrian_class": 0.6049509887596864,
+            "score_threshold": 0.5995521693929736,
+            "nms_input_4096": 0.5995521693929736,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          },
+          "nms_blocker_class": "Cyclist",
+          "suppressed_score": 0.4054363965988159,
+          "blocker_bev_iou": 0.4453445076942444
+        }
+      }
+    },
+    {
+      "frame": "006121",
+      "target_index": 9,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 80,
+            "pedestrian_class": 21,
+            "score_threshold": 3,
+            "nms_input_4096": 3,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.5439945771134359,
+            "pedestrian_class": 0.5439945771134359,
+            "score_threshold": 0.5439945771134359,
+            "nms_input_4096": 0.5439945771134359,
+            "nms_output_500": 0.050376098430836375,
+            "kitti_eligible": 0.050376098430836375
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.19370435178279877,
+          "blocker_bev_iou": 0.036994799971580505
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 4,
+            "pedestrian_class": 4,
+            "score_threshold": 2,
+            "nms_input_4096": 2,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.5439945771134359,
+            "pedestrian_class": 0.5439945771134359,
+            "score_threshold": 0.5439945771134359,
+            "nms_input_4096": 0.5439945771134359,
+            "nms_output_500": 0.050376098430836375,
+            "kitti_eligible": 0.050376098430836375
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.19370435178279877,
+          "blocker_bev_iou": 0.036994799971580505
+        }
+      }
+    },
+    {
+      "frame": "006121",
+      "target_index": 13,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 58,
+            "pedestrian_class": 16,
+            "score_threshold": 2,
+            "nms_input_4096": 2,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.37954615848370743,
+            "pedestrian_class": 0.37954615848370743,
+            "score_threshold": 0.37954615848370743,
+            "nms_input_4096": 0.37954615848370743,
+            "nms_output_500": 0.07290808826676706,
+            "kitti_eligible": 0.07290808826676706
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.12742465734481812,
+          "blocker_bev_iou": 0.09485841542482376
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 0,
+            "pedestrian_class": 0,
+            "score_threshold": 0,
+            "nms_input_4096": 0,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "decoded_box",
+          "best_iou_after_stage": {
+            "decoded_box": 0.37954615848370743,
+            "pedestrian_class": 0.37954615848370743,
+            "score_threshold": 0.37954615848370743,
+            "nms_input_4096": 0.37954615848370743,
+            "nms_output_500": 0.07290808826676706,
+            "kitti_eligible": 0.07290808826676706
+          }
+        }
+      }
+    },
+    {
+      "frame": "006139",
+      "target_index": 1,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 73,
+            "pedestrian_class": 24,
+            "score_threshold": 4,
+            "nms_input_4096": 4,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6581120319396696,
+            "pedestrian_class": 0.6581120319396696,
+            "score_threshold": 0.6581120319396696,
+            "nms_input_4096": 0.6581120319396696,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          },
+          "nms_blocker_class": "Cyclist",
+          "suppressed_score": 0.3832174837589264,
+          "blocker_bev_iou": 0.4034702181816101
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 6,
+            "pedestrian_class": 5,
+            "score_threshold": 4,
+            "nms_input_4096": 4,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6581120319396696,
+            "pedestrian_class": 0.6581120319396696,
+            "score_threshold": 0.6581120319396696,
+            "nms_input_4096": 0.6581120319396696,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          },
+          "nms_blocker_class": "Cyclist",
+          "suppressed_score": 0.3832174837589264,
+          "blocker_bev_iou": 0.4034702181816101
+        }
+      }
+    },
+    {
+      "frame": "006139",
+      "target_index": 16,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 72,
+            "pedestrian_class": 22,
+            "score_threshold": 1,
+            "nms_input_4096": 1,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.627657887954122,
+            "pedestrian_class": 0.627657887954122,
+            "score_threshold": 0.5376867040169122,
+            "nms_input_4096": 0.5376867040169122,
+            "nms_output_500": 0.01283107089846277,
+            "kitti_eligible": 0.01283107089846277
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.10009673237800598,
+          "blocker_bev_iou": 0.06508632004261017
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 6,
+            "pedestrian_class": 6,
+            "score_threshold": 1,
+            "nms_input_4096": 1,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.627657887954122,
+            "pedestrian_class": 0.627657887954122,
+            "score_threshold": 0.5376867040169122,
+            "nms_input_4096": 0.5376867040169122,
+            "nms_output_500": 0.01283107089846277,
+            "kitti_eligible": 0.01283107089846277
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.10009673237800598,
+          "blocker_bev_iou": 0.06508632004261017
+        }
+      }
+    },
+    {
+      "frame": "006583",
+      "target_index": 11,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 61,
+            "pedestrian_class": 15,
+            "score_threshold": 4,
+            "nms_input_4096": 4,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.5480888997426978,
+            "pedestrian_class": 0.5480888997426978,
+            "score_threshold": 0.41977331816241287,
+            "nms_input_4096": 0.41977331816241287,
+            "nms_output_500": 0.058930441976442226,
+            "kitti_eligible": 0.058930441976442226
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.33003300428390503,
+          "blocker_bev_iou": 0.6266183257102966
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 2,
+            "pedestrian_class": 2,
+            "score_threshold": 0,
+            "nms_input_4096": 0,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "score_threshold",
+          "best_iou_after_stage": {
+            "decoded_box": 0.5480888997426978,
+            "pedestrian_class": 0.5480888997426978,
+            "score_threshold": 0.41977331816241287,
+            "nms_input_4096": 0.41977331816241287,
+            "nms_output_500": 0.058930441976442226,
+            "kitti_eligible": 0.058930441976442226
+          }
+        }
+      }
+    },
+    {
+      "frame": "007018",
+      "target_index": 0,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 73,
+            "pedestrian_class": 25,
+            "score_threshold": 0,
+            "nms_input_4096": 0,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "score_threshold",
+          "best_iou_after_stage": {
+            "decoded_box": 0.5526223711549955,
+            "pedestrian_class": 0.5424595399591067,
+            "score_threshold": 0.0,
+            "nms_input_4096": 0.0,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          }
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 4,
+            "pedestrian_class": 3,
+            "score_threshold": 0,
+            "nms_input_4096": 0,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "score_threshold",
+          "best_iou_after_stage": {
+            "decoded_box": 0.5526223711549955,
+            "pedestrian_class": 0.5424595399591067,
+            "score_threshold": 0.0,
+            "nms_input_4096": 0.0,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          }
+        }
+      }
+    },
+    {
+      "frame": "007018",
+      "target_index": 1,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 70,
+            "pedestrian_class": 28,
+            "score_threshold": 0,
+            "nms_input_4096": 0,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "score_threshold",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6292735037925703,
+            "pedestrian_class": 0.6292735037925703,
+            "score_threshold": 0.0,
+            "nms_input_4096": 0.0,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          }
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 4,
+            "pedestrian_class": 4,
+            "score_threshold": 0,
+            "nms_input_4096": 0,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "score_threshold",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6292735037925703,
+            "pedestrian_class": 0.6292735037925703,
+            "score_threshold": 0.0,
+            "nms_input_4096": 0.0,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          }
+        }
+      }
+    },
+    {
+      "frame": "007118",
+      "target_index": 1,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 83,
+            "pedestrian_class": 24,
+            "score_threshold": 0,
+            "nms_input_4096": 0,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "score_threshold",
+          "best_iou_after_stage": {
+            "decoded_box": 0.5465939822213519,
+            "pedestrian_class": 0.5465939822213519,
+            "score_threshold": 0.0,
+            "nms_input_4096": 0.0,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          }
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 9,
+            "pedestrian_class": 4,
+            "score_threshold": 0,
+            "nms_input_4096": 0,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "score_threshold",
+          "best_iou_after_stage": {
+            "decoded_box": 0.5465939822213519,
+            "pedestrian_class": 0.5465939822213519,
+            "score_threshold": 0.0,
+            "nms_input_4096": 0.0,
+            "nms_output_500": 0.0,
+            "kitti_eligible": 0.0
+          }
+        }
+      }
+    },
+    {
+      "frame": "007333",
+      "target_index": 4,
+      "stages": {
+        "0.10": {
+          "counts": {
+            "decoded_box": 89,
+            "pedestrian_class": 24,
+            "score_threshold": 4,
+            "nms_input_4096": 4,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6026726082728099,
+            "pedestrian_class": 0.551519769027605,
+            "score_threshold": 0.551519769027605,
+            "nms_input_4096": 0.551519769027605,
+            "nms_output_500": 0.07622765985028922,
+            "kitti_eligible": 0.07622765985028922
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.3258744180202484,
+          "blocker_bev_iou": 0.13121068477630615
+        },
+        "0.50": {
+          "counts": {
+            "decoded_box": 5,
+            "pedestrian_class": 3,
+            "score_threshold": 2,
+            "nms_input_4096": 2,
+            "nms_output_500": 0,
+            "kitti_eligible": 0
+          },
+          "first_empty_stage": "nms_output_500",
+          "best_iou_after_stage": {
+            "decoded_box": 0.6026726082728099,
+            "pedestrian_class": 0.551519769027605,
+            "score_threshold": 0.551519769027605,
+            "nms_input_4096": 0.551519769027605,
+            "nms_output_500": 0.07622765985028922,
+            "kitti_eligible": 0.07622765985028922
+          },
+          "nms_blocker_class": "Pedestrian",
+          "suppressed_score": 0.3258744180202484,
+          "blocker_bev_iou": 0.13121068477630615
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "raw_prediction_frames": 1497,
+  "raw_objects": 27333,
+  "zero_area_objects": 31,
+  "zero_area_score_ge_0_1": 0,
+  "policy": "Finite and ordered coordinates validated for all objects. Positive area required for predictions reaching score floor. Raw JSON unchanged."
+}

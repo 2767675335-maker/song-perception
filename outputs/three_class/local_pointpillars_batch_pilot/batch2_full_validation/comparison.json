@@ -1,0 +1,52 @@
+{
+  "split": "val",
+  "frames": 1218,
+  "difficulty": "Moderate",
+  "training_size_hwl_m": [
+    1.78,
+    0.61,
+    0.84
+  ],
+  "iou_threshold": {
+    "Car": 0.7,
+    "Pedestrian": 0.5,
+    "Cyclist": 0.5
+  },
+  "method": "CPU PointPillars box comparison with original scores and NMS selections. Only pedestrian dimensions change after NMS. Camera projections and KITTI ignore flags are recomputed.",
+  "predictions_sha256": "686617f953a4bb37e7cb1ac25b5eaca9431c5faf2dc107b43d8b6c0eb573dc94",
+  "metrics_percent": {
+    "Car": {
+      "eligible_gt": 2991,
+      "bev_ap_r40": {
+        "original": 87.82277901561659,
+        "pedestrian_size_prior": 87.82277901561659
+      },
+      "3d_ap_r40": {
+        "original": 73.00647657320624,
+        "pedestrian_size_prior": 73.00647657320624
+      }
+    },
+    "Pedestrian": {
+      "eligible_gt": 1222,
+      "bev_ap_r40": {
+        "original": 46.92074860222264,
+        "pedestrian_size_prior": 59.51270604863833
+      },
+      "3d_ap_r40": {
+        "original": 38.76562984321748,
+        "pedestrian_size_prior": 45.34894974403939
+      }
+    },
+    "Cyclist": {
+      "eligible_gt": 125,
+      "bev_ap_r40": {
+        "original": 80.51607547760025,
+        "pedestrian_size_prior": 80.51607547760025
+      },
+      "3d_ap_r40": {
+        "original": 78.99466008002902,
+        "pedestrian_size_prior": 78.99466008002902
+      }
+    }
+  }
+}

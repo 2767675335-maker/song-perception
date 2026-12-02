@@ -1,0 +1,70 @@
+{
+  "val_frames": 1218,
+  "holdout_frames": 986,
+  "selected_validation_blend": 1.0,
+  "validation": {
+    "0.0": {
+      "tp": 571,
+      "fp": 482,
+      "fn": 651,
+      "precision": 0.5422602089268755,
+      "recall": 0.4672667757774141,
+      "f0_5": 0.5253956569746043,
+      "f1": 0.501978021978022,
+      "3d_ap_r40_percent": 35.78142141581589
+    },
+    "0.25": {
+      "tp": 593,
+      "fp": 455,
+      "fn": 629,
+      "precision": 0.5658396946564885,
+      "recall": 0.48527004909983634,
+      "f0_5": 0.5476542297746583,
+      "f1": 0.5224669603524229,
+      "3d_ap_r40_percent": 39.146019207316165
+    },
+    "0.5": {
+      "tp": 630,
+      "fp": 412,
+      "fn": 592,
+      "precision": 0.6046065259117083,
+      "recall": 0.5155482815057283,
+      "f0_5": 0.5844155844155844,
+      "f1": 0.5565371024734982,
+      "3d_ap_r40_percent": 42.843796349205334
+    },
+    "0.75": {
+      "tp": 684,
+      "fp": 351,
+      "fn": 538,
+      "precision": 0.6608695652173913,
+      "recall": 0.5597381342062193,
+      "f0_5": 0.6378217083177918,
+      "f1": 0.6061143110323438,
+      "3d_ap_r40_percent": 51.07192319670647
+    },
+    "1.0": {
+      "tp": 706,
+      "fp": 324,
+      "fn": 516,
+      "precision": 0.6854368932038835,
+      "recall": 0.5777414075286416,
+      "f0_5": 0.6608011980531636,
+      "f1": 0.6269982238010657,
+      "3d_ap_r40_percent": 55.21671995281494
+    }
+  },
+  "holdout": {
+    "1.0": {
+      "tp": 464,
+      "fp": 242,
+      "fn": 511,
+      "precision": 0.6572237960339944,
+      "recall": 0.4758974358974359,
+      "f0_5": 0.6106870229007634,
+      "f1": 0.5520523497917906,
+      "3d_ap_r40_percent": 43.7302990948435
+    }
+  },
+  "method": "Keep fused scores, score thresholds, centres and orientations fixed. Change only how far pedestrian length moves toward the training median. Select highest validation F1, break ties by AP_R40. The holdout is reused."
+}

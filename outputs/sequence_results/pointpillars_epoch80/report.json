@@ -1,0 +1,31 @@
+{
+  "status": "training_and_validation_complete",
+  "epoch": 80,
+  "validation_frames": 1218,
+  "metrics": {
+    "bbox_ap_r40": {
+      "Easy": 95.9941,
+      "Moderate": 91.9217,
+      "Hard": 88.3868
+    },
+    "bev_ap_r40": {
+      "Easy": 95.5745,
+      "Moderate": 90.5356,
+      "Hard": 85.0584
+    },
+    "3d_ap_r40": {
+      "Easy": 88.1747,
+      "Moderate": 80.0131,
+      "Hard": 72.7521
+    }
+  },
+  "iou": 0.7,
+  "checkpoint": "/home/sti/桌面/Song/external/OpenPCDet/output/custom_models/song_pointpillar_sequence/drive_seed666/ckpt/checkpoint_epoch_80.pth",
+  "checkpoint_sha256": "e3676e143f7ddcb748059ebcc8777d3f9887a842bc1eac70fbbe086be70930bb",
+  "predictions": "/home/sti/桌面/Song/external/OpenPCDet/output/custom_models/song_pointpillar_sequence/drive_seed666/eval/eval_with_train/epoch_80/val/result.pkl",
+  "predictions_sha256": "93770c4045a8097331670536fbc913bf82b762ed5e641a1c92cb3601cfd8fde0",
+  "log": "/home/sti/桌面/Song/external/OpenPCDet/output/custom_models/song_pointpillar_sequence/drive_seed666/train_20261119-152201.log",
+  "holdout_evaluated": false,
+  "yolo_sequence_trained": false,
+  "note": "Drive-disjoint validation. Different train size and split from original baseline; AP difference is not a controlled network comparison. Log sec_per_example is not standardized pipeline benchmark."
+}

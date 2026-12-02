@@ -1,0 +1,77 @@
+{
+  "status": "complete",
+  "checkpoint": "/home/sti/桌面/Song/external/OpenPCDet/output/custom_models/song_pointpillar_car/thesis_pp_car/ckpt/checkpoint_epoch_80.pth",
+  "checkpoint_sha256": "bef4a73758b653c8e65dd5189242f6e662e6d692b64d8f17e30ba59dc71ef5a8",
+  "gpu": "NVIDIA GeForce GTX 1060 6GB",
+  "torch_version": "2.5.1+cu124",
+  "model_config": "/home/sti/桌面/Song/external/OpenPCDet/tools/cfgs/custom_models/song_pointpillar_car.yaml",
+  "score_threshold": 0.5,
+  "coordinate_system": "LiDAR: x forward, y left, z up; meters; yaw radians about +z",
+  "box_format": [
+    "x",
+    "y",
+    "z",
+    "dx",
+    "dy",
+    "dz",
+    "heading"
+  ],
+  "box_origin": "geometric center",
+  "classes": [
+    "Car"
+  ],
+  "camera_fov_filter_applied": true,
+  "kitti_training_dir": "/home/sti/桌面/Song/data/processed/kitti_format/training",
+  "training_camera_fov_only": true,
+  "point_cloud_range": [
+    0.0,
+    -39.68,
+    -3.0,
+    69.12,
+    39.68,
+    1.0
+  ],
+  "timing_note": "Synchronized forward only; includes NMS; excludes loading, preprocessing and transfer; no warmup exclusion.",
+  "frames": [
+    {
+      "frame_id": "000003",
+      "file": "000003.json",
+      "detections": 1
+    },
+    {
+      "frame_id": "001073",
+      "file": "001073.json",
+      "detections": 1
+    },
+    {
+      "frame_id": "002162",
+      "file": "002162.json",
+      "detections": 1
+    },
+    {
+      "frame_id": "003227",
+      "file": "003227.json",
+      "detections": 5
+    },
+    {
+      "frame_id": "004274",
+      "file": "004274.json",
+      "detections": 2
+    },
+    {
+      "frame_id": "005339",
+      "file": "005339.json",
+      "detections": 1
+    },
+    {
+      "frame_id": "006335",
+      "file": "006335.json",
+      "detections": 4
+    },
+    {
+      "frame_id": "007473",
+      "file": "007473.json",
+      "detections": 2
+    }
+  ]
+}

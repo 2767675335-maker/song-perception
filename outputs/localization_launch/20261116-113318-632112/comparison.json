@@ -1,0 +1,41 @@
+{
+  "baseline": {
+    "BEV": {
+      "Easy": 97.0842,
+      "Moderate": 94.4885,
+      "Hard": 92.2618
+    },
+    "3D": {
+      "Easy": 96.2541,
+      "Moderate": 88.5647,
+      "Hard": 85.7122
+    }
+  },
+  "center15": {
+    "BEV": {
+      "Easy": 97.0557,
+      "Moderate": 92.7421,
+      "Hard": 92.0561
+    },
+    "3D": {
+      "Easy": 96.1501,
+      "Moderate": 88.3701,
+      "Hard": 85.8563
+    }
+  },
+  "delta_percentage_points": {
+    "BEV": {
+      "Easy": -0.028499999999993975,
+      "Moderate": -1.7464000000000084,
+      "Hard": -0.2056999999999931
+    },
+    "3D": {
+      "Easy": -0.1039999999999992,
+      "Moderate": -0.19460000000000832,
+      "Hard": 0.14410000000000878
+    }
+  },
+  "baseline_log": "/home/sti/桌面/Song/external/OpenPCDet/output/custom_models/song_pointpillar_car/thesis_pp_car/eval/epoch_80/val/val/log_eval_20261115-045944.txt",
+  "variant_log": "/home/sti/桌面/Song/external/OpenPCDet/output/custom_models/song_pointpillar_center15/center15_seed666/eval/epoch_80/val/final_20261116-113317/log_eval_20261118-003429.txt",
+  "note": "Same random-frame validation split, one seed; model-development comparison, not independent test."
+}

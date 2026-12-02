@@ -1,0 +1,64 @@
+{
+  "checkpoint": "/home/sti/桌面/Song/external/OpenPCDet/output/custom_models/song_pointpillar_car/thesis_pp_car/ckpt/checkpoint_epoch_80.pth",
+  "prediction_source": "/home/sti/桌面/Song/external/OpenPCDet/output/custom_models/song_pointpillar_car/thesis_pp_car/eval/epoch_80/val/val/final_result/data",
+  "selection": "evenly spaced validation IDs; not ranked by accuracy",
+  "notes": "Saved real predictions. GT includes ignored/truncated/out-of-range labels; counts are not TP/FP/FN. Display threshold differs from evaluation threshold 0.1.",
+  "samples": [
+    {
+      "sample": "000003",
+      "ground_truth_car_count": 1,
+      "prediction_car_count": 1,
+      "score_threshold": 0.3,
+      "image": "000003_comparison.jpg"
+    },
+    {
+      "sample": "001073",
+      "ground_truth_car_count": 1,
+      "prediction_car_count": 2,
+      "score_threshold": 0.3,
+      "image": "001073_comparison.jpg"
+    },
+    {
+      "sample": "002162",
+      "ground_truth_car_count": 1,
+      "prediction_car_count": 1,
+      "score_threshold": 0.3,
+      "image": "002162_comparison.jpg"
+    },
+    {
+      "sample": "003227",
+      "ground_truth_car_count": 5,
+      "prediction_car_count": 5,
+      "score_threshold": 0.3,
+      "image": "003227_comparison.jpg"
+    },
+    {
+      "sample": "004274",
+      "ground_truth_car_count": 3,
+      "prediction_car_count": 2,
+      "score_threshold": 0.3,
+      "image": "004274_comparison.jpg"
+    },
+    {
+      "sample": "005339",
+      "ground_truth_car_count": 1,
+      "prediction_car_count": 1,
+      "score_threshold": 0.3,
+      "image": "005339_comparison.jpg"
+    },
+    {
+      "sample": "006335",
+      "ground_truth_car_count": 4,
+      "prediction_car_count": 4,
+      "score_threshold": 0.3,
+      "image": "006335_comparison.jpg"
+    },
+    {
+      "sample": "007473",
+      "ground_truth_car_count": 2,
+      "prediction_car_count": 2,
+      "score_threshold": 0.3,
+      "image": "007473_comparison.jpg"
+    }
+  ]
+}

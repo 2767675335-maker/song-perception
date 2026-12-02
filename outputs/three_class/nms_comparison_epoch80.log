@@ -1,0 +1,82 @@
+fatal: 不是 git 仓库（或者任何父目录）：.git
+/home/sti/miniconda3/envs/song/lib/python3.10/site-packages/spconv/pytorch/functional.py:47: FutureWarning: `torch.cuda.amp.custom_fwd(args...)` is deprecated. Please use `torch.amp.custom_fwd(args..., device_type='cuda')` instead.
+  _TORCH_CUSTOM_FWD = amp.custom_fwd(cast_inputs=torch.float16)
+/home/sti/miniconda3/envs/song/lib/python3.10/site-packages/spconv/pytorch/functional.py:97: FutureWarning: `torch.cuda.amp.custom_bwd(args...)` is deprecated. Please use `torch.amp.custom_bwd(args..., device_type='cuda')` instead.
+  def backward(ctx, grad_output):
+/home/sti/miniconda3/envs/song/lib/python3.10/site-packages/spconv/pytorch/functional.py:163: FutureWarning: `torch.cuda.amp.custom_bwd(args...)` is deprecated. Please use `torch.amp.custom_bwd(args..., device_type='cuda')` instead.
+  def backward(ctx, grad_output):
+/home/sti/miniconda3/envs/song/lib/python3.10/site-packages/spconv/pytorch/functional.py:243: FutureWarning: `torch.cuda.amp.custom_bwd(args...)` is deprecated. Please use `torch.amp.custom_bwd(args..., device_type='cuda')` instead.
+  def backward(ctx, grad_output):
+/home/sti/miniconda3/envs/song/lib/python3.10/site-packages/spconv/pytorch/functional.py:332: FutureWarning: `torch.cuda.amp.custom_bwd(args...)` is deprecated. Please use `torch.amp.custom_bwd(args..., device_type='cuda')` instead.
+  def backward(ctx, grad_output):
+/home/sti/miniconda3/envs/song/lib/python3.10/site-packages/spconv/pytorch/functional.py:369: FutureWarning: `torch.cuda.amp.custom_bwd(args...)` is deprecated. Please use `torch.amp.custom_bwd(args..., device_type='cuda')` instead.
+  def backward(ctx, grad_output):
+/home/sti/miniconda3/envs/song/lib/python3.10/site-packages/spconv/pytorch/functional.py:389: FutureWarning: `torch.cuda.amp.custom_bwd(args...)` is deprecated. Please use `torch.amp.custom_bwd(args..., device_type='cuda')` instead.
+  def backward(ctx, grad_output):
+/home/sti/miniconda3/envs/song/lib/python3.10/site-packages/spconv/pytorch/functional.py:412: FutureWarning: `torch.cuda.amp.custom_bwd(args...)` is deprecated. Please use `torch.amp.custom_bwd(args..., device_type='cuda')` instead.
+  def backward(ctx, grad_output):
+/home/sti/桌面/Song/external/OpenPCDet/pcdet/utils/loss_utils.py:152: FutureWarning: `torch.cuda.amp.custom_fwd(args...)` is deprecated. Please use `torch.amp.custom_fwd(args..., device_type='cuda')` instead.
+  @torch.cuda.amp.custom_fwd(cast_inputs=torch.float16)
+/home/sti/miniconda3/envs/song/lib/python3.10/site-packages/torch/functional.py:534: UserWarning: torch.meshgrid: in an upcoming release, it will be required to pass the indexing argument. (Triggered internally at ../aten/src/ATen/native/TensorShape.cpp:3595.)
+  return _VF.meshgrid(tensors, **kwargs)  # type: ignore[attr-defined]
+2026-11-26 15:06:42,727   INFO  ==> Loading parameters from checkpoint /home/sti/桌面/Song/external/OpenPCDet/output/custom_models/song_pointpillar_three_class/three_class_seed666/ckpt/checkpoint_epoch_80.pth to CPU
+/home/sti/桌面/Song/external/OpenPCDet/pcdet/models/detectors/detector3d_template.py:367: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  checkpoint = torch.load(filename, map_location=loc_type)
+2026-11-26 15:06:42,755   INFO  ==> Checkpoint trained from version: pcdet+0.6.0+233f849
+2026-11-26 15:06:42,761   INFO  ==> Done (loaded 127/127)
+[inference] val 1/1218, 0.6s, baseline frame mismatches=0
+[inference] val 50/1218, 30.0s, baseline frame mismatches=0
+[inference] val 100/1218, 60.0s, baseline frame mismatches=0
+[inference] val 150/1218, 89.9s, baseline frame mismatches=0
+[inference] val 200/1218, 118.3s, baseline frame mismatches=0
+[inference] val 250/1218, 147.3s, baseline frame mismatches=0
+[inference] val 300/1218, 176.4s, baseline frame mismatches=0
+[inference] val 350/1218, 205.6s, baseline frame mismatches=0
+[inference] val 400/1218, 234.6s, baseline frame mismatches=0
+[inference] val 450/1218, 263.1s, baseline frame mismatches=0
+[inference] val 500/1218, 293.2s, baseline frame mismatches=0
+[inference] val 550/1218, 322.9s, baseline frame mismatches=0
+[inference] val 600/1218, 352.6s, baseline frame mismatches=0
+[inference] val 650/1218, 382.4s, baseline frame mismatches=0
+[inference] val 700/1218, 411.7s, baseline frame mismatches=0
+[inference] val 750/1218, 440.6s, baseline frame mismatches=0
+[inference] val 800/1218, 469.9s, baseline frame mismatches=0
+[inference] val 850/1218, 499.1s, baseline frame mismatches=0
+[inference] val 900/1218, 528.5s, baseline frame mismatches=0
+[inference] val 950/1218, 557.4s, baseline frame mismatches=2
+[inference] val 1000/1218, 586.4s, baseline frame mismatches=2
+[inference] val 1050/1218, 615.3s, baseline frame mismatches=2
+[inference] val 1100/1218, 645.0s, baseline frame mismatches=2
+[inference] val 1150/1218, 674.2s, baseline frame mismatches=2
+[inference] val 1200/1218, 703.8s, baseline frame mismatches=2
+[inference] val 1218/1218, 714.8s, baseline frame mismatches=2
+[evaluate] val joint_0.01 {'Car': (76.74, 376, 770), 'Pedestrian': (33.14, 324, 516), 'Cyclist': (70.57, 17, 26)}
+[evaluate] val per_class_ped_0.01 {'Car': (76.68, 376, 770), 'Pedestrian': (33.24, 330, 514), 'Cyclist': (71.92, 20, 25)}
+[evaluate] val per_class_ped_0.05 {'Car': (76.68, 376, 770), 'Pedestrian': (33.53, 332, 504), 'Cyclist': (71.92, 20, 25)}
+[evaluate] val per_class_ped_0.10 {'Car': (76.68, 376, 770), 'Pedestrian': (33.85, 333, 500), 'Cyclist': (71.92, 20, 25)}
+[evaluate] val per_class_ped_0.20 {'Car': (76.68, 376, 770), 'Pedestrian': (34.03, 334, 496), 'Cyclist': (71.92, 20, 25)}
+[selected from validation] per_class_ped_0.20
+[inference] holdout 1/986, 0.5s, baseline frame mismatches=0
+[inference] holdout 50/986, 25.6s, baseline frame mismatches=0
+[inference] holdout 100/986, 50.6s, baseline frame mismatches=0
+[inference] holdout 150/986, 76.3s, baseline frame mismatches=0
+[inference] holdout 200/986, 102.1s, baseline frame mismatches=0
+[inference] holdout 250/986, 127.8s, baseline frame mismatches=0
+[inference] holdout 300/986, 153.2s, baseline frame mismatches=0
+[inference] holdout 350/986, 178.4s, baseline frame mismatches=0
+[inference] holdout 400/986, 203.9s, baseline frame mismatches=0
+[inference] holdout 450/986, 229.6s, baseline frame mismatches=0
+[inference] holdout 500/986, 255.0s, baseline frame mismatches=0
+[inference] holdout 550/986, 280.4s, baseline frame mismatches=0
+[inference] holdout 600/986, 306.3s, baseline frame mismatches=0
+[inference] holdout 650/986, 331.7s, baseline frame mismatches=0
+[inference] holdout 700/986, 356.9s, baseline frame mismatches=0
+[inference] holdout 750/986, 382.6s, baseline frame mismatches=0
+[inference] holdout 800/986, 408.3s, baseline frame mismatches=0
+[inference] holdout 850/986, 433.6s, baseline frame mismatches=0
+[inference] holdout 900/986, 459.2s, baseline frame mismatches=0
+[inference] holdout 950/986, 484.1s, baseline frame mismatches=0
+[inference] holdout 986/986, 501.7s, baseline frame mismatches=0
+[evaluate] holdout joint_0.01 {'Car': (82.36, 272, 422), 'Pedestrian': (30.61, 242, 511), 'Cyclist': (62.99, 43, 208)}
+[evaluate] holdout per_class_ped_0.20 {'Car': (82.34, 272, 422), 'Pedestrian': (32.8, 257, 472), 'Cyclist': (63.15, 43, 208)}
+[output] outputs/three_class/nms_comparison_epoch80/comparison.json

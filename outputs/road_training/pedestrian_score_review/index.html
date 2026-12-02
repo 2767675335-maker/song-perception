@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>近距离行人分数门槛复核 · Song</title>
+  <style>
+    :root { color-scheme: dark; font: 16px/1.55 Inter, "Noto Sans CJK SC", system-ui, sans-serif;
+      background: #0a111b; color: #eff5ff; --muted: #b4c6d9; --surface: #101c2b; --line: #2a3e55; --link: #8addfa }
+    * { box-sizing: border-box }
+    body { margin: 0 }
+    main { max-width: 1340px; margin: auto; padding: 32px clamp(16px, 4vw, 50px) 48px }
+    a { color: var(--link); text-underline-offset: 4px }
+    h1 { margin: 8px 0 4px; font-size: clamp(26px, 4vw, 40px); letter-spacing: -.025em }
+    h2 { font-size: 19px; margin: 0 }
+    h3 { font-size: 17px; margin: 0 }
+    p { margin: 5px 0; color: var(--muted) }
+    table { border-collapse: collapse; width: 100%; min-width: 460px; font-variant-numeric: tabular-nums }
+    th, td { text-align: right; padding: 9px 14px; border-bottom: 1px solid var(--line) }
+    th:first-child { text-align: left }
+    tbody tr:last-child > * { border-bottom: 0 }
+    .table-wrap { margin: 20px 0; background: var(--surface); overflow-x: auto; border: 1px solid var(--line); border-radius: 10px }
+    .controls, .legend, .case-title { display: flex; align-items: center; flex-wrap: wrap; gap: 9px 16px }
+    .controls { padding: 12px 0 }
+    label { display: inline-flex; align-items: center; gap: 8px }
+    label[hidden] { display: none }
+    select { background: #17293b; color: inherit; border: 1px solid var(--line); border-radius: 7px; padding: 6px 9px; font: inherit }
+    :focus-visible { outline: 2px solid var(--link); outline-offset: 3px }
+    .legend { margin-bottom: 16px; color: var(--muted); font-size: 14px }
+    .legend span::before { content: ""; display: inline-block; width: .65em; height: .65em; margin-right: .45em; border-radius: 2px; background: var(--swatch) }
+    .section-title { display: flex; gap: 12px; align-items: baseline; margin: 16px 0 10px }
+    article { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 13px; margin-bottom: 12px }
+    .case-title { justify-content: space-between }
+    .case-title a, .metrics { font-size: 13px }
+    .metrics { margin: 9px 0 0; font-variant-numeric: tabular-nums }
+    .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 8px }
+    figure { margin: 0 }
+    figcaption { color: var(--muted); font-size: 13px; margin-bottom: 3px }
+    img { display: block; width: 100%; height: auto; border-radius: 5px; background: #172332 }
+    @media (max-width: 620px) {
+      main { padding: 22px 12px 36px }
+      article { padding: 8px }
+      .pair { gap: 5px }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <a href="../perception_demo/index.html">← 感知演示</a>
+  <h1>近距离行人分数门槛复核</h1>
+  <p>KITTI Moderate · 仅对深度小于 20 米的新增行人框放宽分数。逐例图来自 986 帧留出集。</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">筛选方式</th><th scope="col">误检</th><th scope="col">漏检</th><th scope="col">F1</th></tr></thead>
+      <tbody><tr><th scope="row">验证集 · 原补框规则（门槛 0.70）</th><td>335</td><td>494</td><td>63.72%</td></tr><tr><th scope="row">验证集 · 近距离门槛 0.675</th><td>335</td><td>491</td><td>63.90%</td></tr><tr><th scope="row">留出集 · 原补框规则（门槛 0.70）</th><td>255</td><td>466</td><td>58.54%</td></tr><tr><th scope="row">留出集 · 近距离门槛 0.675</th><td>256</td><td>458</td><td>59.15%</td></tr></tbody>
+    </table>
+  </div>
+  <section aria-labelledby="review">
+    <div class="section-title"><h2 id="review">逐例对照</h2><span id="status" role="status"></span></div>
+    <div class="controls">
+      <label hidden>筛选方式 <select id="mode"><option value="no_extra_fp">近距离门槛 0.675</option></select></label>
+      <label>查看结果 <select id="kind"><option value="all">全部</option><option value="recovered">找回行人</option><option value="false_positive">新增误检</option></select></label>
+    </div>
+    <div class="legend" aria-label="方框颜色说明">
+      <span style="--swatch:#66e97e">KITTI 可评估行人标注</span>
+      <span style="--swatch:#7ec0ff">原补框规则保留的行人框</span>
+      <span style="--swatch:#ffbe58">补入的行人框</span>
+      <span style="--swatch:#ff7989">本例新增误检框</span>
+    </div>
+    <p>检测框为三维框投到相机图像后的二维外接框。误检分类依据与 KITTI 行人标注的三维重叠。</p>
+    <article data-mode="no_extra_fp" data-kind="false_positive">
+  <div class="case-title"><h3>新增误检 · 002476</h3><a href="frame-002476.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>附近无达到 0.10 三维 IoU 的可评估行人标注 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原补框规则（门槛 0.70）</figcaption><img src="002476-0-before.jpg" loading="lazy" alt="第 002476 帧原行人框"></figure>
+    <figure><figcaption>近距离门槛 0.675</figcaption><img src="002476-0-after.jpg" loading="lazy" alt="第 002476 帧新增误检"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.000 · 点云分数 0.127 · 相机支持 0.571 · 综合得分 0.697 · 预测深度 16.0 米</p>
+</article>
+<article data-mode="no_extra_fp" data-kind="recovered">
+  <div class="case-title"><h3>找回行人 · 002707</h3><a href="frame-002707.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 11 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原补框规则（门槛 0.70）</figcaption><img src="002707-1-before.jpg" loading="lazy" alt="第 002707 帧原行人框"></figure>
+    <figure><figcaption>近距离门槛 0.675</figcaption><img src="002707-1-after.jpg" loading="lazy" alt="第 002707 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.623 · 点云分数 0.279 · 相机支持 0.410 · 综合得分 0.688 · 预测深度 10.5 米</p>
+</article>
+<article data-mode="no_extra_fp" data-kind="recovered">
+  <div class="case-title"><h3>找回行人 · 003199</h3><a href="frame-003199.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 10 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原补框规则（门槛 0.70）</figcaption><img src="003199-2-before.jpg" loading="lazy" alt="第 003199 帧原行人框"></figure>
+    <figure><figcaption>近距离门槛 0.675</figcaption><img src="003199-2-after.jpg" loading="lazy" alt="第 003199 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.554 · 点云分数 0.245 · 相机支持 0.430 · 综合得分 0.675 · 预测深度 13.1 米</p>
+</article>
+<article data-mode="no_extra_fp" data-kind="recovered">
+  <div class="case-title"><h3>找回行人 · 004142</h3><a href="frame-004142.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 7 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原补框规则（门槛 0.70）</figcaption><img src="004142-3-before.jpg" loading="lazy" alt="第 004142 帧原行人框"></figure>
+    <figure><figcaption>近距离门槛 0.675</figcaption><img src="004142-3-after.jpg" loading="lazy" alt="第 004142 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.545 · 点云分数 0.352 · 相机支持 0.338 · 综合得分 0.691 · 预测深度 17.4 米</p>
+</article>
+<article data-mode="no_extra_fp" data-kind="recovered">
+  <div class="case-title"><h3>找回行人 · 004602</h3><a href="frame-004602.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 4 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原补框规则（门槛 0.70）</figcaption><img src="004602-4-before.jpg" loading="lazy" alt="第 004602 帧原行人框"></figure>
+    <figure><figcaption>近距离门槛 0.675</figcaption><img src="004602-4-after.jpg" loading="lazy" alt="第 004602 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.624 · 点云分数 0.310 · 相机支持 0.374 · 综合得分 0.684 · 预测深度 18.7 米</p>
+</article>
+<article data-mode="no_extra_fp" data-kind="recovered">
+  <div class="case-title"><h3>找回行人 · 004950</h3><a href="frame-004950.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 5 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原补框规则（门槛 0.70）</figcaption><img src="004950-5-before.jpg" loading="lazy" alt="第 004950 帧原行人框"></figure>
+    <figure><figcaption>近距离门槛 0.675</figcaption><img src="004950-5-after.jpg" loading="lazy" alt="第 004950 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.572 · 点云分数 0.321 · 相机支持 0.376 · 综合得分 0.698 · 预测深度 17.3 米</p>
+</article>
+<article data-mode="no_extra_fp" data-kind="recovered">
+  <div class="case-title"><h3>找回行人 · 005226</h3><a href="frame-005226.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 8 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原补框规则（门槛 0.70）</figcaption><img src="005226-6-before.jpg" loading="lazy" alt="第 005226 帧原行人框"></figure>
+    <figure><figcaption>近距离门槛 0.675</figcaption><img src="005226-6-after.jpg" loading="lazy" alt="第 005226 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.559 · 点云分数 0.313 · 相机支持 0.374 · 综合得分 0.687 · 预测深度 12.6 米</p>
+</article>
+<article data-mode="no_extra_fp" data-kind="recovered">
+  <div class="case-title"><h3>找回行人 · 006268</h3><a href="frame-006268.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 5 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原补框规则（门槛 0.70）</figcaption><img src="006268-7-before.jpg" loading="lazy" alt="第 006268 帧原行人框"></figure>
+    <figure><figcaption>近距离门槛 0.675</figcaption><img src="006268-7-after.jpg" loading="lazy" alt="第 006268 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.571 · 点云分数 0.311 · 相机支持 0.383 · 综合得分 0.694 · 预测深度 12.8 米</p>
+</article>
+<article data-mode="no_extra_fp" data-kind="recovered">
+  <div class="case-title"><h3>找回行人 · 007333</h3><a href="frame-007333.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 5 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原补框规则（门槛 0.70）</figcaption><img src="007333-8-before.jpg" loading="lazy" alt="第 007333 帧原行人框"></figure>
+    <figure><figcaption>近距离门槛 0.675</figcaption><img src="007333-8-after.jpg" loading="lazy" alt="第 007333 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.524 · 点云分数 0.326 · 相机支持 0.359 · 综合得分 0.684 · 预测深度 15.8 米</p>
+</article>
+  </section>
+</main>
+<script>
+  const mode = document.getElementById('mode');
+  const kind = document.getElementById('kind');
+  const status = document.getElementById('status');
+  const cards = [...document.querySelectorAll('article[data-mode]')];
+  function update() {
+    let recovered = 0;
+    let falsePositives = 0;
+    for (const card of cards) {
+      card.hidden = card.dataset.mode !== mode.value || (kind.value !== 'all' && card.dataset.kind !== kind.value);
+      if (!card.hidden) {
+        if (card.dataset.kind === 'recovered') recovered += 1;
+        else falsePositives += 1;
+      }
+    }
+    status.textContent = `显示 ${recovered} 个找回行人，${falsePositives} 个新增误检`;
+  }
+  mode.addEventListener('change', update);
+  kind.addEventListener('change', update);
+  update();
+</script>
+</body>
+</html>

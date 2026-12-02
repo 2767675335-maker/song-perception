@@ -1,0 +1,215 @@
+{
+  "difficulty": "KITTI Moderate",
+  "iou_3d": {
+    "Car": 0.7,
+    "Pedestrian": 0.5,
+    "Cyclist": 0.5
+  },
+  "confidence_for_counts": 0.3,
+  "validation_frames": 1218,
+  "holdout_frames": 986,
+  "validation_sha256": "cf8a56c3d1182895b2984fc3628db93a510baa0f5dbae287f4ba98bea1b2641b",
+  "holdout_sha256": "8d17389ca1be540bb32445c33f0734c036b1eeb7bc9dd51089916500a9617652",
+  "validation_source": "OpenPCDet CUDA epoch-80 evaluation logs and saved predictions",
+  "holdout_source": "Same CPU inference and KITTI matching for both checkpoints. The fixed holdout has been used in prior project experiments.",
+  "models": {
+    "batch1": {
+      "checkpoint": "external/OpenPCDet/output/custom_models/song_pointpillar_three_class/three_class_seed666/ckpt/checkpoint_epoch_80.pth",
+      "checkpoint_sha256": "eb1c118e5c966bd04677654d5ca3b8ce2b31bc413811a03028df15c70a5b09a2",
+      "training_log": "external/OpenPCDet/output/custom_models/song_pointpillar_three_class/three_class_seed666/train_20261124-200513.log",
+      "validation": {
+        "Car": {
+          "3d_ap_r40": 76.7356,
+          "bev_ap_r40": 89.7969,
+          "tp": 2483,
+          "fp": 2016,
+          "fn": 497,
+          "precision": 0.5519004223160703,
+          "recall": 0.8332214765100671,
+          "f0_5": 0.5918668954996187
+        },
+        "Pedestrian": {
+          "3d_ap_r40": 33.1419,
+          "bev_ap_r40": 37.8419,
+          "tp": 688,
+          "fp": 2951,
+          "fn": 534,
+          "precision": 0.18906292937620225,
+          "recall": 0.563011456628478,
+          "f0_5": 0.218025098238053
+        },
+        "Cyclist": {
+          "3d_ap_r40": 70.5667,
+          "bev_ap_r40": 70.605,
+          "tp": 104,
+          "fp": 254,
+          "fn": 21,
+          "precision": 0.2905027932960894,
+          "recall": 0.832,
+          "f0_5": 0.33397559409120103
+        }
+      },
+      "validation_predictions_sha256": "4bc879d43aeb809c40ee1b5c37e4e526028801e705c7805ca9f7840b5636220b",
+      "holdout_predictions": "outputs/three_class/holdout_epoch80/result.pkl",
+      "holdout_predictions_sha256": "f71ff94bdf05cbbafe631389c37185d9bae108731a2da3d150e488592002ebb2",
+      "holdout": {
+        "Car": {
+          "3d_ap_r40": 82.35653158663938,
+          "bev_ap_r40": 91.94730696578135,
+          "eligible_gt": 2144,
+          "tp": 1824,
+          "fp": 1511,
+          "fn": 306,
+          "precision": 0.5469265367316342,
+          "recall": 0.856338028169014,
+          "f0_5": 0.5895281189398837
+        },
+        "Pedestrian": {
+          "3d_ap_r40": 30.610853596798915,
+          "bev_ap_r40": 36.55787599937271,
+          "eligible_gt": 975,
+          "tp": 529,
+          "fp": 1855,
+          "fn": 446,
+          "precision": 0.2218959731543624,
+          "recall": 0.5425641025641026,
+          "f0_5": 0.2516411378555799
+        },
+        "Cyclist": {
+          "3d_ap_r40": 62.993657489820556,
+          "bev_ap_r40": 68.25026437376198,
+          "eligible_gt": 425,
+          "tp": 323,
+          "fp": 342,
+          "fn": 99,
+          "precision": 0.4857142857142857,
+          "recall": 0.7654028436018957,
+          "f0_5": 0.5240103828682673
+        }
+      }
+    },
+    "batch2": {
+      "checkpoint": "external/OpenPCDet/output/custom_models/song_retrain_pointpillars_batch2/local_batch2_from_scratch_seed666/ckpt/checkpoint_epoch_80.pth",
+      "checkpoint_sha256": "943d07fd92993c49218edaa407c93cf5c02785d3ce97d0654c96b35a09547c9c",
+      "training_log": "external/OpenPCDet/output/custom_models/song_retrain_pointpillars_batch2/local_batch2_from_scratch_seed666/train_20261130-161018.log",
+      "validation": {
+        "Car": {
+          "3d_ap_r40": 78.9021,
+          "bev_ap_r40": 90.0659,
+          "tp": 2537,
+          "fp": 1910,
+          "fn": 440,
+          "precision": 0.5704969642455588,
+          "recall": 0.8522002015451797,
+          "f0_5": 0.6108836985311823
+        },
+        "Pedestrian": {
+          "3d_ap_r40": 43.9649,
+          "bev_ap_r40": 50.3206,
+          "tp": 772,
+          "fp": 2478,
+          "fn": 450,
+          "precision": 0.23753846153846153,
+          "recall": 0.6317512274959084,
+          "f0_5": 0.27141049078891855
+        },
+        "Cyclist": {
+          "3d_ap_r40": 74.0669,
+          "bev_ap_r40": 74.989,
+          "tp": 106,
+          "fp": 422,
+          "fn": 19,
+          "precision": 0.20075757575757575,
+          "recall": 0.848,
+          "f0_5": 0.23692445239159587
+        }
+      },
+      "validation_predictions_sha256": "cc1916a45198acdd441fcfc0c56298ed2043ce8fa797c95602d225bedf120fa8",
+      "holdout_predictions": "outputs/three_class/pointpillars_batch2_final/holdout/result.pkl",
+      "holdout_predictions_sha256": "7e1c62e98f7ad9cf080f362b320bc6c337e11d8bd43e80c2974b2e28e70624b5",
+      "holdout": {
+        "Car": {
+          "3d_ap_r40": 82.53910604736218,
+          "bev_ap_r40": 90.7333478361929,
+          "eligible_gt": 2144,
+          "tp": 1845,
+          "fp": 1316,
+          "fn": 287,
+          "precision": 0.5836760518823157,
+          "recall": 0.8653846153846154,
+          "f0_5": 0.6243232268543585
+        },
+        "Pedestrian": {
+          "3d_ap_r40": 35.289274643925204,
+          "bev_ap_r40": 40.534520067355764,
+          "eligible_gt": 975,
+          "tp": 550,
+          "fp": 1615,
+          "fn": 425,
+          "precision": 0.2540415704387991,
+          "recall": 0.5641025641025641,
+          "f0_5": 0.28541774779449924
+        },
+        "Cyclist": {
+          "3d_ap_r40": 66.53336578251007,
+          "bev_ap_r40": 69.70265914555385,
+          "eligible_gt": 425,
+          "tp": 343,
+          "fp": 502,
+          "fn": 78,
+          "precision": 0.4059171597633136,
+          "recall": 0.8147268408551069,
+          "f0_5": 0.4511970534069981
+        }
+      }
+    }
+  },
+  "holdout_common_inputs": {
+    "data/processed/kitti_three_class_seed666/configs/pointpillars.yaml": "fc228d97b6c928bbf6eb956ebb3c7adb9db6ad3e2e60ce9a63954ab97be5b616",
+    "data/processed/kitti_three_class_seed666/configs/dataset.yaml": "b7218a1e06b0d992aeb8f4636febb111d3e3daed73546ef9f3a6a5fc66a368f6",
+    "data/processed/kitti_three_class_seed666/ImageSets/holdout.txt": "8d17389ca1be540bb32445c33f0734c036b1eeb7bc9dd51089916500a9617652",
+    "data/processed/kitti_three_class_seed666/kitti_infos_holdout.pkl": "b120a288ff5c33cc681712cf81d0d5f342a372d121191ec5db60c68d0c6e91f8"
+  },
+  "batch2_minus_batch1": {
+    "validation": {
+      "Car": {
+        "3d_ap_r40": 2.166499999999999,
+        "bev_ap_r40": 0.26900000000000546,
+        "fp": -106,
+        "fn": -57
+      },
+      "Pedestrian": {
+        "3d_ap_r40": 10.823,
+        "bev_ap_r40": 12.478699999999996,
+        "fp": -473,
+        "fn": -84
+      },
+      "Cyclist": {
+        "3d_ap_r40": 3.5002000000000066,
+        "bev_ap_r40": 4.384,
+        "fp": 168,
+        "fn": -2
+      }
+    },
+    "holdout": {
+      "Car": {
+        "3d_ap_r40": 0.1825744607228046,
+        "bev_ap_r40": -1.2139591295884458,
+        "fp": -195,
+        "fn": -19
+      },
+      "Pedestrian": {
+        "3d_ap_r40": 4.678421047126289,
+        "bev_ap_r40": 3.9766440679830524,
+        "fp": -240,
+        "fn": -21
+      },
+      "Cyclist": {
+        "3d_ap_r40": 3.539708292689518,
+        "bev_ap_r40": 1.452394771791873,
+        "fp": 160,
+        "fn": -21
+      }
+    }
+  }
+}

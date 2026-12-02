@@ -1,0 +1,26 @@
+{
+  "model": "yolo",
+  "status": "process_completed_evaluation_review_pending",
+  "classes": [
+    "Car",
+    "Pedestrian",
+    "Cyclist"
+  ],
+  "command": [
+    "/home/sti/miniconda3/condabin/conda",
+    "run",
+    "--no-capture-output",
+    "-n",
+    "song-yolo",
+    "python",
+    "/home/sti/桌面/Song/scripts/train_three_class.py",
+    "yolo",
+    "--yolo-worker"
+  ],
+  "output": "/home/sti/桌面/Song/outputs/three_class/yolo/yolov8n_3class_drive_seed666",
+  "split_sha256": {
+    "train": "bf840ebc5c40c528e66fbdaa27ef9b02672e18ca25650fb3b39ea0ff80766e44",
+    "val": "cf8a56c3d1182895b2984fc3628db93a510baa0f5dbae287f4ba98bea1b2641b",
+    "holdout": "8d17389ca1be540bb32445c33f0734c036b1eeb7bc9dd51089916500a9617652"
+  }
+}

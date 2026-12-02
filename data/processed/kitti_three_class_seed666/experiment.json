@@ -1,0 +1,57 @@
+{
+  "status": "complete",
+  "classes": [
+    "Car",
+    "Pedestrian",
+    "Cyclist"
+  ],
+  "class_id_yolo": {
+    "0": "Car",
+    "1": "Pedestrian",
+    "2": "Cyclist"
+  },
+  "class_id_pointpillars": {
+    "1": "Car",
+    "2": "Pedestrian",
+    "3": "Cyclist"
+  },
+  "split_sha256": {
+    "train": "bf840ebc5c40c528e66fbdaa27ef9b02672e18ca25650fb3b39ea0ff80766e44",
+    "val": "cf8a56c3d1182895b2984fc3628db93a510baa0f5dbae287f4ba98bea1b2641b",
+    "holdout": "8d17389ca1be540bb32445c33f0734c036b1eeb7bc9dd51089916500a9617652"
+  },
+  "yolo_counts": {
+    "train": {
+      "frames": 5277,
+      "counts": {
+        "Pedestrian": 1758,
+        "empty_images": 0,
+        "Car": 19394,
+        "Cyclist": 976
+      }
+    },
+    "val": {
+      "frames": 1218,
+      "counts": {
+        "Pedestrian": 1566,
+        "empty_images": 0,
+        "Car": 5682,
+        "Cyclist": 146
+      }
+    }
+  },
+  "train_augmentation_counts": {
+    "Car": 19394,
+    "Pedestrian": 1758,
+    "Cyclist": 976
+  },
+  "augmentation": "Train-only existing centered point bins, absolute read-only references, no recrop; point counts from file bytes.",
+  "dbinfo_sha256": "530be16ea464e4134fb25d9301786da58a57060b4cbc8a24b2ef98ceb1b1c78c",
+  "config_sha256": {
+    "dataset.yaml": "b7218a1e06b0d992aeb8f4636febb111d3e3daed73546ef9f3a6a5fc66a368f6",
+    "yolo.yaml": "4cb855291e96c8bad3a7fbb635e3eb78e2087c5c2e30239510507e28dcc335c9",
+    "pointpillars.yaml": "fc228d97b6c928bbf6eb956ebb3c7adb9db6ad3e2e60ce9a63954ab97be5b616"
+  },
+  "evaluation": "Per-class KITTI R40: Car IoU0.7, Pedestrian/Cyclist0.5; standard YOLO mAP separately. Holdout already explored with Car, not external blind test.",
+  "company_data": "Not used for training or model selection; separate actual-scene test copy."
+}

@@ -1,0 +1,80 @@
+{
+  "score_threshold": 0.3,
+  "difficulty": "Moderate",
+  "iou_threshold": 0.7,
+  "totals": {
+    "TP": 2879,
+    "FN": 297,
+    "FP": 1071
+  },
+  "fn_diagnostics": {
+    "localization_candidate": 226,
+    "no_close_valid_prediction": 59,
+    "below_display_threshold": 12
+  },
+  "fp_diagnostics": {
+    "overlapping_car_candidate": 509,
+    "no_close_car_label": 562
+  },
+  "groups": [
+    {
+      "group": "camera_depth",
+      "bin": "<20m",
+      "tp": 1171,
+      "fn": 11,
+      "recall": 0.9906937394247038
+    },
+    {
+      "group": "occlusion",
+      "bin": "occlusion=0",
+      "tp": 1693,
+      "fn": 124,
+      "recall": 0.9317556411667584
+    },
+    {
+      "group": "camera_depth",
+      "bin": "20-40m",
+      "tp": 1443,
+      "fn": 168,
+      "recall": 0.8957169459962756
+    },
+    {
+      "group": "camera_depth",
+      "bin": ">=40m",
+      "tp": 265,
+      "fn": 118,
+      "recall": 0.6919060052219321
+    },
+    {
+      "group": "occlusion",
+      "bin": "occlusion=1",
+      "tp": 1186,
+      "fn": 173,
+      "recall": 0.8727005150846211
+    }
+  ],
+  "cases": [
+    {
+      "sample": "004537",
+      "TP": 2,
+      "FP": 4,
+      "FN": 4,
+      "image": "004537_errors.jpg"
+    },
+    {
+      "sample": "002452",
+      "TP": 4,
+      "FP": 4,
+      "FN": 3,
+      "image": "002452_errors.jpg"
+    },
+    {
+      "sample": "003274",
+      "TP": 4,
+      "FP": 6,
+      "FN": 3,
+      "image": "003274_errors.jpg"
+    }
+  ],
+  "limitations": "Diagnostic categories are geometric hints, not proven causes. FP/FN at strict IoU may reflect localization errors. Recall denominator excludes KITTI-ignored assignments. Depth is camera z, not radial range. CPU overlap may differ near threshold."
+}

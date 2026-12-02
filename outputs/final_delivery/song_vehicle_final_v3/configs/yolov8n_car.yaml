@@ -1,0 +1,14 @@
+model: checkpoints/yolo_pretrained/yolov8n.pt
+# 首次需要联网下载官方预训练权重，也可显式指定本地文件。
+data: data/processed/yolo_car/dataset.yaml
+epochs: 80
+imgsz: 640
+batch: 4
+workers: 0
+device: 0
+seed: 666
+deterministic: true
+amp: false
+cache: false
+project: outputs/yolo
+name: yolov8n_car_seed666

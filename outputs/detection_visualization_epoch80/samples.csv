@@ -1,0 +1,9 @@
+﻿sample,ground_truth_car_count,prediction_car_count,score_threshold,image
+000003,1,1,0.3,000003_comparison.jpg
+001073,1,2,0.3,001073_comparison.jpg
+002162,1,1,0.3,002162_comparison.jpg
+003227,5,5,0.3,003227_comparison.jpg
+004274,3,2,0.3,004274_comparison.jpg
+005339,1,1,0.3,005339_comparison.jpg
+006335,4,4,0.3,006335_comparison.jpg
+007473,2,2,0.3,007473_comparison.jpg

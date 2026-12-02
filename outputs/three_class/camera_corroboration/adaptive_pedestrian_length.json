@@ -1,0 +1,279 @@
+{
+  "val_frames": 1218,
+  "holdout_frames": 986,
+  "selected_on_validation": {
+    "minimum_original_projection_iou": 0.75,
+    "minimum_iou_gain": 0.06
+  },
+  "validation": {
+    "current": {
+      "tp": 706,
+      "fp": 324,
+      "fn": 516,
+      "precision": 0.6854368932038835,
+      "recall": 0.5777414075286416,
+      "f0_5": 0.6608011980531636,
+      "f1": 0.6269982238010657,
+      "displayed_boxes_using_original_length": 0
+    },
+    "selected": {
+      "tp": 657,
+      "fp": 374,
+      "fn": 565,
+      "precision": 0.6372453928225025,
+      "recall": 0.5376432078559739,
+      "f0_5": 0.6144781144781145,
+      "f1": 0.5832223701731025,
+      "displayed_boxes_using_original_length": 73
+    }
+  },
+  "holdout": {
+    "current": {
+      "tp": 464,
+      "fp": 242,
+      "fn": 511,
+      "precision": 0.6572237960339944,
+      "recall": 0.4758974358974359,
+      "f0_5": 0.6106870229007634,
+      "f1": 0.5520523497917906,
+      "displayed_boxes_using_original_length": 0
+    },
+    "selected": {
+      "tp": 462,
+      "fp": 246,
+      "fn": 513,
+      "precision": 0.652542372881356,
+      "recall": 0.47384615384615386,
+      "f0_5": 0.6067769897557131,
+      "f1": 0.5490196078431373,
+      "displayed_boxes_using_original_length": 36
+    }
+  },
+  "validation_candidates": [
+    {
+      "rule": [
+        0.3,
+        0.005
+      ],
+      "tp": 619,
+      "fp": 419,
+      "fn": 603,
+      "precision": 0.5963391136801541,
+      "recall": 0.5065466448445172,
+      "f0_5": 0.5759211016002977,
+      "f1": 0.547787610619469,
+      "displayed_boxes_using_original_length": 267
+    },
+    {
+      "rule": [
+        0.3,
+        0.015
+      ],
+      "tp": 626,
+      "fp": 412,
+      "fn": 596,
+      "precision": 0.603082851637765,
+      "recall": 0.5122749590834698,
+      "f0_5": 0.5824339411983626,
+      "f1": 0.5539823008849557,
+      "displayed_boxes_using_original_length": 213
+    },
+    {
+      "rule": [
+        0.3,
+        0.03
+      ],
+      "tp": 624,
+      "fp": 414,
+      "fn": 598,
+      "precision": 0.6011560693641619,
+      "recall": 0.5106382978723404,
+      "f0_5": 0.5805731298846297,
+      "f1": 0.552212389380531,
+      "displayed_boxes_using_original_length": 174
+    },
+    {
+      "rule": [
+        0.3,
+        0.06
+      ],
+      "tp": 640,
+      "fp": 395,
+      "fn": 582,
+      "precision": 0.6183574879227053,
+      "recall": 0.5237315875613748,
+      "f0_5": 0.5967922417008579,
+      "f1": 0.567124501550731,
+      "displayed_boxes_using_original_length": 114
+    },
+    {
+      "rule": [
+        0.45,
+        0.005
+      ],
+      "tp": 619,
+      "fp": 419,
+      "fn": 603,
+      "precision": 0.5963391136801541,
+      "recall": 0.5065466448445172,
+      "f0_5": 0.5759211016002977,
+      "f1": 0.547787610619469,
+      "displayed_boxes_using_original_length": 263
+    },
+    {
+      "rule": [
+        0.45,
+        0.015
+      ],
+      "tp": 626,
+      "fp": 412,
+      "fn": 596,
+      "precision": 0.603082851637765,
+      "recall": 0.5122749590834698,
+      "f0_5": 0.5824339411983626,
+      "f1": 0.5539823008849557,
+      "displayed_boxes_using_original_length": 213
+    },
+    {
+      "rule": [
+        0.45,
+        0.03
+      ],
+      "tp": 624,
+      "fp": 414,
+      "fn": 598,
+      "precision": 0.6011560693641619,
+      "recall": 0.5106382978723404,
+      "f0_5": 0.5805731298846297,
+      "f1": 0.552212389380531,
+      "displayed_boxes_using_original_length": 174
+    },
+    {
+      "rule": [
+        0.45,
+        0.06
+      ],
+      "tp": 640,
+      "fp": 395,
+      "fn": 582,
+      "precision": 0.6183574879227053,
+      "recall": 0.5237315875613748,
+      "f0_5": 0.5967922417008579,
+      "f1": 0.567124501550731,
+      "displayed_boxes_using_original_length": 114
+    },
+    {
+      "rule": [
+        0.6,
+        0.005
+      ],
+      "tp": 619,
+      "fp": 418,
+      "fn": 603,
+      "precision": 0.5969141755062681,
+      "recall": 0.5065466448445172,
+      "f0_5": 0.5763500931098696,
+      "f1": 0.5480301018149624,
+      "displayed_boxes_using_original_length": 238
+    },
+    {
+      "rule": [
+        0.6,
+        0.015
+      ],
+      "tp": 625,
+      "fp": 413,
+      "fn": 597,
+      "precision": 0.6021194605009634,
+      "recall": 0.5114566284779051,
+      "f0_5": 0.5815035355414963,
+      "f1": 0.5530973451327433,
+      "displayed_boxes_using_original_length": 196
+    },
+    {
+      "rule": [
+        0.6,
+        0.03
+      ],
+      "tp": 624,
+      "fp": 414,
+      "fn": 598,
+      "precision": 0.6011560693641619,
+      "recall": 0.5106382978723404,
+      "f0_5": 0.5805731298846297,
+      "f1": 0.552212389380531,
+      "displayed_boxes_using_original_length": 165
+    },
+    {
+      "rule": [
+        0.6,
+        0.06
+      ],
+      "tp": 641,
+      "fp": 394,
+      "fn": 581,
+      "precision": 0.6193236714975845,
+      "recall": 0.5245499181669394,
+      "f0_5": 0.5977247295785153,
+      "f1": 0.5680106335844041,
+      "displayed_boxes_using_original_length": 112
+    },
+    {
+      "rule": [
+        0.75,
+        0.005
+      ],
+      "tp": 643,
+      "fp": 389,
+      "fn": 579,
+      "precision": 0.623062015503876,
+      "recall": 0.5261865793780688,
+      "f0_5": 0.6009345794392523,
+      "f1": 0.5705412599822538,
+      "displayed_boxes_using_original_length": 131
+    },
+    {
+      "rule": [
+        0.75,
+        0.015
+      ],
+      "tp": 646,
+      "fp": 386,
+      "fn": 576,
+      "precision": 0.625968992248062,
+      "recall": 0.5286415711947627,
+      "f0_5": 0.6037383177570094,
+      "f1": 0.5732031943212067,
+      "displayed_boxes_using_original_length": 110
+    },
+    {
+      "rule": [
+        0.75,
+        0.03
+      ],
+      "tp": 644,
+      "fp": 388,
+      "fn": 578,
+      "precision": 0.624031007751938,
+      "recall": 0.5270049099836334,
+      "f0_5": 0.6018691588785047,
+      "f1": 0.5714285714285714,
+      "displayed_boxes_using_original_length": 100
+    },
+    {
+      "rule": [
+        0.75,
+        0.06
+      ],
+      "tp": 657,
+      "fp": 374,
+      "fn": 565,
+      "precision": 0.6372453928225025,
+      "recall": 0.5376432078559739,
+      "f0_5": 0.6144781144781145,
+      "f1": 0.5832223701731025,
+      "displayed_boxes_using_original_length": 73
+    }
+  ],
+  "notes": "Same scores and display thresholds. Current geometry uses the train median length. A trial retains original length when its projection is better against the same YOLO detection. The holdout has been reused for earlier development comparisons."
+}

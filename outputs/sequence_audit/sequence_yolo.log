@@ -1,0 +1,47 @@
+{
+  "status": "complete",
+  "source": "/home/sti/桌面/Song/data/processed/kitti_sequence_seed666",
+  "image_mode": "symlink",
+  "classes": {
+    "0": "Car"
+  },
+  "splits": {
+    "train": {
+      "frames": 5277,
+      "counts": {
+        "Pedestrian": 1758,
+        "exported_car_boxes": 19394,
+        "empty_car_images": 314,
+        "Truck": 793,
+        "Car": 19394,
+        "Cyclist": 976,
+        "DontCare": 7601,
+        "Misc": 685,
+        "Van": 1938,
+        "Tram": 367,
+        "Person_sitting": 17
+      }
+    },
+    "val": {
+      "frames": 1218,
+      "counts": {
+        "Pedestrian": 1566,
+        "DontCare": 1906,
+        "exported_car_boxes": 5682,
+        "empty_car_images": 246,
+        "Car": 5682,
+        "Van": 439,
+        "Cyclist": 146,
+        "Truck": 224,
+        "Tram": 97,
+        "Person_sitting": 149,
+        "Misc": 21
+      }
+    }
+  },
+  "policy": "All positive-area clipped Car boxes, no KITTI difficulty filtering. Van/other classes/DontCare have no YOLO target. Standard YOLO metrics do NOT implement KITTI ignore rules.",
+  "split_sha256": {
+    "train": "bf840ebc5c40c528e66fbdaa27ef9b02672e18ca25650fb3b39ea0ff80766e44",
+    "val": "cf8a56c3d1182895b2984fc3628db93a510baa0f5dbae287f4ba98bea1b2641b"
+  }
+}

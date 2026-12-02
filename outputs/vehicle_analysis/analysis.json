@@ -1,0 +1,123 @@
+{
+  "checkpoint": "checkpoint_epoch_80.pth",
+  "split": "1497 val frames, random 80/20 frame split",
+  "matching": "Original KITTI clean_data and compute_statistics_jit (CPU), Car 3D IoU > 0.7. CPU footprint intersection via OpenCV. DontCare suppression is 2D-only in the original evaluator, not applied for 3D.",
+  "limitations": "Fixed-threshold precision/recall are not AP_R40. Polygon overlaps near threshold may differ numerically from CUDA evaluator. GT Van and difficulty-excluded Car handled by original ignore rules. Case counts do not label individual colored boxes.",
+  "last_logged_epoch1_loss": 0.928,
+  "last_logged_epoch80_loss": 0.158,
+  "metrics": [
+    {
+      "difficulty": "Easy",
+      "score_threshold": 0.1,
+      "iou_3d_threshold": 0.7,
+      "tp": 1151,
+      "fp": 1205,
+      "fn": 21,
+      "precision": 0.4885398981324278,
+      "recall": 0.9820819112627986
+    },
+    {
+      "difficulty": "Easy",
+      "score_threshold": 0.3,
+      "iou_3d_threshold": 0.7,
+      "tp": 1151,
+      "fp": 430,
+      "fn": 22,
+      "precision": 0.7280202403542062,
+      "recall": 0.9812446717817562
+    },
+    {
+      "difficulty": "Easy",
+      "score_threshold": 0.5,
+      "iou_3d_threshold": 0.7,
+      "tp": 1146,
+      "fp": 190,
+      "fn": 27,
+      "precision": 0.8577844311377245,
+      "recall": 0.9769820971867008
+    },
+    {
+      "difficulty": "Moderate",
+      "score_threshold": 0.1,
+      "iou_3d_threshold": 0.7,
+      "tp": 2891,
+      "fp": 3423,
+      "fn": 283,
+      "precision": 0.45787139689578715,
+      "recall": 0.9108380592312539
+    },
+    {
+      "difficulty": "Moderate",
+      "score_threshold": 0.3,
+      "iou_3d_threshold": 0.7,
+      "tp": 2879,
+      "fp": 1071,
+      "fn": 297,
+      "precision": 0.7288607594936709,
+      "recall": 0.9064861460957179
+    },
+    {
+      "difficulty": "Moderate",
+      "score_threshold": 0.5,
+      "iou_3d_threshold": 0.7,
+      "tp": 2797,
+      "fp": 465,
+      "fn": 389,
+      "precision": 0.8574494175352545,
+      "recall": 0.8779033270558694
+    },
+    {
+      "difficulty": "Hard",
+      "score_threshold": 0.1,
+      "iou_3d_threshold": 0.7,
+      "tp": 3745,
+      "fp": 3423,
+      "fn": 504,
+      "precision": 0.5224609375,
+      "recall": 0.8813838550247117
+    },
+    {
+      "difficulty": "Hard",
+      "score_threshold": 0.3,
+      "iou_3d_threshold": 0.7,
+      "tp": 3715,
+      "fp": 1071,
+      "fn": 536,
+      "precision": 0.7762223150856665,
+      "recall": 0.8739120207010115
+    },
+    {
+      "difficulty": "Hard",
+      "score_threshold": 0.5,
+      "iou_3d_threshold": 0.7,
+      "tp": 3507,
+      "fp": 465,
+      "fn": 754,
+      "precision": 0.8829305135951662,
+      "recall": 0.8230462332785731
+    }
+  ],
+  "cases": {
+    "matched_example": {
+      "sample": "006902",
+      "tp": 9,
+      "fp": 0,
+      "fn": 0,
+      "eligible_gt": 9
+    },
+    "miss_example": {
+      "sample": "004537",
+      "tp": 2,
+      "fp": 4,
+      "fn": 4,
+      "eligible_gt": 6
+    },
+    "false_positive_example": {
+      "sample": "001045",
+      "tp": 3,
+      "fp": 6,
+      "fn": 0,
+      "eligible_gt": 3
+    }
+  }
+}

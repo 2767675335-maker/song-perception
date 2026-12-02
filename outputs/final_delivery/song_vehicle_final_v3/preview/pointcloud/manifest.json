@@ -1,0 +1,70 @@
+{
+  "status": "complete",
+  "scope": "fov",
+  "point_range": [
+    0,
+    -39.68,
+    -3,
+    69.12,
+    39.68,
+    1
+  ],
+  "selection": "uniform validation IDs, not ranked by accuracy",
+  "predictions": "/home/sti/桌面/Song/external/OpenPCDet/output/custom_models/song_pointpillar_car/thesis_pp_car/eval/epoch_80/val/val/result.pkl",
+  "predictions_sha256": "f2c362732b2027aacf7bf7d48be9f5b1b53ee7aabfb09e7bb3fbbcd2df79fe01",
+  "split_sha256": "26068c668ad3eae708207efc9ad34abea381fa080abdb8238171a9f3a67f0596",
+  "max_points": 30000,
+  "seed": "frame id + 666",
+  "coordinate_system": "LiDAR x前 y左 z上，米",
+  "notes": "Saved real predictions, no inference. GT includes all Car, including difficulty-ignored/out-of-range. Colors show source, not TP/FP/FN. Points sampled/rounded only for display. Prediction floor comes from original evaluation (0.1).",
+  "frames": [
+    {
+      "id": "000003",
+      "original_points": 113110,
+      "eligible_points": 18471,
+      "display_points": 18471
+    },
+    {
+      "id": "001073",
+      "original_points": 120966,
+      "eligible_points": 18472,
+      "display_points": 18472
+    },
+    {
+      "id": "002162",
+      "original_points": 121386,
+      "eligible_points": 18494,
+      "display_points": 18494
+    },
+    {
+      "id": "003227",
+      "original_points": 118357,
+      "eligible_points": 17045,
+      "display_points": 17045
+    },
+    {
+      "id": "004274",
+      "original_points": 122520,
+      "eligible_points": 17925,
+      "display_points": 17925
+    },
+    {
+      "id": "005339",
+      "original_points": 123097,
+      "eligible_points": 18384,
+      "display_points": 18384
+    },
+    {
+      "id": "006335",
+      "original_points": 122826,
+      "eligible_points": 18177,
+      "display_points": 18177
+    },
+    {
+      "id": "007473",
+      "original_points": 114541,
+      "eligible_points": 17689,
+      "display_points": 17689
+    }
+  ]
+}

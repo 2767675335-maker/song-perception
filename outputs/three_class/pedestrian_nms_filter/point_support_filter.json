@@ -1,0 +1,1974 @@
+{
+  "method": "Keep the original detections and existing duplicate gate. Take points from the camera field of view inside each additional oriented, fixed-length LiDAR box. Use point count and the 10th-to-90th-percentile vertical span divided by box height. Tune on KITTI validation and apply the selected rules to the previously explored holdout. Ground truth is only used for evaluating detections and validation selection.",
+  "nms_comparison_sha256": "73695ed41761ce9f7ea38eb2b35508c3c0732dacbf3f3028df9a2956adcc554f",
+  "source_filter_sha256": "b4358b117bd7f43b5ab93bc9902813ae50dac63e539dee0710d9f4c3875f7856",
+  "validation_meets_original_fp_budget": false,
+  "validation_fp_budget_for_limited_mode": 327,
+  "validation": {
+    "frames": 1218,
+    "measured_boxes": 38,
+    "fixed_length_m": 0.84,
+    "original": {
+      "metrics": {
+        "tp": 706,
+        "fp": 324,
+        "fn": 516,
+        "precision": 0.6854368932038835,
+        "recall": 0.5777414075286416,
+        "f0_5": 0.6608011980531636,
+        "f1": 0.6269982238010657
+      },
+      "added_boxes": 0
+    },
+    "modes": {
+      "best_f1": {
+        "rule": {
+          "fused_score_min": 0.75,
+          "box_points_min": 0,
+          "vertical_span_fraction_min": 0.0
+        },
+        "metrics": {
+          "tp": 726,
+          "fp": 332,
+          "fn": 496,
+          "precision": 0.6862003780718336,
+          "recall": 0.5941080196399345,
+          "f0_5": 0.6655665566556657,
+          "f1": 0.6368421052631579
+        },
+        "added_boxes": 31
+      },
+      "low_extra_false_positives": {
+        "rule": {
+          "fused_score_min": 0.8,
+          "box_points_min": 0,
+          "vertical_span_fraction_min": 0.0
+        },
+        "metrics": {
+          "tp": 723,
+          "fp": 326,
+          "fn": 499,
+          "precision": 0.6892278360343184,
+          "recall": 0.5916530278232406,
+          "f0_5": 0.667220376522702,
+          "f1": 0.6367239101717305
+        },
+        "added_boxes": 21
+      },
+      "point_support_best_f1": {
+        "rule": {
+          "fused_score_min": 0.7,
+          "box_points_min": 30,
+          "vertical_span_fraction_min": 0.0
+        },
+        "metrics": {
+          "tp": 728,
+          "fp": 334,
+          "fn": 494,
+          "precision": 0.6854990583804144,
+          "recall": 0.5957446808510638,
+          "f0_5": 0.6654478976234003,
+          "f1": 0.637478108581436
+        },
+        "added_boxes": 37
+      },
+      "point_support_limited_fp": {
+        "rule": {
+          "fused_score_min": 0.8,
+          "box_points_min": 0,
+          "vertical_span_fraction_min": 0.3
+        },
+        "metrics": {
+          "tp": 723,
+          "fp": 326,
+          "fn": 499,
+          "precision": 0.6892278360343184,
+          "recall": 0.5916530278232406,
+          "f0_5": 0.667220376522702,
+          "f1": 0.6367239101717305
+        },
+        "added_boxes": 21
+      },
+      "point_support_best_f1_score_only": {
+        "rule": {
+          "fused_score_min": 0.7,
+          "box_points_min": 0,
+          "vertical_span_fraction_min": 0.0
+        },
+        "metrics": {
+          "tp": 728,
+          "fp": 335,
+          "fn": 494,
+          "precision": 0.6848541862652869,
+          "recall": 0.5957446808510638,
+          "f0_5": 0.6649616368286445,
+          "f1": 0.637199124726477
+        },
+        "added_boxes": 38
+      }
+    }
+  },
+  "holdout": {
+    "frames": 986,
+    "measured_boxes": 58,
+    "fixed_length_m": 0.84,
+    "original": {
+      "metrics": {
+        "tp": 464,
+        "fp": 242,
+        "fn": 511,
+        "precision": 0.6572237960339944,
+        "recall": 0.4758974358974359,
+        "f0_5": 0.6106870229007634,
+        "f1": 0.5520523497917906
+      },
+      "added_boxes": 0,
+      "matches_gained_vs_original": [],
+      "matches_lost_vs_original": []
+    },
+    "modes": {
+      "best_f1": {
+        "rule": {
+          "fused_score_min": 0.75,
+          "box_points_min": 0,
+          "vertical_span_fraction_min": 0.0
+        },
+        "metrics": {
+          "tp": 502,
+          "fp": 252,
+          "fn": 473,
+          "precision": 0.6657824933687002,
+          "recall": 0.5148717948717949,
+          "f0_5": 0.6289150588824856,
+          "f1": 0.5806824754193175
+        },
+        "added_boxes": 48,
+        "matches_gained_vs_original": [
+          [
+            "000043",
+            1
+          ],
+          [
+            "000073",
+            1
+          ],
+          [
+            "000675",
+            1
+          ],
+          [
+            "000892",
+            3
+          ],
+          [
+            "000937",
+            5
+          ],
+          [
+            "000966",
+            11
+          ],
+          [
+            "001211",
+            1
+          ],
+          [
+            "001504",
+            3
+          ],
+          [
+            "001572",
+            2
+          ],
+          [
+            "001910",
+            1
+          ],
+          [
+            "002007",
+            1
+          ],
+          [
+            "002015",
+            0
+          ],
+          [
+            "002149",
+            2
+          ],
+          [
+            "002180",
+            3
+          ],
+          [
+            "002379",
+            2
+          ],
+          [
+            "002626",
+            2
+          ],
+          [
+            "002666",
+            11
+          ],
+          [
+            "002707",
+            5
+          ],
+          [
+            "002870",
+            0
+          ],
+          [
+            "002943",
+            1
+          ],
+          [
+            "002979",
+            12
+          ],
+          [
+            "003065",
+            2
+          ],
+          [
+            "003235",
+            1
+          ],
+          [
+            "003249",
+            5
+          ],
+          [
+            "003502",
+            6
+          ],
+          [
+            "003759",
+            1
+          ],
+          [
+            "003759",
+            5
+          ],
+          [
+            "003955",
+            1
+          ],
+          [
+            "004924",
+            5
+          ],
+          [
+            "004955",
+            0
+          ],
+          [
+            "005837",
+            0
+          ],
+          [
+            "005840",
+            5
+          ],
+          [
+            "005988",
+            5
+          ],
+          [
+            "006121",
+            7
+          ],
+          [
+            "006583",
+            4
+          ],
+          [
+            "006605",
+            1
+          ],
+          [
+            "006825",
+            1
+          ],
+          [
+            "007094",
+            7
+          ]
+        ],
+        "matches_lost_vs_original": []
+      },
+      "low_extra_false_positives": {
+        "rule": {
+          "fused_score_min": 0.8,
+          "box_points_min": 0,
+          "vertical_span_fraction_min": 0.0
+        },
+        "metrics": {
+          "tp": 490,
+          "fp": 249,
+          "fn": 485,
+          "precision": 0.6630581867388363,
+          "recall": 0.5025641025641026,
+          "f0_5": 0.6232510811498346,
+          "f1": 0.5717619603267211
+        },
+        "added_boxes": 33,
+        "matches_gained_vs_original": [
+          [
+            "000043",
+            1
+          ],
+          [
+            "000073",
+            1
+          ],
+          [
+            "000937",
+            5
+          ],
+          [
+            "000966",
+            11
+          ],
+          [
+            "001211",
+            1
+          ],
+          [
+            "001504",
+            3
+          ],
+          [
+            "001572",
+            2
+          ],
+          [
+            "002007",
+            1
+          ],
+          [
+            "002015",
+            0
+          ],
+          [
+            "002149",
+            2
+          ],
+          [
+            "002626",
+            2
+          ],
+          [
+            "002666",
+            11
+          ],
+          [
+            "002707",
+            5
+          ],
+          [
+            "002943",
+            1
+          ],
+          [
+            "002979",
+            12
+          ],
+          [
+            "003249",
+            5
+          ],
+          [
+            "003759",
+            1
+          ],
+          [
+            "003955",
+            1
+          ],
+          [
+            "005837",
+            0
+          ],
+          [
+            "005840",
+            5
+          ],
+          [
+            "005988",
+            5
+          ],
+          [
+            "006121",
+            7
+          ],
+          [
+            "006583",
+            4
+          ],
+          [
+            "006605",
+            1
+          ],
+          [
+            "006825",
+            1
+          ],
+          [
+            "007094",
+            7
+          ]
+        ],
+        "matches_lost_vs_original": []
+      },
+      "point_support_best_f1": {
+        "rule": {
+          "fused_score_min": 0.7,
+          "box_points_min": 30,
+          "vertical_span_fraction_min": 0.0
+        },
+        "metrics": {
+          "tp": 509,
+          "fp": 255,
+          "fn": 466,
+          "precision": 0.6662303664921466,
+          "recall": 0.522051282051282,
+          "f0_5": 0.6313569833788142,
+          "f1": 0.5853939045428407
+        },
+        "added_boxes": 58,
+        "matches_gained_vs_original": [
+          [
+            "000043",
+            1
+          ],
+          [
+            "000073",
+            1
+          ],
+          [
+            "000675",
+            1
+          ],
+          [
+            "000874",
+            5
+          ],
+          [
+            "000892",
+            3
+          ],
+          [
+            "000937",
+            5
+          ],
+          [
+            "000966",
+            11
+          ],
+          [
+            "001211",
+            1
+          ],
+          [
+            "001454",
+            5
+          ],
+          [
+            "001467",
+            4
+          ],
+          [
+            "001504",
+            3
+          ],
+          [
+            "001572",
+            2
+          ],
+          [
+            "001910",
+            1
+          ],
+          [
+            "002007",
+            1
+          ],
+          [
+            "002015",
+            0
+          ],
+          [
+            "002149",
+            2
+          ],
+          [
+            "002180",
+            3
+          ],
+          [
+            "002189",
+            4
+          ],
+          [
+            "002379",
+            2
+          ],
+          [
+            "002626",
+            2
+          ],
+          [
+            "002666",
+            11
+          ],
+          [
+            "002707",
+            5
+          ],
+          [
+            "002870",
+            0
+          ],
+          [
+            "002943",
+            1
+          ],
+          [
+            "002979",
+            12
+          ],
+          [
+            "003065",
+            2
+          ],
+          [
+            "003235",
+            1
+          ],
+          [
+            "003249",
+            5
+          ],
+          [
+            "003502",
+            6
+          ],
+          [
+            "003759",
+            1
+          ],
+          [
+            "003759",
+            5
+          ],
+          [
+            "003955",
+            1
+          ],
+          [
+            "004924",
+            5
+          ],
+          [
+            "004955",
+            0
+          ],
+          [
+            "005633",
+            4
+          ],
+          [
+            "005837",
+            0
+          ],
+          [
+            "005837",
+            2
+          ],
+          [
+            "005840",
+            5
+          ],
+          [
+            "005988",
+            5
+          ],
+          [
+            "006121",
+            7
+          ],
+          [
+            "006139",
+            10
+          ],
+          [
+            "006583",
+            4
+          ],
+          [
+            "006605",
+            1
+          ],
+          [
+            "006825",
+            1
+          ],
+          [
+            "007094",
+            7
+          ]
+        ],
+        "matches_lost_vs_original": []
+      },
+      "point_support_limited_fp": {
+        "rule": {
+          "fused_score_min": 0.8,
+          "box_points_min": 0,
+          "vertical_span_fraction_min": 0.3
+        },
+        "metrics": {
+          "tp": 490,
+          "fp": 249,
+          "fn": 485,
+          "precision": 0.6630581867388363,
+          "recall": 0.5025641025641026,
+          "f0_5": 0.6232510811498346,
+          "f1": 0.5717619603267211
+        },
+        "added_boxes": 33,
+        "matches_gained_vs_original": [
+          [
+            "000043",
+            1
+          ],
+          [
+            "000073",
+            1
+          ],
+          [
+            "000937",
+            5
+          ],
+          [
+            "000966",
+            11
+          ],
+          [
+            "001211",
+            1
+          ],
+          [
+            "001504",
+            3
+          ],
+          [
+            "001572",
+            2
+          ],
+          [
+            "002007",
+            1
+          ],
+          [
+            "002015",
+            0
+          ],
+          [
+            "002149",
+            2
+          ],
+          [
+            "002626",
+            2
+          ],
+          [
+            "002666",
+            11
+          ],
+          [
+            "002707",
+            5
+          ],
+          [
+            "002943",
+            1
+          ],
+          [
+            "002979",
+            12
+          ],
+          [
+            "003249",
+            5
+          ],
+          [
+            "003759",
+            1
+          ],
+          [
+            "003955",
+            1
+          ],
+          [
+            "005837",
+            0
+          ],
+          [
+            "005840",
+            5
+          ],
+          [
+            "005988",
+            5
+          ],
+          [
+            "006121",
+            7
+          ],
+          [
+            "006583",
+            4
+          ],
+          [
+            "006605",
+            1
+          ],
+          [
+            "006825",
+            1
+          ],
+          [
+            "007094",
+            7
+          ]
+        ],
+        "matches_lost_vs_original": []
+      },
+      "point_support_best_f1_score_only": {
+        "rule": {
+          "fused_score_min": 0.7,
+          "box_points_min": 0,
+          "vertical_span_fraction_min": 0.0
+        },
+        "metrics": {
+          "tp": 509,
+          "fp": 255,
+          "fn": 466,
+          "precision": 0.6662303664921466,
+          "recall": 0.522051282051282,
+          "f0_5": 0.6313569833788142,
+          "f1": 0.5853939045428407
+        },
+        "added_boxes": 58,
+        "matches_gained_vs_original": [
+          [
+            "000043",
+            1
+          ],
+          [
+            "000073",
+            1
+          ],
+          [
+            "000675",
+            1
+          ],
+          [
+            "000874",
+            5
+          ],
+          [
+            "000892",
+            3
+          ],
+          [
+            "000937",
+            5
+          ],
+          [
+            "000966",
+            11
+          ],
+          [
+            "001211",
+            1
+          ],
+          [
+            "001454",
+            5
+          ],
+          [
+            "001467",
+            4
+          ],
+          [
+            "001504",
+            3
+          ],
+          [
+            "001572",
+            2
+          ],
+          [
+            "001910",
+            1
+          ],
+          [
+            "002007",
+            1
+          ],
+          [
+            "002015",
+            0
+          ],
+          [
+            "002149",
+            2
+          ],
+          [
+            "002180",
+            3
+          ],
+          [
+            "002189",
+            4
+          ],
+          [
+            "002379",
+            2
+          ],
+          [
+            "002626",
+            2
+          ],
+          [
+            "002666",
+            11
+          ],
+          [
+            "002707",
+            5
+          ],
+          [
+            "002870",
+            0
+          ],
+          [
+            "002943",
+            1
+          ],
+          [
+            "002979",
+            12
+          ],
+          [
+            "003065",
+            2
+          ],
+          [
+            "003235",
+            1
+          ],
+          [
+            "003249",
+            5
+          ],
+          [
+            "003502",
+            6
+          ],
+          [
+            "003759",
+            1
+          ],
+          [
+            "003759",
+            5
+          ],
+          [
+            "003955",
+            1
+          ],
+          [
+            "004924",
+            5
+          ],
+          [
+            "004955",
+            0
+          ],
+          [
+            "005633",
+            4
+          ],
+          [
+            "005837",
+            0
+          ],
+          [
+            "005837",
+            2
+          ],
+          [
+            "005840",
+            5
+          ],
+          [
+            "005988",
+            5
+          ],
+          [
+            "006121",
+            7
+          ],
+          [
+            "006139",
+            10
+          ],
+          [
+            "006583",
+            4
+          ],
+          [
+            "006605",
+            1
+          ],
+          [
+            "006825",
+            1
+          ],
+          [
+            "007094",
+            7
+          ]
+        ],
+        "matches_lost_vs_original": []
+      }
+    }
+  },
+  "validation_grid": [
+    {
+      "rule": {
+        "fused_score_min": 0.7,
+        "box_points_min": 0,
+        "vertical_span_fraction_min": 0.0
+      },
+      "metrics": {
+        "tp": 728,
+        "fp": 335,
+        "fn": 494,
+        "precision": 0.6848541862652869,
+        "recall": 0.5957446808510638,
+        "f0_5": 0.6649616368286445,
+        "f1": 0.637199124726477
+      },
+      "added_boxes": 38
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.7,
+        "box_points_min": 0,
+        "vertical_span_fraction_min": 0.3
+      },
+      "metrics": {
+        "tp": 728,
+        "fp": 335,
+        "fn": 494,
+        "precision": 0.6848541862652869,
+        "recall": 0.5957446808510638,
+        "f0_5": 0.6649616368286445,
+        "f1": 0.637199124726477
+      },
+      "added_boxes": 38
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.7,
+        "box_points_min": 0,
+        "vertical_span_fraction_min": 0.5
+      },
+      "metrics": {
+        "tp": 728,
+        "fp": 335,
+        "fn": 494,
+        "precision": 0.6848541862652869,
+        "recall": 0.5957446808510638,
+        "f0_5": 0.6649616368286445,
+        "f1": 0.637199124726477
+      },
+      "added_boxes": 38
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.7,
+        "box_points_min": 10,
+        "vertical_span_fraction_min": 0.0
+      },
+      "metrics": {
+        "tp": 728,
+        "fp": 335,
+        "fn": 494,
+        "precision": 0.6848541862652869,
+        "recall": 0.5957446808510638,
+        "f0_5": 0.6649616368286445,
+        "f1": 0.637199124726477
+      },
+      "added_boxes": 38
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.7,
+        "box_points_min": 10,
+        "vertical_span_fraction_min": 0.3
+      },
+      "metrics": {
+        "tp": 728,
+        "fp": 335,
+        "fn": 494,
+        "precision": 0.6848541862652869,
+        "recall": 0.5957446808510638,
+        "f0_5": 0.6649616368286445,
+        "f1": 0.637199124726477
+      },
+      "added_boxes": 38
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.7,
+        "box_points_min": 10,
+        "vertical_span_fraction_min": 0.5
+      },
+      "metrics": {
+        "tp": 728,
+        "fp": 335,
+        "fn": 494,
+        "precision": 0.6848541862652869,
+        "recall": 0.5957446808510638,
+        "f0_5": 0.6649616368286445,
+        "f1": 0.637199124726477
+      },
+      "added_boxes": 38
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.7,
+        "box_points_min": 30,
+        "vertical_span_fraction_min": 0.0
+      },
+      "metrics": {
+        "tp": 728,
+        "fp": 334,
+        "fn": 494,
+        "precision": 0.6854990583804144,
+        "recall": 0.5957446808510638,
+        "f0_5": 0.6654478976234003,
+        "f1": 0.637478108581436
+      },
+      "added_boxes": 37
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.7,
+        "box_points_min": 30,
+        "vertical_span_fraction_min": 0.3
+      },
+      "metrics": {
+        "tp": 728,
+        "fp": 334,
+        "fn": 494,
+        "precision": 0.6854990583804144,
+        "recall": 0.5957446808510638,
+        "f0_5": 0.6654478976234003,
+        "f1": 0.637478108581436
+      },
+      "added_boxes": 37
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.7,
+        "box_points_min": 30,
+        "vertical_span_fraction_min": 0.5
+      },
+      "metrics": {
+        "tp": 728,
+        "fp": 334,
+        "fn": 494,
+        "precision": 0.6854990583804144,
+        "recall": 0.5957446808510638,
+        "f0_5": 0.6654478976234003,
+        "f1": 0.637478108581436
+      },
+      "added_boxes": 37
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.7,
+        "box_points_min": 60,
+        "vertical_span_fraction_min": 0.0
+      },
+      "metrics": {
+        "tp": 725,
+        "fp": 332,
+        "fn": 497,
+        "precision": 0.6859035004730369,
+        "recall": 0.5932896890343698,
+        "f0_5": 0.6651376146788991,
+        "f1": 0.6362439666520404
+      },
+      "added_boxes": 32
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.7,
+        "box_points_min": 60,
+        "vertical_span_fraction_min": 0.3
+      },
+      "metrics": {
+        "tp": 725,
+        "fp": 332,
+        "fn": 497,
+        "precision": 0.6859035004730369,
+        "recall": 0.5932896890343698,
+        "f0_5": 0.6651376146788991,
+        "f1": 0.6362439666520404
+      },
+      "added_boxes": 32
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.7,
+        "box_points_min": 60,
+        "vertical_span_fraction_min": 0.5
+      },
+      "metrics": {
+        "tp": 725,
+        "fp": 332,
+        "fn": 497,
+        "precision": 0.6859035004730369,
+        "recall": 0.5932896890343698,
+        "f0_5": 0.6651376146788991,
+        "f1": 0.6362439666520404
+      },
+      "added_boxes": 32
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.7,
+        "box_points_min": 100,
+        "vertical_span_fraction_min": 0.0
+      },
+      "metrics": {
+        "tp": 724,
+        "fp": 331,
+        "fn": 498,
+        "precision": 0.6862559241706161,
+        "recall": 0.5924713584288053,
+        "f0_5": 0.6651966188901138,
+        "f1": 0.6359244620114185
+      },
+      "added_boxes": 30
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.7,
+        "box_points_min": 100,
+        "vertical_span_fraction_min": 0.3
+      },
+      "metrics": {
+        "tp": 724,
+        "fp": 331,
+        "fn": 498,
+        "precision": 0.6862559241706161,
+        "recall": 0.5924713584288053,
+        "f0_5": 0.6651966188901138,
+        "f1": 0.6359244620114185
+      },
+      "added_boxes": 30
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.7,
+        "box_points_min": 100,
+        "vertical_span_fraction_min": 0.5
+      },
+      "metrics": {
+        "tp": 724,
+        "fp": 331,
+        "fn": 498,
+        "precision": 0.6862559241706161,
+        "recall": 0.5924713584288053,
+        "f0_5": 0.6651966188901138,
+        "f1": 0.6359244620114185
+      },
+      "added_boxes": 30
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.75,
+        "box_points_min": 0,
+        "vertical_span_fraction_min": 0.0
+      },
+      "metrics": {
+        "tp": 726,
+        "fp": 332,
+        "fn": 496,
+        "precision": 0.6862003780718336,
+        "recall": 0.5941080196399345,
+        "f0_5": 0.6655665566556657,
+        "f1": 0.6368421052631579
+      },
+      "added_boxes": 31
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.75,
+        "box_points_min": 0,
+        "vertical_span_fraction_min": 0.3
+      },
+      "metrics": {
+        "tp": 726,
+        "fp": 332,
+        "fn": 496,
+        "precision": 0.6862003780718336,
+        "recall": 0.5941080196399345,
+        "f0_5": 0.6655665566556657,
+        "f1": 0.6368421052631579
+      },
+      "added_boxes": 31
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.75,
+        "box_points_min": 0,
+        "vertical_span_fraction_min": 0.5
+      },
+      "metrics": {
+        "tp": 726,
+        "fp": 332,
+        "fn": 496,
+        "precision": 0.6862003780718336,
+        "recall": 0.5941080196399345,
+        "f0_5": 0.6655665566556657,
+        "f1": 0.6368421052631579
+      },
+      "added_boxes": 31
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.75,
+        "box_points_min": 10,
+        "vertical_span_fraction_min": 0.0
+      },
+      "metrics": {
+        "tp": 726,
+        "fp": 332,
+        "fn": 496,
+        "precision": 0.6862003780718336,
+        "recall": 0.5941080196399345,
+        "f0_5": 0.6655665566556657,
+        "f1": 0.6368421052631579
+      },
+      "added_boxes": 31
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.75,
+        "box_points_min": 10,
+        "vertical_span_fraction_min": 0.3
+      },
+      "metrics": {
+        "tp": 726,
+        "fp": 332,
+        "fn": 496,
+        "precision": 0.6862003780718336,
+        "recall": 0.5941080196399345,
+        "f0_5": 0.6655665566556657,
+        "f1": 0.6368421052631579
+      },
+      "added_boxes": 31
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.75,
+        "box_points_min": 10,
+        "vertical_span_fraction_min": 0.5
+      },
+      "metrics": {
+        "tp": 726,
+        "fp": 332,
+        "fn": 496,
+        "precision": 0.6862003780718336,
+        "recall": 0.5941080196399345,
+        "f0_5": 0.6655665566556657,
+        "f1": 0.6368421052631579
+      },
+      "added_boxes": 31
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.75,
+        "box_points_min": 30,
+        "vertical_span_fraction_min": 0.0
+      },
+      "metrics": {
+        "tp": 726,
+        "fp": 332,
+        "fn": 496,
+        "precision": 0.6862003780718336,
+        "recall": 0.5941080196399345,
+        "f0_5": 0.6655665566556657,
+        "f1": 0.6368421052631579
+      },
+      "added_boxes": 31
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.75,
+        "box_points_min": 30,
+        "vertical_span_fraction_min": 0.3
+      },
+      "metrics": {
+        "tp": 726,
+        "fp": 332,
+        "fn": 496,
+        "precision": 0.6862003780718336,
+        "recall": 0.5941080196399345,
+        "f0_5": 0.6655665566556657,
+        "f1": 0.6368421052631579
+      },
+      "added_boxes": 31
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.75,
+        "box_points_min": 30,
+        "vertical_span_fraction_min": 0.5
+      },
+      "metrics": {
+        "tp": 726,
+        "fp": 332,
+        "fn": 496,
+        "precision": 0.6862003780718336,
+        "recall": 0.5941080196399345,
+        "f0_5": 0.6655665566556657,
+        "f1": 0.6368421052631579
+      },
+      "added_boxes": 31
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.75,
+        "box_points_min": 60,
+        "vertical_span_fraction_min": 0.0
+      },
+      "metrics": {
+        "tp": 724,
+        "fp": 331,
+        "fn": 498,
+        "precision": 0.6862559241706161,
+        "recall": 0.5924713584288053,
+        "f0_5": 0.6651966188901138,
+        "f1": 0.6359244620114185
+      },
+      "added_boxes": 28
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.75,
+        "box_points_min": 60,
+        "vertical_span_fraction_min": 0.3
+      },
+      "metrics": {
+        "tp": 724,
+        "fp": 331,
+        "fn": 498,
+        "precision": 0.6862559241706161,
+        "recall": 0.5924713584288053,
+        "f0_5": 0.6651966188901138,
+        "f1": 0.6359244620114185
+      },
+      "added_boxes": 28
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.75,
+        "box_points_min": 60,
+        "vertical_span_fraction_min": 0.5
+      },
+      "metrics": {
+        "tp": 724,
+        "fp": 331,
+        "fn": 498,
+        "precision": 0.6862559241706161,
+        "recall": 0.5924713584288053,
+        "f0_5": 0.6651966188901138,
+        "f1": 0.6359244620114185
+      },
+      "added_boxes": 28
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.75,
+        "box_points_min": 100,
+        "vertical_span_fraction_min": 0.0
+      },
+      "metrics": {
+        "tp": 723,
+        "fp": 330,
+        "fn": 499,
+        "precision": 0.6866096866096866,
+        "recall": 0.5916530278232406,
+        "f0_5": 0.6652557968347442,
+        "f1": 0.6356043956043956
+      },
+      "added_boxes": 26
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.75,
+        "box_points_min": 100,
+        "vertical_span_fraction_min": 0.3
+      },
+      "metrics": {
+        "tp": 723,
+        "fp": 330,
+        "fn": 499,
+        "precision": 0.6866096866096866,
+        "recall": 0.5916530278232406,
+        "f0_5": 0.6652557968347442,
+        "f1": 0.6356043956043956
+      },
+      "added_boxes": 26
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.75,
+        "box_points_min": 100,
+        "vertical_span_fraction_min": 0.5
+      },
+      "metrics": {
+        "tp": 723,
+        "fp": 330,
+        "fn": 499,
+        "precision": 0.6866096866096866,
+        "recall": 0.5916530278232406,
+        "f0_5": 0.6652557968347442,
+        "f1": 0.6356043956043956
+      },
+      "added_boxes": 26
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.8,
+        "box_points_min": 0,
+        "vertical_span_fraction_min": 0.0
+      },
+      "metrics": {
+        "tp": 723,
+        "fp": 326,
+        "fn": 499,
+        "precision": 0.6892278360343184,
+        "recall": 0.5916530278232406,
+        "f0_5": 0.667220376522702,
+        "f1": 0.6367239101717305
+      },
+      "added_boxes": 21
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.8,
+        "box_points_min": 0,
+        "vertical_span_fraction_min": 0.3
+      },
+      "metrics": {
+        "tp": 723,
+        "fp": 326,
+        "fn": 499,
+        "precision": 0.6892278360343184,
+        "recall": 0.5916530278232406,
+        "f0_5": 0.667220376522702,
+        "f1": 0.6367239101717305
+      },
+      "added_boxes": 21
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.8,
+        "box_points_min": 0,
+        "vertical_span_fraction_min": 0.5
+      },
+      "metrics": {
+        "tp": 723,
+        "fp": 326,
+        "fn": 499,
+        "precision": 0.6892278360343184,
+        "recall": 0.5916530278232406,
+        "f0_5": 0.667220376522702,
+        "f1": 0.6367239101717305
+      },
+      "added_boxes": 21
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.8,
+        "box_points_min": 10,
+        "vertical_span_fraction_min": 0.0
+      },
+      "metrics": {
+        "tp": 723,
+        "fp": 326,
+        "fn": 499,
+        "precision": 0.6892278360343184,
+        "recall": 0.5916530278232406,
+        "f0_5": 0.667220376522702,
+        "f1": 0.6367239101717305
+      },
+      "added_boxes": 21
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.8,
+        "box_points_min": 10,
+        "vertical_span_fraction_min": 0.3
+      },
+      "metrics": {
+        "tp": 723,
+        "fp": 326,
+        "fn": 499,
+        "precision": 0.6892278360343184,
+        "recall": 0.5916530278232406,
+        "f0_5": 0.667220376522702,
+        "f1": 0.6367239101717305
+      },
+      "added_boxes": 21
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.8,
+        "box_points_min": 10,
+        "vertical_span_fraction_min": 0.5
+      },
+      "metrics": {
+        "tp": 723,
+        "fp": 326,
+        "fn": 499,
+        "precision": 0.6892278360343184,
+        "recall": 0.5916530278232406,
+        "f0_5": 0.667220376522702,
+        "f1": 0.6367239101717305
+      },
+      "added_boxes": 21
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.8,
+        "box_points_min": 30,
+        "vertical_span_fraction_min": 0.0
+      },
+      "metrics": {
+        "tp": 723,
+        "fp": 326,
+        "fn": 499,
+        "precision": 0.6892278360343184,
+        "recall": 0.5916530278232406,
+        "f0_5": 0.667220376522702,
+        "f1": 0.6367239101717305
+      },
+      "added_boxes": 21
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.8,
+        "box_points_min": 30,
+        "vertical_span_fraction_min": 0.3
+      },
+      "metrics": {
+        "tp": 723,
+        "fp": 326,
+        "fn": 499,
+        "precision": 0.6892278360343184,
+        "recall": 0.5916530278232406,
+        "f0_5": 0.667220376522702,
+        "f1": 0.6367239101717305
+      },
+      "added_boxes": 21
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.8,
+        "box_points_min": 30,
+        "vertical_span_fraction_min": 0.5
+      },
+      "metrics": {
+        "tp": 723,
+        "fp": 326,
+        "fn": 499,
+        "precision": 0.6892278360343184,
+        "recall": 0.5916530278232406,
+        "f0_5": 0.667220376522702,
+        "f1": 0.6367239101717305
+      },
+      "added_boxes": 21
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.8,
+        "box_points_min": 60,
+        "vertical_span_fraction_min": 0.0
+      },
+      "metrics": {
+        "tp": 723,
+        "fp": 326,
+        "fn": 499,
+        "precision": 0.6892278360343184,
+        "recall": 0.5916530278232406,
+        "f0_5": 0.667220376522702,
+        "f1": 0.6367239101717305
+      },
+      "added_boxes": 21
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.8,
+        "box_points_min": 60,
+        "vertical_span_fraction_min": 0.3
+      },
+      "metrics": {
+        "tp": 723,
+        "fp": 326,
+        "fn": 499,
+        "precision": 0.6892278360343184,
+        "recall": 0.5916530278232406,
+        "f0_5": 0.667220376522702,
+        "f1": 0.6367239101717305
+      },
+      "added_boxes": 21
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.8,
+        "box_points_min": 60,
+        "vertical_span_fraction_min": 0.5
+      },
+      "metrics": {
+        "tp": 723,
+        "fp": 326,
+        "fn": 499,
+        "precision": 0.6892278360343184,
+        "recall": 0.5916530278232406,
+        "f0_5": 0.667220376522702,
+        "f1": 0.6367239101717305
+      },
+      "added_boxes": 21
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.8,
+        "box_points_min": 100,
+        "vertical_span_fraction_min": 0.0
+      },
+      "metrics": {
+        "tp": 722,
+        "fp": 325,
+        "fn": 500,
+        "precision": 0.6895893027698186,
+        "recall": 0.5908346972176759,
+        "f0_5": 0.6672828096118301,
+        "f1": 0.6364037020713971
+      },
+      "added_boxes": 19
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.8,
+        "box_points_min": 100,
+        "vertical_span_fraction_min": 0.3
+      },
+      "metrics": {
+        "tp": 722,
+        "fp": 325,
+        "fn": 500,
+        "precision": 0.6895893027698186,
+        "recall": 0.5908346972176759,
+        "f0_5": 0.6672828096118301,
+        "f1": 0.6364037020713971
+      },
+      "added_boxes": 19
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.8,
+        "box_points_min": 100,
+        "vertical_span_fraction_min": 0.5
+      },
+      "metrics": {
+        "tp": 722,
+        "fp": 325,
+        "fn": 500,
+        "precision": 0.6895893027698186,
+        "recall": 0.5908346972176759,
+        "f0_5": 0.6672828096118301,
+        "f1": 0.6364037020713971
+      },
+      "added_boxes": 19
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.85,
+        "box_points_min": 0,
+        "vertical_span_fraction_min": 0.0
+      },
+      "metrics": {
+        "tp": 717,
+        "fp": 326,
+        "fn": 505,
+        "precision": 0.6874400767018217,
+        "recall": 0.5867430441898527,
+        "f0_5": 0.6646273637374862,
+        "f1": 0.633112582781457
+      },
+      "added_boxes": 14
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.85,
+        "box_points_min": 0,
+        "vertical_span_fraction_min": 0.3
+      },
+      "metrics": {
+        "tp": 717,
+        "fp": 326,
+        "fn": 505,
+        "precision": 0.6874400767018217,
+        "recall": 0.5867430441898527,
+        "f0_5": 0.6646273637374862,
+        "f1": 0.633112582781457
+      },
+      "added_boxes": 14
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.85,
+        "box_points_min": 0,
+        "vertical_span_fraction_min": 0.5
+      },
+      "metrics": {
+        "tp": 717,
+        "fp": 326,
+        "fn": 505,
+        "precision": 0.6874400767018217,
+        "recall": 0.5867430441898527,
+        "f0_5": 0.6646273637374862,
+        "f1": 0.633112582781457
+      },
+      "added_boxes": 14
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.85,
+        "box_points_min": 10,
+        "vertical_span_fraction_min": 0.0
+      },
+      "metrics": {
+        "tp": 717,
+        "fp": 326,
+        "fn": 505,
+        "precision": 0.6874400767018217,
+        "recall": 0.5867430441898527,
+        "f0_5": 0.6646273637374862,
+        "f1": 0.633112582781457
+      },
+      "added_boxes": 14
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.85,
+        "box_points_min": 10,
+        "vertical_span_fraction_min": 0.3
+      },
+      "metrics": {
+        "tp": 717,
+        "fp": 326,
+        "fn": 505,
+        "precision": 0.6874400767018217,
+        "recall": 0.5867430441898527,
+        "f0_5": 0.6646273637374862,
+        "f1": 0.633112582781457
+      },
+      "added_boxes": 14
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.85,
+        "box_points_min": 10,
+        "vertical_span_fraction_min": 0.5
+      },
+      "metrics": {
+        "tp": 717,
+        "fp": 326,
+        "fn": 505,
+        "precision": 0.6874400767018217,
+        "recall": 0.5867430441898527,
+        "f0_5": 0.6646273637374862,
+        "f1": 0.633112582781457
+      },
+      "added_boxes": 14
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.85,
+        "box_points_min": 30,
+        "vertical_span_fraction_min": 0.0
+      },
+      "metrics": {
+        "tp": 717,
+        "fp": 326,
+        "fn": 505,
+        "precision": 0.6874400767018217,
+        "recall": 0.5867430441898527,
+        "f0_5": 0.6646273637374862,
+        "f1": 0.633112582781457
+      },
+      "added_boxes": 14
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.85,
+        "box_points_min": 30,
+        "vertical_span_fraction_min": 0.3
+      },
+      "metrics": {
+        "tp": 717,
+        "fp": 326,
+        "fn": 505,
+        "precision": 0.6874400767018217,
+        "recall": 0.5867430441898527,
+        "f0_5": 0.6646273637374862,
+        "f1": 0.633112582781457
+      },
+      "added_boxes": 14
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.85,
+        "box_points_min": 30,
+        "vertical_span_fraction_min": 0.5
+      },
+      "metrics": {
+        "tp": 717,
+        "fp": 326,
+        "fn": 505,
+        "precision": 0.6874400767018217,
+        "recall": 0.5867430441898527,
+        "f0_5": 0.6646273637374862,
+        "f1": 0.633112582781457
+      },
+      "added_boxes": 14
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.85,
+        "box_points_min": 60,
+        "vertical_span_fraction_min": 0.0
+      },
+      "metrics": {
+        "tp": 717,
+        "fp": 326,
+        "fn": 505,
+        "precision": 0.6874400767018217,
+        "recall": 0.5867430441898527,
+        "f0_5": 0.6646273637374862,
+        "f1": 0.633112582781457
+      },
+      "added_boxes": 14
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.85,
+        "box_points_min": 60,
+        "vertical_span_fraction_min": 0.3
+      },
+      "metrics": {
+        "tp": 717,
+        "fp": 326,
+        "fn": 505,
+        "precision": 0.6874400767018217,
+        "recall": 0.5867430441898527,
+        "f0_5": 0.6646273637374862,
+        "f1": 0.633112582781457
+      },
+      "added_boxes": 14
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.85,
+        "box_points_min": 60,
+        "vertical_span_fraction_min": 0.5
+      },
+      "metrics": {
+        "tp": 717,
+        "fp": 326,
+        "fn": 505,
+        "precision": 0.6874400767018217,
+        "recall": 0.5867430441898527,
+        "f0_5": 0.6646273637374862,
+        "f1": 0.633112582781457
+      },
+      "added_boxes": 14
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.85,
+        "box_points_min": 100,
+        "vertical_span_fraction_min": 0.0
+      },
+      "metrics": {
+        "tp": 717,
+        "fp": 325,
+        "fn": 505,
+        "precision": 0.6880998080614203,
+        "recall": 0.5867430441898527,
+        "f0_5": 0.6651205936920223,
+        "f1": 0.6333922261484098
+      },
+      "added_boxes": 13
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.85,
+        "box_points_min": 100,
+        "vertical_span_fraction_min": 0.3
+      },
+      "metrics": {
+        "tp": 717,
+        "fp": 325,
+        "fn": 505,
+        "precision": 0.6880998080614203,
+        "recall": 0.5867430441898527,
+        "f0_5": 0.6651205936920223,
+        "f1": 0.6333922261484098
+      },
+      "added_boxes": 13
+    },
+    {
+      "rule": {
+        "fused_score_min": 0.85,
+        "box_points_min": 100,
+        "vertical_span_fraction_min": 0.5
+      },
+      "metrics": {
+        "tp": 717,
+        "fp": 325,
+        "fn": 505,
+        "precision": 0.6880998080614203,
+        "recall": 0.5867430441898527,
+        "f0_5": 0.6651205936920223,
+        "f1": 0.6333922261484098
+      },
+      "added_boxes": 13
+    }
+  ]
+}

@@ -1,0 +1,850 @@
+{
+  "status": "complete",
+  "classes": [
+    "Car"
+  ],
+  "files": [
+    {
+      "path": "configs/dataset_configs/song_kitti_dataset.yaml",
+      "bytes": 1486,
+      "sha256": "73d5af8009c221b7341a6f94584a7b2ac8909ec80594b412ccdc37dd50965535"
+    },
+    {
+      "path": "configs/song_pointpillar_car.yaml",
+      "bytes": 2186,
+      "sha256": "17cf6719ea60e28f40395f38c5002b3e09281649086f2f1f1995e6d025d3d33d"
+    },
+    {
+      "path": "configs/yolo_effective_training_args.yaml",
+      "bytes": 1798,
+      "sha256": "1635e68e866b24c687537989bd642d60232a2c8a261d81edc4763fd59b702d81"
+    },
+    {
+      "path": "configs/yolov8n_car.yaml",
+      "bytes": 327,
+      "sha256": "b3738dbe2bd239bf8c7e0d87e433865f39074b10f3eb12cafa0c68bd914e0e03"
+    },
+    {
+      "path": "index.html",
+      "bytes": 1422,
+      "sha256": "7644704ba09aa0ed4f3565c2ca790fe6b981e1f6ec553137615291e962eb84c4"
+    },
+    {
+      "path": "models/pointpillars_epoch80.pth",
+      "bytes": 57855127,
+      "sha256": "bef4a73758b653c8e65dd5189242f6e662e6d692b64d8f17e30ba59dc71ef5a8"
+    },
+    {
+      "path": "models/yolov8n_epoch80.pt",
+      "bytes": 5610012,
+      "sha256": "af0e9d295263263fd6bec422b9ec020ed48a46d804c3b8095733ad0162a963c2"
+    },
+    {
+      "path": "preview/comparison/000003_comparison.jpg",
+      "bytes": 307759,
+      "sha256": "6568e58c5a2ef7bfa39929577c783c8431c4ce61986dc811224fc69dba40a879"
+    },
+    {
+      "path": "preview/comparison/001073_comparison.jpg",
+      "bytes": 384040,
+      "sha256": "274022776971857241cc9c985d1e6a3a93a2ba0caf072d873c51c2a63aa4be5a"
+    },
+    {
+      "path": "preview/comparison/002162_comparison.jpg",
+      "bytes": 294281,
+      "sha256": "07a0b36aa26f5dc1c4c656d1a7360ab842e1f79176578b12a60f19724b678dad"
+    },
+    {
+      "path": "preview/comparison/003227_comparison.jpg",
+      "bytes": 289544,
+      "sha256": "afe952d921642146f409a3a2b71a4ab9dae9552299a8bdd4d03ac2f206d9860a"
+    },
+    {
+      "path": "preview/comparison/004274_comparison.jpg",
+      "bytes": 308892,
+      "sha256": "2dc9001d7509ab1cbfccc7c9b32ff48ab925636da86edd7c5ec1ae8518eb40b1"
+    },
+    {
+      "path": "preview/comparison/005339_comparison.jpg",
+      "bytes": 358241,
+      "sha256": "e86b3f548818c750e109cbb0e14a854689618298e512ca53278b8dc82cd31620"
+    },
+    {
+      "path": "preview/comparison/006335_comparison.jpg",
+      "bytes": 453592,
+      "sha256": "5ca14b1827a5e6a7f7cd09d4a9d9debcde81300ad0e052cc1f4c465c99088ea6"
+    },
+    {
+      "path": "preview/comparison/007473_comparison.jpg",
+      "bytes": 301009,
+      "sha256": "9a2e41980850cef02bdd5d9577b23865d602ca3987c34efac2d74a2dbeb3124e"
+    },
+    {
+      "path": "preview/comparison/index.html",
+      "bytes": 1700,
+      "sha256": "f3028368ba55640a2870128b157a0f65e587452839dd50d6f277d2f8ae0f9795"
+    },
+    {
+      "path": "preview/comparison/manifest.json",
+      "bytes": 2173,
+      "sha256": "ccfcdece47964a59ab23c40af70ae9a7a124b07c5c90286ca3d4f47c2dc57b4c"
+    },
+    {
+      "path": "preview/comparison/samples.csv",
+      "bytes": 348,
+      "sha256": "35b5c96b80eab1f6fa5111d79ca317db81f3c80f3234f6f339285db086ee4bd1"
+    },
+    {
+      "path": "preview/gpu_acceptance/comparison.jpg",
+      "bytes": 402996,
+      "sha256": "886e7fc98ef6c6ee1b925d3f125bcd0b0bb8af32008a30948fe830edc084e97b"
+    },
+    {
+      "path": "preview/gpu_acceptance/index.html",
+      "bytes": 412,
+      "sha256": "952784a289724520b18cdf84afbf5dc6692cd346447fe877206b60ebe6d769e5"
+    },
+    {
+      "path": "preview/gpu_acceptance/output_validation.json",
+      "bytes": 102,
+      "sha256": "cfd91b2b28c9a70178637508ad01a3101381eb2f0370b1bba9369097c9590c7c"
+    },
+    {
+      "path": "preview/gpu_acceptance/pointpillars/000003.json",
+      "bytes": 578,
+      "sha256": "25c00b137ebeb2adad1f8d14b8b58ba545a421b07511c8c50b4c59ea682a3b32"
+    },
+    {
+      "path": "preview/gpu_acceptance/pointpillars/effective_config.yaml",
+      "bytes": 3903,
+      "sha256": "06447859a178231693b5fd2243fe863f307214bbecd16f4680c1e4850e36a416"
+    },
+    {
+      "path": "preview/gpu_acceptance/pointpillars/manifest.json",
+      "bytes": 1241,
+      "sha256": "63e7aeb259ec666bd9f4dc58901a6131caf3cd4b6ae9a5937475a330adb7f515"
+    },
+    {
+      "path": "preview/gpu_acceptance/pointpillars/verification.json",
+      "bytes": 537,
+      "sha256": "be2d9cb6960077199c5ac1c675cfbfbdd81d9b47f4b85afe5b076674f8812e6c"
+    },
+    {
+      "path": "preview/gpu_acceptance/status.json",
+      "bytes": 904,
+      "sha256": "db73e5b9618f3831474c7115273a0ec4b9b9ca04f59930f30e81f02da93352f3"
+    },
+    {
+      "path": "preview/gpu_acceptance/yolo/000003.png",
+      "bytes": 802978,
+      "sha256": "367276f6c110ed369c2e40c178e204e22866364c5a23cada728a8cc160f0d98b"
+    },
+    {
+      "path": "preview/gpu_acceptance/yolo/labels/000003.txt",
+      "bytes": 95,
+      "sha256": "d4f8e57816773eb60fb8c7e5555541c1e188dd9ecf1f79cf19e848a580658391"
+    },
+    {
+      "path": "preview/gpu_acceptance/yolo/manifest.json",
+      "bytes": 479,
+      "sha256": "812c561ea59db68af0e9e40e5a5963918f6a16cc82d88c4c60814a60b723a83f"
+    },
+    {
+      "path": "preview/gpu_acceptance/yolo/predictions/000003.json",
+      "bytes": 459,
+      "sha256": "21a4bd482306250a601fd2ab45efeb499bbfe7320595eba88746932936d62c0b"
+    },
+    {
+      "path": "preview/pointcloud/index.html",
+      "bytes": 8557641,
+      "sha256": "2b07ea1dba30802561b80829f8f58f2a719c293f82b0d33792d37c4d0bdd83d2"
+    },
+    {
+      "path": "preview/pointcloud/manifest.json",
+      "bytes": 1924,
+      "sha256": "4fba113a6415ca9fafab6389d5df4c088c406a6bac1a77428017c0f9b6f2ce4a"
+    },
+    {
+      "path": "reports/benchmark/comparison.md",
+      "bytes": 1034,
+      "sha256": "e17e59971f309f11c807ef2b7306b1f0f7813cf9180d01614a4bef288b2c57b3"
+    },
+    {
+      "path": "reports/benchmark/pointpillars/measurements.csv",
+      "bytes": 33115,
+      "sha256": "b93766c261f3f9a15ca822a15e4f5f76718e7a19b213a20019295309df81c0a1"
+    },
+    {
+      "path": "reports/benchmark/pointpillars/report.json",
+      "bytes": 10242,
+      "sha256": "e50ba4f222ce7d71f57992444b304656df75b3266dca3914183c9bfa9e043493"
+    },
+    {
+      "path": "reports/benchmark/pointpillars/report.md",
+      "bytes": 675,
+      "sha256": "7b32eb13d44cffbcc3cf04fc5f0ba560c4398042a4a23f1d9f1a28549f0166a5"
+    },
+    {
+      "path": "reports/benchmark/yolo/measurements.csv",
+      "bytes": 33542,
+      "sha256": "9a1a292b6533f5f82411065021f6ce4b456f536a248b0cad80b8923c4a63404c"
+    },
+    {
+      "path": "reports/benchmark/yolo/report.json",
+      "bytes": 3646,
+      "sha256": "76abd830d711523c2f40815afe91f70ec8211901293f1ae84f542d8b42c19421"
+    },
+    {
+      "path": "reports/benchmark/yolo/report.md",
+      "bytes": 671,
+      "sha256": "1f5c668e27be2c0b19ae3b6644173e576114c8606a9760bed467379c2079ca37"
+    },
+    {
+      "path": "reports/center15_comparison.md",
+      "bytes": 590,
+      "sha256": "15c6c226616465168eda5835671ca8b7fe7b638e360184ac7d3696b477d67846"
+    },
+    {
+      "path": "reports/pointpillars_inference_acceptance.json",
+      "bytes": 2222,
+      "sha256": "6d62b9ff6b4b6004df6da5547f345edaff75da9a63b209853e075a22403a3807"
+    },
+    {
+      "path": "reports/pointpillars_unified/curves.npz",
+      "bytes": 1028,
+      "sha256": "e8e5bd04c35c33f6635658a3d5aab58faf974dfc89d58bad6266c586c4f150ad"
+    },
+    {
+      "path": "reports/pointpillars_unified/report.json",
+      "bytes": 1503,
+      "sha256": "a8b9124cedd020049804364a8ab2b811104546ee950fa1c28e6a6d79b11c90dc"
+    },
+    {
+      "path": "reports/pointpillars_unified/report.md",
+      "bytes": 419,
+      "sha256": "3720db2495390776bb01464a17e9aeb9312d4c9595d6cadb3fbf234570188c77"
+    },
+    {
+      "path": "reports/unified_2d_comparison.md",
+      "bytes": 456,
+      "sha256": "2f5d0f93f1ae4e043ca66280a5e4e735c098b8526a62f4975099d458db757f20"
+    },
+    {
+      "path": "reports/yolo_standard_metrics.json",
+      "bytes": 626,
+      "sha256": "668f9f1732d592c3e29491ca7fa3819fc2f144fc1d82bb936c2d75131ba53b2a"
+    },
+    {
+      "path": "reports/yolo_unified/curves.npz",
+      "bytes": 1012,
+      "sha256": "19a907bc9b8a24f41467cc00db33b0e42b1a26508011c12a7d692e4ae25fbcb3"
+    },
+    {
+      "path": "reports/yolo_unified/input_validation.json",
+      "bytes": 271,
+      "sha256": "49d8b95b5c5283e100462bb70ef1497994700a75e800647506f12d724f6beefd"
+    },
+    {
+      "path": "reports/yolo_unified/report.json",
+      "bytes": 1098,
+      "sha256": "fe3189606bda00af892443e477fe9a0515efbe72b5e6aaa1279032408ac760a0"
+    },
+    {
+      "path": "reports/yolo_unified/report.md",
+      "bytes": 374,
+      "sha256": "f59f770ac6104d05176d56b50db456c55ce73e3dbe2feac7f7195a178864dd91"
+    },
+    {
+      "path": "source/README.md",
+      "bytes": 5206,
+      "sha256": "dd0b08d1fb8f4bee05362bbe6f1d99c6ec6e7615ffc01f9868c82bca24b94296"
+    },
+    {
+      "path": "source/configs/dataset/kitti_pointpillars.yaml",
+      "bytes": 396,
+      "sha256": "cd0417eaebec52408f461303c21d98fc4fe90a6d7dfd1b09e2e1fad2f67d4684"
+    },
+    {
+      "path": "source/configs/eval/pointpillars_eval.yaml",
+      "bytes": 662,
+      "sha256": "7cf6cc69fea870b7dfca25f7885527a4967496b8b74769d605d7345cbebed16a"
+    },
+    {
+      "path": "source/configs/model/pointpillars_car.yaml",
+      "bytes": 629,
+      "sha256": "7b3d89db8c0ee2f94420f9ec8e293ec53021638950d1496f9d2f8f1e9d8ca9de"
+    },
+    {
+      "path": "source/configs/train/pointpillars_train.yaml",
+      "bytes": 641,
+      "sha256": "3feceae0e7b75a5e8859cfc96f1e3152eb71a33c979fac5cee45085d5968bf2d"
+    },
+    {
+      "path": "source/configs/yolo/yolov8n_car.yaml",
+      "bytes": 327,
+      "sha256": "b3738dbe2bd239bf8c7e0d87e433865f39074b10f3eb12cafa0c68bd914e0e03"
+    },
+    {
+      "path": "source/docs/benchmark_detection.md",
+      "bytes": 5664,
+      "sha256": "cda89df1960808d83f1867e38d908f0a778ac8a7cbe75262bb48081682342741"
+    },
+    {
+      "path": "source/docs/demo_acceptance.md",
+      "bytes": 1767,
+      "sha256": "82bea71aa235149781573e203dd42b762297675cd38b58f718c496b386ad6b91"
+    },
+    {
+      "path": "source/docs/environment_setup.md",
+      "bytes": 339,
+      "sha256": "778a030b5ee91841d8554ae6b4e2f5b0ec731856dd3683273bdb760e7fb236e4"
+    },
+    {
+      "path": "source/docs/final_delivery.md",
+      "bytes": 4807,
+      "sha256": "413f6230fcfb39fba6584a8f9b52d94dd533841ebbdc5c3e498fd9825c89e1c7"
+    },
+    {
+      "path": "source/docs/local_training.md",
+      "bytes": 3682,
+      "sha256": "cbba06100a98c503ed2bf82cc65c01b4453a8b559a6a95b459b655dbdaf16c72"
+    },
+    {
+      "path": "source/docs/localization_experiment.md",
+      "bytes": 5322,
+      "sha256": "8ee4f84c854724ea18102f4bdeeb9a331aa3fbf361837c75f7fe12e9425af369"
+    },
+    {
+      "path": "source/docs/openpcdet_changes.md",
+      "bytes": 1260,
+      "sha256": "42d8b0a71c4ff534b1df58b636fd5d17cae9f47fc350f6a90994e21969d30420"
+    },
+    {
+      "path": "source/docs/openpcdet_setup.md",
+      "bytes": 636,
+      "sha256": "1c88c6e01019f475a9205830d61315c10fe80a0a648094a5d7c114e328bbaf89"
+    },
+    {
+      "path": "source/docs/pointcloud_viewer.md",
+      "bytes": 3403,
+      "sha256": "c7768f8cbdb5c436af4bc024ac4ca06b6cc5ed4f18d6aa9db9b14c51e049f64d"
+    },
+    {
+      "path": "source/docs/project_improvements.md",
+      "bytes": 8558,
+      "sha256": "3cd09f03000bcb6ce39049400d030bac3c4ec08bbd854bf414629efd6ab65c9b"
+    },
+    {
+      "path": "source/docs/project_status.md",
+      "bytes": 3097,
+      "sha256": "9bfddc5fd0414159324db7dad9dcc653bbd4994f21de53a35c93bb39de7a837b"
+    },
+    {
+      "path": "source/docs/road_markings/dataset_candidates.md",
+      "bytes": 4754,
+      "sha256": "e9c5c6cf799978fa72630695d4f311c6e032e48d1fea6975c5cf1ee7ca71e46a"
+    },
+    {
+      "path": "source/docs/unified_2d_evaluation.md",
+      "bytes": 3629,
+      "sha256": "2aade7c3fe7571e789e6b2b98f8d334870898effa5fc08fe7efd8b773a555efe"
+    },
+    {
+      "path": "source/docs/vehicle_detection.md",
+      "bytes": 5550,
+      "sha256": "16db703198d2e77462e95c23c4cc7fbc7fa43ce81b859dfcc98fb774d2ae4ac7"
+    },
+    {
+      "path": "source/docs/visual_comparison.md",
+      "bytes": 2516,
+      "sha256": "a1f52f04dd1d951ec1a1dfb1ce5df21f765bbdca4ec4d8ace83feabba8dcf0af"
+    },
+    {
+      "path": "source/docs/windows_training.md",
+      "bytes": 7708,
+      "sha256": "a7f3ce2855d443df54e698daea3d4dd1ecd4d280f7f9b23e61d12515a1ee11b9"
+    },
+    {
+      "path": "source/docs/yolo_detection.md",
+      "bytes": 8723,
+      "sha256": "ef71f839384d4de02bc7903f71cc71c112342f266888adbcf04f472c85c079dd"
+    },
+    {
+      "path": "source/requirements-train.txt",
+      "bytes": 332,
+      "sha256": "33ba1181be8625d3e28b0a0b5befb8ec3c1e74cf122cc6f2a340908947e64f91"
+    },
+    {
+      "path": "source/requirements-yolo.txt",
+      "bytes": 209,
+      "sha256": "df69c3ed0c57625e5acc773cdbbefcf76c062c5272b18d9d67ec447c14b1f1b6"
+    },
+    {
+      "path": "source/requirements.txt",
+      "bytes": 82,
+      "sha256": "aa76a2fd3caa506db12e0215fca6790b2c1a8f73e8fc7b502d8eade33467a274"
+    },
+    {
+      "path": "source/scripts/activate_song.sh",
+      "bytes": 394,
+      "sha256": "e5389ddc45022fa9f634f20ce6e4c3eb867988bd4bb0ab8cc7b2a2743767473d"
+    },
+    {
+      "path": "source/scripts/activate_yolo.sh",
+      "bytes": 257,
+      "sha256": "56d5bdab06baeada10e47b9c69c52c291dae6131c82d7739fcdaf727ae0f71d4"
+    },
+    {
+      "path": "source/scripts/benchmark_models.sh",
+      "bytes": 1728,
+      "sha256": "4cc5cddbfe1ba53be1aeb0a63ac8d630638829d796c544a701a143ffb5c7254c"
+    },
+    {
+      "path": "source/scripts/demo.py",
+      "bytes": 6143,
+      "sha256": "37f82bcf078fa6a208db75c17bb76bbcd2ea928b7beed312a322efbca4f26fa9"
+    },
+    {
+      "path": "source/scripts/eval_pointpillars.py",
+      "bytes": 3765,
+      "sha256": "f797c680d12557313040f2049a6fa5922b41f54bb14c4b241f665daaf53620bf"
+    },
+    {
+      "path": "source/scripts/eval_yolo.py",
+      "bytes": 3968,
+      "sha256": "4ffca7140378987f8d7f2d45b49016bb5fd74240c4fed932f265995ab8804194"
+    },
+    {
+      "path": "source/scripts/predict_pointcloud.py",
+      "bytes": 8201,
+      "sha256": "776d9289545c8f85ce8b41778f4cb45f086c9b61a9372143920484ea7c4d64f5"
+    },
+    {
+      "path": "source/scripts/prepare_training.sh",
+      "bytes": 646,
+      "sha256": "e788e541b8f62bebc6f8815ec3b30a04f6f2a7b876be62db7973d5f7a1c6241f"
+    },
+    {
+      "path": "source/scripts/run_eval.sh",
+      "bytes": 164,
+      "sha256": "00d3f208246ccab7bd7303f78764870d1ceca45bf48a4d92ae6ceb6c4c0e5415"
+    },
+    {
+      "path": "source/scripts/run_localization_experiment.py",
+      "bytes": 8186,
+      "sha256": "609b5540d1811b0b6465836410ab36e6d9a499872c2a55509ed6cee3bc19d7b2"
+    },
+    {
+      "path": "source/scripts/run_train.sh",
+      "bytes": 165,
+      "sha256": "dfe303a23e988f9a85ee3bc0917fc45b2734ef3a392eaac3613a36fdc60e18a0"
+    },
+    {
+      "path": "source/scripts/run_yolo_pipeline.py",
+      "bytes": 5246,
+      "sha256": "43432af07c3c11ad8bd6fba7f912bb06f87ab433c529c56ff007da5d5985941a"
+    },
+    {
+      "path": "source/scripts/run_yolo_pipeline.sh",
+      "bytes": 191,
+      "sha256": "aca4b469bedd809d90904d5628ceb6b7b505484c1fe13bcd6c712bed2093b9f5"
+    },
+    {
+      "path": "source/scripts/setup_linux_minimal.sh",
+      "bytes": 4979,
+      "sha256": "866615789b60407021f7cd651ae5c5f1c89d9f35ca21cdb6d7c712e91517c7ac"
+    },
+    {
+      "path": "source/scripts/setup_linux_mirror.sh",
+      "bytes": 3463,
+      "sha256": "7b6ccc0e82736d0ab117fe13eed55268009bb97d04e261678b3041bb1b3f5f64"
+    },
+    {
+      "path": "source/scripts/setup_wsl.sh",
+      "bytes": 2713,
+      "sha256": "055d10ada11cc87eb2522e15d6167ad54023eb905303829591e385daadb81c3a"
+    },
+    {
+      "path": "source/scripts/setup_yolo.sh",
+      "bytes": 1096,
+      "sha256": "138a7f8421b485bc66b0477a01f0647b849ab9aad6bd112d8afc7183dfc5da47"
+    },
+    {
+      "path": "source/scripts/train_center15.sh",
+      "bytes": 201,
+      "sha256": "77a126e0488d78aa829bdfcf3dae25b1ce2a2b0bb00937e45bce8a088493b9be"
+    },
+    {
+      "path": "source/scripts/train_pointpillars.py",
+      "bytes": 3227,
+      "sha256": "de4257226930bfac9dbd3b4cd0ca1b690ea951475d1b862b7918de7f5acb2644"
+    },
+    {
+      "path": "source/scripts/train_this_pc.sh",
+      "bytes": 3226,
+      "sha256": "44bcda830ef315cdf6f2ba462b07e98431df518894d0bea30c3edf1c539b7435"
+    },
+    {
+      "path": "source/scripts/train_this_pc_minimal.sh",
+      "bytes": 3244,
+      "sha256": "ff614f7c835e20cadf4f18ade253798ff220b9f637ed4cd4a7922abc36e08b7c"
+    },
+    {
+      "path": "source/scripts/train_this_pc_mirror.sh",
+      "bytes": 3242,
+      "sha256": "f6558ea3a1b56d20c4beefdc88eda8773b42da779ed8a89f3d141cdc5deced4b"
+    },
+    {
+      "path": "source/scripts/train_yolo.py",
+      "bytes": 3836,
+      "sha256": "0135ac74980c706d1ad64bf0e3694bf8b65488ced39c2f731edfec322c797496"
+    },
+    {
+      "path": "source/scripts/validate_demo.py",
+      "bytes": 2906,
+      "sha256": "4cae42f3c24f6b1bef0696667dc2234bf47aca5ec44585fa2b360ebd1b9ad7f4"
+    },
+    {
+      "path": "source/scripts/validate_inference.sh",
+      "bytes": 1428,
+      "sha256": "98f5b55b14125fd958112fccb1bf481b2323576753b51c86b031d4a746b02afe"
+    },
+    {
+      "path": "source/src/evaluation/benchmark.py",
+      "bytes": 2584,
+      "sha256": "d91b427ee1950636f4dc6b18fb3963788e197ffb9acde3f6c2a1a3a8d697f983"
+    },
+    {
+      "path": "source/src/evaluation/kitti_2d.py",
+      "bytes": 4031,
+      "sha256": "24c189304730bfab1e6316eb76cf4d7a266335da60b3878d59c5c8ba532924d9"
+    },
+    {
+      "path": "source/src/utils/config_io.py",
+      "bytes": 1118,
+      "sha256": "53e02337976d45100bd63567965428d668e7f23592d9dcc754ffa54af9929925"
+    },
+    {
+      "path": "source/src/utils/kitti_input.py",
+      "bytes": 1315,
+      "sha256": "4b4a24f091e3a2247eb9e46428ddf15d821f3a8035aeb8455be7c456d4779b48"
+    },
+    {
+      "path": "source/src/utils/pointcloud_io.py",
+      "bytes": 1460,
+      "sha256": "253d3e0977257470e9ac36faa0502f993617470a6bfb6711e7deac88a1db8c8a"
+    },
+    {
+      "path": "source/src/visualization/pointcloud_viewer.html",
+      "bytes": 10701,
+      "sha256": "2577dfa21f8fad288b8e31330aecf8ae9284638c27ed73a26b5be3f626e5ff30"
+    },
+    {
+      "path": "source/tests/test_benchmark.py",
+      "bytes": 2197,
+      "sha256": "3793aaf35f5a0f8538c20061a87eb57792ad7f63282d21b869803106fc69e10c"
+    },
+    {
+      "path": "source/tests/test_benchmark_comparison.py",
+      "bytes": 1225,
+      "sha256": "e77b4040f4e5a87c8a317c220f82439d26de98e377b2863a4e2e595e5651ec36"
+    },
+    {
+      "path": "source/tests/test_demo.py",
+      "bytes": 2480,
+      "sha256": "ea404166be6acc2a271862db7b78a4639c637e09ebfbedf3dafd5273512610d1"
+    },
+    {
+      "path": "source/tests/test_error_tracing.py",
+      "bytes": 1347,
+      "sha256": "c73d969956ed62f87ac5caf239bfe16522ba99444dab5bf10b5bf5e1fe53de13"
+    },
+    {
+      "path": "source/tests/test_experiment_launch.py",
+      "bytes": 2747,
+      "sha256": "4f5787498d38ae39599292c36d8d4742e61ff4507d534dde948712aef5830ee0"
+    },
+    {
+      "path": "source/tests/test_inference_consistency.py",
+      "bytes": 2239,
+      "sha256": "bcd60125dc94fd454a1c0140fdfa4c6cc940aeb88854ed43fa458bd02c2afc15"
+    },
+    {
+      "path": "source/tests/test_kitti_2d.py",
+      "bytes": 4102,
+      "sha256": "5ad1adf3166c5548c80216473809269f397fb942bf5d895ac4166e4b4a3a12a8"
+    },
+    {
+      "path": "source/tests/test_localization.py",
+      "bytes": 1678,
+      "sha256": "dd5a3b68e842f528a5664b49e5fc5a787202cd9b7df67e8b0323e7c73868fceb"
+    },
+    {
+      "path": "source/tests/test_pointcloud_io.py",
+      "bytes": 1711,
+      "sha256": "e6b23e4876b3d055fd8f8b765d20a8c90e6ec554419682fdac1f11aca3ae7c37"
+    },
+    {
+      "path": "source/tests/test_pointcloud_viewer.py",
+      "bytes": 2249,
+      "sha256": "4c7e8feafec58aabc7343ab08f02a3660dcb15c0bcdf395df63abf82d08623f1"
+    },
+    {
+      "path": "source/tests/test_portability.py",
+      "bytes": 7224,
+      "sha256": "00765ee5bd262317baa601ade808565510f0e646124aecee48531da6a3a673a6"
+    },
+    {
+      "path": "source/tests/test_visual_comparison.py",
+      "bytes": 2039,
+      "sha256": "519b034dda274e340d4ebbf87b96ae68861794a49f1998351d31a6a79d90ae30"
+    },
+    {
+      "path": "source/tests/test_yolo_dataset.py",
+      "bytes": 2508,
+      "sha256": "550c91bf25444bd162a295ab4f8b58651daf3ee6a9853935cbecac7ce93e81af"
+    },
+    {
+      "path": "source/tests/test_yolo_degenerate.py",
+      "bytes": 763,
+      "sha256": "e558aaac0df2248de108088a85c27e3ea90709ae88c459ea96c411944189d60d"
+    },
+    {
+      "path": "source/tests/test_yolo_export.py",
+      "bytes": 1985,
+      "sha256": "6877b328b749c961841e2ec743e3ae8c3f3ceadfe35ed356a0f7001d870e666a"
+    },
+    {
+      "path": "source/tests/test_yolo_pipeline.py",
+      "bytes": 2737,
+      "sha256": "4a48e1c0ce548f4d65ee4a342feba4b066d5dd6f17df79cf38e5af7e4ef972f5"
+    },
+    {
+      "path": "source/tests/viewer_interactions.cjs",
+      "bytes": 3072,
+      "sha256": "cc88839c7f2dd93b5c4505bcbf6bdfea3accdf340eff5950a43a22f94deace2d"
+    },
+    {
+      "path": "source/tools/analyze_localization.py",
+      "bytes": 8152,
+      "sha256": "f1430eb91f81102bb8d134b6bd244f1f6fab51bcc337a7997862fbbdc1d2e3fe"
+    },
+    {
+      "path": "source/tools/analyze_vehicle_errors.py",
+      "bytes": 11940,
+      "sha256": "de343da438570c291f16ac320a35725840dd8d8765fcb968413c846086f3500e"
+    },
+    {
+      "path": "source/tools/analyze_vehicle_results.py",
+      "bytes": 6925,
+      "sha256": "9febb55a795d0fd9a5bb64346968ec8598d7d85439f1d20f766513bedc902aa6"
+    },
+    {
+      "path": "source/tools/audit_vehicle_project.py",
+      "bytes": 4567,
+      "sha256": "a018d08b0a1324f1c7c395be7c47a92ee1a4df19e4d48ec5b8172621dc7a7f1c"
+    },
+    {
+      "path": "source/tools/benchmark_detection.py",
+      "bytes": 11944,
+      "sha256": "4f5d57aec88d1c42e2ac71a3a11954de13f2ea2efebbd233eb786511ae6a9682"
+    },
+    {
+      "path": "source/tools/check_cuda_development.py",
+      "bytes": 1425,
+      "sha256": "1b9dc00b135a41bec14398d7e2ec68a72d39ecb7d4d86b4cb8a5d3836ade06b5"
+    },
+    {
+      "path": "source/tools/check_kitti_dataset.py",
+      "bytes": 2804,
+      "sha256": "5242a517e40e1ebf7949e392175bdc8fe046ccda9416e064b3151ce83c757d19"
+    },
+    {
+      "path": "source/tools/check_training_environment.py",
+      "bytes": 2405,
+      "sha256": "90fed399cb609d068d1ae0aad69524d1ee6087a96c247d81c8c5855e6e0c8cc3"
+    },
+    {
+      "path": "source/tools/check_yolo_environment.py",
+      "bytes": 2014,
+      "sha256": "3927be4094a20af269302d92c1250498e1552142ae91b83d26413a8b8a2ef699"
+    },
+    {
+      "path": "source/tools/compare_2d_reports.py",
+      "bytes": 1751,
+      "sha256": "0a3bdb4b09cab0f27c80afbd3c67651f056ed841e7c81916b107a7082e75c52e"
+    },
+    {
+      "path": "source/tools/compare_benchmarks.py",
+      "bytes": 2683,
+      "sha256": "c9f55ec86acb85653c14add16d26c312b679caae27f249ad36872514d3028091"
+    },
+    {
+      "path": "source/tools/evaluate_2d.py",
+      "bytes": 6519,
+      "sha256": "f6dea188389feb20a453c32c9800248cab2d0ec1cbc5f33eeedce3810898f5fc"
+    },
+    {
+      "path": "source/tools/export_all_thesis_materials.py",
+      "bytes": 3575,
+      "sha256": "bbc0f183fae69b05575384aa6dab9d20adae8ddaad471c805a6696d2a8e36a89"
+    },
+    {
+      "path": "source/tools/export_experiment_report.py",
+      "bytes": 3415,
+      "sha256": "dbf36d34781da87701ab9790825338e13fcc04707c9e5dc76bc2478c79cbf423"
+    },
+    {
+      "path": "source/tools/export_final_delivery.py",
+      "bytes": 8347,
+      "sha256": "fa7c88142036fc3f064c2bf579b4a27f3c71d0dcabefb210b88992ec02015402"
+    },
+    {
+      "path": "source/tools/export_paper_figures.py",
+      "bytes": 3564,
+      "sha256": "0489b1f45b447738b5df05c726dbe32392df870769f375b9b4dcd4656f18b707"
+    },
+    {
+      "path": "source/tools/export_paper_tables.py",
+      "bytes": 3474,
+      "sha256": "951d057c4222d64cc79e86e63993b5832ed649578f1686e8aabce030d10bd46f"
+    },
+    {
+      "path": "source/tools/export_pointcloud_viewer.py",
+      "bytes": 6367,
+      "sha256": "b368195a6e1ad215882b19aee3b0839c7cb3439f4c5b424c4aeb093a410a75fd"
+    },
+    {
+      "path": "source/tools/export_thesis_outline.py",
+      "bytes": 4011,
+      "sha256": "0c010b16618bad970b700c434e099c6615122c41e8a8888a4eab55d60339e282"
+    },
+    {
+      "path": "source/tools/export_training_bundle.py",
+      "bytes": 4031,
+      "sha256": "62164173104e1975124b636516c18290f4bcc4eb2ffb178568555f4064d2939b"
+    },
+    {
+      "path": "source/tools/import_kitti_official.py",
+      "bytes": 3840,
+      "sha256": "b95ec1b12f80ade41013bad35b4bb98196d52048b8300eab8c9261283b0e033e"
+    },
+    {
+      "path": "source/tools/prepare_dataset/clean_dataset.py",
+      "bytes": 3212,
+      "sha256": "d36bc8657432199acf9f1bcf768e253ecd58a9083f1852fc64cc52da1362611e"
+    },
+    {
+      "path": "source/tools/prepare_dataset/convert_to_kitti.py",
+      "bytes": 2836,
+      "sha256": "03aa1564853a118ffab265e06c51762b24b401b42e4be3501bb4765c3387e245"
+    },
+    {
+      "path": "source/tools/prepare_dataset/split_dataset.py",
+      "bytes": 2104,
+      "sha256": "525b69fd1f384d7c4f94c23eff9c07ab3cce28027f649f0dfc90e5abbbbb70cb"
+    },
+    {
+      "path": "source/tools/prepare_localization_experiment.py",
+      "bytes": 2839,
+      "sha256": "586af9c0c9a80e30e7ce9d8865c9653c5566a2c0044a3247d6c4f785a2985e16"
+    },
+    {
+      "path": "source/tools/prepare_smoke_test.py",
+      "bytes": 1723,
+      "sha256": "9867e3a5b042baddabd0aa732761d34289e9604d6ad7884c6cbab144777aacae"
+    },
+    {
+      "path": "source/tools/prepare_yolo_dataset.py",
+      "bytes": 4469,
+      "sha256": "339fb25a9d06a55f28c6cc8f1820fd2dbd791d1349348193fe9ace2531c2568a"
+    },
+    {
+      "path": "source/tools/prepare_yolo_weights.py",
+      "bytes": 2684,
+      "sha256": "cc0b9df7d3bed40bb77a214b2570a6aad87c6aefcc564979f142709a53c21584"
+    },
+    {
+      "path": "source/tools/render_demo_acceptance.py",
+      "bytes": 5106,
+      "sha256": "db2ff6ddaa4b1d091605f49854d948d2d128278449f320309e436365ec3af60a"
+    },
+    {
+      "path": "source/tools/setup_openpcdet.py",
+      "bytes": 11189,
+      "sha256": "e7a24d5a88b751e792b5c55593094a596e5fb6ad043688d36de76f17710a514d"
+    },
+    {
+      "path": "source/tools/summarize_training_logs.py",
+      "bytes": 2856,
+      "sha256": "7c28e831be55b3aeead505f173bd67f7016531f96c6aab586da91cd0d730bd1f"
+    },
+    {
+      "path": "source/tools/validate_transfer_archive.py",
+      "bytes": 1829,
+      "sha256": "e9b11c7ad721cd7f8f351d9f76889b808ced3bcb18d95f9cf775513bd15b4292"
+    },
+    {
+      "path": "source/tools/verify_inference.py",
+      "bytes": 3737,
+      "sha256": "d1bbefca06d8f5768be18cb7d0f568b78f39f2f7e222917bc2c38390f7884d90"
+    },
+    {
+      "path": "source/tools/verify_training_bundle.py",
+      "bytes": 1386,
+      "sha256": "9c06dcac4601b163dab7342b1e221bd843b57f02e58e5b4447955777323d817d"
+    },
+    {
+      "path": "source/tools/visualize_2d_comparison.py",
+      "bytes": 8641,
+      "sha256": "c9c5ec7907e0644355fa9069b0594e90deb9f6d354c92c521d05828fa9bce1a9"
+    },
+    {
+      "path": "source/tools/visualize_kitti_sample.py",
+      "bytes": 4973,
+      "sha256": "e7ee197ed2b671829447f2134979a704470d5bca1f9bdbb1a7863dbd85172701"
+    },
+    {
+      "path": "source/tools/visualize_predictions.py",
+      "bytes": 8302,
+      "sha256": "43be41518ead7b9cec8e7dc16e98319afd349ef67471d501137b53c896b4bfa6"
+    },
+    {
+      "path": "source/tools/watch_download_progress.py",
+      "bytes": 3825,
+      "sha256": "d4a8815ca542868101856dab4cd92efe1c69c072736c623ecdcaccc571102518"
+    },
+    {
+      "path": "source/tools/yolo_smoke_test.py",
+      "bytes": 2846,
+      "sha256": "058cf927b9d6d45ad5d82d83878b9d4df7c581431cb75e917b835de8ec40c9f2"
+    },
+    {
+      "path": "splits/train.txt",
+      "bytes": 41888,
+      "sha256": "2f7de3eaef2f3eceae10c113cddb91df698b544cb768f4db89862d7cd2776502"
+    },
+    {
+      "path": "splits/val.txt",
+      "bytes": 10479,
+      "sha256": "26068c668ad3eae708207efc9ad34abea381fa080abdb8238171a9f3a67f0596"
+    },
+    {
+      "path": "verify_delivery.py",
+      "bytes": 8347,
+      "sha256": "fa7c88142036fc3f064c2bf579b4a27f3c71d0dcabefb210b88992ec02015402"
+    },
+    {
+      "path": "使用说明.md",
+      "bytes": 4807,
+      "sha256": "413f6230fcfb39fba6584a8f9b52d94dd533841ebbdc5c3e498fd9825c89e1c7"
+    },
+    {
+      "path": "项目完成情况.md",
+      "bytes": 3097,
+      "sha256": "9bfddc5fd0414159324db7dad9dcc653bbd4994f21de53a35c93bb39de7a837b"
+    }
+  ],
+  "scope": "Frozen final epoch models, evidence, offline previews, authored source snapshot; not a standalone installed inference environment.",
+  "source_project": "/home/sti/桌面/Song"
+}

@@ -1,0 +1,98 @@
+[project] /home/sti/桌面/Song
+[log] /home/sti/桌面/Song/outputs/local_launch_minimal/20261113-164548/console.log
+Fri Nov 13 16:45:48 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 570.133.07             Driver Version: 570.133.07     CUDA Version: 12.8     |
+|-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA GeForce GTX 1060 6GB    Off |   00000000:01:00.0  On |                  N/A |
+| 28%   38C    P8             10W /  120W |     360MiB /   6144MiB |     17%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+                                                                                         
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|    0   N/A  N/A            1437      G   /usr/lib/xorg/Xorg                       35MiB |
+|    0   N/A  N/A            1944      G   /usr/lib/xorg/Xorg                      116MiB |
+|    0   N/A  N/A            2075      G   /usr/bin/gnome-shell                     46MiB |
+|    0   N/A  N/A          378562      G   /usr/lib/firefox/firefox                142MiB |
++-----------------------------------------------------------------------------------------+
+fatal: 不是 git 仓库（或者任何父目录）：.git
+{
+  "python": "3.10.22 | packaged by conda-forge | (main, Oct  6 2026, 23:02:24) [GCC 14.4.0]",
+  "platform": "Linux-5.15.0-139-generic-x86_64-with-glibc2.31",
+  "errors": [
+    "numpy: ModuleNotFoundError: No module named 'numpy'",
+    "yaml: ModuleNotFoundError: No module named 'yaml'",
+    "numba: ModuleNotFoundError: No module named 'numba'",
+    "SharedArray: ModuleNotFoundError: No module named 'SharedArray'",
+    "easydict: ModuleNotFoundError: No module named 'easydict'",
+    "tensorboardX: ModuleNotFoundError: No module named 'tensorboardX'",
+    "spconv: ModuleNotFoundError: No module named 'spconv'",
+    "torch: ModuleNotFoundError: No module named 'torch'",
+    "torchvision: ModuleNotFoundError: No module named 'torchvision'",
+    "pcdet.ops.iou3d_nms.iou3d_nms_cuda: ModuleNotFoundError: No module named 'pcdet.ops.iou3d_nms.iou3d_nms_cuda'",
+    "pcdet.ops.roiaware_pool3d.roiaware_pool3d_cuda: ModuleNotFoundError: No module named 'pcdet.ops.roiaware_pool3d.roiaware_pool3d_cuda'",
+    "pcdet.ops.roipoint_pool3d.roipoint_pool3d_cuda: ModuleNotFoundError: No module named 'pcdet.ops.roipoint_pool3d.roipoint_pool3d_cuda'",
+    "pcdet.ops.pointnet2.pointnet2_stack.pointnet2_stack_cuda: ModuleNotFoundError: No module named 'pcdet.ops.pointnet2.pointnet2_stack.pointnet2_stack_cuda'",
+    "pcdet.ops.pointnet2.pointnet2_batch.pointnet2_batch_cuda: ModuleNotFoundError: No module named 'pcdet.ops.pointnet2.pointnet2_batch.pointnet2_batch_cuda'",
+    "pcdet.ops.bev_pool.bev_pool_ext: ModuleNotFoundError: No module named 'torch'",
+    "pcdet.ops.ingroup_inds.ingroup_inds_cuda: ModuleNotFoundError: No module named 'pcdet.ops.ingroup_inds.ingroup_inds_cuda'",
+    "pcdet.models: ModuleNotFoundError: No module named 'numpy'",
+    "pcdet.datasets: ModuleNotFoundError: No module named 'torch'",
+    "GPU execution: ModuleNotFoundError: No module named 'torch'"
+  ]
+}
+[setup] 准备 song 环境（Python 3.10 / PyTorch CUDA 12.4，支持本机 GTX 1060 的旧架构）
+[setup] 需要联网下载依赖和编译工具，编译并行数为1。
+[network] conda-forge: https://mirrors.tuna.tsinghua.edu.cn/anaconda/cloud/conda-forge
+[network] pip: https://mirrors.tuna.tsinghua.edu.cn/pypi/web/simple
+Fri Nov 13 16:45:52 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 570.133.07             Driver Version: 570.133.07     CUDA Version: 12.8     |
+|-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA GeForce GTX 1060 6GB    Off |   00000000:01:00.0  On |                  N/A |
+| 29%   38C    P8              9W /  120W |     360MiB /   6144MiB |     24%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+                                                                                         
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|    0   N/A  N/A            1437      G   /usr/lib/xorg/Xorg                       35MiB |
+|    0   N/A  N/A            1944      G   /usr/lib/xorg/Xorg                      116MiB |
+|    0   N/A  N/A            2075      G   /usr/bin/gnome-shell                     46MiB |
+|    0   N/A  N/A          378562      G   /usr/lib/firefox/firefox                142MiB |
++-----------------------------------------------------------------------------------------+
+[cuda] 安装CUDA 12.4编译器、运行时开发头文件和CCCL，不安装完整Toolkit/分析工具/静态数学库
+Channels:
+ - nvidia/label/cuda-12.4.1
+ - https://mirrors.tuna.tsinghua.edu.cn/anaconda/cloud/conda-forge
+Platform: linux-64
+Collecting package metadata (repodata.json): ...working... Retrying (Retry(total=4, connect=None, read=None, redirect=None, status=None)) after connection broken by 'ConnectionResetError(104, 'Connection reset by peer')': /nvidia/label/cuda-12.4.1/linux-64/repodata.json.zst
+
+Retrying (Retry(total=4, connect=None, read=None, redirect=None, status=None)) after connection broken by 'ConnectionResetError(104, 'Connection reset by peer')': /nvidia/label/cuda-12.4.1/noarch/repodata.json.zst
+
+Retrying (Retry(total=3, connect=None, read=None, redirect=None, status=None)) after connection broken by 'ConnectionResetError(104, 'Connection reset by peer')': /nvidia/label/cuda-12.4.1/noarch/repodata.json.zst
+
+Retrying (Retry(total=2, connect=None, read=None, redirect=None, status=None)) after connection broken by 'ConnectionResetError(104, 'Connection reset by peer')': /nvidia/label/cuda-12.4.1/noarch/repodata.json.zst
+
+done
+Solving environment: ...working... done
+
+# All requested packages already installed.
+
+scripts/setup_linux_minimal.sh: 行 56: 未预期的符号“(”附近有语法错误
+[failed] exit=2; 日志：/home/sti/桌面/Song/outputs/local_launch_minimal/20261113-164548/console.log

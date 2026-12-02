@@ -1,0 +1,314 @@
+{
+  "score_margin_sha256": "453ea216a174c9b3c56fdebb220bc676879002477fe162afae42b0e8815b0c55",
+  "cyclist_iou_min": 0.5,
+  "camera_score_min": 0.25,
+  "method": "Apply only to pedestrians newly admitted by a score relaxation. Veto a candidate if a cyclist camera box at 2D IoU >= 0.50 has confidence times IoU greater than the best existing pedestrian camera support. No class reassignment. The rule was motivated by a previously reviewed holdout case and is exploratory.",
+  "validation": {
+    "frames": 1218,
+    "rules": {
+      "no_extra_fp": {
+        "before": {
+          "tp": 731,
+          "fp": 335,
+          "fn": 491,
+          "precision": 0.6857410881801126,
+          "recall": 0.5981996726677578,
+          "f0_5": 0.6662413415967918,
+          "f1": 0.638986013986014
+        },
+        "after": {
+          "tp": 731,
+          "fp": 335,
+          "fn": 491,
+          "precision": 0.6857410881801126,
+          "recall": 0.5981996726677578,
+          "f0_5": 0.6662413415967918,
+          "f1": 0.638986013986014
+        },
+        "admitted_before": 5,
+        "lost_matches": [],
+        "gained_matches": [],
+        "removed_false_positives": [],
+        "new_false_positives": [],
+        "vetoed_boxes": []
+      },
+      "uniform_half_tenth": {
+        "before": {
+          "tp": 766,
+          "fp": 436,
+          "fn": 456,
+          "precision": 0.6372712146422629,
+          "recall": 0.6268412438625205,
+          "f0_5": 0.6351575456053068,
+          "f1": 0.6320132013201321
+        },
+        "after": {
+          "tp": 761,
+          "fp": 432,
+          "fn": 461,
+          "precision": 0.6378876781223806,
+          "recall": 0.6227495908346972,
+          "f0_5": 0.6348014681348014,
+          "f1": 0.6302277432712216
+        },
+        "admitted_before": 156,
+        "lost_matches": [
+          [
+            "000186",
+            3
+          ],
+          [
+            "005467",
+            4
+          ],
+          [
+            "006498",
+            2
+          ],
+          [
+            "006578",
+            9
+          ],
+          [
+            "007469",
+            0
+          ]
+        ],
+        "gained_matches": [],
+        "removed_false_positives": [
+          [
+            "002892",
+            3
+          ],
+          [
+            "005902",
+            5
+          ],
+          [
+            "006427",
+            1
+          ],
+          [
+            "006703",
+            1
+          ]
+        ],
+        "new_false_positives": [],
+        "vetoed_boxes": [
+          {
+            "frame": "000186",
+            "prediction_index": 4,
+            "source": "original",
+            "lidar_score": 0.7393023371696472,
+            "predicted_depth_m": 29.939285278320312,
+            "pedestrian_camera_support": 0.0,
+            "cyclist_camera_support": 0.6003219030166234
+          },
+          {
+            "frame": "001198",
+            "prediction_index": 3,
+            "source": "original",
+            "lidar_score": 0.5022366046905518,
+            "predicted_depth_m": 11.914862632751465,
+            "pedestrian_camera_support": 0.2013520688300389,
+            "cyclist_camera_support": 0.27421746064336067
+          },
+          {
+            "frame": "002892",
+            "prediction_index": 3,
+            "source": "original",
+            "lidar_score": 0.7142966389656067,
+            "predicted_depth_m": 23.393882751464844,
+            "pedestrian_camera_support": 0.018687194724770574,
+            "cyclist_camera_support": 0.25348186136159506
+          },
+          {
+            "frame": "002892",
+            "prediction_index": 48,
+            "source": "added",
+            "lidar_score": 0.35258743166923523,
+            "predicted_depth_m": 13.494020462036133,
+            "pedestrian_camera_support": 0.3198310577236454,
+            "cyclist_camera_support": 0.526242927079561
+          },
+          {
+            "frame": "005467",
+            "prediction_index": 4,
+            "source": "original",
+            "lidar_score": 0.739071249961853,
+            "predicted_depth_m": 16.683332443237305,
+            "pedestrian_camera_support": 0.0,
+            "cyclist_camera_support": 0.5392030655786662
+          },
+          {
+            "frame": "005902",
+            "prediction_index": 5,
+            "source": "original",
+            "lidar_score": 0.7165629267692566,
+            "predicted_depth_m": 14.755024909973145,
+            "pedestrian_camera_support": 0.0,
+            "cyclist_camera_support": 0.2476652374648527
+          },
+          {
+            "frame": "006427",
+            "prediction_index": 1,
+            "source": "original",
+            "lidar_score": 0.7272781133651733,
+            "predicted_depth_m": 14.280657768249512,
+            "pedestrian_camera_support": 0.0,
+            "cyclist_camera_support": 0.18165343945457071
+          },
+          {
+            "frame": "006498",
+            "prediction_index": 4,
+            "source": "original",
+            "lidar_score": 0.7319504618644714,
+            "predicted_depth_m": 28.05417251586914,
+            "pedestrian_camera_support": 0.0,
+            "cyclist_camera_support": 0.4059919446822821
+          },
+          {
+            "frame": "006578",
+            "prediction_index": 7,
+            "source": "original",
+            "lidar_score": 0.7095907926559448,
+            "predicted_depth_m": 23.842594146728516,
+            "pedestrian_camera_support": 0.0,
+            "cyclist_camera_support": 0.2938073842812597
+          },
+          {
+            "frame": "006703",
+            "prediction_index": 1,
+            "source": "original",
+            "lidar_score": 0.7297973036766052,
+            "predicted_depth_m": 20.08149528503418,
+            "pedestrian_camera_support": 0.0,
+            "cyclist_camera_support": 0.35331817526764364
+          },
+          {
+            "frame": "007469",
+            "prediction_index": 2,
+            "source": "original",
+            "lidar_score": 0.7119655013084412,
+            "predicted_depth_m": 10.751836776733398,
+            "pedestrian_camera_support": 0.0,
+            "cyclist_camera_support": 0.16123589926671641
+          }
+        ]
+      }
+    }
+  },
+  "holdout": {
+    "frames": 986,
+    "rules": {
+      "no_extra_fp": {
+        "before": {
+          "tp": 517,
+          "fp": 256,
+          "fn": 458,
+          "precision": 0.6688227684346701,
+          "recall": 0.5302564102564102,
+          "f0_5": 0.6356036390459798,
+          "f1": 0.5915331807780321
+        },
+        "after": {
+          "tp": 517,
+          "fp": 255,
+          "fn": 458,
+          "precision": 0.6696891191709845,
+          "recall": 0.5302564102564102,
+          "f0_5": 0.6362293871523504,
+          "f1": 0.5918717801946194
+        },
+        "admitted_before": 9,
+        "lost_matches": [],
+        "gained_matches": [],
+        "removed_false_positives": [
+          [
+            "002476",
+            19
+          ]
+        ],
+        "new_false_positives": [],
+        "vetoed_boxes": [
+          {
+            "frame": "002476",
+            "prediction_index": 19,
+            "source": "added",
+            "lidar_score": 0.12663447856903076,
+            "predicted_depth_m": 15.995988845825195,
+            "pedestrian_camera_support": 0.5706268697440985,
+            "cyclist_camera_support": 0.6238781045970435
+          }
+        ]
+      },
+      "uniform_half_tenth": {
+        "before": {
+          "tp": 546,
+          "fp": 328,
+          "fn": 429,
+          "precision": 0.6247139588100686,
+          "recall": 0.56,
+          "f0_5": 0.6106016551107134,
+          "f1": 0.5905895078420768
+        },
+        "after": {
+          "tp": 546,
+          "fp": 325,
+          "fn": 429,
+          "precision": 0.6268656716417911,
+          "recall": 0.56,
+          "f0_5": 0.6122448979591838,
+          "f1": 0.5915492957746479
+        },
+        "admitted_before": 114,
+        "lost_matches": [],
+        "gained_matches": [],
+        "removed_false_positives": [
+          [
+            "002476",
+            19
+          ],
+          [
+            "002954",
+            1
+          ],
+          [
+            "006277",
+            1
+          ]
+        ],
+        "new_false_positives": [],
+        "vetoed_boxes": [
+          {
+            "frame": "002476",
+            "prediction_index": 19,
+            "source": "added",
+            "lidar_score": 0.12663447856903076,
+            "predicted_depth_m": 15.995988845825195,
+            "pedestrian_camera_support": 0.5706268697440985,
+            "cyclist_camera_support": 0.6238781045970435
+          },
+          {
+            "frame": "002954",
+            "prediction_index": 1,
+            "source": "original",
+            "lidar_score": 0.7031522393226624,
+            "predicted_depth_m": 7.377142906188965,
+            "pedestrian_camera_support": 0.0,
+            "cyclist_camera_support": 0.5166864042520377
+          },
+          {
+            "frame": "006277",
+            "prediction_index": 1,
+            "source": "original",
+            "lidar_score": 0.7402340173721313,
+            "predicted_depth_m": 22.274383544921875,
+            "pedestrian_camera_support": 0.0,
+            "cyclist_camera_support": 0.25979398446559265
+          }
+        ]
+      }
+    }
+  }
+}

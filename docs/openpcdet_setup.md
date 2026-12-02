@@ -1,6 +1,6 @@
 # OpenPCDet 接入
 
-完整步骤见 [Windows 训练指南](windows_training.md)。本仓库包含基于 OpenPCDet 上游提交 `233f849829b6ac19afb8af8837a0246890908755` 的本地适配源码和原许可证。
+完整步骤见 [Windows 训练指南](windows_training.md)。仓库已包含 OpenPCDet 源码。
 
 在安装好训练环境、激活 song 后运行：
 

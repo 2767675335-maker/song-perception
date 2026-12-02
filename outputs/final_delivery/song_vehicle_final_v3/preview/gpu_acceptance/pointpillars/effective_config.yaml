@@ -1,0 +1,200 @@
+CLASS_NAMES:
+- Car
+DATA_CONFIG:
+  CLASS_NAMES:
+  - Car
+  DATASET: KittiDataset
+  DATA_AUGMENTOR:
+    AUG_CONFIG_LIST:
+    - DATABASE_WITH_FAKELIDAR: false
+      DB_INFO_PATH:
+      - kitti_dbinfos_train.pkl
+      LIMIT_WHOLE_SCENE: false
+      NAME: gt_sampling
+      NUM_POINT_FEATURES: 4
+      PREPARE:
+        filter_by_difficulty:
+        - -1
+        filter_by_min_points:
+        - Car:5
+      REMOVE_EXTRA_WIDTH:
+      - 0.0
+      - 0.0
+      - 0.0
+      SAMPLE_GROUPS:
+      - Car:15
+      USE_ROAD_PLANE: false
+    - ALONG_AXIS_LIST:
+      - x
+      NAME: random_world_flip
+    - NAME: random_world_rotation
+      WORLD_ROT_ANGLE:
+      - -0.78539816
+      - 0.78539816
+    - NAME: random_world_scaling
+      WORLD_SCALE_RANGE:
+      - 0.95
+      - 1.05
+    DISABLE_AUG_LIST:
+    - placeholder
+  DATA_PATH: /home/sti/桌面/Song/external/OpenPCDet/data/kitti
+  DATA_PROCESSOR:
+  - NAME: mask_points_and_boxes_outside_range
+    REMOVE_OUTSIDE_BOXES: true
+  - NAME: shuffle_points
+    SHUFFLE_ENABLED:
+      test: false
+      train: true
+  - MAX_NUMBER_OF_VOXELS:
+      test: 40000
+      train: 16000
+    MAX_POINTS_PER_VOXEL: 32
+    NAME: transform_points_to_voxels
+    VOXEL_SIZE:
+    - 0.16
+    - 0.16
+    - 4.0
+  DATA_SPLIT:
+    test: val
+    train: train
+  FOV_POINTS_ONLY: true
+  GET_ITEM_LIST:
+  - points
+  INFO_PATH:
+    test:
+    - kitti_infos_val.pkl
+    train:
+    - kitti_infos_train.pkl
+  POINT_CLOUD_RANGE:
+  - 0.0
+  - -39.68
+  - -3.0
+  - 69.12
+  - 39.68
+  - 1.0
+  POINT_FEATURE_ENCODING:
+    encoding_type: absolute_coordinates_encoding
+    src_feature_list:
+    - x
+    - y
+    - z
+    - intensity
+    used_feature_list:
+    - x
+    - y
+    - z
+    - intensity
+  _BASE_CONFIG_: /home/sti/桌面/Song/external/OpenPCDet/tools/cfgs/dataset_configs/song_kitti_dataset.yaml
+LOCAL_RANK: 0
+MODEL:
+  BACKBONE_2D:
+    LAYER_NUMS:
+    - 3
+    - 5
+    - 5
+    LAYER_STRIDES:
+    - 2
+    - 2
+    - 2
+    NAME: BaseBEVBackbone
+    NUM_FILTERS:
+    - 64
+    - 128
+    - 256
+    NUM_UPSAMPLE_FILTERS:
+    - 128
+    - 128
+    - 128
+    UPSAMPLE_STRIDES:
+    - 1
+    - 2
+    - 4
+  DENSE_HEAD:
+    ANCHOR_GENERATOR_CONFIG:
+    - align_center: false
+      anchor_bottom_heights:
+      - -1.78
+      anchor_rotations:
+      - 0
+      - 1.57
+      anchor_sizes:
+      - - 3.9
+        - 1.6
+        - 1.56
+      class_name: Car
+      feature_map_stride: 2
+      matched_threshold: 0.6
+      unmatched_threshold: 0.45
+    CLASS_AGNOSTIC: false
+    DIR_LIMIT_OFFSET: 0.0
+    DIR_OFFSET: 0.78539
+    LOSS_CONFIG:
+      LOSS_WEIGHTS:
+        cls_weight: 1.0
+        code_weights:
+        - 1.0
+        - 1.0
+        - 1.0
+        - 1.0
+        - 1.0
+        - 1.0
+        - 1.0
+        dir_weight: 0.2
+        loc_weight: 2.0
+    NAME: AnchorHeadSingle
+    NUM_DIR_BINS: 2
+    TARGET_ASSIGNER_CONFIG:
+      BOX_CODER: ResidualCoder
+      MATCH_HEIGHT: false
+      NAME: AxisAlignedTargetAssigner
+      NORM_BY_NUM_EXAMPLES: false
+      POS_FRACTION: -1.0
+      SAMPLE_SIZE: 512
+    USE_DIRECTION_CLASSIFIER: true
+  MAP_TO_BEV:
+    NAME: PointPillarScatter
+    NUM_BEV_FEATURES: 64
+  NAME: PointPillar
+  POST_PROCESSING:
+    EVAL_METRIC: kitti
+    NMS_CONFIG:
+      MULTI_CLASSES_NMS: false
+      NMS_POST_MAXSIZE: 500
+      NMS_PRE_MAXSIZE: 4096
+      NMS_THRESH: 0.01
+      NMS_TYPE: nms_gpu
+    OUTPUT_RAW_SCORE: false
+    RECALL_THRESH_LIST:
+    - 0.3
+    - 0.5
+    - 0.7
+    SCORE_THRESH: 0.5
+  VFE:
+    NAME: PillarVFE
+    NUM_FILTERS:
+    - 64
+    USE_ABSLOTE_XYZ: true
+    USE_NORM: true
+    WITH_DISTANCE: false
+OPTIMIZATION:
+  BATCH_SIZE_PER_GPU: 1
+  DECAY_STEP_LIST:
+  - 35
+  - 45
+  DIV_FACTOR: 10
+  GRAD_NORM_CLIP: 10
+  LR: 0.001
+  LR_CLIP: 1.0e-07
+  LR_DECAY: 0.1
+  LR_WARMUP: false
+  MOMENTUM: 0.9
+  MOMS:
+  - 0.95
+  - 0.85
+  NUM_EPOCHS: 80
+  OPTIMIZER: adam_onecycle
+  PCT_START: 0.4
+  USE_AMP: false
+  WARMUP_EPOCH: 1
+  WEIGHT_DECAY: 0.01
+ROOT_DIR: /home/sti/桌面/Song/external/OpenPCDet

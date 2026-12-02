@@ -1,0 +1,8 @@
+[project] /home/sti/桌面/Song
+[log] /home/sti/桌面/Song/outputs/local_launch/20261113-161928/console.log
+NVIDIA-SMI has failed because it couldn't communicate with the NVIDIA driver. Make sure that the latest NVIDIA driver is installed and running.
+
+当前终端无法访问 NVIDIA GPU，训练尚未启动。
+如果在受限执行环境中运行，请在桌面的普通终端重试。
+若普通终端同样失败，需要先诊断宿主机驱动；本脚本不会自动更换驱动。
+[failed] exit=1; 日志：/home/sti/桌面/Song/outputs/local_launch/20261113-161928/console.log

@@ -19,14 +19,19 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--positive-frames', type=int, default=700)
     parser.add_argument('--negative-frames', type=int, default=180)
+    parser.add_argument('--checkpoint', type=Path, default=CHECKPOINT)
+    parser.add_argument('--model-config', type=Path, default=MODEL_CONFIG)
     args = parser.parse_args()
     out = args.output.resolve()
     if ROOT/'outputs/three_class' not in out.parents or out.exists():
         parser.error('Use a new output file below Song/outputs/three_class')
     if min(args.positive_frames, args.negative_frames) < 1:
         parser.error('Frame counts must be positive')
+    checkpoint, config = args.checkpoint.resolve(), args.model_config.resolve()
+    if any(ROOT not in path.parents or not path.is_file() for path in (checkpoint, config)):
+        parser.error('Use a checkpoint and model configuration stored in Song')
     torch.set_num_threads(4)
-    model, datasets = setup()
+    model, datasets = setup(checkpoint, ('train',), config)
     dataset = datasets['train']
     rng = np.random.default_rng(666)
     positive = np.array(['Pedestrian' in info['annos']['name'] for info in dataset.kitti_infos])
@@ -56,7 +61,7 @@ def main():
         pickle.dump(proposals, stream, protocol=pickle.HIGHEST_PROTOCOL)
     temporary.rename(out)
     hashes = {str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
-              for path in (CHECKPOINT, MODEL_CONFIG, out)}
+              for path in (checkpoint, config, out)}
     out.with_suffix('.json').write_text(json.dumps({
         'split': 'train', 'seed': 666, 'frames': [row['frame_id'] for row in proposals],
         'input_and_output_sha256': hashes,

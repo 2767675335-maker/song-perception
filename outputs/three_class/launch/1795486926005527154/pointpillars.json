@@ -1,0 +1,38 @@
+{
+  "model": "pointpillars",
+  "status": "process_completed_evaluation_review_pending",
+  "classes": [
+    "Car",
+    "Pedestrian",
+    "Cyclist"
+  ],
+  "command": [
+    "/home/sti/miniconda3/condabin/conda",
+    "run",
+    "--no-capture-output",
+    "-n",
+    "song",
+    "python",
+    "train.py",
+    "--cfg_file",
+    "cfgs/custom_models/song_pointpillar_three_class.yaml",
+    "--extra_tag",
+    "three_class_seed666",
+    "--batch_size",
+    "1",
+    "--workers",
+    "0",
+    "--epochs",
+    "80",
+    "--fix_random_seed",
+    "--ckpt_save_interval",
+    "5",
+    "--wo_gpu_stat"
+  ],
+  "output": "/home/sti/桌面/Song/external/OpenPCDet/output/custom_models/song_pointpillar_three_class/three_class_seed666",
+  "split_sha256": {
+    "train": "bf840ebc5c40c528e66fbdaa27ef9b02672e18ca25650fb3b39ea0ff80766e44",
+    "val": "cf8a56c3d1182895b2984fc3628db93a510baa0f5dbae287f4ba98bea1b2641b",
+    "holdout": "8d17389ca1be540bb32445c33f0734c036b1eeb7bc9dd51089916500a9617652"
+  }
+}

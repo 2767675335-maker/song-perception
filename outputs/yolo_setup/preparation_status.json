@@ -1,0 +1,11 @@
+{
+  "status": "cpu_verified_gpu_pending",
+  "environment": "/home/sti/miniconda3/envs/song-yolo",
+  "python": "3.10.22",
+  "dependencies_installed": true,
+  "pretrained_weights_downloaded": true,
+  "gpu_smoke_verified": false,
+  "blockers": [],
+  "next_command": "等3D训练及评估结束后执行 bash /home/sti/桌面/Song/scripts/run_yolo_pipeline.sh --execute",
+  "model_loaded_on_cpu": true
+}

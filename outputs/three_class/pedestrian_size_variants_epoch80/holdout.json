@@ -1,0 +1,49 @@
+{
+  "frames": 986,
+  "predictions_sha256": "f71ff94bdf05cbbafe631389c37185d9bae108731a2da3d150e488592002ebb2",
+  "selected_variant": "pedestrian_size_prior",
+  "tested_weights_hwl": {
+    "pedestrian_size_prior": [
+      1.0,
+      1.0,
+      1.0
+    ]
+  },
+  "metrics_percent": {
+    "Car": {
+      "eligible_gt": 2144,
+      "bev_ap_r40": {
+        "original": 91.94730696578135,
+        "pedestrian_size_prior": 91.94730696578135
+      },
+      "3d_ap_r40": {
+        "original": 82.35653158663938,
+        "pedestrian_size_prior": 82.35653158663938
+      }
+    },
+    "Pedestrian": {
+      "eligible_gt": 975,
+      "bev_ap_r40": {
+        "original": 36.55787599937271,
+        "pedestrian_size_prior": 40.99569745390627
+      },
+      "3d_ap_r40": {
+        "original": 30.610853596798915,
+        "pedestrian_size_prior": 32.76895632552187
+      }
+    },
+    "Cyclist": {
+      "eligible_gt": 425,
+      "bev_ap_r40": {
+        "original": 68.25026437376198,
+        "pedestrian_size_prior": 68.25026437376198
+      },
+      "3d_ap_r40": {
+        "original": 62.993657489820556,
+        "pedestrian_size_prior": 62.993657489820556
+      }
+    }
+  },
+  "method": "Stored epoch 80 detections. Resize Pedestrian boxes after NMS, retain the LiDAR centre, score and yaw, then reproject and recompute KITTI ignore flags.",
+  "prior_holdout_use": "This split was already used for the full-size comparison."
+}

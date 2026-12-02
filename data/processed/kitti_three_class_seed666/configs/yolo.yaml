@@ -1,0 +1,15 @@
+model: /home/sti/桌面/Song/checkpoints/yolo_pretrained/yolov8n.pt
+data: /home/sti/桌面/Song/data/processed/kitti_three_class_seed666/yolo/dataset.yaml
+epochs: 80
+patience: 100
+imgsz: 768
+batch: 4
+workers: 0
+device: 0
+seed: 666
+deterministic: true
+amp: false
+cache: false
+project: /home/sti/桌面/Song/outputs/three_class/yolo
+name: yolov8n_3class_drive_seed666
+exist_ok: false

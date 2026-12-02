@@ -1,0 +1,834 @@
+{
+  "train_frames": 5984,
+  "val_frames": 1497,
+  "total_drives": 141,
+  "train_drives": 137,
+  "val_drives": 104,
+  "shared_drives": [
+    "2011_09_26_drive_0001_sync",
+    "2011_09_26_drive_0005_sync",
+    "2011_09_26_drive_0009_sync",
+    "2011_09_26_drive_0011_sync",
+    "2011_09_26_drive_0013_sync",
+    "2011_09_26_drive_0014_sync",
+    "2011_09_26_drive_0015_sync",
+    "2011_09_26_drive_0017_sync",
+    "2011_09_26_drive_0018_sync",
+    "2011_09_26_drive_0019_sync",
+    "2011_09_26_drive_0020_sync",
+    "2011_09_26_drive_0022_sync",
+    "2011_09_26_drive_0023_sync",
+    "2011_09_26_drive_0027_sync",
+    "2011_09_26_drive_0028_sync",
+    "2011_09_26_drive_0029_sync",
+    "2011_09_26_drive_0032_sync",
+    "2011_09_26_drive_0035_sync",
+    "2011_09_26_drive_0036_sync",
+    "2011_09_26_drive_0039_sync",
+    "2011_09_26_drive_0046_sync",
+    "2011_09_26_drive_0048_sync",
+    "2011_09_26_drive_0051_sync",
+    "2011_09_26_drive_0056_sync",
+    "2011_09_26_drive_0057_sync",
+    "2011_09_26_drive_0059_sync",
+    "2011_09_26_drive_0060_sync",
+    "2011_09_26_drive_0061_sync",
+    "2011_09_26_drive_0064_sync",
+    "2011_09_26_drive_0070_sync",
+    "2011_09_26_drive_0084_sync",
+    "2011_09_26_drive_0086_sync",
+    "2011_09_26_drive_0087_sync",
+    "2011_09_26_drive_0091_sync",
+    "2011_09_26_drive_0093_sync",
+    "2011_09_26_drive_0095_sync",
+    "2011_09_26_drive_0096_sync",
+    "2011_09_26_drive_0101_sync",
+    "2011_09_26_drive_0104_sync",
+    "2011_09_26_drive_0106_sync",
+    "2011_09_26_drive_0113_sync",
+    "2011_09_26_drive_0117_sync",
+    "2011_09_28_drive_0001_sync",
+    "2011_09_28_drive_0002_sync",
+    "2011_09_28_drive_0016_sync",
+    "2011_09_28_drive_0021_sync",
+    "2011_09_28_drive_0035_sync",
+    "2011_09_28_drive_0037_sync",
+    "2011_09_28_drive_0038_sync",
+    "2011_09_28_drive_0039_sync",
+    "2011_09_28_drive_0043_sync",
+    "2011_09_28_drive_0053_sync",
+    "2011_09_28_drive_0057_sync",
+    "2011_09_28_drive_0068_sync",
+    "2011_09_28_drive_0075_sync",
+    "2011_09_28_drive_0078_sync",
+    "2011_09_28_drive_0080_sync",
+    "2011_09_28_drive_0082_sync",
+    "2011_09_28_drive_0087_sync",
+    "2011_09_28_drive_0090_sync",
+    "2011_09_28_drive_0094_sync",
+    "2011_09_28_drive_0095_sync",
+    "2011_09_28_drive_0096_sync",
+    "2011_09_28_drive_0098_sync",
+    "2011_09_28_drive_0100_sync",
+    "2011_09_28_drive_0103_sync",
+    "2011_09_28_drive_0104_sync",
+    "2011_09_28_drive_0108_sync",
+    "2011_09_28_drive_0110_sync",
+    "2011_09_28_drive_0113_sync",
+    "2011_09_28_drive_0119_sync",
+    "2011_09_28_drive_0121_sync",
+    "2011_09_28_drive_0122_sync",
+    "2011_09_28_drive_0125_sync",
+    "2011_09_28_drive_0128_sync",
+    "2011_09_28_drive_0132_sync",
+    "2011_09_28_drive_0134_sync",
+    "2011_09_28_drive_0135_sync",
+    "2011_09_28_drive_0141_sync",
+    "2011_09_28_drive_0146_sync",
+    "2011_09_28_drive_0153_sync",
+    "2011_09_28_drive_0161_sync",
+    "2011_09_28_drive_0162_sync",
+    "2011_09_28_drive_0165_sync",
+    "2011_09_28_drive_0177_sync",
+    "2011_09_28_drive_0183_sync",
+    "2011_09_28_drive_0184_sync",
+    "2011_09_28_drive_0185_sync",
+    "2011_09_28_drive_0186_sync",
+    "2011_09_28_drive_0187_sync",
+    "2011_09_28_drive_0192_sync",
+    "2011_09_28_drive_0198_sync",
+    "2011_09_28_drive_0199_sync",
+    "2011_09_28_drive_0201_sync",
+    "2011_09_28_drive_0209_sync",
+    "2011_09_28_drive_0222_sync",
+    "2011_09_29_drive_0004_sync",
+    "2011_09_29_drive_0026_sync",
+    "2011_09_29_drive_0071_sync",
+    "2011_10_03_drive_0047_sync"
+  ],
+  "val_frames_in_shared_drives": 1489,
+  "val_frames_in_unseen_drives": 8,
+  "nearest_train_raw_frame_gap_median": 2,
+  "val_frames_near_train": {
+    "1": 533,
+    "5": 1333,
+    "10": 1451,
+    "30": 1489
+  },
+  "drives": [
+    {
+      "drive": "2011_09_26_drive_0001_sync",
+      "train": 38,
+      "val": 13
+    },
+    {
+      "drive": "2011_09_26_drive_0002_sync",
+      "train": 6,
+      "val": 0
+    },
+    {
+      "drive": "2011_09_26_drive_0005_sync",
+      "train": 8,
+      "val": 2
+    },
+    {
+      "drive": "2011_09_26_drive_0009_sync",
+      "train": 218,
+      "val": 69
+    },
+    {
+      "drive": "2011_09_26_drive_0011_sync",
+      "train": 71,
+      "val": 18
+    },
+    {
+      "drive": "2011_09_26_drive_0013_sync",
+      "train": 15,
+      "val": 8
+    },
+    {
+      "drive": "2011_09_26_drive_0014_sync",
+      "train": 187,
+      "val": 48
+    },
+    {
+      "drive": "2011_09_26_drive_0015_sync",
+      "train": 168,
+      "val": 47
+    },
+    {
+      "drive": "2011_09_26_drive_0017_sync",
+      "train": 31,
+      "val": 7
+    },
+    {
+      "drive": "2011_09_26_drive_0018_sync",
+      "train": 115,
+      "val": 39
+    },
+    {
+      "drive": "2011_09_26_drive_0019_sync",
+      "train": 112,
+      "val": 20
+    },
+    {
+      "drive": "2011_09_26_drive_0020_sync",
+      "train": 8,
+      "val": 6
+    },
+    {
+      "drive": "2011_09_26_drive_0022_sync",
+      "train": 262,
+      "val": 59
+    },
+    {
+      "drive": "2011_09_26_drive_0023_sync",
+      "train": 220,
+      "val": 38
+    },
+    {
+      "drive": "2011_09_26_drive_0027_sync",
+      "train": 18,
+      "val": 7
+    },
+    {
+      "drive": "2011_09_26_drive_0028_sync",
+      "train": 115,
+      "val": 16
+    },
+    {
+      "drive": "2011_09_26_drive_0029_sync",
+      "train": 28,
+      "val": 7
+    },
+    {
+      "drive": "2011_09_26_drive_0032_sync",
+      "train": 154,
+      "val": 33
+    },
+    {
+      "drive": "2011_09_26_drive_0035_sync",
+      "train": 48,
+      "val": 9
+    },
+    {
+      "drive": "2011_09_26_drive_0036_sync",
+      "train": 198,
+      "val": 42
+    },
+    {
+      "drive": "2011_09_26_drive_0039_sync",
+      "train": 141,
+      "val": 51
+    },
+    {
+      "drive": "2011_09_26_drive_0046_sync",
+      "train": 24,
+      "val": 4
+    },
+    {
+      "drive": "2011_09_26_drive_0048_sync",
+      "train": 7,
+      "val": 3
+    },
+    {
+      "drive": "2011_09_26_drive_0051_sync",
+      "train": 89,
+      "val": 23
+    },
+    {
+      "drive": "2011_09_26_drive_0052_sync",
+      "train": 4,
+      "val": 0
+    },
+    {
+      "drive": "2011_09_26_drive_0056_sync",
+      "train": 152,
+      "val": 45
+    },
+    {
+      "drive": "2011_09_26_drive_0057_sync",
+      "train": 63,
+      "val": 17
+    },
+    {
+      "drive": "2011_09_26_drive_0059_sync",
+      "train": 150,
+      "val": 28
+    },
+    {
+      "drive": "2011_09_26_drive_0060_sync",
+      "train": 12,
+      "val": 6
+    },
+    {
+      "drive": "2011_09_26_drive_0061_sync",
+      "train": 212,
+      "val": 63
+    },
+    {
+      "drive": "2011_09_26_drive_0064_sync",
+      "train": 227,
+      "val": 61
+    },
+    {
+      "drive": "2011_09_26_drive_0070_sync",
+      "train": 59,
+      "val": 13
+    },
+    {
+      "drive": "2011_09_26_drive_0079_sync",
+      "train": 5,
+      "val": 0
+    },
+    {
+      "drive": "2011_09_26_drive_0084_sync",
+      "train": 141,
+      "val": 34
+    },
+    {
+      "drive": "2011_09_26_drive_0086_sync",
+      "train": 51,
+      "val": 17
+    },
+    {
+      "drive": "2011_09_26_drive_0087_sync",
+      "train": 74,
+      "val": 22
+    },
+    {
+      "drive": "2011_09_26_drive_0091_sync",
+      "train": 111,
+      "val": 17
+    },
+    {
+      "drive": "2011_09_26_drive_0093_sync",
+      "train": 153,
+      "val": 41
+    },
+    {
+      "drive": "2011_09_26_drive_0095_sync",
+      "train": 136,
+      "val": 30
+    },
+    {
+      "drive": "2011_09_26_drive_0096_sync",
+      "train": 196,
+      "val": 47
+    },
+    {
+      "drive": "2011_09_26_drive_0101_sync",
+      "train": 469,
+      "val": 108
+    },
+    {
+      "drive": "2011_09_26_drive_0104_sync",
+      "train": 124,
+      "val": 28
+    },
+    {
+      "drive": "2011_09_26_drive_0106_sync",
+      "train": 68,
+      "val": 20
+    },
+    {
+      "drive": "2011_09_26_drive_0113_sync",
+      "train": 3,
+      "val": 2
+    },
+    {
+      "drive": "2011_09_26_drive_0117_sync",
+      "train": 164,
+      "val": 34
+    },
+    {
+      "drive": "2011_09_28_drive_0001_sync",
+      "train": 54,
+      "val": 11
+    },
+    {
+      "drive": "2011_09_28_drive_0002_sync",
+      "train": 85,
+      "val": 22
+    },
+    {
+      "drive": "2011_09_28_drive_0016_sync",
+      "train": 6,
+      "val": 3
+    },
+    {
+      "drive": "2011_09_28_drive_0021_sync",
+      "train": 13,
+      "val": 7
+    },
+    {
+      "drive": "2011_09_28_drive_0034_sync",
+      "train": 3,
+      "val": 0
+    },
+    {
+      "drive": "2011_09_28_drive_0035_sync",
+      "train": 4,
+      "val": 1
+    },
+    {
+      "drive": "2011_09_28_drive_0037_sync",
+      "train": 19,
+      "val": 2
+    },
+    {
+      "drive": "2011_09_28_drive_0038_sync",
+      "train": 19,
+      "val": 7
+    },
+    {
+      "drive": "2011_09_28_drive_0039_sync",
+      "train": 22,
+      "val": 2
+    },
+    {
+      "drive": "2011_09_28_drive_0043_sync",
+      "train": 15,
+      "val": 2
+    },
+    {
+      "drive": "2011_09_28_drive_0045_sync",
+      "train": 21,
+      "val": 0
+    },
+    {
+      "drive": "2011_09_28_drive_0047_sync",
+      "train": 10,
+      "val": 0
+    },
+    {
+      "drive": "2011_09_28_drive_0053_sync",
+      "train": 10,
+      "val": 1
+    },
+    {
+      "drive": "2011_09_28_drive_0054_sync",
+      "train": 4,
+      "val": 0
+    },
+    {
+      "drive": "2011_09_28_drive_0057_sync",
+      "train": 9,
+      "val": 2
+    },
+    {
+      "drive": "2011_09_28_drive_0065_sync",
+      "train": 0,
+      "val": 1
+    },
+    {
+      "drive": "2011_09_28_drive_0066_sync",
+      "train": 1,
+      "val": 0
+    },
+    {
+      "drive": "2011_09_28_drive_0068_sync",
+      "train": 5,
+      "val": 1
+    },
+    {
+      "drive": "2011_09_28_drive_0070_sync",
+      "train": 1,
+      "val": 0
+    },
+    {
+      "drive": "2011_09_28_drive_0071_sync",
+      "train": 2,
+      "val": 0
+    },
+    {
+      "drive": "2011_09_28_drive_0075_sync",
+      "train": 4,
+      "val": 1
+    },
+    {
+      "drive": "2011_09_28_drive_0077_sync",
+      "train": 2,
+      "val": 0
+    },
+    {
+      "drive": "2011_09_28_drive_0078_sync",
+      "train": 1,
+      "val": 1
+    },
+    {
+      "drive": "2011_09_28_drive_0080_sync",
+      "train": 3,
+      "val": 1
+    },
+    {
+      "drive": "2011_09_28_drive_0082_sync",
+      "train": 10,
+      "val": 1
+    },
+    {
+      "drive": "2011_09_28_drive_0086_sync",
+      "train": 0,
+      "val": 3
+    },
+    {
+      "drive": "2011_09_28_drive_0087_sync",
+      "train": 9,
+      "val": 1
+    },
+    {
+      "drive": "2011_09_28_drive_0089_sync",
+      "train": 4,
+      "val": 0
+    },
+    {
+      "drive": "2011_09_28_drive_0090_sync",
+      "train": 2,
+      "val": 2
+    },
+    {
+      "drive": "2011_09_28_drive_0094_sync",
+      "train": 9,
+      "val": 2
+    },
+    {
+      "drive": "2011_09_28_drive_0095_sync",
+      "train": 1,
+      "val": 3
+    },
+    {
+      "drive": "2011_09_28_drive_0096_sync",
+      "train": 3,
+      "val": 1
+    },
+    {
+      "drive": "2011_09_28_drive_0098_sync",
+      "train": 3,
+      "val": 1
+    },
+    {
+      "drive": "2011_09_28_drive_0100_sync",
+      "train": 9,
+      "val": 2
+    },
+    {
+      "drive": "2011_09_28_drive_0102_sync",
+      "train": 4,
+      "val": 0
+    },
+    {
+      "drive": "2011_09_28_drive_0103_sync",
+      "train": 2,
+      "val": 2
+    },
+    {
+      "drive": "2011_09_28_drive_0104_sync",
+      "train": 2,
+      "val": 2
+    },
+    {
+      "drive": "2011_09_28_drive_0106_sync",
+      "train": 11,
+      "val": 0
+    },
+    {
+      "drive": "2011_09_28_drive_0108_sync",
+      "train": 3,
+      "val": 1
+    },
+    {
+      "drive": "2011_09_28_drive_0110_sync",
+      "train": 3,
+      "val": 2
+    },
+    {
+      "drive": "2011_09_28_drive_0113_sync",
+      "train": 9,
+      "val": 2
+    },
+    {
+      "drive": "2011_09_28_drive_0117_sync",
+      "train": 4,
+      "val": 0
+    },
+    {
+      "drive": "2011_09_28_drive_0119_sync",
+      "train": 7,
+      "val": 4
+    },
+    {
+      "drive": "2011_09_28_drive_0121_sync",
+      "train": 3,
+      "val": 1
+    },
+    {
+      "drive": "2011_09_28_drive_0122_sync",
+      "train": 3,
+      "val": 1
+    },
+    {
+      "drive": "2011_09_28_drive_0125_sync",
+      "train": 7,
+      "val": 1
+    },
+    {
+      "drive": "2011_09_28_drive_0126_sync",
+      "train": 0,
+      "val": 2
+    },
+    {
+      "drive": "2011_09_28_drive_0128_sync",
+      "train": 2,
+      "val": 1
+    },
+    {
+      "drive": "2011_09_28_drive_0132_sync",
+      "train": 7,
+      "val": 3
+    },
+    {
+      "drive": "2011_09_28_drive_0134_sync",
+      "train": 3,
+      "val": 1
+    },
+    {
+      "drive": "2011_09_28_drive_0135_sync",
+      "train": 2,
+      "val": 1
+    },
+    {
+      "drive": "2011_09_28_drive_0136_sync",
+      "train": 3,
+      "val": 0
+    },
+    {
+      "drive": "2011_09_28_drive_0138_sync",
+      "train": 0,
+      "val": 2
+    },
+    {
+      "drive": "2011_09_28_drive_0141_sync",
+      "train": 4,
+      "val": 5
+    },
+    {
+      "drive": "2011_09_28_drive_0143_sync",
+      "train": 3,
+      "val": 0
+    },
+    {
+      "drive": "2011_09_28_drive_0145_sync",
+      "train": 3,
+      "val": 0
+    },
+    {
+      "drive": "2011_09_28_drive_0146_sync",
+      "train": 6,
+      "val": 5
+    },
+    {
+      "drive": "2011_09_28_drive_0149_sync",
+      "train": 4,
+      "val": 0
+    },
+    {
+      "drive": "2011_09_28_drive_0153_sync",
+      "train": 10,
+      "val": 3
+    },
+    {
+      "drive": "2011_09_28_drive_0154_sync",
+      "train": 3,
+      "val": 0
+    },
+    {
+      "drive": "2011_09_28_drive_0155_sync",
+      "train": 4,
+      "val": 0
+    },
+    {
+      "drive": "2011_09_28_drive_0156_sync",
+      "train": 1,
+      "val": 0
+    },
+    {
+      "drive": "2011_09_28_drive_0160_sync",
+      "train": 3,
+      "val": 0
+    },
+    {
+      "drive": "2011_09_28_drive_0161_sync",
+      "train": 2,
+      "val": 1
+    },
+    {
+      "drive": "2011_09_28_drive_0162_sync",
+      "train": 2,
+      "val": 2
+    },
+    {
+      "drive": "2011_09_28_drive_0165_sync",
+      "train": 7,
+      "val": 4
+    },
+    {
+      "drive": "2011_09_28_drive_0166_sync",
+      "train": 3,
+      "val": 0
+    },
+    {
+      "drive": "2011_09_28_drive_0167_sync",
+      "train": 5,
+      "val": 0
+    },
+    {
+      "drive": "2011_09_28_drive_0168_sync",
+      "train": 6,
+      "val": 0
+    },
+    {
+      "drive": "2011_09_28_drive_0171_sync",
+      "train": 4,
+      "val": 0
+    },
+    {
+      "drive": "2011_09_28_drive_0174_sync",
+      "train": 6,
+      "val": 0
+    },
+    {
+      "drive": "2011_09_28_drive_0177_sync",
+      "train": 8,
+      "val": 3
+    },
+    {
+      "drive": "2011_09_28_drive_0179_sync",
+      "train": 4,
+      "val": 0
+    },
+    {
+      "drive": "2011_09_28_drive_0183_sync",
+      "train": 2,
+      "val": 2
+    },
+    {
+      "drive": "2011_09_28_drive_0184_sync",
+      "train": 10,
+      "val": 2
+    },
+    {
+      "drive": "2011_09_28_drive_0185_sync",
+      "train": 8,
+      "val": 3
+    },
+    {
+      "drive": "2011_09_28_drive_0186_sync",
+      "train": 2,
+      "val": 1
+    },
+    {
+      "drive": "2011_09_28_drive_0187_sync",
+      "train": 2,
+      "val": 2
+    },
+    {
+      "drive": "2011_09_28_drive_0191_sync",
+      "train": 4,
+      "val": 0
+    },
+    {
+      "drive": "2011_09_28_drive_0192_sync",
+      "train": 8,
+      "val": 3
+    },
+    {
+      "drive": "2011_09_28_drive_0195_sync",
+      "train": 3,
+      "val": 0
+    },
+    {
+      "drive": "2011_09_28_drive_0198_sync",
+      "train": 3,
+      "val": 3
+    },
+    {
+      "drive": "2011_09_28_drive_0199_sync",
+      "train": 1,
+      "val": 3
+    },
+    {
+      "drive": "2011_09_28_drive_0201_sync",
+      "train": 6,
+      "val": 5
+    },
+    {
+      "drive": "2011_09_28_drive_0204_sync",
+      "train": 3,
+      "val": 0
+    },
+    {
+      "drive": "2011_09_28_drive_0205_sync",
+      "train": 3,
+      "val": 0
+    },
+    {
+      "drive": "2011_09_28_drive_0208_sync",
+      "train": 3,
+      "val": 0
+    },
+    {
+      "drive": "2011_09_28_drive_0209_sync",
+      "train": 9,
+      "val": 2
+    },
+    {
+      "drive": "2011_09_28_drive_0214_sync",
+      "train": 3,
+      "val": 0
+    },
+    {
+      "drive": "2011_09_28_drive_0216_sync",
+      "train": 5,
+      "val": 0
+    },
+    {
+      "drive": "2011_09_28_drive_0220_sync",
+      "train": 6,
+      "val": 0
+    },
+    {
+      "drive": "2011_09_28_drive_0222_sync",
+      "train": 6,
+      "val": 1
+    },
+    {
+      "drive": "2011_09_29_drive_0004_sync",
+      "train": 79,
+      "val": 24
+    },
+    {
+      "drive": "2011_09_29_drive_0026_sync",
+      "train": 38,
+      "val": 9
+    },
+    {
+      "drive": "2011_09_29_drive_0071_sync",
+      "train": 158,
+      "val": 50
+    },
+    {
+      "drive": "2011_10_03_drive_0047_sync",
+      "train": 241,
+      "val": 55
+    }
+  ],
+  "status": "complete",
+  "mapping_protocol": "object ID i -> train_rand[i] (1-based) -> train_mapping[index-1]; checked against devkit README example",
+  "source_sha256": {
+    "/home/sti/下载/kitti/training/devkit_object/mapping/train_mapping.txt": "ca9a80524adbfbebc3179987e70a8dab1488a88ba368e77715d561c901196a54",
+    "/home/sti/下载/kitti/training/devkit_object/mapping/train_rand.txt": "0976b8b4f876f538010a9690249b60c0766d852e23acd5e07b4c3e0bd70f305f",
+    "/home/sti/桌面/Song/data/processed/kitti_format/ImageSets/train.txt": "2f7de3eaef2f3eceae10c113cddb91df698b544cb768f4db89862d7cd2776502",
+    "/home/sti/桌面/Song/data/processed/kitti_format/ImageSets/val.txt": "26068c668ad3eae708207efc9ad34abea381fa080abdb8238171a9f3a67f0596"
+  },
+  "note": "Same raw drive is sequence overlap, not duplicate frame IDs. Raw-frame gap is index distance, not measured time or proof of scene identity. No model was retrained or re-evaluated."
+}

@@ -1,0 +1,23 @@
+{
+  "frame_id": "002162",
+  "source": "/home/sti/下载/kitti/training/data_object_velodyne/training/velodyne/002162.bin",
+  "input_points": 121386,
+  "points_after_fov": 18907,
+  "peak_torch_allocated_mib": 272.578125,
+  "forward_seconds": 0.040373836643993855,
+  "objects": [
+    {
+      "class": "Car",
+      "score": 0.8811637163162231,
+      "box_lidar": [
+        25.209686279296875,
+        10.14406681060791,
+        -0.9049588441848755,
+        4.384396553039551,
+        1.760069489479065,
+        1.482526183128357,
+        3.187678337097168
+      ]
+    }
+  ]
+}

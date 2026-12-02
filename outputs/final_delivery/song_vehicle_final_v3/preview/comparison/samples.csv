@@ -1,0 +1,9 @@
+﻿sample,image,gt_car_count,pointpillars_count,yolo_count
+000003,000003_comparison.jpg,1,1,2
+001073,001073_comparison.jpg,1,2,1
+002162,002162_comparison.jpg,1,1,1
+003227,003227_comparison.jpg,5,5,6
+004274,004274_comparison.jpg,3,2,4
+005339,005339_comparison.jpg,1,1,1
+006335,006335_comparison.jpg,4,4,5
+007473,007473_comparison.jpg,2,2,2

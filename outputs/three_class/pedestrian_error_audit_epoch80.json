@@ -1,0 +1,164 @@
+{
+  "checkpoint_epoch": 80,
+  "frames": 1218,
+  "difficulty": "Moderate",
+  "iou_3d": 0.5,
+  "minimum_saved_score": 0.1,
+  "review_score": 0.3,
+  "eligible_gt": 1222,
+  "fixed_score_metrics": [
+    {
+      "score": 0.1,
+      "tp": 709,
+      "fp": 11718,
+      "fn": 513,
+      "ignored_matches": 0,
+      "precision": 0.057053190633298466,
+      "recall": 0.5801963993453355
+    },
+    {
+      "score": 0.3,
+      "tp": 688,
+      "fp": 2951,
+      "fn": 534,
+      "ignored_matches": 0,
+      "precision": 0.18906292937620225,
+      "recall": 0.563011456628478
+    },
+    {
+      "score": 0.5,
+      "tp": 603,
+      "fp": 1092,
+      "fn": 619,
+      "ignored_matches": 0,
+      "precision": 0.35575221238938054,
+      "recall": 0.49345335515548283
+    }
+  ],
+  "recall_groups": [
+    {
+      "group": [
+        "框内视野点数",
+        "0–9"
+      ],
+      "tp": 0,
+      "fn": 10,
+      "recall": 0.0
+    },
+    {
+      "group": [
+        "框内视野点数",
+        "10–29"
+      ],
+      "tp": 11,
+      "fn": 45,
+      "recall": 0.19642857142857142
+    },
+    {
+      "group": [
+        "框内视野点数",
+        "≥30"
+      ],
+      "tp": 677,
+      "fn": 479,
+      "recall": 0.5856401384083045
+    },
+    {
+      "group": [
+        "相机深度",
+        "20–40 m"
+      ],
+      "tp": 162,
+      "fn": 147,
+      "recall": 0.5242718446601942
+    },
+    {
+      "group": [
+        "相机深度",
+        "<20 m"
+      ],
+      "tp": 526,
+      "fn": 375,
+      "recall": 0.5837957824639289
+    },
+    {
+      "group": [
+        "相机深度",
+        "≥40 m"
+      ],
+      "tp": 0,
+      "fn": 12,
+      "recall": 0.0
+    },
+    {
+      "group": [
+        "遮挡等级",
+        "0"
+      ],
+      "tp": 556,
+      "fn": 415,
+      "recall": 0.572605561277034
+    },
+    {
+      "group": [
+        "遮挡等级",
+        "1"
+      ],
+      "tp": 132,
+      "fn": 119,
+      "recall": 0.5258964143426295
+    }
+  ],
+  "miss_reasons": {
+    "partial_overlap_at_display_score": 424,
+    "no_close_prediction_at_display_score": 89,
+    "overlap_qualified_below_score": 21
+  },
+  "false_positive_overlap": {
+    "overlap_above_0.1": 546,
+    "overlap_at_most_0.1": 2405
+  },
+  "ground_truth_substitution": {
+    "pairs": 406,
+    "center": 77,
+    "size": 340,
+    "yaw": 22
+  },
+  "paired_median_hwl_m": {
+    "prediction": [
+      1.721895694732666,
+      0.5740240216255188,
+      0.637911856174469
+    ],
+    "label": [
+      1.73,
+      0.76,
+      0.91
+    ]
+  },
+  "training_size_prior_recheck": {
+    "training_median_hwl_m": [
+      1.78,
+      0.61,
+      0.84
+    ],
+    "score": 0.3,
+    "tp": 902,
+    "fp": 2664,
+    "fn": 320,
+    "ignored_matches": 0,
+    "precision": 0.25294447560291644,
+    "recall": 0.7381342062193126
+  },
+  "saved_predictions_cpu_3d_ap_r40_percent": {
+    "original": 33.141916139870936,
+    "training_size_prior": 45.65128091043433
+  },
+  "inputs": {
+    "external/OpenPCDet/output/custom_models/song_pointpillar_three_class/three_class_seed666/eval/eval_with_train/epoch_80/val/result.pkl": "4bc879d43aeb809c40ee1b5c37e4e526028801e705c7805ca9f7840b5636220b",
+    "data/processed/kitti_three_class_seed666/ImageSets/val.txt": "cf8a56c3d1182895b2984fc3628db93a510baa0f5dbae287f4ba98bea1b2641b",
+    "data/processed/kitti_three_class_seed666/ImageSets/train.txt": "bf840ebc5c40c528e66fbdaa27ef9b02672e18ca25650fb3b39ea0ff80766e44",
+    "data/processed/kitti_three_class_seed666/kitti_infos_val.pkl": "9bc0c664f46851d3340cf50ab0f80fb55d701539ea043a6325bfbc07262baab9",
+    "data/processed/kitti_three_class_seed666/kitti_infos_train.pkl": "3de5a585085585dd657f33cf1482d6325489432c0afa3d185752d6fa215e4e0f"
+  }
+}

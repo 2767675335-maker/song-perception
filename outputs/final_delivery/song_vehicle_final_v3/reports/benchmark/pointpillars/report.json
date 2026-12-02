@@ -1,0 +1,425 @@
+{
+  "status": "complete",
+  "model": "pointpillars",
+  "checkpoint": "/home/sti/桌面/Song/external/OpenPCDet/output/custom_models/song_pointpillar_car/thesis_pp_car/ckpt/checkpoint_epoch_80.pth",
+  "checkpoint_sha256": "bef4a73758b653c8e65dd5189242f6e662e6d692b64d8f17e30ba59dc71ef5a8",
+  "gpu": "NVIDIA GeForce GTX 1060 6GB",
+  "torch": "2.5.1+cu124",
+  "cuda": "12.4",
+  "sample_ids": [
+    "000003",
+    "000079",
+    "000172",
+    "000244",
+    "000336",
+    "000416",
+    "000482",
+    "000562",
+    "000605",
+    "000670",
+    "000762",
+    "000827",
+    "000898",
+    "000979",
+    "001071",
+    "001180",
+    "001252",
+    "001304",
+    "001401",
+    "001503",
+    "001577",
+    "001694",
+    "001755",
+    "001822",
+    "001896",
+    "001955",
+    "001998",
+    "002048",
+    "002139",
+    "002188",
+    "002253",
+    "002316",
+    "002364",
+    "002444",
+    "002500",
+    "002576",
+    "002657",
+    "002723",
+    "002788",
+    "002881",
+    "002973",
+    "003100",
+    "003152",
+    "003273",
+    "003339",
+    "003409",
+    "003485",
+    "003561",
+    "003621",
+    "003714",
+    "003763",
+    "003816",
+    "003876",
+    "003967",
+    "004042",
+    "004139",
+    "004222",
+    "004334",
+    "004409",
+    "004461",
+    "004522",
+    "004578",
+    "004666",
+    "004744",
+    "004813",
+    "004877",
+    "004966",
+    "005045",
+    "005122",
+    "005196",
+    "005287",
+    "005357",
+    "005427",
+    "005484",
+    "005548",
+    "005623",
+    "005684",
+    "005749",
+    "005814",
+    "005895",
+    "005977",
+    "006067",
+    "006135",
+    "006195",
+    "006273",
+    "006349",
+    "006423",
+    "006538",
+    "006615",
+    "006693",
+    "006766",
+    "006830",
+    "006926",
+    "007005",
+    "007076",
+    "007149",
+    "007217",
+    "007271",
+    "007376",
+    "007473"
+  ],
+  "split_sha256": "26068c668ad3eae708207efc9ad34abea381fa080abdb8238171a9f3a67f0596",
+  "warmup": 10,
+  "repeats": 3,
+  "batch": 1,
+  "precision": "FP32",
+  "torch_cpu_threads": 1,
+  "cudnn_benchmark": false,
+  "tf32": false,
+  "score_threshold": 0.1,
+  "timing": "Host perf_counter with CUDA synchronization after each phase; model loading excluded; file cache not cleared; serial no overlap.",
+  "limitations": "Compute boundaries differ across frameworks: PointPillars includes NMS, YOLO compute excludes NMS. Compare pipeline as implemented, not compute-only FPS. Pipeline excludes JSON serialization, output disk writes, visualization, sensor acquisition and model loading. GPU allocated memory is not whole-process/whole-device usage.",
+  "settings": {
+    "effective_config": {
+      "ROOT_DIR": "/home/sti/桌面/Song/external/OpenPCDet",
+      "LOCAL_RANK": 0,
+      "CLASS_NAMES": [
+        "Car"
+      ],
+      "DATA_CONFIG": {
+        "DATASET": "KittiDataset",
+        "DATA_PATH": "/home/sti/桌面/Song/external/OpenPCDet/data/kitti",
+        "CLASS_NAMES": [
+          "Car"
+        ],
+        "POINT_CLOUD_RANGE": [
+          0.0,
+          -39.68,
+          -3.0,
+          69.12,
+          39.68,
+          1.0
+        ],
+        "DATA_SPLIT": {
+          "train": "train",
+          "test": "val"
+        },
+        "INFO_PATH": {
+          "train": [
+            "kitti_infos_train.pkl"
+          ],
+          "test": [
+            "kitti_infos_val.pkl"
+          ]
+        },
+        "GET_ITEM_LIST": [
+          "points"
+        ],
+        "FOV_POINTS_ONLY": true,
+        "DATA_AUGMENTOR": {
+          "DISABLE_AUG_LIST": [
+            "placeholder"
+          ],
+          "AUG_CONFIG_LIST": [
+            {
+              "NAME": "gt_sampling",
+              "USE_ROAD_PLANE": false,
+              "DB_INFO_PATH": [
+                "kitti_dbinfos_train.pkl"
+              ],
+              "PREPARE": {
+                "filter_by_min_points": [
+                  "Car:5"
+                ],
+                "filter_by_difficulty": [
+                  -1
+                ]
+              },
+              "SAMPLE_GROUPS": [
+                "Car:15"
+              ],
+              "NUM_POINT_FEATURES": 4,
+              "DATABASE_WITH_FAKELIDAR": false,
+              "REMOVE_EXTRA_WIDTH": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "LIMIT_WHOLE_SCENE": false
+            },
+            {
+              "NAME": "random_world_flip",
+              "ALONG_AXIS_LIST": [
+                "x"
+              ]
+            },
+            {
+              "NAME": "random_world_rotation",
+              "WORLD_ROT_ANGLE": [
+                -0.78539816,
+                0.78539816
+              ]
+            },
+            {
+              "NAME": "random_world_scaling",
+              "WORLD_SCALE_RANGE": [
+                0.95,
+                1.05
+              ]
+            }
+          ]
+        },
+        "POINT_FEATURE_ENCODING": {
+          "encoding_type": "absolute_coordinates_encoding",
+          "used_feature_list": [
+            "x",
+            "y",
+            "z",
+            "intensity"
+          ],
+          "src_feature_list": [
+            "x",
+            "y",
+            "z",
+            "intensity"
+          ]
+        },
+        "DATA_PROCESSOR": [
+          {
+            "NAME": "mask_points_and_boxes_outside_range",
+            "REMOVE_OUTSIDE_BOXES": true
+          },
+          {
+            "NAME": "shuffle_points",
+            "SHUFFLE_ENABLED": {
+              "train": true,
+              "test": false
+            }
+          },
+          {
+            "NAME": "transform_points_to_voxels",
+            "VOXEL_SIZE": [
+              0.16,
+              0.16,
+              4.0
+            ],
+            "MAX_POINTS_PER_VOXEL": 32,
+            "MAX_NUMBER_OF_VOXELS": {
+              "train": 16000,
+              "test": 40000
+            }
+          }
+        ],
+        "_BASE_CONFIG_": "/home/sti/桌面/Song/external/OpenPCDet/tools/cfgs/dataset_configs/song_kitti_dataset.yaml"
+      },
+      "MODEL": {
+        "NAME": "PointPillar",
+        "VFE": {
+          "NAME": "PillarVFE",
+          "WITH_DISTANCE": false,
+          "USE_ABSLOTE_XYZ": true,
+          "USE_NORM": true,
+          "NUM_FILTERS": [
+            64
+          ]
+        },
+        "MAP_TO_BEV": {
+          "NAME": "PointPillarScatter",
+          "NUM_BEV_FEATURES": 64
+        },
+        "BACKBONE_2D": {
+          "NAME": "BaseBEVBackbone",
+          "LAYER_NUMS": [
+            3,
+            5,
+            5
+          ],
+          "LAYER_STRIDES": [
+            2,
+            2,
+            2
+          ],
+          "NUM_FILTERS": [
+            64,
+            128,
+            256
+          ],
+          "UPSAMPLE_STRIDES": [
+            1,
+            2,
+            4
+          ],
+          "NUM_UPSAMPLE_FILTERS": [
+            128,
+            128,
+            128
+          ]
+        },
+        "DENSE_HEAD": {
+          "NAME": "AnchorHeadSingle",
+          "CLASS_AGNOSTIC": false,
+          "USE_DIRECTION_CLASSIFIER": true,
+          "DIR_OFFSET": 0.78539,
+          "DIR_LIMIT_OFFSET": 0.0,
+          "NUM_DIR_BINS": 2,
+          "ANCHOR_GENERATOR_CONFIG": [
+            {
+              "class_name": "Car",
+              "anchor_sizes": [
+                [
+                  3.9,
+                  1.6,
+                  1.56
+                ]
+              ],
+              "anchor_rotations": [
+                0,
+                1.57
+              ],
+              "anchor_bottom_heights": [
+                -1.78
+              ],
+              "align_center": false,
+              "feature_map_stride": 2,
+              "matched_threshold": 0.6,
+              "unmatched_threshold": 0.45
+            }
+          ],
+          "TARGET_ASSIGNER_CONFIG": {
+            "NAME": "AxisAlignedTargetAssigner",
+            "POS_FRACTION": -1.0,
+            "SAMPLE_SIZE": 512,
+            "NORM_BY_NUM_EXAMPLES": false,
+            "MATCH_HEIGHT": false,
+            "BOX_CODER": "ResidualCoder"
+          },
+          "LOSS_CONFIG": {
+            "LOSS_WEIGHTS": {
+              "cls_weight": 1.0,
+              "loc_weight": 2.0,
+              "dir_weight": 0.2,
+              "code_weights": [
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            }
+          }
+        },
+        "POST_PROCESSING": {
+          "RECALL_THRESH_LIST": [
+            0.3,
+            0.5,
+            0.7
+          ],
+          "SCORE_THRESH": 0.1,
+          "OUTPUT_RAW_SCORE": false,
+          "EVAL_METRIC": "kitti",
+          "NMS_CONFIG": {
+            "MULTI_CLASSES_NMS": false,
+            "NMS_TYPE": "nms_gpu",
+            "NMS_THRESH": 0.01,
+            "NMS_PRE_MAXSIZE": 4096,
+            "NMS_POST_MAXSIZE": 500
+          }
+        }
+      },
+      "OPTIMIZATION": {
+        "BATCH_SIZE_PER_GPU": 1,
+        "NUM_EPOCHS": 80,
+        "OPTIMIZER": "adam_onecycle",
+        "LR": 0.001,
+        "WEIGHT_DECAY": 0.01,
+        "MOMENTUM": 0.9,
+        "MOMS": [
+          0.95,
+          0.85
+        ],
+        "PCT_START": 0.4,
+        "DIV_FACTOR": 10,
+        "DECAY_STEP_LIST": [
+          35,
+          45
+        ],
+        "LR_DECAY": 0.1,
+        "LR_CLIP": 1e-07,
+        "LR_WARMUP": false,
+        "WARMUP_EPOCH": 1,
+        "GRAD_NORM_CLIP": 10,
+        "USE_AMP": false
+      }
+    },
+    "compute_scope": "network forward + GPU NMS",
+    "prepare_scope": "LiDAR read + image/calibration read + camera FOV crop + feature/voxel processing + H2D",
+    "finish_scope": "boxes/scores/labels D2H + Python object conversion"
+  },
+  "summary": {
+    "prepare_seconds": {
+      "mean_ms": 34.07536381545166,
+      "median_ms": 32.169911777600646,
+      "p95_ms": 50.16800840385259
+    },
+    "compute_seconds": {
+      "mean_ms": 34.12085888596872,
+      "median_ms": 33.60199136659503,
+      "p95_ms": 37.76227689813823
+    },
+    "finish_seconds": {
+      "mean_ms": 0.09777246819188198,
+      "median_ms": 0.09682937525212765,
+      "p95_ms": 0.12110099196434024
+    },
+    "pipeline_seconds": {
+      "mean_ms": 68.29399516961226,
+      "median_ms": 66.11315836198628,
+      "p95_ms": 85.81345540005714
+    },
+    "serial_pipeline_fps": 14.642575786003436,
+    "peak_allocated_mib": 274.05224609375,
+    "measurements": 300
+  }
+}

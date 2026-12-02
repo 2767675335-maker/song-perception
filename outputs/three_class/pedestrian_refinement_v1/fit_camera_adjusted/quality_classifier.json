@@ -1,0 +1,209 @@
+{
+  "schema": "song_pedestrian_quality_classifier_v1",
+  "prior_report_sha256": "63af225f323b522456971c35f3d66786122ba768375123d566275b7aff68a3d8",
+  "difficulty": "KITTI Moderate",
+  "iou_3d": 0.5,
+  "seed": 666,
+  "training_candidates": 8741,
+  "training_matches": 885,
+  "training_proposals_sha256": "b236364cc160914f7f8d899bdf2489200570bdecf9d435849ab9363d3d373970",
+  "training_camera_sha256": "5f9a4fd538fea08230e07871a5110ac1f75b5fffed36f0476a3d45f1b7ab8d3b",
+  "selected_checkpoint_sha256": "a83fe29c40ba350b5262f2c2c0edaf063010d07f09f10616be0c621128bb8142",
+  "selected_rule": {
+    "epochs": 4,
+    "blend": 0.25
+  },
+  "validation": {
+    "frames": 1218,
+    "inputs": {
+      "baseline_sha256": "4bc879d43aeb809c40ee1b5c37e4e526028801e705c7805ca9f7840b5636220b",
+      "alternative_sha256": "ff73fbcd13de1553fd04f58986ccc0c8cf586481c2805995de84a082962da9f2",
+      "camera_sha256": "7a50da6e986ff5154bcaf5b068eab1c6cdda64f8a7e6c685270ed12fa17ed6d2"
+    },
+    "baseline": {
+      "threshold": 1.175,
+      "tp": 747,
+      "fp": 322,
+      "fn": 475,
+      "precision": 0.6987839101964453,
+      "recall": 0.6112929623567921,
+      "f0_5": 0.6793379410694796,
+      "f1": 0.6521169794849411,
+      "3d_ap_r40_percent": 59.937358931655446
+    },
+    "candidate": {
+      "threshold": 1.235,
+      "tp": 747,
+      "fp": 320,
+      "fn": 475,
+      "precision": 0.7000937207122774,
+      "recall": 0.6112929623567921,
+      "f0_5": 0.680327868852459,
+      "f1": 0.6526867627785059,
+      "3d_ap_r40_percent": 59.983271650482436
+    },
+    "grid": [
+      {
+        "epochs": 0,
+        "blend": 0.0,
+        "threshold": 1.175,
+        "tp": 747,
+        "fp": 322,
+        "fn": 475,
+        "precision": 0.6987839101964453,
+        "recall": 0.6112929623567921,
+        "f0_5": 0.6793379410694796,
+        "f1": 0.6521169794849411,
+        "3d_ap_r40_percent": 59.937358931655446
+      },
+      {
+        "epochs": 4,
+        "blend": 0.25,
+        "threshold": 1.235,
+        "tp": 747,
+        "fp": 320,
+        "fn": 475,
+        "precision": 0.7000937207122774,
+        "recall": 0.6112929623567921,
+        "f0_5": 0.680327868852459,
+        "f1": 0.6526867627785059,
+        "3d_ap_r40_percent": 59.983271650482436
+      },
+      {
+        "epochs": 4,
+        "blend": 0.5,
+        "threshold": 1.285,
+        "tp": 750,
+        "fp": 322,
+        "fn": 472,
+        "precision": 0.6996268656716418,
+        "recall": 0.613747954173486,
+        "f0_5": 0.6805807622504536,
+        "f1": 0.6538796861377506,
+        "3d_ap_r40_percent": 59.866090952075915
+      },
+      {
+        "epochs": 4,
+        "blend": 1.0,
+        "threshold": 1.39,
+        "tp": 762,
+        "fp": 321,
+        "fn": 460,
+        "precision": 0.703601108033241,
+        "recall": 0.6235679214402619,
+        "f0_5": 0.685992077781779,
+        "f1": 0.66117136659436,
+        "3d_ap_r40_percent": 59.16327097718772
+      },
+      {
+        "epochs": 12,
+        "blend": 0.25,
+        "threshold": 1.2,
+        "tp": 752,
+        "fp": 322,
+        "fn": 470,
+        "precision": 0.7001862197392924,
+        "recall": 0.6153846153846154,
+        "f0_5": 0.6814063066328381,
+        "f1": 0.6550522648083623,
+        "3d_ap_r40_percent": 59.97393865098879
+      },
+      {
+        "epochs": 12,
+        "blend": 0.5,
+        "threshold": 1.24,
+        "tp": 749,
+        "fp": 319,
+        "fn": 473,
+        "precision": 0.701310861423221,
+        "recall": 0.6129296235679215,
+        "f0_5": 0.6816527120495085,
+        "f1": 0.6541484716157205,
+        "3d_ap_r40_percent": 59.71232953357454
+      },
+      {
+        "epochs": 12,
+        "blend": 1.0,
+        "threshold": 1.345,
+        "tp": 735,
+        "fp": 322,
+        "fn": 487,
+        "precision": 0.695364238410596,
+        "recall": 0.6014729950900164,
+        "f0_5": 0.6743119266055045,
+        "f1": 0.6450197455024134,
+        "3d_ap_r40_percent": 58.71816031274177
+      },
+      {
+        "epochs": 24,
+        "blend": 0.25,
+        "threshold": 1.195,
+        "tp": 752,
+        "fp": 319,
+        "fn": 470,
+        "precision": 0.7021475256769374,
+        "recall": 0.6153846153846154,
+        "f0_5": 0.6828913912095895,
+        "f1": 0.6559092891408635,
+        "3d_ap_r40_percent": 59.90626597389523
+      },
+      {
+        "epochs": 24,
+        "blend": 0.5,
+        "threshold": 1.195,
+        "tp": 747,
+        "fp": 322,
+        "fn": 475,
+        "precision": 0.6987839101964453,
+        "recall": 0.6112929623567921,
+        "f0_5": 0.6793379410694796,
+        "f1": 0.6521169794849411,
+        "3d_ap_r40_percent": 59.58713642065615
+      },
+      {
+        "epochs": 24,
+        "blend": 1.0,
+        "threshold": 1.245,
+        "tp": 737,
+        "fp": 319,
+        "fn": 485,
+        "precision": 0.6979166666666666,
+        "recall": 0.6031096563011457,
+        "f0_5": 0.6766434080058757,
+        "f1": 0.6470588235294118,
+        "3d_ap_r40_percent": 58.45401279468775
+      }
+    ]
+  },
+  "holdout": {
+    "frames": 986,
+    "inputs": {
+      "baseline_sha256": "f71ff94bdf05cbbafe631389c37185d9bae108731a2da3d150e488592002ebb2",
+      "alternative_sha256": "2da6de9acd5530ea0ffff7ceb1ce346a79df58b9e6b07fe5dcc3b3c2fa928cde",
+      "camera_sha256": "bd3d9c2110c636e1b91db8ee1928556d529b00b96f69a19e56b49d90ad1e60e6"
+    },
+    "baseline": {
+      "threshold": 1.175,
+      "tp": 521,
+      "fp": 236,
+      "fn": 454,
+      "precision": 0.6882430647291942,
+      "recall": 0.5343589743589744,
+      "f0_5": 0.650761928553585,
+      "f1": 0.6016166281755196,
+      "3d_ap_r40_percent": 50.66772645603705
+    },
+    "candidate": {
+      "threshold": 1.235,
+      "tp": 526,
+      "fp": 240,
+      "fn": 449,
+      "precision": 0.6866840731070496,
+      "recall": 0.5394871794871795,
+      "f0_5": 0.6511512750680862,
+      "f1": 0.6042504307869041,
+      "3d_ap_r40_percent": 50.71612357763915
+    }
+  },
+  "scope": "Previously used drive-disjoint holdout. No geometry regression during scoring."
+}

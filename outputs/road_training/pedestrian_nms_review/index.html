@@ -1,0 +1,823 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>行人漏检与误检复核 · Song</title>
+  <style>
+    :root { color-scheme: dark; font: 16px/1.55 Inter, "Noto Sans CJK SC", system-ui, sans-serif;
+      background: #0a111b; color: #eff5ff; --muted: #b4c6d9; --surface: #101c2b; --line: #2a3e55; --link: #8addfa }
+    * { box-sizing: border-box }
+    body { margin: 0 }
+    main { max-width: 1340px; margin: auto; padding: 32px clamp(16px, 4vw, 50px) 48px }
+    a { color: var(--link); text-underline-offset: 4px }
+    h1 { margin: 8px 0 4px; font-size: clamp(26px, 4vw, 40px); letter-spacing: -.025em }
+    h2 { font-size: 19px; margin: 0 }
+    h3 { font-size: 17px; margin: 0 }
+    p { margin: 5px 0; color: var(--muted) }
+    table { border-collapse: collapse; width: 100%; min-width: 460px; font-variant-numeric: tabular-nums }
+    th, td { text-align: right; padding: 9px 14px; border-bottom: 1px solid var(--line) }
+    th:first-child { text-align: left }
+    tbody tr:last-child > * { border-bottom: 0 }
+    .table-wrap { margin: 20px 0; background: var(--surface); overflow-x: auto; border: 1px solid var(--line); border-radius: 10px }
+    .controls, .legend, .case-title { display: flex; align-items: center; flex-wrap: wrap; gap: 9px 16px }
+    .controls { padding: 12px 0 }
+    label { display: inline-flex; align-items: center; gap: 8px }
+    select { background: #17293b; color: inherit; border: 1px solid var(--line); border-radius: 7px; padding: 6px 9px; font: inherit }
+    :focus-visible { outline: 2px solid var(--link); outline-offset: 3px }
+    .legend { margin-bottom: 16px; color: var(--muted); font-size: 14px }
+    .legend span::before { content: ""; display: inline-block; width: .65em; height: .65em; margin-right: .45em; border-radius: 2px; background: var(--swatch) }
+    .section-title { display: flex; gap: 12px; align-items: baseline; margin: 16px 0 10px }
+    article { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 13px; margin-bottom: 12px }
+    .case-title { justify-content: space-between }
+    .case-title a, .metrics { font-size: 13px }
+    .metrics { margin: 9px 0 0; font-variant-numeric: tabular-nums }
+    .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 8px }
+    figure { margin: 0 }
+    figcaption { color: var(--muted); font-size: 13px; margin-bottom: 3px }
+    img { display: block; width: 100%; height: auto; border-radius: 5px; background: #172332 }
+    @media (max-width: 620px) {
+      main { padding: 22px 12px 36px }
+      article { padding: 8px }
+      .pair { gap: 5px }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <a href="../perception_demo/index.html">← 感知演示</a>
+  <h1>行人漏检与误检复核</h1>
+  <p>986 帧 KITTI 留出集 · KITTI Moderate · 左右使用同一图像裁剪</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">筛选方式</th><th scope="col">误检</th><th scope="col">漏检</th><th scope="col">F1</th></tr></thead>
+      <tbody><tr><th scope='row'>原综合筛选</th><td>242</td><td>511</td><td>55.21%</td></tr><tr><th scope='row'>优先提高 F1</th><td>252</td><td>473</td><td>58.07%</td></tr><tr><th scope='row'>优先控制误检</th><td>249</td><td>485</td><td>57.18%</td></tr></tbody>
+    </table>
+  </div>
+  <section aria-labelledby="review">
+    <div class="section-title"><h2 id="review">逐例对照</h2><span id="status" role="status"></span></div>
+    <div class="controls">
+      <label>筛选方式 <select id="mode"><option value="best_f1">优先提高 F1</option><option value="low_extra_false_positives">优先控制误检</option></select></label>
+      <label>查看结果 <select id="kind"><option value="all">全部</option><option value="recovered">找回行人</option><option value="false_positive">新增误检</option></select></label>
+    </div>
+    <div class="legend" aria-label="方框颜色说明">
+      <span style="--swatch:#66e97e">KITTI 可评估行人标注</span>
+      <span style="--swatch:#7ec0ff">原方案行人框</span>
+      <span style="--swatch:#ffbe58">补入的行人框</span>
+      <span style="--swatch:#ff7989">本例新增误检框</span>
+    </div>
+    <p>检测框为三维框投到相机图像后的二维外接框。误检分类依据与 KITTI 行人标注的三维重叠。</p>
+    <article data-mode="best_f1" data-kind="recovered">
+  <div class="case-title"><h3>找回行人 · 000043</h3><a href="frame-000043.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 2 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="best_f1-000043-0-before.jpg" loading="lazy" alt="第 000043 帧原行人框"></figure>
+    <figure><figcaption>优先提高 F1</figcaption><img src="best_f1-000043-0-after.jpg" loading="lazy" alt="第 000043 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.702 · 点云分数 0.382 · 相机支持 0.527 · 综合得分 0.910</p>
+</article>
+<article data-mode="best_f1" data-kind="recovered">
+  <div class="case-title"><h3>找回行人 · 000073</h3><a href="frame-000073.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 2 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="best_f1-000073-1-before.jpg" loading="lazy" alt="第 000073 帧原行人框"></figure>
+    <figure><figcaption>优先提高 F1</figcaption><img src="best_f1-000073-1-after.jpg" loading="lazy" alt="第 000073 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.522 · 点云分数 0.519 · 相机支持 0.369 · 综合得分 0.888</p>
+</article>
+<article data-mode="best_f1" data-kind="false_positive">
+  <div class="case-title"><h3>新增误检 · 000342</h3><a href="frame-000342.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>附近无达到 0.10 三维 IoU 的可评估行人标注 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="best_f1-000342-2-before.jpg" loading="lazy" alt="第 000342 帧原行人框"></figure>
+    <figure><figcaption>优先提高 F1</figcaption><img src="best_f1-000342-2-after.jpg" loading="lazy" alt="第 000342 帧新增误检"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.000 · 点云分数 0.609 · 相机支持 0.167 · 综合得分 0.777</p>
+</article>
+<article data-mode="best_f1" data-kind="false_positive">
+  <div class="case-title"><h3>新增误检 · 000487</h3><a href="frame-000487.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>附近无达到 0.10 三维 IoU 的可评估行人标注 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="best_f1-000487-3-before.jpg" loading="lazy" alt="第 000487 帧原行人框"></figure>
+    <figure><figcaption>优先提高 F1</figcaption><img src="best_f1-000487-3-after.jpg" loading="lazy" alt="第 000487 帧新增误检"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.033 · 点云分数 0.566 · 相机支持 0.264 · 综合得分 0.830</p>
+</article>
+<article data-mode="best_f1" data-kind="recovered">
+  <div class="case-title"><h3>找回行人 · 000675</h3><a href="frame-000675.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 2 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="best_f1-000675-4-before.jpg" loading="lazy" alt="第 000675 帧原行人框"></figure>
+    <figure><figcaption>优先提高 F1</figcaption><img src="best_f1-000675-4-after.jpg" loading="lazy" alt="第 000675 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.713 · 点云分数 0.290 · 相机支持 0.483 · 综合得分 0.774</p>
+</article>
+<article data-mode="best_f1" data-kind="recovered">
+  <div class="case-title"><h3>找回行人 · 000892</h3><a href="frame-000892.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 4 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="best_f1-000892-5-before.jpg" loading="lazy" alt="第 000892 帧原行人框"></figure>
+    <figure><figcaption>优先提高 F1</figcaption><img src="best_f1-000892-5-after.jpg" loading="lazy" alt="第 000892 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.670 · 点云分数 0.538 · 相机支持 0.242 · 综合得分 0.780</p>
+</article>
+<article data-mode="best_f1" data-kind="recovered">
+  <div class="case-title"><h3>找回行人 · 000937</h3><a href="frame-000937.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 6 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="best_f1-000937-6-before.jpg" loading="lazy" alt="第 000937 帧原行人框"></figure>
+    <figure><figcaption>优先提高 F1</figcaption><img src="best_f1-000937-6-after.jpg" loading="lazy" alt="第 000937 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.567 · 点云分数 0.587 · 相机支持 0.294 · 综合得分 0.881</p>
+</article>
+<article data-mode="best_f1" data-kind="recovered">
+  <div class="case-title"><h3>找回行人 · 000966</h3><a href="frame-000966.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 12 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="best_f1-000966-7-before.jpg" loading="lazy" alt="第 000966 帧原行人框"></figure>
+    <figure><figcaption>优先提高 F1</figcaption><img src="best_f1-000966-7-after.jpg" loading="lazy" alt="第 000966 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.598 · 点云分数 0.464 · 相机支持 0.430 · 综合得分 0.894</p>
+</article>
+<article data-mode="best_f1" data-kind="recovered">
+  <div class="case-title"><h3>找回行人 · 001211</h3><a href="frame-001211.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 2 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="best_f1-001211-8-before.jpg" loading="lazy" alt="第 001211 帧原行人框"></figure>
+    <figure><figcaption>优先提高 F1</figcaption><img src="best_f1-001211-8-after.jpg" loading="lazy" alt="第 001211 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.524 · 点云分数 0.719 · 相机支持 0.415 · 综合得分 1.134</p>
+</article>
+<article data-mode="best_f1" data-kind="recovered">
+  <div class="case-title"><h3>找回行人 · 001504</h3><a href="frame-001504.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 4 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="best_f1-001504-9-before.jpg" loading="lazy" alt="第 001504 帧原行人框"></figure>
+    <figure><figcaption>优先提高 F1</figcaption><img src="best_f1-001504-9-after.jpg" loading="lazy" alt="第 001504 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.568 · 点云分数 0.470 · 相机支持 0.522 · 综合得分 0.991</p>
+</article>
+<article data-mode="best_f1" data-kind="recovered">
+  <div class="case-title"><h3>找回行人 · 001572</h3><a href="frame-001572.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 3 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="best_f1-001572-10-before.jpg" loading="lazy" alt="第 001572 帧原行人框"></figure>
+    <figure><figcaption>优先提高 F1</figcaption><img src="best_f1-001572-10-after.jpg" loading="lazy" alt="第 001572 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.633 · 点云分数 0.563 · 相机支持 0.324 · 综合得分 0.888</p>
+</article>
+<article data-mode="best_f1" data-kind="false_positive">
+  <div class="case-title"><h3>新增误检 · 001592</h3><a href="frame-001592.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>附近无达到 0.10 三维 IoU 的可评估行人标注 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="best_f1-001592-11-before.jpg" loading="lazy" alt="第 001592 帧原行人框"></figure>
+    <figure><figcaption>优先提高 F1</figcaption><img src="best_f1-001592-11-after.jpg" loading="lazy" alt="第 001592 帧新增误检"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.000 · 点云分数 0.213 · 相机支持 0.661 · 综合得分 0.873</p>
+</article>
+<article data-mode="best_f1" data-kind="recovered">
+  <div class="case-title"><h3>找回行人 · 001910</h3><a href="frame-001910.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 2 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="best_f1-001910-12-before.jpg" loading="lazy" alt="第 001910 帧原行人框"></figure>
+    <figure><figcaption>优先提高 F1</figcaption><img src="best_f1-001910-12-after.jpg" loading="lazy" alt="第 001910 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.728 · 点云分数 0.218 · 相机支持 0.536 · 综合得分 0.755</p>
+</article>
+<article data-mode="best_f1" data-kind="recovered">
+  <div class="case-title"><h3>找回行人 · 002007</h3><a href="frame-002007.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 2 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="best_f1-002007-13-before.jpg" loading="lazy" alt="第 002007 帧原行人框"></figure>
+    <figure><figcaption>优先提高 F1</figcaption><img src="best_f1-002007-13-after.jpg" loading="lazy" alt="第 002007 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.548 · 点云分数 0.484 · 相机支持 0.548 · 综合得分 1.033</p>
+</article>
+<article data-mode="best_f1" data-kind="recovered">
+  <div class="case-title"><h3>找回行人 · 002015</h3><a href="frame-002015.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 1 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="best_f1-002015-14-before.jpg" loading="lazy" alt="第 002015 帧原行人框"></figure>
+    <figure><figcaption>优先提高 F1</figcaption><img src="best_f1-002015-14-after.jpg" loading="lazy" alt="第 002015 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.647 · 点云分数 0.289 · 相机支持 0.600 · 综合得分 0.889</p>
+</article>
+<article data-mode="best_f1" data-kind="recovered">
+  <div class="case-title"><h3>找回行人 · 002149</h3><a href="frame-002149.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 3 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="best_f1-002149-15-before.jpg" loading="lazy" alt="第 002149 帧原行人框"></figure>
+    <figure><figcaption>优先提高 F1</figcaption><img src="best_f1-002149-15-after.jpg" loading="lazy" alt="第 002149 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.643 · 点云分数 0.271 · 相机支持 0.571 · 综合得分 0.842</p>
+</article>
+<article data-mode="best_f1" data-kind="recovered">
+  <div class="case-title"><h3>找回行人 · 002180</h3><a href="frame-002180.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 4 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="best_f1-002180-16-before.jpg" loading="lazy" alt="第 002180 帧原行人框"></figure>
+    <figure><figcaption>优先提高 F1</figcaption><img src="best_f1-002180-16-after.jpg" loading="lazy" alt="第 002180 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.632 · 点云分数 0.338 · 相机支持 0.423 · 综合得分 0.761</p>
+</article>
+<article data-mode="best_f1" data-kind="recovered">
+  <div class="case-title"><h3>找回行人 · 002379</h3><a href="frame-002379.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 3 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="best_f1-002379-17-before.jpg" loading="lazy" alt="第 002379 帧原行人框"></figure>
+    <figure><figcaption>优先提高 F1</figcaption><img src="best_f1-002379-17-after.jpg" loading="lazy" alt="第 002379 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.616 · 点云分数 0.228 · 相机支持 0.545 · 综合得分 0.773</p>
+</article>
+<article data-mode="best_f1" data-kind="false_positive">
+  <div class="case-title"><h3>新增误检 · 002536</h3><a href="frame-002536.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>附近无达到 0.10 三维 IoU 的可评估行人标注 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="best_f1-002536-18-before.jpg" loading="lazy" alt="第 002536 帧原行人框"></figure>
+    <figure><figcaption>优先提高 F1</figcaption><img src="best_f1-002536-18-after.jpg" loading="lazy" alt="第 002536 帧新增误检"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.000 · 点云分数 0.331 · 相机支持 0.431 · 综合得分 0.761</p>
+</article>
+<article data-mode="best_f1" data-kind="recovered">
+  <div class="case-title"><h3>找回行人 · 002626</h3><a href="frame-002626.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 3 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="best_f1-002626-19-before.jpg" loading="lazy" alt="第 002626 帧原行人框"></figure>
+    <figure><figcaption>优先提高 F1</figcaption><img src="best_f1-002626-19-after.jpg" loading="lazy" alt="第 002626 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.578 · 点云分数 0.675 · 相机支持 0.393 · 综合得分 1.068</p>
+</article>
+<article data-mode="best_f1" data-kind="recovered">
+  <div class="case-title"><h3>找回行人 · 002666</h3><a href="frame-002666.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 12 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="best_f1-002666-20-before.jpg" loading="lazy" alt="第 002666 帧原行人框"></figure>
+    <figure><figcaption>优先提高 F1</figcaption><img src="best_f1-002666-20-after.jpg" loading="lazy" alt="第 002666 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.651 · 点云分数 0.559 · 相机支持 0.493 · 综合得分 1.052</p>
+</article>
+<article data-mode="best_f1" data-kind="recovered">
+  <div class="case-title"><h3>找回行人 · 002707</h3><a href="frame-002707.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 6 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="best_f1-002707-21-before.jpg" loading="lazy" alt="第 002707 帧原行人框"></figure>
+    <figure><figcaption>优先提高 F1</figcaption><img src="best_f1-002707-21-after.jpg" loading="lazy" alt="第 002707 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.621 · 点云分数 0.525 · 相机支持 0.469 · 综合得分 0.994</p>
+</article>
+<article data-mode="best_f1" data-kind="recovered">
+  <div class="case-title"><h3>找回行人 · 002870</h3><a href="frame-002870.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 1 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="best_f1-002870-22-before.jpg" loading="lazy" alt="第 002870 帧原行人框"></figure>
+    <figure><figcaption>优先提高 F1</figcaption><img src="best_f1-002870-22-after.jpg" loading="lazy" alt="第 002870 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.649 · 点云分数 0.385 · 相机支持 0.374 · 综合得分 0.759</p>
+</article>
+<article data-mode="best_f1" data-kind="recovered">
+  <div class="case-title"><h3>找回行人 · 002943</h3><a href="frame-002943.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 2 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="best_f1-002943-23-before.jpg" loading="lazy" alt="第 002943 帧原行人框"></figure>
+    <figure><figcaption>优先提高 F1</figcaption><img src="best_f1-002943-23-after.jpg" loading="lazy" alt="第 002943 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.544 · 点云分数 0.507 · 相机支持 0.357 · 综合得分 0.864</p>
+</article>
+<article data-mode="best_f1" data-kind="recovered">
+  <div class="case-title"><h3>找回行人 · 002979</h3><a href="frame-002979.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 13 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="best_f1-002979-24-before.jpg" loading="lazy" alt="第 002979 帧原行人框"></figure>
+    <figure><figcaption>优先提高 F1</figcaption><img src="best_f1-002979-24-after.jpg" loading="lazy" alt="第 002979 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.643 · 点云分数 0.307 · 相机支持 0.494 · 综合得分 0.801</p>
+</article>
+<article data-mode="best_f1" data-kind="recovered">
+  <div class="case-title"><h3>找回行人 · 003065</h3><a href="frame-003065.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 3 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="best_f1-003065-25-before.jpg" loading="lazy" alt="第 003065 帧原行人框"></figure>
+    <figure><figcaption>优先提高 F1</figcaption><img src="best_f1-003065-25-after.jpg" loading="lazy" alt="第 003065 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.571 · 点云分数 0.435 · 相机支持 0.334 · 综合得分 0.769</p>
+</article>
+<article data-mode="best_f1" data-kind="recovered">
+  <div class="case-title"><h3>找回行人 · 003235</h3><a href="frame-003235.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 2 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="best_f1-003235-26-before.jpg" loading="lazy" alt="第 003235 帧原行人框"></figure>
+    <figure><figcaption>优先提高 F1</figcaption><img src="best_f1-003235-26-after.jpg" loading="lazy" alt="第 003235 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.546 · 点云分数 0.468 · 相机支持 0.320 · 综合得分 0.788</p>
+</article>
+<article data-mode="best_f1" data-kind="recovered">
+  <div class="case-title"><h3>找回行人 · 003249</h3><a href="frame-003249.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 6 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="best_f1-003249-27-before.jpg" loading="lazy" alt="第 003249 帧原行人框"></figure>
+    <figure><figcaption>优先提高 F1</figcaption><img src="best_f1-003249-27-after.jpg" loading="lazy" alt="第 003249 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.669 · 点云分数 0.442 · 相机支持 0.378 · 综合得分 0.819</p>
+</article>
+<article data-mode="best_f1" data-kind="recovered">
+  <div class="case-title"><h3>找回行人 · 003502</h3><a href="frame-003502.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 7 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="best_f1-003502-28-before.jpg" loading="lazy" alt="第 003502 帧原行人框"></figure>
+    <figure><figcaption>优先提高 F1</figcaption><img src="best_f1-003502-28-after.jpg" loading="lazy" alt="第 003502 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.575 · 点云分数 0.482 · 相机支持 0.315 · 综合得分 0.797</p>
+</article>
+<article data-mode="best_f1" data-kind="false_positive">
+  <div class="case-title"><h3>新增误检 · 003668</h3><a href="frame-003668.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>与可评估行人标注部分重叠 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="best_f1-003668-29-before.jpg" loading="lazy" alt="第 003668 帧原行人框"></figure>
+    <figure><figcaption>优先提高 F1</figcaption><img src="best_f1-003668-29-after.jpg" loading="lazy" alt="第 003668 帧新增误检"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.142 · 点云分数 0.198 · 相机支持 0.622 · 综合得分 0.820</p>
+</article>
+<article data-mode="best_f1" data-kind="recovered">
+  <div class="case-title"><h3>找回行人 · 003759</h3><a href="frame-003759.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 2 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="best_f1-003759-30-before.jpg" loading="lazy" alt="第 003759 帧原行人框"></figure>
+    <figure><figcaption>优先提高 F1</figcaption><img src="best_f1-003759-30-after.jpg" loading="lazy" alt="第 003759 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.513 · 点云分数 0.643 · 相机支持 0.273 · 综合得分 0.916</p>
+</article>
+<article data-mode="best_f1" data-kind="recovered">
+  <div class="case-title"><h3>找回行人 · 003759</h3><a href="frame-003759.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 6 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="best_f1-003759-31-before.jpg" loading="lazy" alt="第 003759 帧原行人框"></figure>
+    <figure><figcaption>优先提高 F1</figcaption><img src="best_f1-003759-31-after.jpg" loading="lazy" alt="第 003759 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.620 · 点云分数 0.174 · 相机支持 0.594 · 综合得分 0.768</p>
+</article>
+<article data-mode="best_f1" data-kind="recovered">
+  <div class="case-title"><h3>找回行人 · 003955</h3><a href="frame-003955.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 2 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="best_f1-003955-32-before.jpg" loading="lazy" alt="第 003955 帧原行人框"></figure>
+    <figure><figcaption>优先提高 F1</figcaption><img src="best_f1-003955-32-after.jpg" loading="lazy" alt="第 003955 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.549 · 点云分数 0.419 · 相机支持 0.382 · 综合得分 0.802</p>
+</article>
+<article data-mode="best_f1" data-kind="recovered">
+  <div class="case-title"><h3>找回行人 · 004924</h3><a href="frame-004924.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 6 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="best_f1-004924-33-before.jpg" loading="lazy" alt="第 004924 帧原行人框"></figure>
+    <figure><figcaption>优先提高 F1</figcaption><img src="best_f1-004924-33-after.jpg" loading="lazy" alt="第 004924 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.647 · 点云分数 0.247 · 相机支持 0.509 · 综合得分 0.756</p>
+</article>
+<article data-mode="best_f1" data-kind="false_positive">
+  <div class="case-title"><h3>新增误检 · 004928</h3><a href="frame-004928.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>与可评估行人标注部分重叠 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="best_f1-004928-34-before.jpg" loading="lazy" alt="第 004928 帧原行人框"></figure>
+    <figure><figcaption>优先提高 F1</figcaption><img src="best_f1-004928-34-after.jpg" loading="lazy" alt="第 004928 帧新增误检"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.475 · 点云分数 0.530 · 相机支持 0.348 · 综合得分 0.878</p>
+</article>
+<article data-mode="best_f1" data-kind="false_positive">
+  <div class="case-title"><h3>新增误检 · 004948</h3><a href="frame-004948.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>附近无达到 0.10 三维 IoU 的可评估行人标注 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="best_f1-004948-35-before.jpg" loading="lazy" alt="第 004948 帧原行人框"></figure>
+    <figure><figcaption>优先提高 F1</figcaption><img src="best_f1-004948-35-after.jpg" loading="lazy" alt="第 004948 帧新增误检"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.000 · 点云分数 0.436 · 相机支持 0.318 · 综合得分 0.754</p>
+</article>
+<article data-mode="best_f1" data-kind="recovered">
+  <div class="case-title"><h3>找回行人 · 004955</h3><a href="frame-004955.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 1 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="best_f1-004955-36-before.jpg" loading="lazy" alt="第 004955 帧原行人框"></figure>
+    <figure><figcaption>优先提高 F1</figcaption><img src="best_f1-004955-36-after.jpg" loading="lazy" alt="第 004955 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.688 · 点云分数 0.192 · 相机支持 0.592 · 综合得分 0.784</p>
+</article>
+<article data-mode="best_f1" data-kind="false_positive">
+  <div class="case-title"><h3>新增误检 · 005258</h3><a href="frame-005258.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>与可评估行人标注部分重叠 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="best_f1-005258-37-before.jpg" loading="lazy" alt="第 005258 帧原行人框"></figure>
+    <figure><figcaption>优先提高 F1</figcaption><img src="best_f1-005258-37-after.jpg" loading="lazy" alt="第 005258 帧新增误检"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.494 · 点云分数 0.534 · 相机支持 0.335 · 综合得分 0.869</p>
+</article>
+<article data-mode="best_f1" data-kind="false_positive">
+  <div class="case-title"><h3>新增误检 · 005813</h3><a href="frame-005813.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>与可评估行人标注部分重叠 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="best_f1-005813-38-before.jpg" loading="lazy" alt="第 005813 帧原行人框"></figure>
+    <figure><figcaption>优先提高 F1</figcaption><img src="best_f1-005813-38-after.jpg" loading="lazy" alt="第 005813 帧新增误检"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.480 · 点云分数 0.608 · 相机支持 0.459 · 综合得分 1.067</p>
+</article>
+<article data-mode="best_f1" data-kind="recovered">
+  <div class="case-title"><h3>找回行人 · 005837</h3><a href="frame-005837.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 1 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="best_f1-005837-39-before.jpg" loading="lazy" alt="第 005837 帧原行人框"></figure>
+    <figure><figcaption>优先提高 F1</figcaption><img src="best_f1-005837-39-after.jpg" loading="lazy" alt="第 005837 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.554 · 点云分数 0.274 · 相机支持 0.552 · 综合得分 0.826</p>
+</article>
+<article data-mode="best_f1" data-kind="recovered">
+  <div class="case-title"><h3>找回行人 · 005840</h3><a href="frame-005840.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 6 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="best_f1-005840-40-before.jpg" loading="lazy" alt="第 005840 帧原行人框"></figure>
+    <figure><figcaption>优先提高 F1</figcaption><img src="best_f1-005840-40-after.jpg" loading="lazy" alt="第 005840 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.583 · 点云分数 0.647 · 相机支持 0.258 · 综合得分 0.905</p>
+</article>
+<article data-mode="best_f1" data-kind="false_positive">
+  <div class="case-title"><h3>新增误检 · 005840</h3><a href="frame-005840.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>与可评估行人标注部分重叠 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="best_f1-005840-41-before.jpg" loading="lazy" alt="第 005840 帧原行人框"></figure>
+    <figure><figcaption>优先提高 F1</figcaption><img src="best_f1-005840-41-after.jpg" loading="lazy" alt="第 005840 帧新增误检"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.467 · 点云分数 0.483 · 相机支持 0.539 · 综合得分 1.022</p>
+</article>
+<article data-mode="best_f1" data-kind="recovered">
+  <div class="case-title"><h3>找回行人 · 005988</h3><a href="frame-005988.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 6 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="best_f1-005988-42-before.jpg" loading="lazy" alt="第 005988 帧原行人框"></figure>
+    <figure><figcaption>优先提高 F1</figcaption><img src="best_f1-005988-42-after.jpg" loading="lazy" alt="第 005988 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.613 · 点云分数 0.393 · 相机支持 0.408 · 综合得分 0.801</p>
+</article>
+<article data-mode="best_f1" data-kind="recovered">
+  <div class="case-title"><h3>找回行人 · 006121</h3><a href="frame-006121.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 8 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="best_f1-006121-43-before.jpg" loading="lazy" alt="第 006121 帧原行人框"></figure>
+    <figure><figcaption>优先提高 F1</figcaption><img src="best_f1-006121-43-after.jpg" loading="lazy" alt="第 006121 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.515 · 点云分数 0.420 · 相机支持 0.469 · 综合得分 0.889</p>
+</article>
+<article data-mode="best_f1" data-kind="recovered">
+  <div class="case-title"><h3>找回行人 · 006583</h3><a href="frame-006583.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 5 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="best_f1-006583-44-before.jpg" loading="lazy" alt="第 006583 帧原行人框"></figure>
+    <figure><figcaption>优先提高 F1</figcaption><img src="best_f1-006583-44-after.jpg" loading="lazy" alt="第 006583 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.638 · 点云分数 0.266 · 相机支持 0.557 · 综合得分 0.823</p>
+</article>
+<article data-mode="best_f1" data-kind="recovered">
+  <div class="case-title"><h3>找回行人 · 006605</h3><a href="frame-006605.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 2 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="best_f1-006605-45-before.jpg" loading="lazy" alt="第 006605 帧原行人框"></figure>
+    <figure><figcaption>优先提高 F1</figcaption><img src="best_f1-006605-45-after.jpg" loading="lazy" alt="第 006605 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.515 · 点云分数 0.593 · 相机支持 0.433 · 综合得分 1.026</p>
+</article>
+<article data-mode="best_f1" data-kind="recovered">
+  <div class="case-title"><h3>找回行人 · 006825</h3><a href="frame-006825.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 2 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="best_f1-006825-46-before.jpg" loading="lazy" alt="第 006825 帧原行人框"></figure>
+    <figure><figcaption>优先提高 F1</figcaption><img src="best_f1-006825-46-after.jpg" loading="lazy" alt="第 006825 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.514 · 点云分数 0.291 · 相机支持 0.562 · 综合得分 0.853</p>
+</article>
+<article data-mode="best_f1" data-kind="recovered">
+  <div class="case-title"><h3>找回行人 · 007094</h3><a href="frame-007094.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 8 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="best_f1-007094-47-before.jpg" loading="lazy" alt="第 007094 帧原行人框"></figure>
+    <figure><figcaption>优先提高 F1</figcaption><img src="best_f1-007094-47-after.jpg" loading="lazy" alt="第 007094 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.542 · 点云分数 0.588 · 相机支持 0.353 · 综合得分 0.941</p>
+</article>
+<article data-mode="low_extra_false_positives" data-kind="recovered" hidden>
+  <div class="case-title"><h3>找回行人 · 000043</h3><a href="frame-000043.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 2 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="low_extra_false_positives-000043-0-before.jpg" loading="lazy" alt="第 000043 帧原行人框"></figure>
+    <figure><figcaption>优先控制误检</figcaption><img src="low_extra_false_positives-000043-0-after.jpg" loading="lazy" alt="第 000043 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.702 · 点云分数 0.382 · 相机支持 0.527 · 综合得分 0.910</p>
+</article>
+<article data-mode="low_extra_false_positives" data-kind="recovered" hidden>
+  <div class="case-title"><h3>找回行人 · 000073</h3><a href="frame-000073.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 2 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="low_extra_false_positives-000073-1-before.jpg" loading="lazy" alt="第 000073 帧原行人框"></figure>
+    <figure><figcaption>优先控制误检</figcaption><img src="low_extra_false_positives-000073-1-after.jpg" loading="lazy" alt="第 000073 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.522 · 点云分数 0.519 · 相机支持 0.369 · 综合得分 0.888</p>
+</article>
+<article data-mode="low_extra_false_positives" data-kind="false_positive" hidden>
+  <div class="case-title"><h3>新增误检 · 000487</h3><a href="frame-000487.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>附近无达到 0.10 三维 IoU 的可评估行人标注 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="low_extra_false_positives-000487-2-before.jpg" loading="lazy" alt="第 000487 帧原行人框"></figure>
+    <figure><figcaption>优先控制误检</figcaption><img src="low_extra_false_positives-000487-2-after.jpg" loading="lazy" alt="第 000487 帧新增误检"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.033 · 点云分数 0.566 · 相机支持 0.264 · 综合得分 0.830</p>
+</article>
+<article data-mode="low_extra_false_positives" data-kind="recovered" hidden>
+  <div class="case-title"><h3>找回行人 · 000937</h3><a href="frame-000937.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 6 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="low_extra_false_positives-000937-3-before.jpg" loading="lazy" alt="第 000937 帧原行人框"></figure>
+    <figure><figcaption>优先控制误检</figcaption><img src="low_extra_false_positives-000937-3-after.jpg" loading="lazy" alt="第 000937 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.567 · 点云分数 0.587 · 相机支持 0.294 · 综合得分 0.881</p>
+</article>
+<article data-mode="low_extra_false_positives" data-kind="recovered" hidden>
+  <div class="case-title"><h3>找回行人 · 000966</h3><a href="frame-000966.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 12 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="low_extra_false_positives-000966-4-before.jpg" loading="lazy" alt="第 000966 帧原行人框"></figure>
+    <figure><figcaption>优先控制误检</figcaption><img src="low_extra_false_positives-000966-4-after.jpg" loading="lazy" alt="第 000966 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.598 · 点云分数 0.464 · 相机支持 0.430 · 综合得分 0.894</p>
+</article>
+<article data-mode="low_extra_false_positives" data-kind="recovered" hidden>
+  <div class="case-title"><h3>找回行人 · 001211</h3><a href="frame-001211.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 2 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="low_extra_false_positives-001211-5-before.jpg" loading="lazy" alt="第 001211 帧原行人框"></figure>
+    <figure><figcaption>优先控制误检</figcaption><img src="low_extra_false_positives-001211-5-after.jpg" loading="lazy" alt="第 001211 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.524 · 点云分数 0.719 · 相机支持 0.415 · 综合得分 1.134</p>
+</article>
+<article data-mode="low_extra_false_positives" data-kind="recovered" hidden>
+  <div class="case-title"><h3>找回行人 · 001504</h3><a href="frame-001504.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 4 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="low_extra_false_positives-001504-6-before.jpg" loading="lazy" alt="第 001504 帧原行人框"></figure>
+    <figure><figcaption>优先控制误检</figcaption><img src="low_extra_false_positives-001504-6-after.jpg" loading="lazy" alt="第 001504 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.568 · 点云分数 0.470 · 相机支持 0.522 · 综合得分 0.991</p>
+</article>
+<article data-mode="low_extra_false_positives" data-kind="recovered" hidden>
+  <div class="case-title"><h3>找回行人 · 001572</h3><a href="frame-001572.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 3 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="low_extra_false_positives-001572-7-before.jpg" loading="lazy" alt="第 001572 帧原行人框"></figure>
+    <figure><figcaption>优先控制误检</figcaption><img src="low_extra_false_positives-001572-7-after.jpg" loading="lazy" alt="第 001572 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.633 · 点云分数 0.563 · 相机支持 0.324 · 综合得分 0.888</p>
+</article>
+<article data-mode="low_extra_false_positives" data-kind="false_positive" hidden>
+  <div class="case-title"><h3>新增误检 · 001592</h3><a href="frame-001592.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>附近无达到 0.10 三维 IoU 的可评估行人标注 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="low_extra_false_positives-001592-8-before.jpg" loading="lazy" alt="第 001592 帧原行人框"></figure>
+    <figure><figcaption>优先控制误检</figcaption><img src="low_extra_false_positives-001592-8-after.jpg" loading="lazy" alt="第 001592 帧新增误检"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.000 · 点云分数 0.213 · 相机支持 0.661 · 综合得分 0.873</p>
+</article>
+<article data-mode="low_extra_false_positives" data-kind="recovered" hidden>
+  <div class="case-title"><h3>找回行人 · 002007</h3><a href="frame-002007.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 2 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="low_extra_false_positives-002007-9-before.jpg" loading="lazy" alt="第 002007 帧原行人框"></figure>
+    <figure><figcaption>优先控制误检</figcaption><img src="low_extra_false_positives-002007-9-after.jpg" loading="lazy" alt="第 002007 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.548 · 点云分数 0.484 · 相机支持 0.548 · 综合得分 1.033</p>
+</article>
+<article data-mode="low_extra_false_positives" data-kind="recovered" hidden>
+  <div class="case-title"><h3>找回行人 · 002015</h3><a href="frame-002015.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 1 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="low_extra_false_positives-002015-10-before.jpg" loading="lazy" alt="第 002015 帧原行人框"></figure>
+    <figure><figcaption>优先控制误检</figcaption><img src="low_extra_false_positives-002015-10-after.jpg" loading="lazy" alt="第 002015 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.647 · 点云分数 0.289 · 相机支持 0.600 · 综合得分 0.889</p>
+</article>
+<article data-mode="low_extra_false_positives" data-kind="recovered" hidden>
+  <div class="case-title"><h3>找回行人 · 002149</h3><a href="frame-002149.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 3 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="low_extra_false_positives-002149-11-before.jpg" loading="lazy" alt="第 002149 帧原行人框"></figure>
+    <figure><figcaption>优先控制误检</figcaption><img src="low_extra_false_positives-002149-11-after.jpg" loading="lazy" alt="第 002149 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.643 · 点云分数 0.271 · 相机支持 0.571 · 综合得分 0.842</p>
+</article>
+<article data-mode="low_extra_false_positives" data-kind="recovered" hidden>
+  <div class="case-title"><h3>找回行人 · 002626</h3><a href="frame-002626.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 3 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="low_extra_false_positives-002626-12-before.jpg" loading="lazy" alt="第 002626 帧原行人框"></figure>
+    <figure><figcaption>优先控制误检</figcaption><img src="low_extra_false_positives-002626-12-after.jpg" loading="lazy" alt="第 002626 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.578 · 点云分数 0.675 · 相机支持 0.393 · 综合得分 1.068</p>
+</article>
+<article data-mode="low_extra_false_positives" data-kind="recovered" hidden>
+  <div class="case-title"><h3>找回行人 · 002666</h3><a href="frame-002666.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 12 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="low_extra_false_positives-002666-13-before.jpg" loading="lazy" alt="第 002666 帧原行人框"></figure>
+    <figure><figcaption>优先控制误检</figcaption><img src="low_extra_false_positives-002666-13-after.jpg" loading="lazy" alt="第 002666 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.651 · 点云分数 0.559 · 相机支持 0.493 · 综合得分 1.052</p>
+</article>
+<article data-mode="low_extra_false_positives" data-kind="recovered" hidden>
+  <div class="case-title"><h3>找回行人 · 002707</h3><a href="frame-002707.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 6 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="low_extra_false_positives-002707-14-before.jpg" loading="lazy" alt="第 002707 帧原行人框"></figure>
+    <figure><figcaption>优先控制误检</figcaption><img src="low_extra_false_positives-002707-14-after.jpg" loading="lazy" alt="第 002707 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.621 · 点云分数 0.525 · 相机支持 0.469 · 综合得分 0.994</p>
+</article>
+<article data-mode="low_extra_false_positives" data-kind="recovered" hidden>
+  <div class="case-title"><h3>找回行人 · 002943</h3><a href="frame-002943.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 2 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="low_extra_false_positives-002943-15-before.jpg" loading="lazy" alt="第 002943 帧原行人框"></figure>
+    <figure><figcaption>优先控制误检</figcaption><img src="low_extra_false_positives-002943-15-after.jpg" loading="lazy" alt="第 002943 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.544 · 点云分数 0.507 · 相机支持 0.357 · 综合得分 0.864</p>
+</article>
+<article data-mode="low_extra_false_positives" data-kind="recovered" hidden>
+  <div class="case-title"><h3>找回行人 · 002979</h3><a href="frame-002979.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 13 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="low_extra_false_positives-002979-16-before.jpg" loading="lazy" alt="第 002979 帧原行人框"></figure>
+    <figure><figcaption>优先控制误检</figcaption><img src="low_extra_false_positives-002979-16-after.jpg" loading="lazy" alt="第 002979 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.643 · 点云分数 0.307 · 相机支持 0.494 · 综合得分 0.801</p>
+</article>
+<article data-mode="low_extra_false_positives" data-kind="recovered" hidden>
+  <div class="case-title"><h3>找回行人 · 003249</h3><a href="frame-003249.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 6 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="low_extra_false_positives-003249-17-before.jpg" loading="lazy" alt="第 003249 帧原行人框"></figure>
+    <figure><figcaption>优先控制误检</figcaption><img src="low_extra_false_positives-003249-17-after.jpg" loading="lazy" alt="第 003249 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.669 · 点云分数 0.442 · 相机支持 0.378 · 综合得分 0.819</p>
+</article>
+<article data-mode="low_extra_false_positives" data-kind="false_positive" hidden>
+  <div class="case-title"><h3>新增误检 · 003668</h3><a href="frame-003668.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>与可评估行人标注部分重叠 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="low_extra_false_positives-003668-18-before.jpg" loading="lazy" alt="第 003668 帧原行人框"></figure>
+    <figure><figcaption>优先控制误检</figcaption><img src="low_extra_false_positives-003668-18-after.jpg" loading="lazy" alt="第 003668 帧新增误检"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.142 · 点云分数 0.198 · 相机支持 0.622 · 综合得分 0.820</p>
+</article>
+<article data-mode="low_extra_false_positives" data-kind="recovered" hidden>
+  <div class="case-title"><h3>找回行人 · 003759</h3><a href="frame-003759.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 2 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="low_extra_false_positives-003759-19-before.jpg" loading="lazy" alt="第 003759 帧原行人框"></figure>
+    <figure><figcaption>优先控制误检</figcaption><img src="low_extra_false_positives-003759-19-after.jpg" loading="lazy" alt="第 003759 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.513 · 点云分数 0.643 · 相机支持 0.273 · 综合得分 0.916</p>
+</article>
+<article data-mode="low_extra_false_positives" data-kind="recovered" hidden>
+  <div class="case-title"><h3>找回行人 · 003955</h3><a href="frame-003955.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 2 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="low_extra_false_positives-003955-20-before.jpg" loading="lazy" alt="第 003955 帧原行人框"></figure>
+    <figure><figcaption>优先控制误检</figcaption><img src="low_extra_false_positives-003955-20-after.jpg" loading="lazy" alt="第 003955 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.549 · 点云分数 0.419 · 相机支持 0.382 · 综合得分 0.802</p>
+</article>
+<article data-mode="low_extra_false_positives" data-kind="false_positive" hidden>
+  <div class="case-title"><h3>新增误检 · 004928</h3><a href="frame-004928.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>与可评估行人标注部分重叠 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="low_extra_false_positives-004928-21-before.jpg" loading="lazy" alt="第 004928 帧原行人框"></figure>
+    <figure><figcaption>优先控制误检</figcaption><img src="low_extra_false_positives-004928-21-after.jpg" loading="lazy" alt="第 004928 帧新增误检"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.475 · 点云分数 0.530 · 相机支持 0.348 · 综合得分 0.878</p>
+</article>
+<article data-mode="low_extra_false_positives" data-kind="false_positive" hidden>
+  <div class="case-title"><h3>新增误检 · 005258</h3><a href="frame-005258.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>与可评估行人标注部分重叠 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="low_extra_false_positives-005258-22-before.jpg" loading="lazy" alt="第 005258 帧原行人框"></figure>
+    <figure><figcaption>优先控制误检</figcaption><img src="low_extra_false_positives-005258-22-after.jpg" loading="lazy" alt="第 005258 帧新增误检"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.494 · 点云分数 0.534 · 相机支持 0.335 · 综合得分 0.869</p>
+</article>
+<article data-mode="low_extra_false_positives" data-kind="false_positive" hidden>
+  <div class="case-title"><h3>新增误检 · 005813</h3><a href="frame-005813.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>与可评估行人标注部分重叠 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="low_extra_false_positives-005813-23-before.jpg" loading="lazy" alt="第 005813 帧原行人框"></figure>
+    <figure><figcaption>优先控制误检</figcaption><img src="low_extra_false_positives-005813-23-after.jpg" loading="lazy" alt="第 005813 帧新增误检"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.480 · 点云分数 0.608 · 相机支持 0.459 · 综合得分 1.067</p>
+</article>
+<article data-mode="low_extra_false_positives" data-kind="recovered" hidden>
+  <div class="case-title"><h3>找回行人 · 005837</h3><a href="frame-005837.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 1 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="low_extra_false_positives-005837-24-before.jpg" loading="lazy" alt="第 005837 帧原行人框"></figure>
+    <figure><figcaption>优先控制误检</figcaption><img src="low_extra_false_positives-005837-24-after.jpg" loading="lazy" alt="第 005837 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.554 · 点云分数 0.274 · 相机支持 0.552 · 综合得分 0.826</p>
+</article>
+<article data-mode="low_extra_false_positives" data-kind="recovered" hidden>
+  <div class="case-title"><h3>找回行人 · 005840</h3><a href="frame-005840.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 6 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="low_extra_false_positives-005840-25-before.jpg" loading="lazy" alt="第 005840 帧原行人框"></figure>
+    <figure><figcaption>优先控制误检</figcaption><img src="low_extra_false_positives-005840-25-after.jpg" loading="lazy" alt="第 005840 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.583 · 点云分数 0.647 · 相机支持 0.258 · 综合得分 0.905</p>
+</article>
+<article data-mode="low_extra_false_positives" data-kind="false_positive" hidden>
+  <div class="case-title"><h3>新增误检 · 005840</h3><a href="frame-005840.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>与可评估行人标注部分重叠 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="low_extra_false_positives-005840-26-before.jpg" loading="lazy" alt="第 005840 帧原行人框"></figure>
+    <figure><figcaption>优先控制误检</figcaption><img src="low_extra_false_positives-005840-26-after.jpg" loading="lazy" alt="第 005840 帧新增误检"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.467 · 点云分数 0.483 · 相机支持 0.539 · 综合得分 1.022</p>
+</article>
+<article data-mode="low_extra_false_positives" data-kind="recovered" hidden>
+  <div class="case-title"><h3>找回行人 · 005988</h3><a href="frame-005988.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 6 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="low_extra_false_positives-005988-27-before.jpg" loading="lazy" alt="第 005988 帧原行人框"></figure>
+    <figure><figcaption>优先控制误检</figcaption><img src="low_extra_false_positives-005988-27-after.jpg" loading="lazy" alt="第 005988 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.613 · 点云分数 0.393 · 相机支持 0.408 · 综合得分 0.801</p>
+</article>
+<article data-mode="low_extra_false_positives" data-kind="recovered" hidden>
+  <div class="case-title"><h3>找回行人 · 006121</h3><a href="frame-006121.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 8 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="low_extra_false_positives-006121-28-before.jpg" loading="lazy" alt="第 006121 帧原行人框"></figure>
+    <figure><figcaption>优先控制误检</figcaption><img src="low_extra_false_positives-006121-28-after.jpg" loading="lazy" alt="第 006121 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.515 · 点云分数 0.420 · 相机支持 0.469 · 综合得分 0.889</p>
+</article>
+<article data-mode="low_extra_false_positives" data-kind="recovered" hidden>
+  <div class="case-title"><h3>找回行人 · 006583</h3><a href="frame-006583.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 5 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="low_extra_false_positives-006583-29-before.jpg" loading="lazy" alt="第 006583 帧原行人框"></figure>
+    <figure><figcaption>优先控制误检</figcaption><img src="low_extra_false_positives-006583-29-after.jpg" loading="lazy" alt="第 006583 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.638 · 点云分数 0.266 · 相机支持 0.557 · 综合得分 0.823</p>
+</article>
+<article data-mode="low_extra_false_positives" data-kind="recovered" hidden>
+  <div class="case-title"><h3>找回行人 · 006605</h3><a href="frame-006605.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 2 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="low_extra_false_positives-006605-30-before.jpg" loading="lazy" alt="第 006605 帧原行人框"></figure>
+    <figure><figcaption>优先控制误检</figcaption><img src="low_extra_false_positives-006605-30-after.jpg" loading="lazy" alt="第 006605 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.515 · 点云分数 0.593 · 相机支持 0.433 · 综合得分 1.026</p>
+</article>
+<article data-mode="low_extra_false_positives" data-kind="recovered" hidden>
+  <div class="case-title"><h3>找回行人 · 006825</h3><a href="frame-006825.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 2 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="low_extra_false_positives-006825-31-before.jpg" loading="lazy" alt="第 006825 帧原行人框"></figure>
+    <figure><figcaption>优先控制误检</figcaption><img src="low_extra_false_positives-006825-31-after.jpg" loading="lazy" alt="第 006825 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.514 · 点云分数 0.291 · 相机支持 0.562 · 综合得分 0.853</p>
+</article>
+<article data-mode="low_extra_false_positives" data-kind="recovered" hidden>
+  <div class="case-title"><h3>找回行人 · 007094</h3><a href="frame-007094.jpg" target="_blank" rel="noopener">查看整帧 ↗</a></div>
+  <p>标注序号 8 · 按类别去重保留的框</p>
+  <div class="pair">
+    <figure><figcaption>原综合筛选</figcaption><img src="low_extra_false_positives-007094-32-before.jpg" loading="lazy" alt="第 007094 帧原行人框"></figure>
+    <figure><figcaption>优先控制误检</figcaption><img src="low_extra_false_positives-007094-32-after.jpg" loading="lazy" alt="第 007094 帧找回行人"></figure>
+  </div>
+  <p class="metrics">三维 IoU 0.542 · 点云分数 0.588 · 相机支持 0.353 · 综合得分 0.941</p>
+</article>
+  </section>
+</main>
+<script>
+  const mode = document.getElementById('mode');
+  const kind = document.getElementById('kind');
+  const status = document.getElementById('status');
+  const cards = [...document.querySelectorAll('article[data-mode]')];
+  function update() {
+    let recovered = 0;
+    let falsePositives = 0;
+    for (const card of cards) {
+      card.hidden = card.dataset.mode !== mode.value || (kind.value !== 'all' && card.dataset.kind !== kind.value);
+      if (!card.hidden) {
+        if (card.dataset.kind === 'recovered') recovered += 1;
+        else falsePositives += 1;
+      }
+    }
+    status.textContent = `显示 ${recovered} 个找回行人，${falsePositives} 个新增误检`;
+  }
+  mode.addEventListener('change', update);
+  kind.addEventListener('change', update);
+  update();
+</script>
+</body>
+</html>

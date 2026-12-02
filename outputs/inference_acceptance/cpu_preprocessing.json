@@ -1,0 +1,53 @@
+{
+  "gpu_inference_verified": false,
+  "samples": [
+    {
+      "sample": "000003",
+      "input_points": 113110,
+      "fov_points": 18896,
+      "exact_parity": true
+    },
+    {
+      "sample": "001073",
+      "input_points": 120966,
+      "fov_points": 19049,
+      "exact_parity": true
+    },
+    {
+      "sample": "002162",
+      "input_points": 121386,
+      "fov_points": 18907,
+      "exact_parity": true
+    },
+    {
+      "sample": "003227",
+      "input_points": 118357,
+      "fov_points": 17714,
+      "exact_parity": true
+    },
+    {
+      "sample": "004274",
+      "input_points": 122520,
+      "fov_points": 18827,
+      "exact_parity": true
+    },
+    {
+      "sample": "005339",
+      "input_points": 123097,
+      "fov_points": 19394,
+      "exact_parity": true
+    },
+    {
+      "sample": "006335",
+      "input_points": 122826,
+      "fov_points": 19117,
+      "exact_parity": true
+    },
+    {
+      "sample": "007473",
+      "input_points": 114541,
+      "fov_points": 18534,
+      "exact_parity": true
+    }
+  ]
+}
