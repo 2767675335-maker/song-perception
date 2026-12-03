@@ -14,6 +14,9 @@ import numpy as np
 
 from visualize_predictions import EDGES, ROOT, bev_coordinate, corners, module
 
+sys.path.insert(0, str(ROOT))
+from src.tracking.tracker import Tracker
+
 
 DATA = ROOT/'data/processed/kitti_three_class_seed666'
 PREDICTED = ROOT/'outputs/three_class/holdout_epoch80/result.pkl'
@@ -23,7 +26,9 @@ BALANCE = AUDIT.with_name('balance_v2.json')
 CYCLIST_RECALL = AUDIT.with_name('cyclist_recall.json')
 REPORTS = ROOT/'outputs/road_training'
 TEMPLATE = Path(__file__).with_name('perception_demo.html')
+MAPPING = Path('/home/sti/下载/kitti/training/devkit_object/mapping')
 CLASSES = ('Car', 'Pedestrian', 'Cyclist')
+TRACKER_PARAMETERS = {'scan_period': .1, 'min_iou': .05, 'max_age': 2, 'min_hits': 2}
 
 
 def digest(path):
@@ -80,8 +85,12 @@ def read_detections(prediction, calib, width, height):
         length, h, w = prediction['dimensions'][index]
         box = {'l': length, 'h': h, 'w': w, 'center': prediction['location'][index], 'ry': prediction['rotation_y'][index]}
         bev = bev_coordinate(calib.rect_to_lidar(corners(box)[:4].astype(np.float32)), 440, 380)
+        centre = calib.rect_to_lidar(np.asarray(prediction['location'][index], dtype=np.float32).reshape(1, 3))[0]
+        lidar_box = [float(centre[0]), float(centre[1]), float(centre[2]),
+                     float(length), float(w), float(h), -(float(prediction['rotation_y'][index]) + np.pi / 2)]
         rows.append({'category': CLASSES.index(category), 'score': float(prediction['score'][index]),
-                     'edges': projection(box, calib, width, height), 'bev': np.round(bev, 2).tolist()})
+                     'edges': projection(box, calib, width, height), 'bev': np.round(bev, 2).tolist(),
+                     'lidar_box': lidar_box})
     return rows
 
 
@@ -301,12 +310,75 @@ def pedestrian_comparison(ids, scratch):
     }
 
 
+def drive_sequence(ids, limit):
+    """Pick the densest run of consecutive samples from a single KITTI drive."""
+    numbers = [int(x) for x in (MAPPING/'train_rand.txt').read_text().strip().split(',')]
+    rows = [line.split() for line in (MAPPING/'train_mapping.txt').read_text().splitlines()]
+    lookup = {f'{index:06d}': (rows[value - 1][1], int(rows[value - 1][2])) for index, value in enumerate(numbers)}
+    grouped = {}
+    for frame in ids:
+        drive, raw = lookup[frame]
+        grouped.setdefault(drive, []).append((raw, frame))
+    best = None
+    for drive, items in grouped.items():
+        items.sort()
+        gaps = np.diff([raw for raw, _ in items])
+        if len(items) < 10:
+            continue
+        score = (len(items), -float(np.median(gaps)))
+        if best is None or score > best[0]:
+            best = (score, drive, items)
+    if best is None:
+        raise ValueError('No drive in this split has ten consecutive samples')
+    _, drive, items = best
+    return drive, items[:limit]
+
+
+def annotate_tracks(records, sequence, key):
+    """Attach track ids, speeds and BEV trails to one mode of the demo records."""
+    tracker = Tracker(**TRACKER_PARAMETERS)
+    by_id = {record['id']: record for record in records}
+    seen, lengths = set(), {}
+    continued = observed = 0
+    for raw, frame in sequence:
+        items = by_id[frame][key]
+        boxes = np.asarray([item['lidar_box'] for item in items], dtype=float).reshape(-1, 7)
+        classes = [CLASSES[item['category']] for item in items]
+        active = tracker.step(boxes, classes, frame_id=raw)
+        lookup = {}
+        for position, item in enumerate(items):
+            lookup.setdefault(tuple(np.round(item['lidar_box'], 4)), position)
+        fresh = {track.id for track in active} - seen
+        seen |= {track.id for track in active}
+        observed += len(active)
+        continued += len(active) - len(fresh)
+        for track in active:
+            lengths[track.id] = max(lengths.get(track.id, 0), track.hits)
+            position = lookup.get(tuple(np.round(track.box, 4)))
+            if position is None:
+                continue
+            trail = np.asarray([[x, y, 0.] for _, x, y in track.history[-20:]], dtype=float)
+            items[position]['track'] = int(track.id)
+            items[position]['speed'] = round(float(np.hypot(*track.velocity)), 1)
+            items[position]['trail'] = np.round(bev_coordinate(trail, 440, 380), 1).tolist()
+    values = np.asarray(list(lengths.values()), dtype=float)
+    return {
+        'tracks': len(lengths),
+        'frames_with_tracks': sum(bool(record.get('tracked')) for record in records),
+        'median_observed_frames': float(np.median(values)) if len(values) else 0.,
+        'longest_track_frames': int(values.max()) if len(values) else 0,
+        'association_rate': round(continued / observed, 4) if observed else 0.,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, default=REPORTS/'perception_demo')
     parser.add_argument('--pedestrian-comparison', action='store_true', help='Include validated offline pedestrian modes')
     parser.add_argument('--pedestrian-ranking', action='store_true', help='Use the evaluated pedestrian ranking checkpoint')
     parser.add_argument('--lane-overlay', action='store_true', help='Add classical lane candidates to the same KITTI images')
+    parser.add_argument('--tracking', type=int, default=0,
+                        help='Append this many consecutive frames of one drive with track ids')
     args = parser.parse_args()
     output = args.output.resolve()
     if output.parent != REPORTS or output.exists():
@@ -370,9 +442,14 @@ def main():
 
         examples = example_ids | recovered | conflicts
         indexes = list(dict.fromkeys(select_frames(infos)+[i for i, frame in enumerate(ids) if frame in examples]))
+        sequence = []
+        if args.tracking:
+            tracking_drive, sequence = drive_sequence(ids, args.tracking)
+            position = {frame: index for index, frame in enumerate(ids)}
+            indexes = list(dict.fromkeys(indexes + [position[frame] for _, frame in sequence]))
         stage = workspace/'report'
         stage.mkdir()
-        for index in indexes:
+        def build_record(index):
             frame = ids[index]
             rgb = DATA/'training/image_2'/f'{frame}.png'
             lidar = DATA/'training/velodyne'/f'{frame}.bin'
@@ -394,42 +471,57 @@ def main():
             pointpillars = read_detections(predictions[index], calib, w, h)
             if audit:
                 add_camera_filters(pointpillars, predictions[index], yolo, audit['policies'])
-            records.append({'id': frame, 'width': w, 'height': h, 'image_sha256': digest(rgb),
-                            'yolo': yolo, 'pointpillars': pointpillars, 'cyclist_review_example': frame in example_ids})
+            record = {'id': frame, 'width': w, 'height': h, 'image_sha256': digest(rgb),
+                      'yolo': yolo, 'pointpillars': pointpillars, 'cyclist_review_example': frame in example_ids}
             if args.lane_overlay:
                 lane = detect_lane_geometry(image)
-                records[-1]['lane_candidates'] = [line['points'] for line in lane['lines']]
+                record['lane_candidates'] = [line['points'] for line in lane['lines']]
             if balance:
-                records[-1]['balanced'] = balanced_detections(
+                record['balanced'] = balanced_detections(
                     predictions[index], infos[index], yolo, calib, w, h, dimensions, balance['policies'])
             if ranking_report:
                 optimized = ranked_pedestrian_detections(
                     predictions[index], ranking_candidates[index], infos[index], yolo, lidar, calib,
                     w, h, dimensions, ranking_model, ranking_report['selected_on_validation'], box_fit,
                     ranking_report['surface_parameters'], ranking_report.get('silhouette_parameters'))
-                other_detections = [item for item in records[-1]['balanced']
+                other_detections = [item for item in record['balanced']
                                     if CLASSES[item['category']] != 'Pedestrian']
-                records[-1]['pedestrian_ranking'] = [*other_detections, *optimized]
+                record['pedestrian_ranking'] = [*other_detections, *optimized]
             if cyclist:
-                records[-1]['cyclist_recall'] = balanced_detections(
+                record['cyclist_recall'] = balanced_detections(
                     predictions[index], infos[index], yolo, calib, w, h, dimensions, cyclist['policies'])
             if pedestrian_metrics:
                 prediction, evidence, before, after = pedestrian_rows[frame]
                 adjusted = resize_pedestrians(prediction, infos[index], dimensions, (0., 0., 1.))
                 projected = read_detections(adjusted, calib, w, h)
                 for name, keep in (('pedestrian_base', before), ('pedestrian_recovery', after)):
-                    records[-1][name] = [
+                    record[name] = [
                         {**projected[i], 'camera_match': bool(evidence[i] > 0.), 'recovered': bool(not before[i])}
                         for i in np.flatnonzero(keep)
                     ]
                 if frame in recovered:
-                    records[-1]['pedestrian_review'] = '行人补检'
+                    record['pedestrian_review'] = '行人补检'
                 elif frame in conflicts:
-                    records[-1]['pedestrian_review'] = '类别冲突'
+                    record['pedestrian_review'] = '类别冲突'
             print(f'[demo] KITTI {frame} · {len(yolo)} YOLO · {len(predictions[index]["name"])} PointPillars', flush=True)
+            return record
+
+        for index in indexes:
+            records.append(build_record(index))
         if any({item['category'] for row in records for item in row[name]} != set(range(len(CLASSES)))
                for name in ('yolo', 'pointpillars')):
             raise ValueError('The displayed predictions must cover all three classes in both models')
+        tracking = None
+        if args.tracking:
+            by_id = {record['id']: record for record in records}
+            for order, (_, frame) in enumerate(sequence):
+                by_id[frame]['track_seq'] = order
+            tracking_key = ('pedestrian_ranking' if ranking_report else 'balanced' if balance
+                            else 'camera_supported' if audit else 'pointpillars')
+            tracking = {'drive': tracking_drive, 'mode': tracking_key,
+                        'frames': [frame for _, frame in sequence],
+                        'parameters': TRACKER_PARAMETERS,
+                        **annotate_tracks(records, sequence, tracking_key)}
         packet = {'split': 'KITTI holdout', 'classes': CLASSES, 'models': {
             'yolo': {'weights': str(WEIGHTS.relative_to(ROOT)), 'sha256': digest(WEIGHTS), 'device': 'cpu', 'imgsz': 768},
             'pointpillars': {'predictions_sha256': sha, 'device': manifest['device'], 'epoch': 80},
@@ -455,6 +547,8 @@ def main():
                 'frames_with_candidates': sum(bool(record['lane_candidates']) for record in records),
                 'candidate_count': sum(len(record['lane_candidates']) for record in records),
             }
+        if tracking:
+            packet['tracking'] = tracking
         data = json.dumps(packet, allow_nan=False, separators=(',', ':'))
         (stage/'data.json').write_text(data+'\n', encoding='utf-8')
         page = TEMPLATE.read_text(encoding='utf-8').replace('<!-- DEMO_DATA -->', data)

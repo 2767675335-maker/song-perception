@@ -503,7 +503,7 @@ def detect_lane_geometry(image, config=None):
     candidates = []
     maximum_slope = 2.8 if config.refine_lane_candidates else STANDARD_MAX_SLOPE
     if raw is not None:
-        for segment in raw[:, 0]:
+        for segment in np.asarray(raw).reshape(-1, 4):
             geometry = segment_geometry(segment, width, height, config, maximum_slope)
             if geometry is not None:
                 candidates.append(geometry)

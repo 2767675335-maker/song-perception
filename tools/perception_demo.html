@@ -73,6 +73,7 @@
         <button id="previous" type="button" aria-label="上一帧">‹</button>
         <select id="scene" aria-label="选择帧"></select>
         <button id="next" type="button" aria-label="下一帧">›</button>
+        <button id="play" type="button" hidden>▶ 连续播放</button>
       </div>
       <fieldset class="class-controls" aria-label="显示类别">
         <label><input type="checkbox" value="0" checked><span class="swatch" style="background:#5cf2bf"></span>汽车</label>
@@ -165,10 +166,14 @@
     const cache = new Map();
     let renderToken = 0;
 
+    const tracking = data.tracking || null;
     for (const frame of frames) {
-      const note = frame.pedestrian_review || (frame.cyclist_review_example ? '骑行者复核' : '');
+      const note = frame.track_seq !== undefined
+        ? `跟踪序列 ${frame.track_seq + 1}/${tracking.frames.length}`
+        : frame.pedestrian_review || (frame.cyclist_review_example ? '骑行者复核' : '');
       scene.add(new Option(note ? `${frame.id} · ${note}` : frame.id, frame.id));
     }
+    element('play').hidden = !tracking;
     modeControl.hidden = !data.camera_filter_available;
     filterMode.options[0].hidden = !data.balanced_available;
     element('pedestrian-ranking-option').hidden = !ranking;
@@ -203,7 +208,9 @@
 
     function tag(ctx, item, x, y, lidarOnly = false) {
       ctx.font = 'bold 15px "Noto Sans CJK SC", sans-serif';
-      const text = `${labels[item.category]} ${item.score.toFixed(2)}${item.recovered ? ' · 补检' : ''}${lidarOnly ? ' · 仅点云' : ''}`;
+      const prefix = item.track ? `#${item.track} ` : '';
+      const speed = item.speed ? ` · ${item.speed} m/s` : '';
+      const text = `${prefix}${labels[item.category]} ${item.score.toFixed(2)}${speed}${item.recovered ? ' · 补检' : ''}${lidarOnly ? ' · 仅点云' : ''}`;
       const width = ctx.measureText(text).width + 9;
       x = Math.max(0, Math.min(x, ctx.canvas.width - width));
       y = Math.min(Math.max(y, 19), ctx.canvas.height);
@@ -258,6 +265,15 @@
 
     function drawBirdseye(ctx, items, showCameraMatch) {
       for (const item of items) {
+        if (item.trail && item.trail.length > 1) {
+          ctx.setLineDash([]);
+          ctx.strokeStyle = colors[item.category] + '77';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(...item.trail[0]);
+          item.trail.slice(1).forEach(point => ctx.lineTo(...point));
+          ctx.stroke();
+        }
         ctx.strokeStyle = colors[item.category];
         ctx.lineWidth = 1.7;
         ctx.setLineDash(showCameraMatch && item.camera_match === false ? [4, 3] : []);
@@ -266,6 +282,15 @@
         item.bev.slice(1).forEach(point => ctx.lineTo(...point));
         ctx.closePath();
         ctx.stroke();
+        if (item.track) {
+          const xs = item.bev.map(point => point[0]);
+          const ys = item.bev.map(point => point[1]);
+          ctx.setLineDash([]);
+          ctx.font = 'bold 12px "Noto Sans CJK SC", sans-serif';
+          ctx.fillStyle = colors[item.category];
+          const speed = item.speed ? ` ${item.speed}m/s` : '';
+          ctx.fillText(`#${item.track}${speed}`, Math.max(2, Math.min(...xs) - 6), Math.max(12, Math.min(...ys) - 5));
+        }
       }
     }
 
@@ -319,12 +344,41 @@
       }
     }
 
-    scene.addEventListener('change', render);
+    let playback = null;
+    function stopPlayback() {
+      if (playback !== null) {
+        clearInterval(playback);
+        playback = null;
+      }
+      element('play').textContent = '▶ 连续播放';
+    }
+    element('play').addEventListener('click', () => {
+      if (playback !== null) return stopPlayback();
+      if (!tracking) return;
+      const order = tracking.frames;
+      let position = order.indexOf(frames[scene.selectedIndex].id);
+      if (position < 0) position = -1;
+      element('play').textContent = '⏸ 暂停';
+      playback = setInterval(() => {
+        position += 1;
+        if (position >= order.length) return stopPlayback();
+        const index = frames.findIndex(frame => frame.id === order[position]);
+        if (index >= 0) {
+          scene.selectedIndex = index;
+          render();
+        }
+      }, 400);
+    });
+    scene.addEventListener('change', () => {
+      stopPlayback();
+      render();
+    });
     filterMode.addEventListener('change', render);
     lanes.addEventListener('change', render);
     checkboxes.forEach(box => box.addEventListener('change', render));
     thresholds.forEach(input => input.addEventListener('input', render));
     buttons.forEach((button, index) => button.addEventListener('click', () => {
+      stopPlayback();
       scene.selectedIndex += index === 0 ? -1 : 1;
       render();
     }));
