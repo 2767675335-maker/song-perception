@@ -1,0 +1,76 @@
+{
+  "scope": "Val-ONLY (1,218 frames, KITTI Moderate AP_R40). Holdout NOT evaluated. No late fusion applied.",
+  "models": {
+    "plan_b_pp012_pure3d": {
+      "name": "方案 B：PointPillars 0.12 m（纯 3D 基准）",
+      "Val_Car_3d": 79.81,
+      "Val_Car_bev": 90.46,
+      "Val_Ped_3d": 46.79,
+      "Val_Ped_3d_unified_eval": 46.68,
+      "Val_Ped_bev": 53.42,
+      "Val_Cyc_3d": 68.59,
+      "Val_Cyc_bev": 70.14,
+      "Val_mAP_3d": 65.06,
+      "train_hours": 16.43,
+      "batch_size": 2,
+      "max_lr": 0.0015,
+      "paint_format": "无涂色（4 维纯点云）",
+      "single_frame_3d_ms": "69.93 ms (FP32 含双 NMS)"
+    },
+    "u1_pointpainting_pp012": {
+      "name": "U1：PointPainting (uint8) + PointPillars 0.12 m",
+      "Val_Car_3d": 79.23,
+      "Val_Car_bev": 90.26,
+      "Val_Ped_3d": 49.56,
+      "Val_Ped_3d_peak_milestone": 51.86,
+      "Val_Ped_bev": 56.84,
+      "Val_Cyc_3d": 74.57,
+      "Val_Cyc_bev": 78.36,
+      "Val_mAP_3d": 67.79,
+      "train_hours": 18.85,
+      "peak_vram_mb": 1857.1,
+      "batch_size": 2,
+      "max_lr": 0.0015,
+      "paint_format": "COCO YOLOv8s-seg (conf=0.15) 离散 uint8 one-hot (仅 car=2)，859 MB",
+      "paint_aug": "20% 整帧涂色丢弃（无置信度微扰）",
+      "single_frame_3d_ms": {
+        "fp32": {
+          "mean_ms": 71.71,
+          "p50_ms": 69.91
+        },
+        "amp_fp16": {
+          "mean_ms": 52.68,
+          "p50_ms": 51.96
+        }
+      }
+    },
+    "second_pointpainting": {
+      "name": "SECOND 版：PointPainting (float32) + SECOND (3D 稀疏卷积)",
+      "Val_Car_3d": 83.19,
+      "Val_Car_bev": 90.9,
+      "Val_Ped_3d": 47.72,
+      "Val_Ped_3d_peak_milestone": 49.02,
+      "Val_Ped_bev": 53.66,
+      "Val_Cyc_3d": 69.89,
+      "Val_Cyc_bev": 72.75,
+      "Val_mAP_3d": 66.94,
+      "train_hours": 11.43,
+      "peak_vram_mb": 2007.8,
+      "batch_size": 4,
+      "max_lr": 0.003,
+      "paint_format": "COCO YOLOv8s-seg (conf=0.15) 8 维连续 float32 置信度（含 car+bus+truck），4.6 GB",
+      "paint_aug": "20% 整帧涂色丢弃 + 30% 置信度微扰 U(0.80, 1.05)",
+      "single_frame_3d_ms": {
+        "fp32": {
+          "mean_ms": 57.61,
+          "p50_ms": 56.95
+        },
+        "amp_fp16": {
+          "mean_ms": 43.17,
+          "p50_ms": 43.16
+        }
+      }
+    }
+  },
+  "confounder_notice": "U1 与 SECOND 版在涂色格式（离散 uint8 one-hot vs 连续 float32 置信度）、汽车映射（仅 car vs car+bus+truck）、batch size（2 vs 4）、学习率（1.5e-3 vs 3e-3）、扰动增强（仅丢弃 vs 丢弃+微扰）五项上均存在差异；因此 U1 与 SECOND 版之间的精度差异不能归结为三维主干差异。唯有方案 B vs U1 为严格受控的 PointPainting 单变量消融。"
+}

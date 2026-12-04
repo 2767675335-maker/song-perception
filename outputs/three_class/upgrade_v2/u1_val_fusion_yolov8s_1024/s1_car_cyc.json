@@ -1,0 +1,52 @@
+{
+  "scope": "Val-ONLY (1218 frames). Holdout NOT accessed.",
+  "planb_pure_val": {
+    "Car_3d": 79.8012,
+    "Car_bev": 90.4468,
+    "Ped_3d": 46.6854,
+    "Ped_bev": 53.4242,
+    "Cyc_3d": 68.587,
+    "Cyc_bev": 70.1411,
+    "mAP_3d": 65.0245
+  },
+  "u1_pure_val": {
+    "Car_3d": 79.2091,
+    "Car_bev": 90.2389,
+    "Ped_3d": 49.5633,
+    "Ped_bev": 56.8468,
+    "Cyc_3d": 74.5698,
+    "Cyc_bev": 78.3604,
+    "mAP_3d": 67.7807
+  },
+  "planb_fused_car_cyc_val_w05_10": {
+    "Car_3d": 81.649,
+    "Car_bev": 91.5169,
+    "Ped_3d": 46.6854,
+    "Ped_bev": 53.4242,
+    "Cyc_3d": 77.3244,
+    "Cyc_bev": 79.6715,
+    "mAP_3d": 68.5529
+  },
+  "u1_fused_car_cyc_val_w05_10": {
+    "Car_3d": 81.0695,
+    "Car_bev": 91.4193,
+    "Ped_3d": 49.5633,
+    "Ped_bev": 56.8468,
+    "Cyc_3d": 80.807,
+    "Cyc_bev": 84.9065,
+    "mAP_3d": 70.4799
+  },
+  "u1_fused_car_cyc_val_tuned_weights": {
+    "Car": 1.0,
+    "Cyclist": 0.5
+  },
+  "u1_fused_car_cyc_val_tuned": {
+    "Car_3d": 81.3579,
+    "Car_bev": 91.5251,
+    "Ped_3d": 49.5633,
+    "Ped_bev": 56.8468,
+    "Cyc_3d": 81.6145,
+    "Cyc_bev": 85.6618,
+    "mAP_3d": 70.8452
+  }
+}

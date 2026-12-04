@@ -1,0 +1,39 @@
+{
+  "frames_probed": 50,
+  "gpu_seg_ms_mean": 32.18,
+  "est_prepaint_6495_frames_min": 4.8,
+  "pixel_mask": {
+    "Car": {
+      "gt_points": 38020,
+      "gt_point_hit_rate_pct": 92.55,
+      "bg_false_paint_rate_pct": 3.623
+    },
+    "Pedestrian": {
+      "gt_points": 33470,
+      "gt_point_hit_rate_pct": 84.52,
+      "bg_false_paint_rate_pct": 2.134
+    },
+    "Cyclist": {
+      "gt_points": 11942,
+      "gt_point_hit_rate_pct": 76.59,
+      "bg_false_paint_rate_pct": 3.609
+    }
+  },
+  "bbox_2d": {
+    "Car": {
+      "gt_points": 38020,
+      "gt_point_hit_rate_pct": 98.38,
+      "bg_false_paint_rate_pct": 5.467
+    },
+    "Pedestrian": {
+      "gt_points": 33470,
+      "gt_point_hit_rate_pct": 96.85,
+      "bg_false_paint_rate_pct": 5.489
+    },
+    "Cyclist": {
+      "gt_points": 11942,
+      "gt_point_hit_rate_pct": 85.75,
+      "bg_false_paint_rate_pct": 6.505
+    }
+  }
+}

@@ -1,0 +1,170 @@
+{
+  "val_predictions_sha256": "143eeaaa05f0518fadca068b64481808e601b3f31a994c196220ff01953080db",
+  "holdout_predictions_sha256": "06923d7934ac8310a817edd67838a34e94a1c21807017dbbc24c9ce4e15fb911",
+  "policies": {
+    "Car": {
+      "threshold_only": {
+        "confirmed_threshold": 0.8,
+        "standalone_threshold": 0.8,
+        "camera_iou": 0.0,
+        "val": {
+          "tp": 2106,
+          "fp": 267,
+          "fn": 883,
+          "precision": 0.8874841972187105,
+          "recall": 0.7045834727333556,
+          "f0_5": 0.8436823972438107
+        }
+      },
+      "camera_supported": {
+        "confirmed_threshold": 0.7,
+        "standalone_threshold": 0.9,
+        "camera_iou": 0.3,
+        "val": {
+          "tp": 2253,
+          "fp": 392,
+          "fn": 733,
+          "precision": 0.8517958412098299,
+          "recall": 0.7545210984594776,
+          "f0_5": 0.8303847854931447
+        }
+      }
+    },
+    "Pedestrian": {
+      "threshold_only": {
+        "confirmed_threshold": 0.65,
+        "standalone_threshold": 0.65,
+        "camera_iou": 0.0,
+        "val": {
+          "tp": 696,
+          "fp": 573,
+          "fn": 526,
+          "precision": 0.5484633569739953,
+          "recall": 0.5695581014729951,
+          "f0_5": 0.5525563671006669
+        }
+      },
+      "camera_supported": {
+        "confirmed_threshold": 0.6,
+        "standalone_threshold": 0.8,
+        "camera_iou": 0.3,
+        "val": {
+          "tp": 667,
+          "fp": 357,
+          "fn": 555,
+          "precision": 0.6513671875,
+          "recall": 0.5458265139116203,
+          "f0_5": 0.6271154569386987
+        }
+      }
+    },
+    "Cyclist": {
+      "threshold_only": {
+        "confirmed_threshold": 0.8,
+        "standalone_threshold": 0.8,
+        "camera_iou": 0.0,
+        "val": {
+          "tp": 86,
+          "fp": 20,
+          "fn": 39,
+          "precision": 0.8113207547169812,
+          "recall": 0.688,
+          "f0_5": 0.7832422586520946
+        }
+      },
+      "camera_supported": {
+        "confirmed_threshold": 0.7,
+        "standalone_threshold": 0.9,
+        "camera_iou": 0.3,
+        "val": {
+          "tp": 91,
+          "fp": 13,
+          "fn": 34,
+          "precision": 0.875,
+          "recall": 0.728,
+          "f0_5": 0.8410351201478743
+        }
+      }
+    }
+  },
+  "holdout": {
+    "Car": {
+      "original": {
+        "tp": 1840,
+        "fp": 1193,
+        "fn": 294,
+        "precision": 0.6066600725354434,
+        "recall": 0.8622305529522024,
+        "f0_5": 0.644889948128417
+      },
+      "threshold_only": {
+        "tp": 1671,
+        "fp": 228,
+        "fn": 466,
+        "precision": 0.8799368088467614,
+        "recall": 0.7819372952737482,
+        "f0_5": 0.858419808897565
+      },
+      "camera_supported": {
+        "tp": 1728,
+        "fp": 280,
+        "fn": 407,
+        "precision": 0.8605577689243028,
+        "recall": 0.8093676814988291,
+        "f0_5": 0.8498082030097374
+      }
+    },
+    "Pedestrian": {
+      "original": {
+        "tp": 585,
+        "fp": 1668,
+        "fn": 390,
+        "precision": 0.2596537949400799,
+        "recall": 0.6,
+        "f0_5": 0.29288074496845906
+      },
+      "threshold_only": {
+        "tp": 433,
+        "fp": 327,
+        "fn": 542,
+        "precision": 0.5697368421052632,
+        "recall": 0.4441025641025641,
+        "f0_5": 0.539227895392279
+      },
+      "camera_supported": {
+        "tp": 444,
+        "fp": 213,
+        "fn": 531,
+        "precision": 0.6757990867579908,
+        "recall": 0.4553846153846154,
+        "f0_5": 0.6161532056619482
+      }
+    },
+    "Cyclist": {
+      "original": {
+        "tp": 339,
+        "fp": 450,
+        "fn": 83,
+        "precision": 0.4296577946768061,
+        "recall": 0.8033175355450237,
+        "f0_5": 0.4737283398546674
+      },
+      "threshold_only": {
+        "tp": 226,
+        "fp": 57,
+        "fn": 197,
+        "precision": 0.7985865724381626,
+        "recall": 0.5342789598108747,
+        "f0_5": 0.7266881028938906
+      },
+      "camera_supported": {
+        "tp": 236,
+        "fp": 25,
+        "fn": 189,
+        "precision": 0.9042145593869731,
+        "recall": 0.5552941176470588,
+        "f0_5": 0.8032675289312458
+      }
+    }
+  }
+}

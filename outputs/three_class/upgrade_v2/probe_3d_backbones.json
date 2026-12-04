@@ -1,0 +1,106 @@
+{
+  "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "total_vram_mb": 4095.5,
+  "probes": [
+    {
+      "name": "SECOND_bs4_amp_4ch",
+      "status": "OK",
+      "batch_size": 4,
+      "amp": true,
+      "num_point_features": 4,
+      "params_M": 5.33,
+      "peak_train_vram_mb": 1910.4,
+      "train_step_ms_mean": 371.6,
+      "est_80ep_hours_compute": 10.89,
+      "eval_ms_mean": 48.5,
+      "sample_losses": [
+        308.129,
+        17.821,
+        62.455,
+        308.129,
+        17.821,
+        62.455
+      ]
+    },
+    {
+      "name": "SECOND_bs4_amp_8ch_PointPainting",
+      "status": "OK",
+      "batch_size": 4,
+      "amp": true,
+      "num_point_features": 8,
+      "params_M": 5.33,
+      "peak_train_vram_mb": 1917.1,
+      "train_step_ms_mean": 373.5,
+      "est_80ep_hours_compute": 10.95,
+      "eval_ms_mean": 50.3,
+      "sample_losses": [
+        319.308,
+        46.684,
+        147.011,
+        319.308,
+        46.684,
+        147.011
+      ]
+    },
+    {
+      "name": "VoxelRCNN_bs2_fp32_4ch",
+      "status": "OK",
+      "batch_size": 2,
+      "amp": false,
+      "num_point_features": 4,
+      "params_M": 7.6,
+      "peak_train_vram_mb": 2267.2,
+      "train_step_ms_mean": 725.0,
+      "est_80ep_hours_compute": 42.51,
+      "eval_ms_mean": 93.8,
+      "sample_losses": [
+        206.176,
+        7.357,
+        3.476,
+        5.269,
+        4.987,
+        4.741
+      ]
+    },
+    {
+      "name": "VoxelRCNN_bs2_fp32_8ch_PointPainting",
+      "status": "OK",
+      "batch_size": 2,
+      "amp": false,
+      "num_point_features": 8,
+      "params_M": 7.6,
+      "peak_train_vram_mb": 2265.9,
+      "train_step_ms_mean": 598.4,
+      "est_80ep_hours_compute": 35.08,
+      "eval_ms_mean": 106.0,
+      "sample_losses": [
+        614.918,
+        8.972,
+        3.511,
+        5.205,
+        4.555,
+        4.334
+      ]
+    },
+    {
+      "name": "VoxelNeXt_bs4_amp_4ch",
+      "status": "OK",
+      "batch_size": 4,
+      "amp": true,
+      "num_point_features": 4,
+      "params_M": 7.45,
+      "peak_train_vram_mb": 788.2,
+      "train_step_ms_mean": 210.7,
+      "est_80ep_hours_compute": 6.18,
+      "eval_ms_mean": 62.3,
+      "sample_losses": [
+        49.812,
+        41.315,
+        55.13,
+        49.812,
+        41.317,
+        55.142
+      ]
+    }
+  ]
+}

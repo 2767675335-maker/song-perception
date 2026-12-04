@@ -1,0 +1,32 @@
+{
+  "frames_checked": {
+    "cyclist_frames": 20,
+    "ped_rich_frames": 20,
+    "total": 40
+  },
+  "results": {
+    "0.15": {
+      "cyc_pts": 9088,
+      "a_cyc_painted_3_pct": 72.56,
+      "cyc_painted_2_pct": 13.28,
+      "cyc_painted_0_pct": 14.16,
+      "ped_pts": 51298,
+      "b_ped_false_painted_3_pct": 10.0,
+      "ped_painted_2_pct": 78.16
+    },
+    "0.08": {
+      "cyc_pts": 9088,
+      "a_cyc_painted_3_pct": 74.78,
+      "cyc_painted_2_pct": 11.14,
+      "cyc_painted_0_pct": 14.08,
+      "ped_pts": 51298,
+      "b_ped_false_painted_3_pct": 15.25,
+      "ped_painted_2_pct": 73.3
+    }
+  },
+  "delta_008_vs_015": {
+    "delta_a_cyc_3_pp": 2.22,
+    "delta_b_ped_false_3_pp": 5.25
+  },
+  "selected_bike_conf": 0.15
+}

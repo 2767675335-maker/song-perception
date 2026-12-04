@@ -9,12 +9,12 @@
 
 ## 解压和准备
 
-把训练包和同名 `.sha256` 文件放到 Windows 的同一目录。假设是 `D:\SongTransfer`。U 盘或移动硬盘用 NTFS 或 exFAT。Windows 安装 NVIDIA 驱动，WSL 使用该驱动提供的 GPU 接口。安装或更新 Ubuntu 的 PowerShell 命令为 `wsl --install -d Ubuntu-22.04` 和 `wsl --update`。
+把训练包和同名 `.sha256` 文件放到 Windows 的同一传输目录（下文记为 `<transfer_dir>`，WSL 对应路径记为 `<wsl_transfer_dir>`）。U 盘或移动硬盘用 NTFS 或 exFAT。Windows 安装 NVIDIA 驱动，WSL 使用该驱动提供的 GPU 接口。安装或更新 Ubuntu 的 PowerShell 命令为 `wsl --install -d Ubuntu-22.04` 和 `wsl --update`。
 
 在 WSL 的 Ubuntu 终端执行以下命令。解压位置应有约 20 GiB 数据空间，另外为环境、权重与日志留空间。
 
 ```bash
-cd /mnt/d/SongTransfer
+cd <wsl_transfer_dir>
 sha256sum -c Song-WSL2-Three-Class-Retraining.tar.sha256
 mkdir -p "$HOME/song-retraining"
 tar -xf Song-WSL2-Three-Class-Retraining.tar -C "$HOME/song-retraining"

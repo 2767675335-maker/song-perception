@@ -1,0 +1,66 @@
+SCHEMA: song_u1_val_fusion_policy_v1
+STATUS: candidate_val_only_no_holdout_eval
+DETECTOR_3D:
+  NAME: u1_pointpainting_pp012_bs2_amp_seed666
+  EPOCH: 80
+  PAINTING_SEG: yolov8s-seg.pt
+  PAINTING_FORMAT: uint8_onehot
+  PAINTING_CONF_THRESH: 0.15
+DETECTOR_2D:
+  NAME: yolov8s_3class_1024_amp_seed666
+  IMGSZ: 1024
+DATA_SPLIT:
+  ROOT: data/processed/kitti_three_class_seed666
+  TRAIN_PROPOSAL_FRAMES: 880
+  VAL_FRAMES: 1218
+  HOLDOUT_EVALUATED: false
+CAR_AND_CYCLIST:
+  FIXED_PLANB_WEIGHTS:
+    Car: 0.5
+    Cyclist: 1.0
+  VAL_TUNED_WEIGHTS:
+    Car: 1.0
+    Cyclist: 0.5
+PEDESTRIAN:
+  NMS_MERGE:
+    BASE: joint_0.01
+    ALTERNATIVE: per_class_ped_0.20
+  REFINER:
+    FEATURE_DIM: 176
+    EPOCHS: 40
+    SEED: 666
+    SCORE_ADJUSTED_BOXES: true
+  ROBUST_BOX_FIT:
+    BOX_COMPONENTS: center
+    BLEND: 1.0
+  SIZE_PRIOR_BLEND_HWL:
+    HEIGHT_BLEND: 0.0
+    WIDTH_BLEND: 0.5
+    LENGTH_BLEND: 1.0
+  RANKING_RULE:
+    GEOMETRY_STRENGTH: 0.0
+    CAMERA_WEIGHT: 0.5
+    QUALITY_WEIGHT: 0.7
+    OTHER_CAMERA_WEIGHT: 0.0
+    NEW_BOX_PENALTY: 0.0
+    DEPTH_QUALITY_SHIFT: -0.6
+    SCORE_THRESHOLD: 1.2
+    VAL_FP_BUDGET: 244
+VAL_METRICS_AP_R40_MODERATE:
+  FIXED_CAR_CYC:
+    Car_3d: 81.07
+    Ped_3d: 70.07
+    Cyc_3d: 80.81
+    mAP_3d: 77.32
+  TUNED_CAR_CYC:
+    Car_3d: 81.36
+    Ped_3d: 70.07
+    Cyc_3d: 81.61
+    mAP_3d: 77.68
+  PED_COUNTS:
+    TP: 819
+    FP: 234
+    FN: 403
+    PRECISION: 0.7778
+    RECALL: 0.6702
+    F1: 0.72

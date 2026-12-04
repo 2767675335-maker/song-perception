@@ -1,0 +1,10 @@
+{
+  "total_candidates": 6338,
+  "positive_regression_candidates": 1266,
+  "center_training_candidates": 1224,
+  "iou_ge_05_candidates": 975,
+  "feature_dim": 176,
+  "planb_ref_total_candidates": 6847,
+  "planb_ref_positive_regression_candidates": 1240,
+  "elapsed_s": 61.6
+}

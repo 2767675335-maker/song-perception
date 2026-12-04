@@ -1,0 +1,25 @@
+{
+  "status": "complete",
+  "updated_at": "2026-12-03T11:14:20",
+  "epoch": 80,
+  "total_epochs": 80,
+  "elapsed_hours": 11.43,
+  "eta_hours": 0.0,
+  "latest": {
+    "epoch": 80,
+    "mean_loss": 0.1833,
+    "lr": 0.0,
+    "epoch_sec": 526.5,
+    "peak_vram_mb": 1989.6,
+    "nan_skips": 0,
+    "val": {
+      "Car_3d_mod": 83.1901,
+      "Car_bev_mod": 90.8976,
+      "Ped_3d_mod": 47.723,
+      "Ped_bev_mod": 53.6583,
+      "Cyc_3d_mod": 69.8922,
+      "Cyc_bev_mod": 72.7475,
+      "mAP_3d_mod": 66.9351
+    }
+  }
+}

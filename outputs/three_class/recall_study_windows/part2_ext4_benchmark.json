@@ -1,0 +1,67 @@
+{
+  "filesystem": "WSL2 native ext4 (<ext4_bench_dir>, cleaned after run)",
+  "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "pipeline": "Plan B 0.12 m PointPillars + YOLOv8s@1024 + dual NMS + 170-d MLP refiner + depth ranking + IRLS center fit",
+  "split": "holdout (10 warmup + 100 evenly spaced frames)",
+  "precision": "FP32, batch=1",
+  "stages": {
+    "1_pointcloud_read_and_preprocess_ext4": {
+      "mean_ms": 15.565,
+      "p50_ms": 14.693,
+      "p95_ms": 22.526,
+      "min_ms": 9.453,
+      "max_ms": 31.364,
+      "fps_serial": 64.25
+    },
+    "2_pointpillars_planb_012m_gpu_and_dual_nms": {
+      "mean_ms": 69.928,
+      "p50_ms": 69.293,
+      "p95_ms": 81.149,
+      "min_ms": 55.401,
+      "max_ms": 85.46,
+      "fps_serial": 14.3
+    },
+    "3_image_read_ext4": {
+      "mean_ms": 8.99,
+      "p50_ms": 8.877,
+      "p95_ms": 11.603,
+      "min_ms": 6.734,
+      "max_ms": 12.661,
+      "fps_serial": 111.24
+    },
+    "4_yolov8s_1024_gpu_forward_nms": {
+      "mean_ms": 13.85,
+      "p50_ms": 12.85,
+      "p95_ms": 19.612,
+      "min_ms": 10.91,
+      "max_ms": 31.252,
+      "fps_serial": 72.2
+    },
+    "5_fusion_refinement_cpu_ext4_calib": {
+      "mean_ms": 31.329,
+      "p50_ms": 29.61,
+      "p95_ms": 43.472,
+      "min_ms": 24.727,
+      "max_ms": 47.88,
+      "fps_serial": 31.92
+    }
+  },
+  "totals": {
+    "end_to_end_with_disk_io_ext4": {
+      "mean_ms": 139.662,
+      "p50_ms": 139.504,
+      "p95_ms": 155.215,
+      "min_ms": 118.364,
+      "max_ms": 171.287,
+      "fps_serial": 7.16
+    },
+    "end_to_end_compute_only_no_disk_io": {
+      "mean_ms": 115.107,
+      "p50_ms": 114.919,
+      "p95_ms": 133.965,
+      "min_ms": 95.134,
+      "max_ms": 149.73,
+      "fps_serial": 8.69
+    }
+  }
+}

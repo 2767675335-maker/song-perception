@@ -6,7 +6,7 @@
 
 ## 1. 复制哪些文件
 
-复制桌面的两个文件到 Windows 同一目录，例如 `D:\SongTransfer\`：
+复制桌面的两个文件到 Windows 的同一传输目录（下文记为 `<transfer_dir>`）：
 
 - `Song-Windows-Training.tar`（包括源代码、OpenPCDet 源码、7481 帧 KITTI 真实文件）
 - `Song-Windows-Training.tar.sha256`（整个训练包的校验值）
@@ -40,10 +40,10 @@ wsl --set-version Ubuntu-22.04 2
 
 ## 3. 校验和解压（以下均在 Ubuntu 终端运行）
 
-假设训练包在 Windows 的 `D:\SongTransfer`：
+假设训练包放在传输目录 `<transfer_dir>`（在 WSL 中进入对应挂载路径）：
 
 ```bash
-cd /mnt/d/SongTransfer
+cd <wsl_transfer_dir>
 sha256sum -c Song-Windows-Training.tar.sha256
 # 应显示 OK；若失败请重新复制。
 mkdir -p "$HOME/song-training"
@@ -52,7 +52,7 @@ cd "$HOME/song-training/Song"
 python3 tools/verify_training_bundle.py
 ```
 
-推荐解压到 WSL 的 Linux 文件系统（如上），避免直接在 `/mnt/c` 或 `/mnt/d` 上训练。
+推荐解压到 WSL 的 Linux 文件系统（如上），避免直接在 Windows 挂载盘上训练。
 脚本与程序只使用迁移后的目录，不依赖原电脑的用户名或路径。
 `verify_training_bundle.py` 会逐文件校验，建议在修改代码前运行。
 
