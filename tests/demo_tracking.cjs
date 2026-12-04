@@ -35,15 +35,17 @@ const elements = {};
 const element = id => (elements[id] ??= makeElement(id));
 const object = {track: 4, speed: 7.2, category: 0, score: .81, edges: [[[10, 10], [20, 10]]],
   bev: [[100, 100], [110, 100], [110, 120], [100, 120]],
-  trail: [[90, 90], [95, 95], [100, 100]]};
+  trail: [[90, 90], [95, 95], [100, 100]], cloud: 0};
 const fixture = {
   split: 'KITTI holdout', classes: ['Car', 'Pedestrian', 'Cyclist'], minimum_score: .1,
   camera_filter_available: false, balanced_available: false, cyclist_recall_available: false,
   tracking: {drive: 'drive_x', mode: 'pointpillars', frames: ['000001', '000002'], tracks: 1,
     frames_with_tracks: 2, median_observed_frames: 2, longest_track_frames: 2, association_rate: 1},
   frames: [
-    {id: '000001', width: 1242, height: 375, track_seq: 0, yolo: [], pointpillars: [object]},
-    {id: '000002', width: 1242, height: 375, track_seq: 1, yolo: [], pointpillars: [object]},
+    {id: '000001', width: 1242, height: 375, track_seq: 0, yolo: [], pointpillars: [object],
+      clouds: [[[101, 101], [102, 105], [105, 110]]]},
+    {id: '000002', width: 1242, height: 375, track_seq: 1, yolo: [], pointpillars: [object],
+      clouds: [[[101, 101], [102, 105], [105, 110]]]},
   ],
 };
 
@@ -73,5 +75,6 @@ setImmediate(() => {
   assert(counters.texts.some(text => text === '#4 汽车 0.81 · 7.2 m/s'), `三维标签应含轨迹与速度，实际 ${counters.texts}`);
   assert(counters.texts.some(text => text.startsWith('#4')), '鸟瞰图应标注轨迹编号');
   assert(counters.strokes >= 2, '应绘制拖尾和框');
+  assert(counters.fills >= 3, `鸟瞰图应按类着色框内点，实际 fillRect 次数 ${counters.fills}`);
   console.log('demo tracking interaction ok');
 });

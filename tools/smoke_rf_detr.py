@@ -65,6 +65,7 @@ def main():
     os.environ['CUDA_VISIBLE_DEVICES'] = '-1'
     os.environ['XDG_CACHE_HOME'] = str(cache)
     os.environ['TORCH_HOME'] = str(cache/'torch')
+    os.environ['RF_HOME'] = str(cache)
     try:
         from rfdetr import RFDETRNano
     except ModuleNotFoundError as error:

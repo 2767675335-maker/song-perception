@@ -263,8 +263,14 @@
       }
     }
 
-    function drawBirdseye(ctx, items, showCameraMatch) {
+    function drawBirdseye(ctx, items, showCameraMatch, clouds = []) {
       for (const item of items) {
+        const cloud = item.cloud !== undefined ? clouds[item.cloud] : null;
+        if (cloud && cloud.length) {
+          ctx.setLineDash([]);
+          ctx.fillStyle = colors[item.category];
+          for (const [px, py] of cloud) ctx.fillRect(px - 1, py - 1, 2, 2);
+        }
         if (item.trail && item.trail.length > 1) {
           ctx.setLineDash([]);
           ctx.strokeStyle = colors[item.category] + '77';
@@ -335,7 +341,7 @@
           : '';
         draw2d(cameraContext, cameraBoxes);
         draw3d(background(camera[1], image), lidarBoxes, mode !== 'original');
-        drawBirdseye(background(element('bev'), birdseye), lidarBoxes, mode !== 'original');
+        drawBirdseye(background(element('bev'), birdseye), lidarBoxes, mode !== 'original', frame.clouds || []);
         element('count-2d').textContent = counts(cameraBoxes);
         element('count-3d').textContent = counts(lidarBoxes);
         status.textContent = `KITTI ${frame.id} · 第 ${index + 1} / ${frames.length} 帧`;

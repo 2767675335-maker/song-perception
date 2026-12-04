@@ -79,6 +79,27 @@ def background_bev(path):
     return canvas
 
 
+def points_in_box(points, box):
+    """Mask of points inside a lidar_box [x, y, z, l, w, h, heading]; z is the box bottom."""
+    x, y, z, length, width, height, heading = box
+    shifted = points[:, :3] - np.array([x, y, z], dtype=np.float32)
+    c, s = np.cos(-heading), np.sin(-heading)
+    local_x = shifted[:, 0] * c - shifted[:, 1] * s
+    local_y = shifted[:, 0] * s + shifted[:, 1] * c
+    return ((np.abs(local_x) <= length / 2) & (np.abs(local_y) <= width / 2)
+            & (shifted[:, 2] >= -.1) & (shifted[:, 2] <= height + .1))
+
+
+def box_cloud(points, box):
+    """Unique BEV pixels (440x380 canvas) of the points inside one box."""
+    inside = points[points_in_box(points, box)]
+    inside = inside[(inside[:, 0] >= 0) & (inside[:, 0] <= 69.12) & (np.abs(inside[:, 1]) <= 39.68)]
+    if not len(inside):
+        return []
+    pixels = bev_coordinate(inside, 440, 380).astype(int)
+    return np.unique(pixels, axis=0).tolist()
+
+
 def read_detections(prediction, calib, width, height):
     rows = []
     for index, category in enumerate(prediction['name']):
@@ -364,7 +385,7 @@ def annotate_tracks(records, sequence, key):
     values = np.asarray(list(lengths.values()), dtype=float)
     return {
         'tracks': len(lengths),
-        'frames_with_tracks': sum(bool(record.get('tracked')) for record in records),
+        'frames_with_tracks': sum(1 for record in records if any('track' in item for item in record.get(key, []))),
         'median_observed_frames': float(np.median(values)) if len(values) else 0.,
         'longest_track_frames': int(values.max()) if len(values) else 0,
         'association_rate': round(continued / observed, 4) if observed else 0.,
@@ -449,6 +470,8 @@ def main():
             indexes = list(dict.fromkeys(indexes + [position[frame] for _, frame in sequence]))
         stage = workspace/'report'
         stage.mkdir()
+        lane_configuration = {}
+
         def build_record(index):
             frame = ids[index]
             rgb = DATA/'training/image_2'/f'{frame}.png'
@@ -476,6 +499,7 @@ def main():
             if args.lane_overlay:
                 lane = detect_lane_geometry(image)
                 record['lane_candidates'] = [line['points'] for line in lane['lines']]
+                lane_configuration.update(lane['configuration'])
             if balance:
                 record['balanced'] = balanced_detections(
                     predictions[index], infos[index], yolo, calib, w, h, dimensions, balance['policies'])
@@ -503,6 +527,20 @@ def main():
                     record['pedestrian_review'] = '行人补检'
                 elif frame in conflicts:
                     record['pedestrian_review'] = '类别冲突'
+            cloud_points = np.fromfile(lidar, dtype=np.float32).reshape(-1, 4)
+            clouds, cloud_lookup = [], {}
+            for mode_items in list(record.values()):
+                if not isinstance(mode_items, list):
+                    continue
+                for item in mode_items:
+                    if not isinstance(item, dict) or 'lidar_box' not in item:
+                        continue
+                    cloud_key = tuple(np.round(item['lidar_box'], 4))
+                    if cloud_key not in cloud_lookup:
+                        cloud_lookup[cloud_key] = len(clouds)
+                        clouds.append(box_cloud(cloud_points, item['lidar_box']))
+                    item['cloud'] = cloud_lookup[cloud_key]
+            record['clouds'] = clouds
             print(f'[demo] KITTI {frame} · {len(yolo)} YOLO · {len(predictions[index]["name"])} PointPillars', flush=True)
             return record
 
@@ -541,7 +579,7 @@ def main():
         if args.lane_overlay:
             packet['lane_overlay'] = {
                 'method': 'classical_lane_geometry',
-                'configuration': lane['configuration'],
+                'configuration': lane_configuration,
                 'coordinate_space': 'native_front_camera_pixels',
                 'frames': len(records),
                 'frames_with_candidates': sum(bool(record['lane_candidates']) for record in records),
