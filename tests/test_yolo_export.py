@@ -39,4 +39,17 @@ class ExportTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             p=Path(tmp)/'000001.png';p.write_bytes(b'invalid')
             with self.assertRaises(ValueError):module.export_predictions(FakeModel(),[p],Path(tmp))
+    def test_exports_all_three_classes(self):
+        class ThreeClassModel(FakeModel):
+            def predict(self, source, **kwargs):
+                result=super().predict(source, **kwargs)[0]
+                result.boxes=SimpleNamespace(xyxy=Array([[0,0,10,10]]*3),
+                    conf=Array([.9,.8,.7]),cls=Array([0,1,2]))
+                return [result]
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);source=root/'000001.png';output=root/'out';output.mkdir()
+            cv2.imwrite(str(source),np.zeros((10,20,3),np.uint8))
+            module.export_predictions(ThreeClassModel(),[source],output)
+            result=json.loads((output/'000001.json').read_text())
+            self.assertEqual([obj['class'] for obj in result['objects']],['Car','Pedestrian','Cyclist'])
 if __name__=='__main__':unittest.main()

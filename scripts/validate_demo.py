@@ -9,20 +9,23 @@ import sys
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from src.utils.detection_defaults import DATA
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--sample', default='000003')
+    parser.add_argument('--sample', help='KITTI 验证集帧号，默认使用第一帧')
     parser.add_argument('--dry-run', action='store_true')
     args = parser.parse_args()
-    data = ROOT / 'data/processed/kitti_format'
-    if args.sample not in (data / 'ImageSets/val.txt').read_text().split():
+    ids = (DATA / 'ImageSets/val.txt').read_text().split()
+    sample = args.sample or ids[0]
+    if sample not in ids:
         parser.error('样本必须属于现有验证集')
     output = ROOT / 'outputs/demo_acceptance' / str(time.time_ns())
     conda = shutil.which('conda') or str(Path.home() / 'miniconda3/bin/conda')
     commands = [[sys.executable, str(ROOT / 'scripts/demo.py'), model, '--input',
-                 str(data / 'training' / sub / (args.sample + suffix)),
+                 str(DATA / 'training' / sub / (sample + suffix)),
                  '--output', str(output / model), '--score-thresh', '0.5']
                 for model, sub, suffix in [('pointpillars', 'velodyne', '.bin'), ('yolo', 'image_2', '.png')]]
     if args.dry_run:
@@ -36,7 +39,7 @@ def main():
     if gpu.stdout.strip():
         parser.error('GPU 有计算进程，请待现有任务结束再验收。未启动推理。')
     output.mkdir(parents=True, exist_ok=False)
-    report = {'status': 'running', 'sample': args.sample, 'commands': commands,
+    report = {'status': 'running', 'sample': sample, 'commands': commands,
               'note': 'One-frame integration check, not accuracy evaluation, benchmark or independent generalization test.'}
     def save():
         (output / 'status.json').write_text(json.dumps(report, ensure_ascii=False, indent=2))

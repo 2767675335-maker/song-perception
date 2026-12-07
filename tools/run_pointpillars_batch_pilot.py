@@ -20,7 +20,7 @@ from run_three_class_holdout import CHECKPOINT, CLASSES, DATA, MODEL_CONFIG, ROO
 sys.path.insert(0, str(ROOT/'external/OpenPCDet/tools'))
 
 SEED = 666
-BATCHES = (1, 2, 4)
+BATCHES = (1, 2)
 TRAIN_FRAMES = 64
 VAL_FRAMES = 160
 

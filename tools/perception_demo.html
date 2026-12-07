@@ -46,6 +46,8 @@
     output { min-width: 3ch; color: var(--accent); font-variant-numeric: tabular-nums }
     canvas { display: block; width: 100%; height: auto; background: #0d1520 }
     .panel-footer { font-size: 13px; min-height: 39px; padding: 8px 14px }
+    .bev-target:not([hidden]) { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 10px 14px 0; font-size: 13px }
+    .bev-target select { max-width: 100% }
     #status { font-size: 13px; margin: 12px 0 0 }
     @media (max-width: 820px) {
       .dashboard { grid-template-columns: minmax(0, 1fr) }
@@ -120,7 +122,11 @@
       <section class="panel" aria-labelledby="title-bev">
         <div class="panel-title"><h2 id="title-bev">激光雷达 · 鸟瞰图</h2></div>
         <canvas id="bev" width="440" height="380" role="img" aria-label="点云和三维框的鸟瞰图"></canvas>
-        <p class="panel-footer">车辆位于下方，画面向上为车头方向。两个三维视图同步筛选。</p>
+        <div class="bev-target" id="bev-target" hidden>
+          <label for="target-select">三维目标</label>
+          <select id="target-select"><option value="">选择目标查看距离</option></select>
+        </div>
+        <p class="panel-footer" id="target-distance" aria-live="polite"></p>
       </section>
     </div>
     <p id="status" role="status">正在载入样例</p>
@@ -163,6 +169,8 @@
       modeDescriptions.pedestrian_ranking = `${geometry} KITTI 留出集 ${frames} 帧，行人三维 AP_R40 ${candidate['3d_ap_r40_percent'].toFixed(2)}%，误检 ${candidate.fp}，漏检 ${candidate.fn}。框上显示点云模型原始分数。`;
     }
     const camera = [element('camera-2d'), element('camera-3d')];
+    const targetSelect = element('target-select');
+    const distanceHint = '自车雷达在下方，向上为车头方向。刻度表示前向距离。';
     const cache = new Map();
     let renderToken = 0;
 
@@ -245,25 +253,27 @@
       }
     }
 
-    function draw3d(ctx, items, showCameraMatch) {
+    function draw3d(ctx, items, showCameraMatch, target) {
       for (const item of items) {
         if (!item.edges.length) continue;
         const lidarOnly = showCameraMatch && item.camera_match === false;
-        ctx.strokeStyle = colors[item.category];
-        ctx.lineWidth = 2.25;
-        ctx.setLineDash(lidarOnly ? [5, 4] : []);
-        ctx.beginPath();
-        for (const [a, b] of item.edges) {
-          ctx.moveTo(...a);
-          ctx.lineTo(...b);
+        for (const width of item === target ? [7, 4] : [2.25]) {
+          ctx.strokeStyle = width === 7 ? '#fff' : colors[item.category];
+          ctx.lineWidth = width;
+          ctx.setLineDash(lidarOnly ? [5, 4] : []);
+          ctx.beginPath();
+          for (const [a, b] of item.edges) {
+            ctx.moveTo(...a);
+            ctx.lineTo(...b);
+          }
+          ctx.stroke();
         }
-        ctx.stroke();
         const points = item.edges.flat();
         tag(ctx, item, Math.min(...points.map(p => p[0])), Math.min(...points.map(p => p[1])), lidarOnly);
       }
     }
 
-    function drawBirdseye(ctx, items, showCameraMatch, clouds = []) {
+    function drawBirdseye(ctx, items, showCameraMatch, clouds, target) {
       for (const item of items) {
         const cloud = item.cloud !== undefined ? clouds[item.cloud] : null;
         if (cloud && cloud.length) {
@@ -287,6 +297,13 @@
         ctx.moveTo(...item.bev[0]);
         item.bev.slice(1).forEach(point => ctx.lineTo(...point));
         ctx.closePath();
+        if (item === target) {
+          ctx.strokeStyle = '#fff';
+          ctx.lineWidth = 5;
+          ctx.stroke();
+          ctx.strokeStyle = colors[item.category];
+          ctx.lineWidth = 2.5;
+        }
         ctx.stroke();
         if (item.track) {
           const xs = item.bev.map(point => point[0]);
@@ -298,6 +315,41 @@
           ctx.fillText(`#${item.track}${speed}`, Math.max(2, Math.min(...xs) - 6), Math.max(12, Math.min(...ys) - 5));
         }
       }
+      const [width, height] = [ctx.canvas.width, ctx.canvas.height];
+      const egoX = (width - 1) * .5;
+      const egoY = height - 2;
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.moveTo(egoX, egoY - 16);
+      ctx.lineTo(egoX - 7, egoY);
+      ctx.lineTo(egoX + 7, egoY);
+      ctx.closePath();
+      ctx.strokeStyle = '#eff5ff';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    function selectTarget(items) {
+      const previous = targetSelect.value;
+      targetSelect.options.length = 1;
+      const byId = new Map();
+      const ordered = items.map((item, index) => ({item, index}))
+        .filter(({item}) => item.lidar_box?.slice(0, 2).every(Number.isFinite))
+        .sort((a, b) => a.item.lidar_box[0] - b.item.lidar_box[0]);
+      for (const {item, index} of ordered) {
+        const [x, y] = item.lidar_box;
+        const value = String(index);
+        const side = Math.abs(y) < .05 ? '中间' : `${y > 0 ? '左' : '右'} ${Math.abs(y).toFixed(1)} m`;
+        targetSelect.add(new Option(`${labels[item.category]} · 前向 ${x.toFixed(1)} m · ${side}`, value));
+        byId.set(value, {item, side});
+      }
+      element('bev-target').hidden = !ordered.length;
+      targetSelect.value = byId.has(previous) ? previous : '';
+      const chosen = byId.get(targetSelect.value);
+      element('target-distance').textContent = chosen
+        ? `前向 ${chosen.item.lidar_box[0].toFixed(1)} m · ${chosen.side} · 水平直线距离 ${Math.hypot(...chosen.item.lidar_box.slice(0, 2)).toFixed(1)} m`
+        : distanceHint;
+      return chosen?.item;
     }
 
     function counts(items) {
@@ -331,6 +383,7 @@
         const lidarCandidates = selectedResults || frame.pointpillars;
         const lidarBoxes = lidarCandidates.filter(item => selected.has(item.category)
           && (selectedResults || (mode === 'original' ? item.score >= values[1] : item[mode])));
+        const target = selectTarget(lidarBoxes);
         const cameraContext = background(camera[0], image);
         const laneVisible = Boolean(data.lane_overlay && lanes.checked);
         const laneCandidates = frame.lane_candidates || [];
@@ -340,8 +393,8 @@
           ? `${laneCandidates.length} 条候选线 · 传统图像几何 · KITTI 样例未核对车道线标注，轨道或接缝可能被识别为车道线。`
           : '';
         draw2d(cameraContext, cameraBoxes);
-        draw3d(background(camera[1], image), lidarBoxes, mode !== 'original');
-        drawBirdseye(background(element('bev'), birdseye), lidarBoxes, mode !== 'original', frame.clouds || []);
+        draw3d(background(camera[1], image), lidarBoxes, mode !== 'original', target);
+        drawBirdseye(background(element('bev'), birdseye), lidarBoxes, mode !== 'original', frame.clouds || [], target);
         element('count-2d').textContent = counts(cameraBoxes);
         element('count-3d').textContent = counts(lidarBoxes);
         status.textContent = `KITTI ${frame.id} · 第 ${index + 1} / ${frames.length} 帧`;
@@ -351,6 +404,10 @@
     }
 
     let playback = null;
+    function resetTarget() {
+      targetSelect.value = '';
+      render();
+    }
     function stopPlayback() {
       if (playback !== null) {
         clearInterval(playback);
@@ -371,22 +428,23 @@
         const index = frames.findIndex(frame => frame.id === order[position]);
         if (index >= 0) {
           scene.selectedIndex = index;
-          render();
+          resetTarget();
         }
       }, 400);
     });
     scene.addEventListener('change', () => {
       stopPlayback();
-      render();
+      resetTarget();
     });
-    filterMode.addEventListener('change', render);
+    filterMode.addEventListener('change', resetTarget);
+    targetSelect.addEventListener('change', render);
     lanes.addEventListener('change', render);
-    checkboxes.forEach(box => box.addEventListener('change', render));
-    thresholds.forEach(input => input.addEventListener('input', render));
+    checkboxes.forEach(box => box.addEventListener('change', resetTarget));
+    thresholds.forEach((input, index) => input.addEventListener('input', index === 0 ? render : resetTarget));
     buttons.forEach((button, index) => button.addEventListener('click', () => {
       stopPlayback();
       scene.selectedIndex += index === 0 ? -1 : 1;
-      render();
+      resetTarget();
     }));
     render();
   </script>

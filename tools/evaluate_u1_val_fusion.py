@@ -22,10 +22,10 @@ DEFAULT_U8_ROOT = ROOT / 'outputs/three_class/upgrade_v2/u1_uint8_labels'
 DEFAULT_BASE_YAML = ROOT / 'configs/planb_pointpillar_012.yaml'
 DEFAULT_CKPT = ROOT / 'outputs/three_class/upgrade_v2/u1_pointpainting_pp012_bs2_amp_seed666/ckpt/checkpoint_epoch_80.pth'
 DEFAULT_OUT = ROOT / 'outputs/three_class/upgrade_v2/u1_val_fusion_yolov8s_1024'
-DEFAULT_VAL_CAM = ROOT / 'outputs/three_class/planb_fusion_yolov8s_1024/camera/val.json'
-DEFAULT_TR_CAM = ROOT / 'outputs/three_class/planb_fusion_yolov8s_1024/train_camera.json'
-DEFAULT_YOLO_W = ROOT / 'outputs/three_class/yolo/yolov8s_3class_1024_amp_seed666/weights/best.pt'
-DEFAULT_PLANB_VAL = ROOT / 'outputs/three_class/planb_pillar012_3d/val_joint_0.01.pkl'
+DEFAULT_VAL_CAM = ROOT / 'outputs/three_class/final_selection/yolo11m/val.json'
+DEFAULT_TR_CAM = ROOT / 'outputs/three_class/final_selection/planb_fusion/camera_train/train.json'
+DEFAULT_YOLO_W = ROOT / 'outputs/three_class/yolo/yolo11m_3class_1024_seed666/weights/best.pt'
+DEFAULT_PLANB_VAL = ROOT / 'outputs/three_class/final_selection/planb_fusion/val_joint_0.01.pkl'
 
 
 def select_best_threshold_under_fp(

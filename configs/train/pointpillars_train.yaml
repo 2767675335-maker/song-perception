@@ -1,11 +1,11 @@
 experiment:
-  name: pointpillars_car_baseline
-  output_dir: outputs/pointpillars_car_baseline
+  name: pointpillars_three_class_retrain
+  output_dir: outputs/three_class/pointpillars_retrain
   save_config_as: merged_train_config.yaml
 
 paths:
-  dataset_config: configs/dataset/kitti_pointpillars.yaml
-  model_config: external/OpenPCDet/tools/cfgs/custom_models/song_pointpillar_car.yaml
+  dataset_config: data/processed/kitti_three_class_seed666/configs/dataset.yaml
+  model_config: external/OpenPCDet/tools/cfgs/custom_models/song_pointpillar_three_class.yaml
   trainer_script: external/OpenPCDet/tools/train.py
   setup_script: tools/setup_openpcdet.py
 
@@ -26,5 +26,5 @@ checkpoint:
   resume_from: ""
 
 launch:
-  extra_tag: thesis_pp_car
+  extra_tag: three_class_retrain
   execute_by_default: false

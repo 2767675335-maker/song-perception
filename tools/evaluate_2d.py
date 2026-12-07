@@ -13,8 +13,9 @@ import numpy as np
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 from src.evaluation.kitti_2d import annotation,read_kitti,evaluate,select_yolo_objects
+from src.utils.detection_defaults import CLASSES, DATA, POINTPILLARS_VAL
 
-DEFAULT_RUN=ROOT/'external/OpenPCDet/output/custom_models/song_pointpillar_car/thesis_pp_car/eval/epoch_80/val/val'
+DEFAULT_RUN=POINTPILLARS_VAL.parent
 
 
 def load_predictions(folder, ids, format, score_floor):
@@ -44,7 +45,7 @@ def load_predictions(folder, ids, format, score_floor):
             data=json.loads(path.read_text())
             if data['frame_id']!=sample:raise ValueError(f'JSON帧ID不匹配: {path}')
             objects=data['objects']
-            selected=select_yolo_objects(objects,score_floor)
+            selected=select_yolo_objects(objects,score_floor,CLASSES)
             result=annotation([o['class'] for o in selected],[o['bbox_xyxy'] for o in selected],[o['score'] for o in selected])
         results.append(result)
     return results
@@ -54,13 +55,14 @@ def main():
     parser=argparse.ArgumentParser(description='Car二维IoU=0.7 AP_R40，原KITTI难度与忽略规则，仅CPU')
     parser.add_argument('--predictions',type=Path,default=DEFAULT_RUN/'result.pkl')
     parser.add_argument('--format',choices=['kitti','yolo-json','pcdet-pkl'],default='pcdet-pkl')
-    parser.add_argument('--name',default='PointPillars epoch80 projection')
-    parser.add_argument('--dataset',type=Path,default=ROOT/'data/processed/kitti_format')
-    parser.add_argument('--gt-infos',type=Path,default=ROOT/'external/OpenPCDet/data/kitti/kitti_infos_val.pkl',help='本项目可信GT索引，与原评估完全相同')
+    parser.add_argument('--name',default='Three-class PointPillars Car projection')
+    parser.add_argument('--dataset',type=Path,default=DATA)
+    parser.add_argument('--gt-infos',type=Path,help='默认使用 --dataset 中的 kitti_infos_val.pkl')
     parser.add_argument('--score-floor',type=float,default=.1,help='统一保存分数下限；默认与原PointPillars保存预测相同')
     parser.add_argument('--reference-log',type=Path,help='可选，与严格IoU0.7 AP_R40下的bbox AP核对，失败时退出非零')
     parser.add_argument('--output',type=Path)
     args=parser.parse_args()
+    args.gt_infos = args.gt_infos or args.dataset/'kitti_infos_val.pkl'
     if not 0<=args.score_floor<=1:parser.error('score-floor必须在[0,1]')
     split=args.dataset/'ImageSets/val.txt';ids=split.read_text().split()
     if not ids or len(set(ids))!=len(ids):parser.error('验证划分为空或有重复帧')
@@ -79,7 +81,7 @@ def main():
         'gt_infos':str(args.gt_infos.resolve()),'gt_infos_sha256':hashlib.sha256(args.gt_infos.read_bytes()).hexdigest(),
         'evaluator_sha256':hashlib.sha256((ROOT/'external/OpenPCDet/pcdet/datasets/kitti/kitti_object_eval_python/eval.py').read_bytes()).hexdigest(),
         'rules':'Original KITTI clean_data, matching, DontCare suppression, thresholds and 40 recall interpolation. Camera pixel xyxy; no inclusive +1 area.',
-        'limitations':'Same random-frame validation split, sequence independence not established. Projection rectangles and image annotations differ; training/pretraining and sensor differences remain. Not 3D AP; no AOS.'}
+        'limitations':'Car-only 2D metric on the specified validation split. Projection rectangles and image annotations differ; training/pretraining and sensor differences remain. Not 3D AP; no AOS.'}
     passed=True
     if args.reference_log:
         text=args.reference_log.read_text()

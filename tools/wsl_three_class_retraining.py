@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Relocate the frozen KITTI split and train or evaluate three-class YOLO runs."""
 import argparse
-from copy import deepcopy
 import hashlib
 import json
 from pathlib import Path
@@ -111,15 +110,15 @@ def prepare(include_holdout):
     dataset['DATA_AUGMENTOR']['AUG_CONFIG_LIST'][0]['DB_INFO_PATH'] = [relocated_db.name]
     BRIDGE.mkdir(parents=True, exist_ok=True)
     write_yaml(BRIDGE/'song_retrain_kitti.yaml', dataset)
-    baseline = yaml.safe_load((DATA/'configs/pointpillars.yaml').read_text())
-    baseline['DATA_CONFIG']['_BASE_CONFIG_'] = 'cfgs/custom_models/song_retrain_kitti.yaml'
-    for batch in (2, 4):
-        name = f'song_retrain_pointpillars_batch{batch}.yaml'
-        variant = deepcopy(baseline)
-        variant['OPTIMIZATION'].update(BATCH_SIZE_PER_GPU=batch, LR=baseline['OPTIMIZATION']['LR']*batch)
-        if yaml.safe_load((CONFIGS/name).read_text()) != variant:
-            raise ValueError(f'配置与 batch 和学习率对照不符 {name}')
-        write_file(BRIDGE/name, (CONFIGS/name).read_bytes())
+    variant = yaml.safe_load((DATA/'configs/pointpillars.yaml').read_text())
+    variant['DATA_CONFIG']['_BASE_CONFIG_'] = 'cfgs/custom_models/song_retrain_kitti.yaml'
+    optimization = variant['OPTIMIZATION']
+    optimization.update(BATCH_SIZE_PER_GPU=2, LR=optimization['LR'] * 2)
+    name = 'song_retrain_pointpillars_batch2.yaml'
+    template = (CONFIGS/name).read_bytes()
+    if yaml.safe_load(template) != variant:
+        raise ValueError(f'配置与 batch 和学习率对照不符 {name}')
+    write_file(BRIDGE/name, template)
     if include_holdout:
         prepare_holdout_labels(splits['holdout'])
     yolo_splits = ('train', 'val', 'holdout') if include_holdout else ('train', 'val')
@@ -190,7 +189,7 @@ def main():
     preparation = commands.add_parser('prepare')
     preparation.add_argument('--holdout', action='store_true')
     train = commands.add_parser('yolo-train')
-    train.add_argument('--model', choices=('n', 's', 'm'), required=True)
+    train.add_argument('--model', choices=('n', 's'), required=True)
     train.add_argument('--batch', type=int, choices=(1, 2, 4), default=4)
     evaluate = commands.add_parser('yolo-eval')
     evaluate.add_argument('--weights', type=Path, required=True)

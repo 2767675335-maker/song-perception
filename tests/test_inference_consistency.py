@@ -31,10 +31,13 @@ class ConsistencyTests(unittest.TestCase):
 
     def test_box_reordering_yaw_wrap_and_real_difference(self):
         boxes = np.array([[1,2,3,4,2,1,0], [10,0,1,4,2,1,.5]], dtype=float)
-        ref = {'boxes_lidar':boxes,'score':np.array([.9,.8])}
-        obj = [{'class':'Car','box_lidar':boxes[i].tolist(),'score':float(ref['score'][i])} for i in [1,0]]
+        ref = {'boxes_lidar':boxes,'score':np.array([.9,.8]),'name':np.array(['Car','Pedestrian'])}
+        obj = [{'class':str(ref['name'][i]),'box_lidar':boxes[i].tolist(),'score':float(ref['score'][i])} for i in [1,0]]
         obj[1]['box_lidar'][6] += 2*np.pi
         self.assertTrue(verify.compare(obj,ref,.5)[0])
+        obj[0]['class'] = 'Cyclist'
+        self.assertFalse(verify.compare(obj,ref,.5)[0])
+        obj[0]['class'] = 'Pedestrian'
         obj[0]['box_lidar'][0] += 1
         self.assertFalse(verify.compare(obj,ref,.5)[0])
         self.assertFalse(verify.compare(obj[:1],ref,.5)[0])

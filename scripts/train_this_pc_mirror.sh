@@ -49,13 +49,13 @@ python tools/check_training_environment.py
 python -m pip freeze > "$RUN_DIR/environment-freeze.txt"
 nvidia-smi > "$RUN_DIR/nvidia-smi.txt"
 cp configs/train/pointpillars_train.yaml "$RUN_DIR/train-config.yaml"
-cp configs/dataset/kitti_pointpillars.yaml "$RUN_DIR/dataset-config.yaml"
-echo '[prepare] 检查数据并重建当前 Python 环境的索引和采样数据库'
+cp data/processed/kitti_three_class_seed666/configs/dataset.yaml "$RUN_DIR/dataset-config.yaml"
+echo '[prepare] 核对三类别数据、划分和采样数据库'
 bash scripts/prepare_training.sh
 echo '[smoke] 16帧/8帧，1 epoch，独立试跑输出目录'
 python scripts/train_pointpillars.py --smoke --batch-size 1 --workers 0 --execute
-echo '[train] 完整训练，batch size=1，workers=0，80 epochs；已有正式权重可能自动恢复'
+echo '[train] 三类别重训，batch size=1，workers=0，80 epochs；已有输出需显式指定续训'
 python scripts/train_pointpillars.py --batch-size 1 --workers 0 --execute
 echo '[eval] 使用正式实验最新 epoch 权重进行 val 集评估'
-python scripts/eval_pointpillars.py --workers 0 --execute
+python scripts/eval_pointpillars.py --train-tag three_class_retrain --workers 0 --execute
 echo '[done] 训练和评估完成；请保留本日志、权重与配置。'

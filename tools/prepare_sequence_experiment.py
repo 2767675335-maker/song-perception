@@ -53,8 +53,9 @@ def main():
     # no reuse of old train/val assignment or augmentation DB.
     indexed = {}
     metadata_sources = []
-    for name in ['train', 'val']:
-        path = ROOT / 'external/OpenPCDet/data/kitti' / f'kitti_infos_{name}.pkl'
+    three_class = ROOT / 'data/processed/kitti_three_class_seed666'
+    for name in ['train', 'val', 'holdout']:
+        path = three_class / f'kitti_infos_{name}.pkl'
         metadata_sources.append(path)
         for info in pickle.loads(path.read_bytes()):
             sample = str(info['point_cloud']['lidar_idx'])
@@ -81,8 +82,8 @@ def main():
                         'label_counts': dict(classes), 'frames_without_car': empty}
     config_dir = destination / 'configs'
     config_dir.mkdir()
-    pp_run = ROOT / 'external/OpenPCDet/output/custom_models/song_pointpillar_car/thesis_pp_car'
-    baseline = yaml.safe_load((pp_run / 'song_pointpillar_car.yaml').read_text())
+    baseline_path = three_class / 'configs/pointpillars.yaml'
+    baseline = yaml.safe_load(baseline_path.read_text())
     dataset_path = Path(baseline['DATA_CONFIG']['_BASE_CONFIG_'])
     dataset = yaml.safe_load(dataset_path.read_text())
     dataset['DATA_PATH'] = str(destination)
@@ -93,14 +94,15 @@ def main():
     model = copy.deepcopy(baseline)
     model['DATA_CONFIG'] = {'_BASE_CONFIG_': str(dataset_file)}
     (config_dir / 'pointpillars.yaml').write_text(yaml.safe_dump(model, sort_keys=False))
-    yolo = yaml.safe_load((ROOT / 'configs/yolo/yolov8n_car.yaml').read_text())
-    yolo.update(data=str(destination / 'yolo/dataset.yaml'), project='outputs/yolo_sequence', name='yolov8n_drive_seed666')
+    yolo = yaml.safe_load((three_class / 'configs/yolo.yaml').read_text())
+    yolo.update(data=str(destination / 'yolo/dataset.yaml'),
+                project=str(ROOT / 'outputs/three_class/yolo'), name='yolov8n_3class_sequence_retrain')
     (config_dir / 'yolo_train.yaml').write_text(yaml.safe_dump(yolo, sort_keys=False))
     manifest = {'status': 'split_prepared_database_pending', 'seed': 666,
                 'algorithm': 'sorted drives shuffled once by Python Random(666), allocate each whole drive to largest absolute remaining frame budget; no labels/predictions used',
                 'target_fractions': {'train': .7, 'val': .15, 'holdout': .15},
                 'stats': stats, 'drive_assignment': assignment,
-                'source_sha256': {str(path.resolve()): hashlib.sha256(path.read_bytes()).hexdigest() for path in [*metadata_sources, args.mapping / 'train_rand.txt', args.mapping / 'train_mapping.txt', pp_run / 'song_pointpillar_car.yaml', dataset_path]},
+                'source_sha256': {str(path.resolve()): hashlib.sha256(path.read_bytes()).hexdigest() for path in [*metadata_sources, args.mapping / 'train_rand.txt', args.mapping / 'train_mapping.txt', baseline_path, dataset_path]},
                 'split_sha256': {split: hashlib.sha256((destination / 'ImageSets' / f'{split}.txt').read_bytes()).hexdigest() for split in ids},
                 'initialization': 'PointPillars from scratch; YOLO from original COCO yolov8n.pt; never resume old trained Car weights',
                 'evaluation_rule': 'Fixed final epoch80; val for development, holdout final evaluation after choices frozen; default configs expose only train/val.',

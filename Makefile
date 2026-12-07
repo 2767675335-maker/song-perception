@@ -15,7 +15,7 @@ help:
 	@echo "  make convert-kitti      - 转换到 KITTI 目录结构"
 	@echo "  make check-kitti        - 检查 KITTI 数据完整性"
 	@echo "  make visualize-sample   - 可视化默认样本 000000"
-	@echo "  make setup-openpcdet   - 生成 OpenPCDet 桥接配置并挂载数据目录"
+	@echo "  make setup-openpcdet   - 核对三类别 OpenPCDet 配置与数据"
 	@echo "  make print-openpcdet-clone - 显示本机拉取 OpenPCDet 的命令"
 	@echo "  make train-dry          - 训练 dry run"
 	@echo "  make train              - 执行训练命令"

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the trained Car detector on unlabeled LiDAR, without GUI dependencies."""
+"""Run the trained three-class detector on unlabeled LiDAR."""
 import argparse
 import hashlib
 import json
@@ -12,15 +12,14 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from src.utils.pointcloud_io import collect_inputs, load_points
 from src.utils.kitti_input import load_frame
-
-DEFAULT_RUN = ROOT / 'external/OpenPCDet/output/custom_models/song_pointpillar_car/thesis_pp_car'
+from src.utils.detection_defaults import CLASSES, POINTPILLARS_CONFIG, POINTPILLARS_WEIGHTS
 
 
 def main():
-    parser = argparse.ArgumentParser(description='汽车点云检测，输出 LiDAR 坐标系 JSON')
+    parser = argparse.ArgumentParser(description='汽车、行人和骑行者点云检测，输出 LiDAR 坐标系 JSON')
     parser.add_argument('--input', type=Path, required=True, help='.bin/.npy 文件或目录，N×4: x,y,z,intensity')
-    parser.add_argument('--checkpoint', type=Path, default=DEFAULT_RUN / 'ckpt/checkpoint_epoch_80.pth')
-    parser.add_argument('--model-config', type=Path, default=ROOT / 'external/OpenPCDet/tools/cfgs/custom_models/song_pointpillar_car.yaml')
+    parser.add_argument('--checkpoint', type=Path, default=POINTPILLARS_WEIGHTS)
+    parser.add_argument('--model-config', type=Path, default=POINTPILLARS_CONFIG)
     parser.add_argument('--output', type=Path, default=ROOT / 'outputs/predictions' / time.strftime('%Y%m%d-%H%M%S'))
     parser.add_argument('--score-thresh', type=float, default=.5)
     parser.add_argument('--limit', type=int, help='仅处理前 N 帧')
@@ -63,15 +62,15 @@ def main():
     # OpenPCDet resolves relative base YAML paths from its tools directory.
     os.chdir(ROOT / 'external/OpenPCDet/tools')
     cfg_from_yaml_file(str(args.model_config), cfg)
-    if cfg.CLASS_NAMES != ['Car']:
-        parser.error('本入口仅支持已验证的 Car 单类别配置')
+    if tuple(cfg.CLASS_NAMES) != CLASSES:
+        parser.error('配置类别应为 Car、Pedestrian、Cyclist')
     cfg.MODEL.POST_PROCESSING.SCORE_THRESH = args.score_thresh
     if cfg.DATA_CONFIG.get('FOV_POINTS_ONLY', False) and not args.kitti_training_dir:
         print('[input] 纯点云入口不做相机视野裁剪，输入应预先限制到训练相机视野；不能据此复现KITTI评估AP', flush=True)
     logger = common_utils.create_logger()
     dataset = DatasetTemplate(dataset_cfg=cfg.DATA_CONFIG, class_names=cfg.CLASS_NAMES,
                               training=False, root_path=files[0].parent, logger=logger)
-    model = build_network(model_cfg=cfg.MODEL, num_class=1, dataset=dataset)
+    model = build_network(model_cfg=cfg.MODEL, num_class=len(CLASSES), dataset=dataset)
     model.load_params_from_file(filename=str(args.checkpoint), logger=logger, to_cpu=True)
     model.cuda().eval()
     args.output.mkdir(parents=True, exist_ok=False)
@@ -133,7 +132,7 @@ def main():
                 (args.output / name).write_text(json.dumps(result, ensure_ascii=False, indent=2))
                 manifest['frames'].append({'frame_id': path.stem, 'file': name, 'detections': len(objects)})
                 save_manifest()
-                print(f'[{i+1}/{len(files)}] {path.name}: {len(objects)} Cars -> {name}', flush=True)
+                print(f'[{i+1}/{len(files)}] {path.name}: {len(objects)} detections -> {name}', flush=True)
         manifest['status'] = 'complete'
     except Exception as error:
         manifest.update(status='failed', error=str(error))

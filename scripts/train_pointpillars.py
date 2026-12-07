@@ -30,7 +30,7 @@ def main():
     model = resolve_path(PROJECT_ROOT, cfg['paths']['model_config'])
     tag = cfg['launch']['extra_tag']
     if args.smoke:
-        model = framework / 'tools/cfgs/custom_models/song_pointpillar_smoke.yaml'
+        model = framework / 'tools/cfgs/custom_models/song_pointpillar_three_class_smoke.yaml'
         tag += '_smoke'
     batch = args.batch_size if args.batch_size is not None else (1 if args.smoke else runtime['batch_size'])
     epochs = args.epochs if args.epochs is not None else (1 if args.smoke else runtime['epochs'])
@@ -52,8 +52,11 @@ def main():
         return
     if sys.platform == 'win32':
         parser.error('请在 WSL2 Ubuntu 中运行训练，详见 docs/windows_training.md')
-    if not args.smoke:
-        subprocess.run([sys.executable, str(PROJECT_ROOT / 'tools/setup_openpcdet.py')], check=True)
+    if out.exists() and not resume:
+        parser.error(f'训练目录已存在，请指定 --resume 或在配置中使用新运行名: {out}')
+    subprocess.run([sys.executable, str(PROJECT_ROOT / 'tools/setup_openpcdet.py')], check=True)
+    if args.smoke:
+        subprocess.run([sys.executable, str(PROJECT_ROOT / 'tools/prepare_smoke_test.py')], check=True)
     if not model.is_file():
         raise FileNotFoundError(f'{model}: 请先运行 bash scripts/prepare_training.sh')
     env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(runtime['device']).split(':')[-1])

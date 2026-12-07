@@ -6,9 +6,13 @@ import html
 import importlib.util
 import json
 from pathlib import Path
+import pickle
+import sys
 import cv2
 import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from src.utils.detection_defaults import CLASSES, DATA, POINTPILLARS_VAL, POINTPILLARS_WEIGHTS
 EDGES = [(0,1),(1,2),(2,3),(3,0),(4,5),(5,6),(6,7),(7,4),(0,4),(1,5),(2,6),(3,7)]
 GT_COLOR = (70, 220, 70)
 PRED_COLOR = (30, 150, 255)
@@ -21,12 +25,12 @@ def labels(path, threshold=None):
     result=[]
     for line in path.read_text().splitlines():
         p=line.split()
-        if len(p)<15 or p[0]!='Car':continue
+        if len(p)<15 or p[0] not in ('Car', 'Pedestrian', 'Cyclist'):continue
         score=float(p[15]) if len(p)>15 else None
         if threshold is not None and (score is None or score<threshold):continue
         h,w,l=map(float,p[8:11]);x,y,z,ry=map(float,p[11:15])
         if min(h,w,l)<=0:continue
-        result.append({'h':h,'w':w,'l':l,'center':np.array([x,y,z]),'ry':ry,'score':score})
+        result.append({'name':p[0],'h':h,'w':w,'l':l,'center':np.array([x,y,z]),'ry':ry,'score':score})
     return result
 
 
@@ -67,7 +71,7 @@ def render(sample,gt,pred,data,out,threshold):
     image=cv2.imread(str(data/'image_2'/f'{sample}.png'))
     if image is None:raise ValueError(f'Image unreadable: {sample}')
     panels=[]
-    for title,items,color,is_pred in [('Ground truth: Car (all labels)',gt,GT_COLOR,False),
+    for title,items,color,is_pred in [('Ground truth: Car / Pedestrian / Cyclist',gt,GT_COLOR,False),
                                       (f'Prediction: epoch 80, score >= {threshold:.2f}',pred,PRED_COLOR,True)]:
         panel=image.copy()
         for b in items:projection(panel,b,calib,color,is_pred)
@@ -106,31 +110,46 @@ def main():
     parser.add_argument('--score-thresh',type=float,default=.3)
     parser.add_argument('--samples',nargs='+')
     parser.add_argument('--count',type=int,default=8)
-    parser.add_argument('--output',type=Path,default=ROOT/'outputs/detection_visualization_epoch80')
+    parser.add_argument('--output',type=Path,default=ROOT/'outputs/three_class/visualization_epoch80')
+    parser.add_argument('--predictions',type=Path,default=POINTPILLARS_VAL)
+    parser.add_argument('--dataset',type=Path,default=DATA)
     args=parser.parse_args()
     if not 0<=args.score_thresh<=1 or args.count<1:parser.error('Invalid threshold/count')
-    eval_dir=ROOT/'external/OpenPCDet/output/custom_models/song_pointpillar_car/thesis_pp_car/eval/epoch_80/val/val'
-    predictions=eval_dir/'final_result/data'
-    data=ROOT/'data/processed/kitti_format/training'
-    ids=(ROOT/'data/processed/kitti_format/ImageSets/val.txt').read_text().split()
+    data=args.dataset/'training'
+    ids=(args.dataset/'ImageSets/val.txt').read_text().split()
+    with args.predictions.open('rb') as handle:
+        values=pickle.load(handle)
+    indexed={str(row['frame_id']):row for row in values}
+    if len(indexed)!=len(values) or set(indexed)!=set(ids):
+        parser.error('预测帧必须完整对应验证集')
     if args.samples:
         if set(args.samples)-set(ids):parser.error('All samples must belong to val split')
         selected=args.samples
     else:
         # Evenly spaced IDs, fixed independently of prediction accuracy.
         selected=[ids[i] for i in np.linspace(0,len(ids)-1,min(args.count,len(ids)),dtype=int)]
-    args.output.mkdir(parents=True,exist_ok=True)
+    if args.output.exists():
+        parser.error('输出目录已存在，请指定新目录')
+    args.output.mkdir(parents=True)
     rows=[]
     for sample in selected:
         gt=labels(data/'label_2'/f'{sample}.txt')
-        pred=labels(predictions/f'{sample}.txt',args.score_thresh)
+        row=indexed[sample]
+        pred=[]
+        for name,dimensions,location,yaw,score in zip(row['name'],row['dimensions'],row['location'],
+                                                   row['rotation_y'],row['score'],strict=True):
+            if name in CLASSES and score>=args.score_thresh:
+                length,height,width=dimensions
+                pred.append({'name':str(name),'h':height,'w':width,'l':length,
+                             'center':location,'ry':yaw,'score':float(score)})
         target=render(sample,gt,pred,data,args.output,args.score_thresh)
-        rows.append({'sample':sample,'ground_truth_car_count':len(gt),'prediction_car_count':len(pred),'score_threshold':args.score_thresh,'image':target.name})
+        rows.append({'sample':sample,'ground_truth_count':len(gt),'prediction_count':len(pred),'score_threshold':args.score_thresh,'image':target.name})
         print(sample,'GT',len(gt),'pred',len(pred),target,flush=True)
     with (args.output/'samples.csv').open('w',newline='',encoding='utf-8-sig') as f:
         writer=csv.DictWriter(f,fieldnames=rows[0].keys());writer.writeheader();writer.writerows(rows)
-    report={'checkpoint':str(ROOT/'external/OpenPCDet/output/custom_models/song_pointpillar_car/thesis_pp_car/ckpt/checkpoint_epoch_80.pth'),
-            'prediction_source':str(predictions),'selection':'explicit IDs' if args.samples else 'evenly spaced validation IDs; not ranked by accuracy',
+    report={'checkpoint':str(POINTPILLARS_WEIGHTS) if args.predictions==POINTPILLARS_VAL else None,
+            'classes':CLASSES,
+            'prediction_source':str(args.predictions),'selection':'explicit IDs' if args.samples else 'evenly spaced validation IDs; not ranked by accuracy',
             'notes':'Saved real predictions. GT includes ignored/truncated/out-of-range labels; counts are not TP/FP/FN. Display threshold differs from evaluation threshold 0.1.', 'samples':rows}
     (args.output/'provenance.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
     cards=''.join(f'<section><h2>验证集 {r["sample"]}</h2><a href="{r["image"]}"><img loading="lazy" src="{r["image"]}"></a></section>' for r in rows)

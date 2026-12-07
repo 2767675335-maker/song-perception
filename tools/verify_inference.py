@@ -4,9 +4,12 @@ import argparse
 import json
 import pickle
 from pathlib import Path
+import sys
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from src.utils.detection_defaults import POINTPILLARS_VAL
 
 
 def compare(objects, reference, threshold, box_tol=.02, score_tol=.002):
@@ -24,7 +27,7 @@ def compare(objects, reference, threshold, box_tol=.02, score_tol=.002):
     diff = np.abs(new[:, None, :] - boxes[None, :, :])
     diff[:, :, 6] = np.abs((new[:, None, 6]-boxes[None, :, 6]+np.pi) % (2*np.pi)-np.pi)
     edges = ((diff.max(axis=2) <= box_tol) & (np.abs(ns[:, None]-scores[None, :]) <= score_tol))
-    edges &= np.array([o['class'] == 'Car' for o in objects])[:, None]
+    edges &= np.asarray([obj['class'] for obj in objects])[:, None] == reference['name'][mask][None, :]
     # Bipartite matching handles reordered outputs without assuming score order.
     matched = {}
     def assign(i, seen):
@@ -43,7 +46,7 @@ def compare(objects, reference, threshold, box_tol=.02, score_tol=.002):
 def main():
     parser = argparse.ArgumentParser(description='新推理与第80轮已保存结果逐帧比较（不重算AP）')
     parser.add_argument('--predictions', type=Path, required=True)
-    parser.add_argument('--reference', type=Path, default=ROOT / 'external/OpenPCDet/output/custom_models/song_pointpillar_car/thesis_pp_car/eval/epoch_80/val/val/result.pkl')
+    parser.add_argument('--reference', type=Path, default=POINTPILLARS_VAL)
     args = parser.parse_args()
     manifest = json.loads((args.predictions / 'manifest.json').read_text())
     if manifest['status'] != 'complete' or not manifest['camera_fov_filter_applied']:

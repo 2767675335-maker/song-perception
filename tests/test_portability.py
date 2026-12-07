@@ -10,6 +10,7 @@ import sys
 import tarfile
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 import yaml
@@ -30,14 +31,14 @@ class PortabilityTests(unittest.TestCase):
             for name in ['scripts', 'src', 'configs']:
                 shutil.copytree(ROOT / name, target / name)
             for script, args, expected in [
-                ('train_pointpillars.py', [], 'cfgs/custom_models/song_pointpillar_car.yaml'),
-                ('train_pointpillars.py', ['--smoke'], 'cfgs/custom_models/song_pointpillar_smoke.yaml'),
-                ('eval_pointpillars.py', [], 'cfgs/custom_models/song_pointpillar_car.yaml'),
+                ('train_pointpillars.py', [], 'cfgs/custom_models/song_pointpillar_three_class.yaml'),
+                ('train_pointpillars.py', ['--smoke'], 'cfgs/custom_models/song_pointpillar_three_class_smoke.yaml'),
+                ('eval_pointpillars.py', [], 'cfgs/custom_models/song_pointpillar_three_class.yaml'),
             ]:
                 result = subprocess.run([sys.executable, str(target / 'scripts' / script), '--dry-run', *args], cwd='/tmp', capture_output=True, text=True, check=True)
                 self.assertIn(expected, result.stdout)
                 self.assertNotIn(str(ROOT), result.stdout)
-            ckpts = target / 'external/OpenPCDet/output/custom_models/song_pointpillar_car/thesis_pp_car/ckpt'
+            ckpts = target / 'external/OpenPCDet/output/custom_models/song_pointpillar_three_class/three_class_seed666/ckpt'
             ckpts.mkdir(parents=True)
             for epoch in [5, 10, 80]:
                 (ckpts / f'checkpoint_epoch_{epoch}.pth').touch()
@@ -47,6 +48,9 @@ class PortabilityTests(unittest.TestCase):
             self.assertIn('--eval_tag eval_', result.stdout)
             old_eval = ckpts.parent / 'eval/epoch_80/val/protected'
             old_eval.mkdir(parents=True)
+            model_config = target / 'external/OpenPCDet/tools/cfgs/custom_models/song_pointpillar_three_class.yaml'
+            model_config.parent.mkdir(parents=True)
+            model_config.write_text('{}')
             result = subprocess.run([sys.executable, str(target / 'scripts/eval_pointpillars.py'),
                                      '--execute', '--eval-tag', 'protected'],
                                     cwd='/tmp', capture_output=True, text=True)
@@ -66,6 +70,10 @@ class PortabilityTests(unittest.TestCase):
             (root / 'data/processed/kitti_format/training/velodyne/000000.bin').symlink_to(source)
             (root / 'external/OpenPCDet/data').mkdir(parents=True)
             (root / 'external/OpenPCDet/data/training').symlink_to(root / 'data/processed/kitti_format/training', target_is_directory=True)
+            for name in ('.trash', '.archive'):
+                folder = root / name
+                folder.mkdir()
+                (folder / 'retired-model.pth').write_bytes(b'excluded retired model')
             archive_path = tmp / 'bundle.tar'
             with contextlib.redirect_stdout(io.StringIO()):
                 exporter.export(root, archive_path)
@@ -74,6 +82,7 @@ class PortabilityTests(unittest.TestCase):
             with tarfile.open(archive_path) as archive:
                 self.assertTrue(all(m.isfile() for m in archive.getmembers()))
                 self.assertFalse(any('/external/OpenPCDet/data/' in m.name for m in archive.getmembers()))
+                self.assertFalse(any('/.trash/' in m.name or '/.archive/' in m.name for m in archive.getmembers()))
                 for member in archive.getmembers():
                     out = destination / member.name
                     out.parent.mkdir(parents=True, exist_ok=True)
@@ -91,15 +100,16 @@ class PortabilityTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             framework = root / 'external/OpenPCDet'
-            data = framework / 'data/kitti'
+            data = root / 'data/processed/kitti_three_class_seed666'
             data.mkdir(parents=True)
             for split in ['train', 'val']:
                 (data / f'kitti_infos_{split}.pkl').write_bytes(pickle.dumps(list(range(30))))
             cfgs = framework / 'tools/cfgs'
             (cfgs / 'dataset_configs').mkdir(parents=True)
             (cfgs / 'custom_models').mkdir()
-            (cfgs / 'dataset_configs/song_kitti_dataset.yaml').write_text(yaml.safe_dump({'INFO_PATH': {'train': ['kitti_infos_train.pkl']}}))
-            (cfgs / 'custom_models/song_pointpillar_car.yaml').write_text(yaml.safe_dump({'DATA_CONFIG': {}, 'OPTIMIZATION': {}}))
+            (data / 'configs').mkdir()
+            (data / 'configs/dataset.yaml').write_text(yaml.safe_dump({'INFO_PATH': {'train': ['kitti_infos_train.pkl']}}))
+            (data / 'configs/pointpillars.yaml').write_text(yaml.safe_dump({'CLASS_NAMES': ['Car', 'Pedestrian', 'Cyclist'], 'DATA_CONFIG': {}, 'OPTIMIZATION': {}}))
             before = (data / 'kitti_infos_train.pkl').read_bytes()
             with contextlib.redirect_stdout(io.StringIO()):
                 tool.prepare(root)
@@ -110,12 +120,25 @@ class PortabilityTests(unittest.TestCase):
     def test_bridge_configuration_at_new_location(self):
         tool = load_tool('setup_openpcdet')
         with tempfile.TemporaryDirectory() as tmp:
-            cfg = tool.build_dataset_config({'dataset': {'class_names': ['Car']}}, Path(tmp))
-            self.assertEqual(cfg['DATA_PATH'], str(Path(tmp) / 'data/kitti'))
-            sampling = cfg['DATA_AUGMENTOR']['AUG_CONFIG_LIST'][0]
-            self.assertFalse(sampling['USE_ROAD_PLANE'])
-            model = tool.build_model_config({}, {'model': {'name': 'PointPillar'}}, {}, Path(tmp)/'data.yaml')
-            self.assertEqual(model['MODEL']['NAME'], 'PointPillar')
+            root = Path(tmp)
+            framework = root / 'external/OpenPCDet'
+            (framework / 'tools').mkdir(parents=True)
+            (framework / 'pcdet').mkdir()
+            for name in ('train.py', 'test.py'):
+                (framework / 'tools' / name).touch()
+            data = root / 'data/processed/kitti_three_class_seed666'
+            (data / 'configs').mkdir(parents=True)
+            (data / 'kitti_infos_train.pkl').touch()
+            source = data / 'configs/pointpillars.yaml'
+            source.write_text(yaml.safe_dump({'CLASS_NAMES': ['Car', 'Pedestrian', 'Cyclist']}))
+            with patch.object(tool, 'PROJECT_ROOT', root), patch('sys.argv', ['setup_openpcdet.py', '--openpcdet-root', str(framework)]), contextlib.redirect_stdout(io.StringIO()):
+                tool.main()
+                target = framework / 'tools/cfgs/custom_models/song_pointpillar_three_class.yaml'
+                self.assertEqual(target.read_bytes(), source.read_bytes())
+                target.write_text('existing configuration')
+                with self.assertRaises(FileExistsError):
+                    tool.main()
+                self.assertEqual(target.read_text(), 'existing configuration')
 
     def test_lazy_registry_delays_optional_module_import(self):
         spec = importlib.util.spec_from_file_location('song_lazy_registry', ROOT / 'external/OpenPCDet/pcdet/models/lazy_registry.py')

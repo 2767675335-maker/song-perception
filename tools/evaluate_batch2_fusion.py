@@ -13,6 +13,7 @@ import numpy as np
 import torch
 import yaml
 
+from audit_pedestrian_recall import threshold_grid
 import evaluate_pedestrian_refinement as ranking
 from build_perception_demo import WEIGHTS
 from evaluate_camera_lidar_balance import CAMERA, operating_point, prepare
@@ -50,6 +51,7 @@ class FusionInputs:
     model_config_dependencies: tuple = ()
     device: str = 'cpu'
     size_prior_hwl: tuple = ranking.LENGTH_ONLY_PRIOR
+    pedestrian_fp_budget: int | None = None
 
     def camera_path(self, split):
         path = self.camera_val if split == 'val' else self.camera_holdout
@@ -253,7 +255,7 @@ def counts_at(matches, evaluator, threshold):
 
 
 def choose_geometry(data, evaluator, dimensions, chosen, fit, reference, rankers=RANKERS, *,
-                    size_prior_hwl=ranking.LENGTH_ONLY_PRIOR):
+                    size_prior_hwl=ranking.LENGTH_ONLY_PRIOR, pedestrian_fp_budget=None):
     model = ranking.restore(rankers[chosen['ranker']])
     rule = chosen['rule']
     rules = [BASE_GEOMETRY, (.30, .25, .70), (1., .25, .70),
@@ -269,9 +271,18 @@ def choose_geometry(data, evaluator, dimensions, chosen, fit, reference, rankers
     rows = matches[winner['geometry']]
     operating_points = [{'threshold': cutoff, 'metrics': counts_at(rows, evaluator, cutoff)}
                         for cutoff in thresholds]
-    preferred = [row for row in operating_points
-                 if all(row['metrics'][key] <= reference[key] for key in ('fp', 'fn'))]
-    selected = max(preferred or operating_points, key=lambda row: (row['metrics']['f0_5'], -row['metrics']['fp']))
+    if pedestrian_fp_budget is None:
+        preferred = [row for row in operating_points
+                     if all(row['metrics'][key] <= reference[key] for key in ('fp', 'fn'))]
+        selected = max(preferred or operating_points, key=lambda row: (row['metrics']['f0_5'], -row['metrics']['fp']))
+    else:
+        exact = threshold_grid(rows, evaluator['compute_statistics_jit'], 0.)
+        cutoff, _ = max(((cutoff, metrics) for cutoff, metrics in exact.items()
+                         if cutoff >= 0. and metrics['fp'] <= pedestrian_fp_budget),
+                        key=lambda row: (row[1]['recall'], -row[1]['fp'], row[0]))
+        selected = {'threshold': cutoff, 'metrics': counts_at(rows, evaluator, cutoff)}
+        if selected not in operating_points:
+            operating_points.append(selected)
     policy = {**rule, 'score_threshold': selected['threshold']}
     result = {**selected['metrics'], '3d_ap_r40_percent': winner['metrics']['3d_ap_r40_percent']}
     return winner['geometry'], policy, result, grid, operating_points
@@ -345,7 +356,8 @@ def validate(config=LEGACY):
     chosen, rank_grid = choose_ranker(data, evaluator, rank_rule, dimensions, config.rankers,
                                      size_prior_hwl=config.size_prior_hwl)
     geometry, rule, pedestrian, geometry_grid, threshold_grid = choose_geometry(
-        data, evaluator, dimensions, chosen, fit, baseline, config.rankers, size_prior_hwl=config.size_prior_hwl)
+        data, evaluator, dimensions, chosen, fit, baseline, config.rankers, size_prior_hwl=config.size_prior_hwl,
+        pedestrian_fp_budget=config.pedestrian_fp_budget)
     balanced, balance_evaluator = split_balance('val', hashes['primary_predictions_sha256'], config)
     old = read(CAMERA / 'balance_v2.json')
     selected, cyclist_grid = select_cyclist(balanced, balance_evaluator, old['policies'],
@@ -367,6 +379,9 @@ def validate(config=LEGACY):
               }},
               'grids': {'ranker': rank_grid, 'geometry': geometry_grid, 'pedestrian_display': threshold_grid,
                         'cyclist_display': cyclist_grid}}
+    if config.pedestrian_fp_budget is not None:
+        result['selection']['pedestrian_display'] = 'Maximum Val recall within the fixed FP budget, ties by fewer FP.'
+        result['selection']['pedestrian_fp_budget'] = config.pedestrian_fp_budget
     if config is not LEGACY:
         rows = []
         matches = geometry_matches(data, evaluator, dimensions, ranking.restore(config.rankers[chosen['ranker']]),
@@ -466,7 +481,7 @@ def custom_inputs(args):
     dependencies = config_files(config)
     return FusionInputs(output, checkpoint, config, weights, args.imgsz, val, holdout,
                         output/'scheme_b_center_fit.json', {'retrained': output/'scheme_b_refiner.pt'},
-                        dependencies, args.device, ranking.SCHEME_B_SIZE_PRIOR)
+                        dependencies, args.device, ranking.SCHEME_B_SIZE_PRIOR, args.pedestrian_fp_budget)
 
 
 def main():
@@ -476,8 +491,11 @@ def main():
     for option in ('checkpoint', 'model-config', 'camera-weights', 'camera-val', 'camera-holdout'):
         parser.add_argument(f'--{option}', type=Path)
     parser.add_argument('--imgsz', type=int)
+    parser.add_argument('--pedestrian-fp-budget', type=int, help='Strict maximum validation pedestrian false positives')
     parser.add_argument('--device', choices=('cpu', 'cuda'), default='cpu', help='LiDAR proposal collection device')
     args = parser.parse_args()
+    if args.pedestrian_fp_budget is not None and (not args.output or args.pedestrian_fp_budget < 0):
+        parser.error('An FP budget needs a custom experiment directory and must be nonnegative')
     torch.set_num_threads(4)
     cv2.setNumThreads(1)
     if args.stage == 'replay-batch2-val':

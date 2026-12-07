@@ -11,11 +11,12 @@ import sys
 import tempfile
 import time
 import torch
+from src.utils.detection_defaults import DATA
 
 root = Path.cwd()
 if not torch.cuda.is_available():
     raise SystemExit('CUDA不可用，请在可访问GPU的普通终端执行；未启动推理。')
-data = root / 'data/processed/kitti_format'
+data = DATA
 ids = (data / 'ImageSets/val.txt').read_text().split()
 selected = [ids[i*(len(ids)-1)//7] for i in range(8)]
 output = root / 'outputs/inference_acceptance' / time.strftime('%Y%m%d-%H%M%S')

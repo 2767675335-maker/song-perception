@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def selected_files(root, profile='standard'):
-    excluded = {'.git', '.agents', '.aws', '.codex', '__pycache__', '.venv', '.pytest_cache', 'build', 'dist'}
+    excluded = {'.git', '.agents', '.aws', '.codex', '.trash', '.archive', '__pycache__', '.venv', '.pytest_cache', 'build', 'dist'}
     def walk(folder):
         for path in sorted(folder.iterdir()):
             rel = path.relative_to(root).as_posix()
@@ -51,7 +51,7 @@ def selected_files(root, profile='standard'):
     yield from walk(selected/'yolo/labels')
     yield from walk(processed/'kitti_sequence_seed666/gt_database')
     weights = root/'checkpoints/yolo_pretrained'
-    for name in ('yolov8n.pt', 'yolov8n.json', 'yolov8s.pt', 'yolov8s.json', 'yolov8m.pt', 'yolov8m.json'):
+    for name in ('yolov8n.pt', 'yolov8n.json', 'yolov8s.pt', 'yolov8s.json'):
         path = weights/name
         if name.startswith('yolov8n') or path.is_file():
             yield path

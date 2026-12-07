@@ -96,7 +96,7 @@ def main():
     sampler['PREPARE']['filter_by_min_points']=[f'{name}:5' for name in CLASSES]
     sampler['SAMPLE_GROUPS']=[f'{name}:15' for name in CLASSES]
     dump(DEST/'configs/dataset.yaml',dataset)
-    cfg=yaml.safe_load((ROOT/'external/OpenPCDet/tools/cfgs/custom_models/song_pointpillar_sequence.yaml').read_text())
+    cfg=yaml.safe_load((SOURCE/'configs/pointpillars.yaml').read_text())
     official=yaml.safe_load((ROOT/'external/OpenPCDet/tools/cfgs/kitti_models/pointpillar.yaml').read_text())
     cfg['CLASS_NAMES']=CLASSES;cfg['DATA_CONFIG']={'_BASE_CONFIG_':str(DEST/'configs/dataset.yaml')}
     cfg['MODEL']['DENSE_HEAD']['ANCHOR_GENERATOR_CONFIG']=official['MODEL']['DENSE_HEAD']['ANCHOR_GENERATOR_CONFIG']

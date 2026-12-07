@@ -2,17 +2,17 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Song 汽车三维点云查看器</title>
+<title>Song 三类别点云查看器</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101720;color:#e3eaf3;font:15px/1.6 system-ui,sans-serif}header{padding:16px 22px;border-bottom:1px solid #344154}h1{font-size:23px;margin:0 0 4px}.muted{color:#b5c3d5}main{padding:14px 20px}nav{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}button,select{background:#25354a;color:#fff;border:1px solid #60748f;border-radius:5px;padding:7px 12px;font:inherit;cursor:pointer}button:hover{background:#354c69}label{display:inline-flex;align-items:center;gap:6px}input[type=range]{width:125px;vertical-align:middle}#stage{position:relative;height:68vh;min-height:350px;border:1px solid #40516a;border-radius:8px;overflow:hidden}canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}#overlay{position:absolute;left:13px;top:10px;background:#101720d9;padding:7px 10px;pointer-events:none;font-variant-numeric:tabular-nums}#error{color:#ffc1b5}.legend{display:flex;gap:20px;flex-wrap:wrap;margin:12px 0}.gt{color:#62e977}.pred{color:#ffb053}.x{color:#ff7373}.y{color:#71e887}.z{color:#75bfff}details{margin:10px 0}#status{min-height:25px}a{color:#91c9ff}footer{font-size:13px;margin:12px 0;color:#b5c3d5}
 </style>
-<header><h1>汽车三维点云查看器</h1><div class="muted">拖动旋转 · 滚轮缩放 · Shift＋拖动平移 · 方向键切换验证帧</div></header>
+<header><h1>汽车、行人与骑行者点云查看器</h1><div class="muted">拖动旋转 · 滚轮缩放 · Shift＋拖动平移 · 方向键切换验证帧</div></header>
 <main>
 <nav><button id="prev">上一帧</button><label>验证帧 <select id="frame"></select></label><button id="next">下一帧</button><button id="reset">恢复视角</button><button id="top">鸟瞰</button><button id="side">侧视</button></nav>
 <nav><label><input id="points" type="checkbox" checked>点云</label><label class="gt"><input id="gt" type="checkbox" checked>真实框</label><label class="pred"><input id="pred" type="checkbox" checked>预测框</label><label><input id="labels" type="checkbox">分数文字</label><label>置信度 <input id="threshold" type="range" min="0.1" max="1" step="0.01" value="0.3"><output id="thresholdValue">0.30</output></label><label>点大小 <input id="size" type="range" min="1" max="4" step="0.5" value="1.5"></label><label>点色 <select id="color"><option value="height">高度</option><option value="distance">距离</option><option value="gray">灰色</option></select></label><button id="save">导出当前视图PNG</button></nav>
-<div id="stage"><canvas id="view" aria-label="可旋转的汽车点云与三维框"></canvas><div id="overlay"></div></div>
+<div id="stage"><canvas id="view" aria-label="可旋转的三类别点云与三维框"></canvas><div id="overlay"></div></div>
 <div id="status" role="status"></div><div id="error" role="alert"></div>
-<div class="legend"><span class="gt">绿色：全部Car真实框</span><span class="pred">橙色：达到阈值的预测框</span><span><span class="x">X前</span> / <span class="y">Y左</span> / <span class="z">Z上</span>，单位米</span></div>
+<div class="legend"><span class="gt">绿色：三类别真实框</span><span class="pred">橙色：达到阈值的预测框</span><span><span class="x">X前</span> / <span class="y">Y左</span> / <span class="z">Z上</span>，单位米</span></div>
 <details><summary>数据说明与操作帮助</summary><p>点云和三维框来自已保存的真实数据，不运行模型。真实框包含难度忽略及检测范围外目标；点云只显示导出的范围。颜色区分来源，不表示TP/FP/FN，数量不能直接换算准确率。</p><p>朝向线从框中心指向局部前方，仅用于查看几何朝向。点云会按固定种子在需要时抽样；导出时坐标为显示舍入，原始点云和评价结果不变。阈值最低0.1，低于原预测保存下限的候选无法恢复。</p><p>此页面完全离线，使用浏览器Canvas二维绘图实现三维投影；不加载外部库，不调用CUDA或重新推理。它采用简单绘制顺序，框可透过点云显示，不是具有完整遮挡关系的物理渲染。点数较多时旋转可能变慢。</p><pre id="provenance" style="white-space:pre-wrap"></pre></details>
 <footer>同一组验证帧用于直观检查；旋转视图不是新的模型评估。导出的PNG只包含点云画布及简要图例。</footer>
 </main>

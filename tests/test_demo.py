@@ -27,13 +27,13 @@ class DemoTests(unittest.TestCase):
         demo = load('demo', 'scripts/demo.py')
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            folder = root / 'data/processed/kitti_format/training/velodyne'
+            folder = root / 'data/processed/kitti_three_class_seed666/training/velodyne'
             folder.mkdir(parents=True)
             external = root / 'original.bin'
             external.write_bytes(b'fake input for command construction only')
             source = folder / '000003.bin'
             source.symlink_to(external)
-            with patch.object(demo, 'ROOT', root), patch.object(demo.shutil, 'which', return_value='/fake/conda'), patch.object(demo.subprocess, 'run') as run, patch('sys.argv', ['demo.py', 'pointpillars', '--input', str(source), '--dry-run']):
+            with patch.object(demo, 'ROOT', root), patch.object(demo, 'DATA', folder.parent.parent), patch.object(demo.shutil, 'which', return_value='/fake/conda'), patch.object(demo.subprocess, 'run') as run, patch('sys.argv', ['demo.py', 'pointpillars', '--input', str(source), '--dry-run']):
                 demo.main()
             command = run.call_args.args[0]
             self.assertIn('--kitti-training-dir', command)

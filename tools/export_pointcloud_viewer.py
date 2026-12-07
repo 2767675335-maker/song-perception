@@ -15,9 +15,10 @@ sys.path.insert(0,str(ROOT))
 from src.evaluation.benchmark import select_ids
 from src.utils.kitti_input import calibration,crop_camera_fov
 from src.utils.pointcloud_io import load_points
+from src.utils.detection_defaults import CLASSES, DATA, POINTPILLARS_VAL
 import visualize_predictions as vis
 
-DEFAULT=ROOT/'external/OpenPCDet/output/custom_models/song_pointpillar_car/thesis_pp_car/eval/epoch_80/val/val/result.pkl'
+DEFAULT=POINTPILLARS_VAL
 
 
 def lidar_corners(box):
@@ -65,13 +66,13 @@ def export(dataset,predictions,output,count=8,samples=None,max_points=30000,scop
         gt=[]
         for box in vis.labels(data/'label_2'/f'{sample}.txt'):
             corners=calib.rect_to_lidar(vis.corners(box).astype(np.float32))
-            gt.append({'corners':np.round(corners,4).tolist()})
+            gt.append({'class':box['name'],'corners':np.round(corners,4).tolist()})
         row=indexed[sample];pred=[]
         if not(len(row['name'])==len(row['boxes_lidar'])==len(row['score'])):raise ValueError('预测数组长度不一致')
         for name,box,score in zip(row['name'],row['boxes_lidar'],row['score']):
-            if name!='Car':continue
+            if name not in CLASSES:continue
             if not np.isfinite(score) or not 0<=score<=1:raise ValueError('预测分数非法')
-            pred.append({'corners':np.round(lidar_corners(box),4).tolist(),'score':float(score)})
+            pred.append({'class':str(name),'corners':np.round(lidar_corners(box),4).tolist(),'score':float(score)})
         frames.append({'id':sample,'points':xyz,'gt':gt,'pred':pred,'original_points':original,'eligible_points':eligible,'display_points':len(points)})
         print('[frame]',sample,'points',len(points),'GT',len(gt),'pred',len(pred),flush=True)
     metadata={'status':'complete','scope':scope,'point_range':[0,-39.68,-3,69.12,39.68,1],
@@ -79,7 +80,8 @@ def export(dataset,predictions,output,count=8,samples=None,max_points=30000,scop
               'predictions':str(predictions.resolve()),'predictions_sha256':hashlib.sha256(predictions.read_bytes()).hexdigest(),
               'split_sha256':hashlib.sha256((dataset/'ImageSets/val.txt').read_bytes()).hexdigest(),
               'max_points':max_points,'seed':'frame id + 666','coordinate_system':'LiDAR x前 y左 z上，米',
-              'notes':'Saved real predictions, no inference. GT includes all Car, including difficulty-ignored/out-of-range. Colors show source, not TP/FP/FN. Points sampled/rounded only for display. Prediction floor comes from original evaluation (0.1).'}
+              'classes':CLASSES,
+              'notes':'Saved three-class predictions. GT includes difficulty-ignored/out-of-range targets. Points sampled/rounded only for display. Prediction floor comes from the original evaluation (0.1).'}
     payload=json.dumps({'metadata':metadata,'frames':frames},ensure_ascii=False,separators=(',',':'),allow_nan=False).replace('<','\\u003c')
     template=(ROOT/'src/visualization/pointcloud_viewer.html').read_text()
     page=template.replace('__SONG_DATA__',payload)
@@ -92,9 +94,9 @@ def export(dataset,predictions,output,count=8,samples=None,max_points=30000,scop
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description='离线交互式LiDAR点云查看器，无外部JS/CDN')
-    parser.add_argument('--dataset',type=Path,default=ROOT/'data/processed/kitti_format')
+    parser.add_argument('--dataset',type=Path,default=DATA)
     parser.add_argument('--predictions',type=Path,default=DEFAULT,help='仅本项目生成的可信result.pkl')
-    parser.add_argument('--output',type=Path,default=ROOT/'outputs/pointcloud_viewer/epoch80')
+    parser.add_argument('--output',type=Path,default=ROOT/'outputs/pointcloud_viewer/three_class')
     parser.add_argument('--count',type=int,default=8)
     parser.add_argument('--samples',nargs='+')
     parser.add_argument('--max-points',type=int,default=30000)

@@ -73,7 +73,7 @@ def main():
         'pointpillars':([conda,'run','--no-capture-output','-n','song','python','train.py','--cfg_file','cfgs/custom_models/song_pointpillar_three_class.yaml','--extra_tag','three_class_seed666','--batch_size','1','--workers','0','--epochs','80','--fix_random_seed','--ckpt_save_interval','5','--wo_gpu_stat'],framework/'tools',framework/'output/custom_models/song_pointpillar_three_class/three_class_seed666')}
     for model in models:
         command,cwd,out=commands[model]
-        if out.exists():parser.error('已有训练输出，不自动覆盖或续训: '+str(out))
+        if args.execute and out.exists():parser.error('已有训练输出，不自动覆盖或续训: '+str(out))
         print('[plan]',model,'80 epochs;',out,flush=True)
     print('[check] 三类别、划分、GT、增强点云及YOLO输入完整',flush=True)
     if not args.execute:

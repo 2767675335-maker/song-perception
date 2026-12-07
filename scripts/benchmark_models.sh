@@ -11,15 +11,11 @@ SONG_BENCH_DRY=false
 if [[ "${1:-}" == '--dry-run' ]]; then SONG_BENCH_DRY=true; fi
 source scripts/activate_song.sh
 SONG_BENCH_DIR="$SONG_ROOT/outputs/benchmark_comparison/$(date +%Y%m%d-%H%M%S-%N)"
-SONG_PP_WEIGHTS="$SONG_ROOT/external/OpenPCDet/output/custom_models/song_pointpillar_car/thesis_pp_car/ckpt/checkpoint_epoch_80.pth"
-SONG_PP_CONFIG="$SONG_ROOT/external/OpenPCDet/output/custom_models/song_pointpillar_car/thesis_pp_car/song_pointpillar_car.yaml"
-SONG_YOLO_WEIGHTS="$SONG_ROOT/outputs/yolo/yolov8n_car_seed666/weights/last.pt"
 SONG_BENCH_FLAGS=()
 if ! $SONG_BENCH_DRY; then SONG_BENCH_FLAGS+=(--execute); fi
-# 归档配置确保测的是原基线，不是center15实验。
-python -u tools/benchmark_detection.py --model pointpillars --checkpoint "$SONG_PP_WEIGHTS" --model-config "$SONG_PP_CONFIG" --output "$SONG_BENCH_DIR/pointpillars" "${SONG_BENCH_FLAGS[@]}"
+python -u tools/benchmark_detection.py --model pointpillars --output "$SONG_BENCH_DIR/pointpillars" "${SONG_BENCH_FLAGS[@]}"
 source scripts/activate_yolo.sh
-python -u tools/benchmark_detection.py --model yolo --checkpoint "$SONG_YOLO_WEIGHTS" --output "$SONG_BENCH_DIR/yolo" "${SONG_BENCH_FLAGS[@]}"
+python -u tools/benchmark_detection.py --model yolo --output "$SONG_BENCH_DIR/yolo" "${SONG_BENCH_FLAGS[@]}"
 if ! $SONG_BENCH_DRY; then
   python tools/compare_benchmarks.py "$SONG_BENCH_DIR/pointpillars/report.json" "$SONG_BENCH_DIR/yolo/report.json" --output "$SONG_BENCH_DIR/comparison.md"
   echo "[done] $SONG_BENCH_DIR/comparison.md"

@@ -9,7 +9,7 @@ import yaml
 
 def prepare(root):
     framework = root / 'external/OpenPCDet'
-    data = framework / 'data/kitti'
+    data = root / 'data/processed/kitti_three_class_seed666'
     for split, count in [('train', 16), ('val', 8)]:
         source = data / f'kitti_infos_{split}.pkl'
         with source.open('rb') as f:
@@ -19,15 +19,19 @@ def prepare(root):
         with (data / f'kitti_infos_{split}_smoke.pkl').open('wb') as f:
             pickle.dump(infos[:count], f)
     configs = framework / 'tools/cfgs'
-    dataset = yaml.safe_load((configs / 'dataset_configs/song_kitti_dataset.yaml').read_text())
+    dataset = yaml.safe_load((data / 'configs/dataset.yaml').read_text())
+    dataset['DATA_PATH'] = str(data.resolve())
     dataset['INFO_PATH'] = {'train': ['kitti_infos_train_smoke.pkl'], 'test': ['kitti_infos_val_smoke.pkl']}
-    dataset_path = configs / 'dataset_configs/song_kitti_smoke.yaml'
+    dataset_path = configs / 'dataset_configs/song_kitti_three_class_smoke.yaml'
+    dataset_path.parent.mkdir(parents=True, exist_ok=True)
     dataset_path.write_text(yaml.safe_dump(dataset, sort_keys=False))
-    model = yaml.safe_load((configs / 'custom_models/song_pointpillar_car.yaml').read_text())
+    model = yaml.safe_load((data / 'configs/pointpillars.yaml').read_text())
     model['DATA_CONFIG']['_BASE_CONFIG_'] = str(dataset_path.resolve())
     model['OPTIMIZATION']['NUM_EPOCHS'] = 1
     model['OPTIMIZATION']['BATCH_SIZE_PER_GPU'] = 1
-    (configs / 'custom_models/song_pointpillar_smoke.yaml').write_text(yaml.safe_dump(model, sort_keys=False))
+    model_path = configs / 'custom_models/song_pointpillar_three_class_smoke.yaml'
+    model_path.parent.mkdir(parents=True, exist_ok=True)
+    model_path.write_text(yaml.safe_dump(model, sort_keys=False))
     print('Smoke configs ready: python scripts/train_pointpillars.py --smoke --execute')
 
 

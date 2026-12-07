@@ -12,13 +12,13 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--root",
         type=Path,
-        default=Path(__file__).resolve().parents[1] / "data/processed/kitti_format",
+        default=Path(__file__).resolve().parents[1] / "data/processed/kitti_three_class_seed666",
         help="KITTI 根目录",
     )
     parser.add_argument(
         "--split",
         default="train",
-        choices=["train", "val", "test", "trainval"],
+        choices=["train", "val", "holdout", "test", "trainval"],
         help="要检查的 ImageSets 划分",
     )
     return parser.parse_args()

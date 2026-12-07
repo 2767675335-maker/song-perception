@@ -21,6 +21,7 @@ def main():
     parser.add_argument('--execute', action='store_true')
     parser.add_argument('--dry-run', action='store_true')
     parser.add_argument('--workers', type=int)
+    parser.add_argument('--train-tag', help='训练运行名，默认评估已验收的三类别模型')
     parser.add_argument('--eval-tag', help='评估子目录名；默认使用时间戳保护已有评估结果')
     args = parser.parse_args()
     cfg = load_yaml(args.config)
@@ -35,8 +36,9 @@ def main():
         parser.error('eval-tag 只能包含字母、数字、下划线和连字符')
     framework = PROJECT_ROOT / 'external/OpenPCDet'
     model = resolve_path(PROJECT_ROOT, cfg['paths']['model_config'])
-    train_cfg = load_yaml(PROJECT_ROOT / 'configs/train/pointpillars_train.yaml')
-    tag = train_cfg['launch']['extra_tag']
+    tag = args.train_tag or cfg['launch']['extra_tag']
+    if not re.fullmatch(r'[A-Za-z0-9_-]+', tag):
+        parser.error('train-tag 只能包含字母、数字、下划线和连字符')
     output = framework / 'output/custom_models' / model.stem / tag
     ckpt = args.checkpoint or cfg['paths'].get('checkpoint')
     if ckpt:
@@ -59,9 +61,11 @@ def main():
         return
     if sys.platform == 'win32':
         parser.error('请在 WSL2 Ubuntu 中运行')
+    if not model.is_file():
+        parser.error('缺少模型配置，请先运行 scripts/prepare_training.sh')
     if not ckpt.is_file():
         raise FileNotFoundError(f'没有训练权重: {ckpt}；先训练或传入 --checkpoint')
-    numbers = re.findall(r'\d+', str(ckpt))
+    numbers = re.findall(r'\d+', ckpt.stem)
     epoch_id = numbers[-1] if numbers else 'no_number'
     destination = output / 'eval' / f'epoch_{epoch_id}' / split / eval_tag
     if destination.exists():

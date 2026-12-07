@@ -37,13 +37,13 @@ def annotation(names, boxes, scores=None, occluded=None, truncated=None):
     return result
 
 
-def select_yolo_objects(objects, threshold):
+def select_yolo_objects(objects, threshold, classes=('Car',)):
     """校验原始输出，容许仅在阈值以下的边界裁剪零面积框。"""
     selected=[]
     for obj in objects:
         box=np.asarray(obj['bbox_xyxy'],dtype=float)
         score=float(obj['score'])
-        if (obj['class']!='Car' or box.shape!=(4,) or not np.isfinite(box).all()
+        if (obj['class'] not in classes or box.shape!=(4,) or not np.isfinite(box).all()
                 or not np.isfinite(score) or not 0<=score<=1):
             raise ValueError('YOLO框类别、坐标或分数非法')
         if np.any(box[2:]<box[:2]):raise ValueError('YOLO预测框坐标倒置')

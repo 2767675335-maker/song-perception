@@ -10,6 +10,9 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from src.utils.kitti_input import calibration
+from src.utils.detection_defaults import CLASSES, DATA
+
+COLORS = dict(zip(CLASSES, ((105, 235, 90), (80, 201, 255), (255, 170, 85)), strict=True))
 
 
 def validate_objects(objects, key, threshold):
@@ -17,7 +20,7 @@ def validate_objects(objects, key, threshold):
     for obj in objects:
         values = np.asarray(obj[key], dtype=float)
         score = float(obj['score'])
-        if (obj['class'] != 'Car' or values.shape != (size,)
+        if (obj['class'] not in CLASSES or values.shape != (size,)
                 or not np.isfinite(values).all() or not np.isfinite(score)
                 or not threshold <= score <= 1):
             raise ValueError('类别、置信度或框数据无效')
@@ -36,7 +39,7 @@ def main():
     sample = status['sample']
     if len(sample) != 6 or not sample.isdigit():
         raise ValueError('KITTI帧ID无效')
-    data = ROOT / 'data/processed/kitti_format/training'
+    data = DATA / 'training'
     image = cv2.imread(str(data / 'image_2' / f'{sample}.png'))
     if image is None:
         raise ValueError('图像无法读取')
@@ -57,6 +60,7 @@ def main():
         counts[model] = len(objects)
         panel = image.copy()
         for obj in objects:
+            color = COLORS[obj['class']]
             if key == 'box_lidar':
                 x, y, z, dx, dy, dz, angle = obj[key]
                 corners = np.array([[a*dx/2, b*dy/2, c*dz/2] for c in [-1, 1] for b in [-1, 1] for a in [-1, 1]])
@@ -81,16 +85,16 @@ def main():
                         uv = np.clip(uv, -1e6, 1e6).astype(int)
                         visible, p1, p2 = cv2.clipLine((0, 0, image.shape[1], image.shape[0]), tuple(uv[0]), tuple(uv[1]))
                         if visible:
-                            cv2.line(panel, p1, p2, (30, 150, 255), 2)
+                            cv2.line(panel, p1, p2, color, 2)
             else:
                 box = np.rint(obj[key]).astype(int)
-                cv2.rectangle(panel, tuple(box[:2]), tuple(box[2:]), (30, 150, 255), 2)
+                cv2.rectangle(panel, tuple(box[:2]), tuple(box[2:]), color, 2)
         banner = np.full((45, image.shape[1], 3), 25, dtype=np.uint8)
-        cv2.putText(banner, f'{model} | fresh inference | {sample} | {len(objects)} Cars', (12, 29), cv2.FONT_HERSHEY_SIMPLEX, .65, (240, 240, 240), 1)
+        cv2.putText(banner, f'{model} | fresh inference | {sample} | {len(objects)} detections', (12, 29), cv2.FONT_HERSHEY_SIMPLEX, .65, (240, 240, 240), 1)
         panels.append(np.vstack([banner, panel]))
     if not cv2.imwrite(str(output / 'comparison.jpg'), np.vstack(panels)):
         raise OSError('无法保存对比图')
-    (output / 'index.html').write_text('<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>统一入口验收</title><h1>同帧新推理结果</h1><p>上：PointPillars三维框投影；下：YOLOv8n二维框。颜色表示模型输出，不表示检测正确。单帧框数不是准确率。PointPillars另经已保存结果一致性检查；YOLO仅验证集成与输出格式。</p><img style="max-width:100%" src="comparison.jpg"></html>', encoding='utf-8')
+    (output / 'index.html').write_text('<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>统一入口验收</title><h1>同帧三类别推理结果</h1><p>上方为 PointPillars 三维框投影，下方为 YOLOv8n 二维框。汽车用绿色，行人用黄色，骑行者用蓝色。本页用于验收推理和导出链路。</p><img style="max-width:100%" src="comparison.jpg"></html>', encoding='utf-8')
     (output / 'output_validation.json').write_text(json.dumps({'passed': True, 'sample': sample, 'detections': counts}, indent=2))
     print('[output validation]', counts)
 

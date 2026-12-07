@@ -17,8 +17,9 @@ sys.path.insert(0,str(ROOT))
 from src.evaluation.benchmark import select_ids
 from src.evaluation.kitti_2d import annotation,read_kitti,select_yolo_objects
 import visualize_predictions as vis
+from src.utils.detection_defaults import CLASSES, DATA, POINTPILLARS_VAL
 
-DEFAULT=ROOT/'external/OpenPCDet/output/custom_models/song_pointpillar_car/thesis_pp_car/eval/epoch_80/val/val/result.pkl'
+DEFAULT=POINTPILLARS_VAL
 
 
 def choose_samples(ids, samples, count):
@@ -33,7 +34,7 @@ def yolo_objects(path, sample, threshold):
     data=json.loads(Path(path).read_text())
     if data['frame_id']!=sample:raise ValueError('YOLO JSON帧ID不符')
     objects=data['objects']
-    return select_yolo_objects(objects,threshold)
+    return select_yolo_objects(objects,threshold,CLASSES)
 
 
 def rectangle(image, box, color, text=None):
@@ -49,17 +50,17 @@ def render(sample,image,gt,pp,yolo,calib,threshold,cell_width=1000):
     green=(70,220,70);orange=(30,150,255);cyan=(240,210,50)
     panels=[]
     gt_image=image.copy()
-    for box in gt['bbox'][gt['name']=='Car']:rectangle(gt_image,box,green)
+    for box in gt['bbox'][np.isin(gt['name'], CLASSES)]:rectangle(gt_image,box,green)
     for box in gt['bbox'][gt['name']=='DontCare']:
         rectangle(gt_image,box,(180,180,180),'DontCare / ignore')
-    panels.append(('GT: Car green / DontCare gray',gt_image))
-    pp_image=image.copy();keep=np.flatnonzero((pp['name']=='Car')&(pp['score']>=threshold))
+    panels.append(('GT: Car / Pedestrian / Cyclist green, DontCare gray',gt_image))
+    pp_image=image.copy();keep=np.flatnonzero(np.isin(pp['name'], CLASSES)&(pp['score']>=threshold))
     for i in keep:
         l,h,w=pp['dimensions'][i]
         box={'h':h,'w':w,'l':l,'center':pp['location'][i],
              'ry':pp['rotation_y'][i],'score':float(pp['score'][i])}
         vis.projection(pp_image,box,calib,orange)
-        rectangle(pp_image,pp['bbox'][i],cyan,f'Car {pp["score"][i]:.2f}')
+        rectangle(pp_image,pp['bbox'][i],cyan,f'{pp["name"][i]} {pp["score"][i]:.2f}')
     panels.append((f'PointPillars: 3D orange / saved 2D cyan | {len(keep)} boxes',pp_image))
     yolo_image=image.copy()
     if yolo is None:
@@ -68,8 +69,8 @@ def render(sample,image,gt,pp,yolo,calib,threshold,cell_width=1000):
         cv2.putText(yolo_image,'YOLO predictions not provided',(35,image.shape[0]//2),cv2.FONT_HERSHEY_SIMPLEX,.9,(230,230,230),2,cv2.LINE_AA)
         title='YOLOv8: NOT PROVIDED (not zero detections)'
     else:
-        for obj in yolo:rectangle(yolo_image,obj['bbox_xyxy'],orange,f'Car {obj["score"]:.2f}')
-        title=f'YOLOv8: Car 2D predictions | {len(yolo)} boxes'
+        for obj in yolo:rectangle(yolo_image,obj['bbox_xyxy'],orange,f'{obj["class"]} {obj["score"]:.2f}')
+        title=f'YOLO: three-class 2D predictions | {len(yolo)} boxes'
     panels.append((title,yolo_image))
     cells=[]
     for title,panel in panels:
@@ -91,7 +92,7 @@ def main():
     parser.add_argument('--pointpillars-name',default='PointPillars epoch80')
     parser.add_argument('--yolo-predictions',type=Path,help='eval_yolo.py生成的predictions目录')
     parser.add_argument('--yolo-name',default='YOLOv8')
-    parser.add_argument('--dataset',type=Path,default=ROOT/'data/processed/kitti_format')
+    parser.add_argument('--dataset',type=Path,default=DATA)
     parser.add_argument('--score-thresh',type=float,default=.3)
     parser.add_argument('--samples',nargs='+')
     parser.add_argument('--count',type=int,default=8)
@@ -103,7 +104,7 @@ def main():
     with args.pointpillars.open('rb') as handle:values=pickle.load(handle)
     indexed={str(row['frame_id']):row for row in values}
     if len(indexed)!=len(values) or set(indexed)!=set(ids):raise ValueError('PointPillars预测必须完整对应验证集')
-    output=args.output or ROOT/'outputs/visual_comparison'/datetime.datetime.now().strftime('%Y%m%d-%H%M%S-%f')
+    output=args.output or ROOT/'outputs/three_class/visual_comparison'/datetime.datetime.now().strftime('%Y%m%d-%H%M%S-%f')
     if output.exists():parser.error('不覆盖已有报告')
     data=args.dataset/'training';prepared=[]
     for sample in selected:
@@ -121,7 +122,8 @@ def main():
         'yolo_predictions':str(args.yolo_predictions.resolve()) if args.yolo_predictions else None,
         'yolo_provided':bool(args.yolo_predictions),'score_threshold':args.score_thresh,
         'split_sha256':hashlib.sha256(split.read_bytes()).hexdigest(),
-        'notes':'GT panel shows DontCare regions in gray. Ignore regions are not model predictions or automatic TP/FP/FN decisions. Same images, saved real predictions. GT includes difficulty-ignored/out-of-range Car. Source colors are not matching labels. Missing YOLO differs from empty prediction. No inference, metrics or timing computed.'}
+        'classes':CLASSES,
+        'notes':'Saved three-class predictions. GT includes DontCare regions and difficulty-ignored/out-of-range objects. Missing YOLO differs from empty prediction. No inference, metrics or timing computed.'}
     def save():(output/'manifest.json').write_text(json.dumps({**manifest,'samples':rows},ensure_ascii=False,indent=2))
     save()
     for sample,image,gt,pp,yolo in prepared:
@@ -129,7 +131,7 @@ def main():
         canvas,count=render(sample,image,gt,pp,yolo,calib,args.score_thresh)
         filename=f'{sample}_comparison.jpg'
         if not cv2.imwrite(str(output/filename),canvas,[cv2.IMWRITE_JPEG_QUALITY,92]):raise OSError(filename)
-        rows.append({'sample':sample,'image':filename,'gt_car_count':int(sum(gt['name']=='Car')),
+        rows.append({'sample':sample,'image':filename,'gt_count':int(np.isin(gt['name'], CLASSES).sum()),
             'pointpillars_count':count,'yolo_count':len(yolo) if yolo is not None else None})
         print(sample,'PointPillars',count,'YOLO',len(yolo) if yolo is not None else '未提供',flush=True)
     with (output/'samples.csv').open('w',newline='',encoding='utf-8-sig') as handle:

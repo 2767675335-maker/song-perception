@@ -1,13 +1,13 @@
 experiment:
-  name: pointpillars_car_eval
-  output_dir: outputs/pointpillars_car_eval
+  name: pointpillars_three_class_eval
+  output_dir: outputs/three_class/pointpillars_eval
   save_config_as: merged_eval_config.yaml
 
 paths:
-  dataset_config: configs/dataset/kitti_pointpillars.yaml
-  model_config: external/OpenPCDet/tools/cfgs/custom_models/song_pointpillar_car.yaml
+  dataset_config: data/processed/kitti_three_class_seed666/configs/dataset.yaml
+  model_config: external/OpenPCDet/tools/cfgs/custom_models/song_pointpillar_three_class.yaml
   eval_script: external/OpenPCDet/tools/test.py
-  checkpoint: "" # 自动选择基线目录中 epoch 最大的权重，也可用 --checkpoint 指定
+  checkpoint: "" # 从所选训练目录选择最近轮次，也可用 --checkpoint 指定
   setup_script: tools/setup_openpcdet.py
 
 runtime:
@@ -21,5 +21,5 @@ evaluation:
   score_thresh: 0.1
 
 launch:
-  extra_tag: thesis_pp_eval
+  extra_tag: three_class_seed666
   execute_by_default: false

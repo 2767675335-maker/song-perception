@@ -35,7 +35,7 @@ const elements = {};
 const element = id => (elements[id] ??= makeElement(id));
 const object = {track: 4, speed: 7.2, category: 0, score: .81, edges: [[[10, 10], [20, 10]]],
   bev: [[100, 100], [110, 100], [110, 120], [100, 120]],
-  trail: [[90, 90], [95, 95], [100, 100]], cloud: 0};
+  trail: [[90, 90], [95, 95], [100, 100]], cloud: 0, lidar_box: [12, -5, 0, 4, 2, 1.5, 0]};
 const fixture = {
   split: 'KITTI holdout', classes: ['Car', 'Pedestrian', 'Cyclist'], minimum_score: .1,
   camera_filter_available: false, balanced_available: false, cyclist_recall_available: false,
@@ -64,11 +64,12 @@ const context = vm.createContext({
 });
 
 element('filter-mode').options = [{}, {}, {}, {}, {}, {}];
+element('target-select').options = [new Option('选择目标查看距离', '')];
 element('demo-data').textContent = JSON.stringify(fixture);
 element('scene').value = '000001';
 vm.runInContext(script, context);
 
-setImmediate(() => {
+setImmediate(async () => {
   const scene = element('scene');
   assert.deepStrictEqual(scene.options.map(o => o.text), ['000001 · 跟踪序列 1/2', '000002 · 跟踪序列 2/2']);
   assert.strictEqual(element('play').hidden, false, '播放按钮应在有跟踪数据时显示');
@@ -76,5 +77,16 @@ setImmediate(() => {
   assert(counters.texts.some(text => text.startsWith('#4')), '鸟瞰图应标注轨迹编号');
   assert(counters.strokes >= 2, '应绘制拖尾和框');
   assert(counters.fills >= 3, `鸟瞰图应按类着色框内点，实际 fillRect 次数 ${counters.fills}`);
+  const target = element('target-select');
+  assert.strictEqual(target.options[1].text, '汽车 · 前向 12.0 m · 右 5.0 m');
+  const previousStrokes = counters.strokes;
+  target.value = '0';
+  await target.events.change();
+  assert.strictEqual(element('target-distance').textContent, '前向 12.0 m · 右 5.0 m · 水平直线距离 13.0 m');
+  assert(counters.strokes - previousStrokes >= 6, '应在三维投影和鸟瞰图上额外描边');
+  scene.selectedIndex = 1;
+  scene.events.change();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.strictEqual(target.value, '', '换帧应清除上一个目标');
   console.log('demo tracking interaction ok');
 });

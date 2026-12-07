@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unified entry for saved previews and trained Car inference."""
+"""Unified entry for the browser demo and trained three-class inference."""
 import argparse
 import hashlib
 import json
@@ -8,15 +8,14 @@ import shutil
 import subprocess
 import sys
 import time
-import webbrowser
 
 ROOT = Path(__file__).resolve().parents[1]
-PP_RUN = ROOT / 'external/OpenPCDet/output/custom_models/song_pointpillar_car/thesis_pp_car'
-YOLO = ROOT / 'outputs/yolo/yolov8n_car_seed666/weights/last.pt'
+sys.path.insert(0, str(ROOT))
+from src.utils.detection_defaults import CLASSES, DATA, POINTPILLARS_CONFIG, POINTPILLARS_WEIGHTS, YOLO_IMAGE_SIZE, YOLO_WEIGHTS
 
 
 def main():
-    parser = argparse.ArgumentParser(description='车辆检测统一入口：离线展示或新数据推理，不启动训练')
+    parser = argparse.ArgumentParser(description='汽车、行人和骑行者的浏览器演示与推理入口')
     parser.add_argument('mode', choices=['preview', 'pointpillars', 'yolo'])
     parser.add_argument('--input', type=Path, help='点云 bin/npy 或图像文件/目录')
     parser.add_argument('--output', type=Path)
@@ -27,15 +26,13 @@ def main():
     if not 0 <= args.score_thresh <= 1:
         parser.error('阈值必须在 [0,1]')
     if args.mode == 'preview':
-        delivery = ROOT / 'outputs/final_delivery'
-        page = delivery / 'song_vehicle_final_v3/index.html'
+        page = ROOT / 'outputs/road_training/perception_demo/index.html'
         if not page.is_file():
-            page = delivery / 'song_vehicle_final/index.html'
-        if not page.is_file():
-            parser.error('请先执行 python tools/export_final_delivery.py')
+            parser.error('缺少三类别演示页，请先运行 tools/build_perception_demo.py')
         print(page)
         if not args.dry_run:
-            webbrowser.open(page.as_uri())
+            subprocess.run([sys.executable, str(ROOT / 'scripts/open_road_report.py'), '--demo'],
+                           cwd=ROOT, check=True)
         return
     if args.input is None or not args.input.exists():
         parser.error('请提供存在的 --input 文件或目录')
@@ -45,15 +42,16 @@ def main():
         parser.error('输出目录已存在，请指定新目录以保留已有结果')
     if args.mode == 'yolo' and args.worker:
         from ultralytics import YOLO as Detector
-        model = Detector(str(YOLO))
-        if model.names != {0: 'Car'}:
-            parser.error('需要 Car 单类别权重')
+        model = Detector(str(YOLO_WEIGHTS))
+        if model.names != dict(enumerate(CLASSES)):
+            parser.error('权重类别应为 Car、Pedestrian、Cyclist')
         output.mkdir(parents=True, exist_ok=False)
         predictions = output / 'predictions'
         predictions.mkdir()
-        manifest = {'status': 'running', 'checkpoint': str(YOLO),
-                    'checkpoint_sha256': hashlib.sha256(YOLO.read_bytes()).hexdigest(),
+        manifest = {'status': 'running', 'checkpoint': str(YOLO_WEIGHTS),
+                    'checkpoint_sha256': hashlib.sha256(YOLO_WEIGHTS.read_bytes()).hexdigest(),
                     'score_threshold': args.score_thresh, 'frames': [],
+                    'classes': CLASSES, 'imgsz': YOLO_IMAGE_SIZE,
                     'coordinate_system': 'original image pixels, xyxy',
                     'note': 'Fresh inference, not AP evaluation or a speed benchmark.'}
         def save_manifest():
@@ -62,7 +60,7 @@ def main():
         # Stream results so directories do not accumulate every image in memory.
         try:
             for result in model.predict(source=str(source), stream=True, device=0,
-                                    imgsz=640, conf=args.score_thresh, iou=.7,
+                                    imgsz=YOLO_IMAGE_SIZE, conf=args.score_thresh, iou=.7,
                                     max_det=300, half=False, save=True, save_txt=True,
                                     save_conf=True, project=str(output.parent),
                                     name=output.name, exist_ok=True):
@@ -70,12 +68,14 @@ def main():
                 target = predictions / f'{sample}.json'
                 if target.exists():
                     raise ValueError(f'重复帧ID，不覆盖结果: {sample}')
-                objects = [{'class': 'Car', 'score': float(score), 'bbox_xyxy': box}
-                           for box, score in zip(result.boxes.xyxy.cpu().tolist(), result.boxes.conf.cpu().tolist())]
+                objects = [{'class': CLASSES[int(category)], 'score': float(score), 'bbox_xyxy': box}
+                           for box, score, category in zip(result.boxes.xyxy.cpu().tolist(),
+                                                           result.boxes.conf.cpu().tolist(),
+                                                           result.boxes.cls.cpu().tolist(), strict=True)]
                 target.write_text(json.dumps({'frame_id': sample, 'objects': objects}, ensure_ascii=False, indent=2))
                 manifest['frames'].append({'frame_id': sample, 'file': str(target.relative_to(output)), 'detections': len(objects)})
                 save_manifest()
-                print(f'[result] {result.path}: {len(objects)} Cars', flush=True)
+                print(f'[result] {result.path}: {len(objects)} detections', flush=True)
             if not manifest['frames']:
                 raise ValueError('未处理任何图像')
             manifest['status'] = 'complete'
@@ -96,10 +96,10 @@ def main():
     if args.mode == 'pointpillars':
         command = [conda, 'run', '--no-capture-output', '-n', 'song', 'python',
                    str(ROOT / 'scripts/predict_pointcloud.py'), '--input', str(source),
-                   '--checkpoint', str(PP_RUN / 'ckpt/checkpoint_epoch_80.pth'),
-                   '--model-config', str(PP_RUN / 'song_pointpillar_car.yaml'),
+                   '--checkpoint', str(POINTPILLARS_WEIGHTS),
+                   '--model-config', str(POINTPILLARS_CONFIG),
                    '--output', str(output), '--score-thresh', str(args.score_thresh)]
-        training = ROOT / 'data/processed/kitti_format/training'
+        training = DATA / 'training'
         logical_input = args.input.absolute()
         if (source == (training / 'velodyne').resolve()
                 or logical_input.parent.resolve() == (training / 'velodyne').resolve()):
@@ -107,8 +107,8 @@ def main():
         if args.dry_run:
             command += ['--dry-run']
     else:
-        if not YOLO.is_file():
-            parser.error(f'缺少权重: {YOLO}')
+        if not YOLO_WEIGHTS.is_file():
+            parser.error(f'缺少权重: {YOLO_WEIGHTS}')
         command = [conda, 'run', '--no-capture-output', '-n', 'song-yolo', 'python',
                    str(Path(__file__).resolve()), 'yolo', '--worker', '--input', str(source),
                    '--output', str(output), '--score-thresh', str(args.score_thresh)]
