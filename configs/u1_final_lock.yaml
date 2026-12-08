@@ -1,0 +1,75 @@
+# U1 + YOLOv8s 终选配置冻结清单
+# 冻结日期：2026-12-08
+# 本文件在留出集评估开始前写入，写入后不得修改。
+# 任何改动都必须在留出集评估之前完成并重新记录哈希。
+
+schema: song_u1_final_lock_v1
+frozen_at: '2026-12-08'
+selection_basis: 1,218 帧验证集对照（见 docs/final_model_selection.md）
+
+split:
+  train_frames: 5277
+  val_frames: 1218
+  holdout_frames: 986
+  seed: 666
+  scheme: kitti_three_class_seed666
+
+model:
+  detector: U1 PointPainting（PointPillars 0.12 m，uint8 涂色四通道）
+  checkpoint: outputs/three_class/upgrade_v2/u1_pointpainting_pp012_bs2_amp_seed666/ckpt/checkpoint_epoch_80.pth
+  camera: YOLOv8s@1024（KITTI 三分类微调）
+  segmentation: COCO 预训练 yolov8s-seg.pt（conf 0.15，imgsz 1024）
+  painting_cache: outputs/three_class/upgrade_v2/u1_uint8_labels_84216
+  painting_cache_ultralytics: 8.4.216
+
+fusion:
+  car_camera_weight: 1.0
+  cyclist_camera_weight: 0.5
+  pedestrian_ranking:
+    geometry_strength: 0.0
+    camera_weight: 0.5
+    quality_weight: 0.7
+    other_camera_weight: 0.0
+    new_box_penalty: 0.0
+    depth_quality_shift: -0.6
+  pedestrian_geometry:
+    box_fit: center
+    blend: 0.6
+    L: 1.0
+    W: 0.5
+  pedestrian_score_threshold: 1.2
+  val_working_point:
+    tp: 828
+    fp: 240
+    fn: 394
+
+val_reference:
+  Car_3d: 81.39
+  Ped_3d: 69.97
+  Cyc_3d: 81.61
+  mAP_3d: 77.66
+
+holdout_baseline:
+  name: 方案 B + YOLOv8s（已封板）
+  Car_3d: 83.11
+  Ped_3d: 60.90
+  Cyc_3d: 73.57
+  mAP_3d: 72.52
+
+hashes:
+  outputs/three_class/upgrade_v2/u1_pointpainting_pp012_bs2_amp_seed666/ckpt/checkpoint_epoch_80.pth: f61c9cbaad23d8afa1f0e0c5a9a1118893989b2cf6ab4c4762d14f496329dc6c
+  outputs/three_class/yolo/yolov8s_3class_1024_amp_seed666/weights/best.pt: 49bf6bcc1a8560cc4a27ca59f42cf36e6c54a9206bf2a0dd77db6c018781e729
+  outputs/three_class/upgrade_v2/weights/yolov8s-seg.pt: 0bac0770b55e5eb5b76a61bc535673288dcec36c2bc0cd25ee0d584c632f3413
+  outputs/three_class/upgrade_v2/u1_uint8_labels_84216_manifest.json: 56b7ffd7daf9ac9e7d79a0e75ca340179c4901d0989663af17c358b235f79e49
+  configs/planb_pointpillar_012.yaml: b48aaa9fed006040c6f0aca6706f2a137327c238af9a8343890f00935d273f2c
+  data/processed/kitti_three_class_seed666/ImageSets/train.txt: bf840ebc5c40c528e66fbdaa27ef9b02672e18ca25650fb3b39ea0ff80766e44
+  data/processed/kitti_three_class_seed666/ImageSets/val.txt: cf8a56c3d1182895b2984fc3628db93a510baa0f5dbae287f4ba98bea1b2641b
+  data/processed/kitti_three_class_seed666/ImageSets/holdout.txt: 8d17389ca1be540bb32445c33f0734c036b1eeb7bc9dd51089916500a9617652
+  data/processed/kitti_three_class_seed666/kitti_infos_val.pkl: 9bc0c664f46851d3340cf50ab0f80fb55d701539ea043a6325bfbc07262baab9
+  data/processed/kitti_three_class_seed666/kitti_infos_holdout.pkl: b120a288ff5c33cc681712cf81d0d5f342a372d121191ec5db60c68d0c6e91f8
+  outputs/three_class/upgrade_v2/u1_val_fusion_yolov8s_linux_1024_newcache/refiner.pt: 398ceea0b11d91859191ceda8a8737f563a67d2a48cd79b8d5382bead6df7dc9
+  outputs/three_class/upgrade_v2/u1_val_fusion_yolov8s_linux_1024_newcache/robust_box_fit.json: 2f1d66a3310153bf79bd31160572ab118f4880f984cd5cd25b6b44faea02a09b
+  outputs/three_class/final_selection/yolov8s/val.json: 5a21c455b3aa3c64264f39700b3dcf337dc03e9ad22dc20c6452c40d7ea9b4e5
+  outputs/three_class/final_selection/yolov8s_train/train.json: 4bb0ab76883e85ee1532ef44074d545f3d4de5ba1aef05d361781e466ef0b7f1
+  tools/evaluate_u1_val_fusion.py: 092c0c27bc59d029b80971035a6d9f088eef7cb995a9c21bea049219b7ba120c
+  tools/evaluate_pedestrian_refinement.py: 7bf9465670e458792cc41aff89b3442d4cfa76cb0de1118e04ac98d7a78b2640

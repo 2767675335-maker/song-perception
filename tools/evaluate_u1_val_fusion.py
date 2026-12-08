@@ -95,45 +95,35 @@ def render_val_fusion_markdown(summary: dict) -> str:
     """Render Markdown Val-only fusion report with strict scientific qualifiers (no Holdout claim)."""
     s1 = summary['s1_car_cyc']
     pb_p, u1_p = s1['planb_pure_val'], s1['u1_pure_val']
-    pb_cc = s1['planb_fused_car_cyc_val_w05_10']
     u1_fix = s1['u1_fused_car_cyc_val_w05_10']
     u1_tun = s1['u1_fused_car_cyc_val_tuned']
     comp = summary['val_3class_comparison']
     w = summary['val_winner']['val']
     u1_ped = w['3d_ap_r40_percent']
-    d_fix = comp['u1_fused_val_fixed_cc']['mAP_3d'] - comp['planb_fused_val']['mAP_3d']
-    d_tun = comp['u1_fused_val_tuned_cc']['mAP_3d'] - comp['planb_fused_val']['mAP_3d']
     s2 = summary['s2_train_stats']
     r = summary['ranking_val_best']['rule']
     return f"""# U1（ep80）验证集全链路后融合对照报告（1,218 帧 Val，零留出集访问）
 
-> **评测口径**：KITTI 验证集 `1,218` 帧（按行驶序列隔离），Moderate `AP_R40`（%），`seed=666`，复用现有 `YOLOv8s@1024` 2D 预测，在 `train` 880 帧上从零重训 {s2['feature_dim']} 维 MLP `refiner.pt` 与 IRLS `robust_box_fit.json`，严格按 **`Val FP ≤ 244`** 锁定阈值。**留出集全程零访问**。
+> **评测口径**：KITTI 验证集 `1,218` 帧（按行驶序列隔离），Moderate `AP_R40`（%），`seed=666`，使用传入的二维预测，在 `train` 880 帧上从零重训 {s2['feature_dim']} 维 MLP `refiner.pt` 与 IRLS `robust_box_fit.json`，严格按 **`Val FP ≤ 244`** 锁定阈值。**留出集全程零访问**。
 
-## 1. 四行验证集全链路对照（Car / Ped / Cyc / 3 类 mAP）
+## 1. 验证集对照
 
 | 方案（验证集 1,218 帧） | Car 3D (BEV) | Ped 3D | Cyc 3D (BEV) | 三类 3D mAP | Ped TP / FP / FN | Ped P / R / F1 |
 |---|---:|---:|---:|---:|---|---|
 | **方案 B 纯 3D** (`PP 0.12 m`) | {pb_p['Car_3d']:.2f} ({pb_p['Car_bev']:.2f}) | {pb_p['Ped_3d']:.2f} | {pb_p['Cyc_3d']:.2f} ({pb_p['Cyc_bev']:.2f}) | {pb_p['mAP_3d']:.2f} | — | — |
 | **U1 纯 3D** (`PP 0.12 m + uint8 涂色`) | {u1_p['Car_3d']:.2f} ({u1_p['Car_bev']:.2f}) | {u1_p['Ped_3d']:.2f} | {u1_p['Cyc_3d']:.2f} ({u1_p['Cyc_bev']:.2f}) | {u1_p['mAP_3d']:.2f} | — | — |
-| **方案 B 全融合** (`L=1.0, W=0.5, th=1.025`) | **{pb_cc['Car_3d']:.2f}** ({pb_cc['Car_bev']:.2f}) | 68.77 | {pb_cc['Cyc_3d']:.2f} ({pb_cc['Cyc_bev']:.2f}) | {comp['planb_fused_val']['mAP_3d']:.2f} | 816 / 244 / 406 | 76.98% / 66.78% / 0.7152 |
-| **U1 全融合（同 Car/Cyc 权重 0.5 / 1.0）** | {u1_fix['Car_3d']:.2f} ({u1_fix['Car_bev']:.2f}) | **{u1_ped:.2f}** | **{u1_fix['Cyc_3d']:.2f}** ({u1_fix['Cyc_bev']:.2f}) | **{comp['u1_fused_val_fixed_cc']['mAP_3d']:.2f}** (`+{d_fix:.2f}`) | **{w['tp']} / {w['fp']} / {w['fn']}** | **{100*w['precision']:.2f}% / {100*w['recall']:.2f}% / {w['f1']:.4f}** |
-| **U1 全融合（Val 调优 Car/Cyc 权重）** | {u1_tun['Car_3d']:.2f} (**{u1_tun['Car_bev']:.2f}**) | **{u1_ped:.2f}** | **{u1_tun['Cyc_3d']:.2f}** (**{u1_tun['Cyc_bev']:.2f}**) | **{comp['u1_fused_val_tuned_cc']['mAP_3d']:.2f}** (`+{d_tun:.2f}`) | **{w['tp']} / {w['fp']} / {w['fn']}** | **{100*w['precision']:.2f}% / {100*w['recall']:.2f}% / {w['f1']:.4f}** |
+| **U1 全融合（同 Car/Cyc 权重 0.5 / 1.0）** | {u1_fix['Car_3d']:.2f} ({u1_fix['Car_bev']:.2f}) | **{u1_ped:.2f}** | **{u1_fix['Cyc_3d']:.2f}** ({u1_fix['Cyc_bev']:.2f}) | **{comp['u1_fused_val_fixed_cc']['mAP_3d']:.2f}%** | **{w['tp']} / {w['fp']} / {w['fn']}** | **{100*w['precision']:.2f}% / {100*w['recall']:.2f}% / {w['f1']:.4f}** |
+| **U1 全融合（Val 调优 Car/Cyc 权重）** | {u1_tun['Car_3d']:.2f} (**{u1_tun['Car_bev']:.2f}**) | **{u1_ped:.2f}** | **{u1_tun['Cyc_3d']:.2f}** (**{u1_tun['Cyc_bev']:.2f}**) | **{comp['u1_fused_val_tuned_cc']['mAP_3d']:.2f}%** | **{w['tp']} / {w['fp']} / {w['fn']}** | **{100*w['precision']:.2f}% / {100*w['recall']:.2f}% / {w['f1']:.4f}** |
 
 ## 2. 关键机制与表述口径（论文审慎边界）
 
-1. **可直接作为验证集阶段结论的数字**：
-   - 在 1,218 帧验证集上，U1 全融合三类 3D mAP 为 **`{comp['u1_fused_val_fixed_cc']['mAP_3d']:.2f}%`（固定权重）至 `{comp['u1_fused_val_tuned_cc']['mAP_3d']:.2f}%`（Val 调权）**，较方案 B 全融合（`{comp['planb_fused_val']['mAP_3d']:.2f}%`）提升约 **`+1.4 ~ +1.8 pp`**，**增益主要来自骑行者**。
-   - 880 帧训练候选质量：{s2['total_candidates']} 条（方案 B 为 {s2['planb_ref_total_candidates']}），正回归样本 `{s2['positive_regression_candidates']}`（方案 B 为 {s2['planb_ref_positive_regression_candidates']}）。
-2. **必须加限定词的表述**：
-   - **行人提升**：Val 上由 `68.77%` 升至 `{u1_ped:.2f}%`，须限定为**验证集上经排序与阈值选择后的结果（尚未经留出集验证）**。
-   - **权重调优数字**：Val 调权结果（`{comp['u1_fused_val_tuned_cc']['mAP_3d']:.2f}%`）须与固定权重结果（`{comp['u1_fused_val_fixed_cc']['mAP_3d']:.2f}%`）并列披露。
-   - **前/后融合关系**：行人纯 3D 提升在接入后融合后收窄，说明 PointPainting 与 `YOLOv8s@1024` 后融合在行人上存在**明显信息重叠（次可加）**，避免绝对化宣称“净互补”。
-3. **几何与排序配置**：
-   - Val 胜出配置：`{summary['val_winner_key']}` (`th={summary['val_winner']['val_th']:.3f}`)，排序规则 `cw={r['camera_weight']}, qw={r['quality_weight']}, dsh={r['depth_quality_shift']}`。
+- 训练候选共 {s2['total_candidates']} 条，其中正回归样本 {s2['positive_regression_candidates']} 条。
+- 固定权重与验证集调权分别报告，尚未经留出集验证。
+- Val 胜出配置为 `{summary['val_winner_key']}` (`th={summary['val_winner']['val_th']:.3f}`)，排序规则 `cw={r['camera_weight']}, qw={r['quality_weight']}, dsh={r['depth_quality_shift']}`。
 """
 
 
-def run_stage_export(args: argparse.Namespace):
+def run_stage_export(args: argparse.Namespace, *, pure_val_only: bool = False):
     import torch
     from easydict import EasyDict
     for p in (ROOT, ROOT / 'tools', ROOT / 'external/OpenPCDet'):
@@ -158,7 +148,7 @@ def run_stage_export(args: argparse.Namespace):
         idxs = [id2i[fid] for fid in subset_ids] if subset_ids is not None else list(range(len(ds)))
         base_rows, alt_rows = [], []
         with torch.inference_mode():
-            for i in idxs:
+            for step, i in enumerate(idxs, 1):
                 batch = ds.collate_batch([ds[i]])
                 load_data_to_gpu(batch)
                 with torch.amp.autocast('cuda', enabled=True):
@@ -174,6 +164,9 @@ def run_stage_export(args: argparse.Namespace):
                 if ped_only_alt:
                     k1 = k1[labels[k1] == PED_ID]
                 alt_rows.append(ds.generate_prediction_dicts(batch, [{'pred_boxes': boxes[k1], 'pred_scores': scores[k1], 'pred_labels': labels[k1] + 1}], CLASSES)[0])
+                if step % 100 == 0 or step == len(idxs):
+                    split = 'train' if subset_ids is not None else 'val'
+                    print(f'[u1-{split}] {step}/{len(idxs)}', flush=True)
         return base_rows, alt_rows
 
     def eval_kitti(infos, rows, cam=None, weights=None):
@@ -203,10 +196,22 @@ def run_stage_export(args: argparse.Namespace):
     ds_cfg, model_cfg = build_u1_configs(args.base_yaml, args.data_root)
     val_ds = make_ds(ds_cfg, 'val')
     vb_p, va_p, tp_p = args.out_dir / 'val_joint_0.01.pkl', args.out_dir / 'val_per_class_ped_0.20.pkl', args.out_dir / 'train_proposals.pkl'
-    if not (vb_p.is_file() and va_p.is_file() and tp_p.is_file()):
+    if pure_val_only:
+        val_ids = (args.data_root / 'ImageSets/val.txt').read_text().split()
+        info_ids = [info['point_cloud']['lidar_idx'] for info in val_ds.kitti_infos]
+        if info_ids != val_ids:
+            raise ValueError('Validation metadata and ImageSets/val.txt disagree')
+    if pure_val_only or not (vb_p.is_file() and va_p.is_file() and tp_p.is_file()):
         model = build_network(model_cfg=EasyDict(model_cfg), num_class=len(CLASSES), dataset=val_ds).cuda()
         model.load_state_dict(torch.load(str(args.ckpt), map_location='cuda', weights_only=False)['model_state'], strict=True)
         model.eval()
+        if pure_val_only:
+            val_base, _ = infer_dual(model, val_ds)
+            res = {'split': 'val', 'frames': len(val_ds), 'u8_root': str(args.u8_root),
+                   'u1_pure_val': eval_kitti(val_ds.kitti_infos, val_base)}
+            (args.out_dir / 'u1_pure_val.json').write_text(json.dumps(res, indent=2) + '\n', encoding='utf-8')
+            print(json.dumps(res, indent=2), flush=True)
+            return
         if not (vb_p.is_file() and va_p.is_file()):
             vb, va = infer_dual(model, val_ds)
             vb_p.write_bytes(pickle.dumps(vb, protocol=pickle.HIGHEST_PROTOCOL))
@@ -317,8 +322,12 @@ def run_stage_eval_val(args: argparse.Namespace):
                 'other_camera_weight': 0.0, 'new_box_penalty': 0.0, 'depth_quality_shift': dsh, 'score_threshold': th}
         if (cw, qw, dsh) == (1.0, 0.35, -0.60):
             planb_rule_m = {'rule': rule, 'val': m}
+        if m['fp'] > 244:
+            continue
         if best_rank_m is None or (m['3d_ap_r40_percent'], m['recall']) > (best_rank_m['3d_ap_r40_percent'], best_rank_m['recall']):
             best_rank_m, best_rule = m, rule
+    if best_rule is None:
+        raise ValueError('No ranking rule meets the Val false-positive budget')
 
     pre = []
     for info, fr, descs, cam in zip(val_infos, frames0, val_descs, val_cam_list, strict=True):
@@ -352,7 +361,10 @@ def run_stage_eval_val(args: argparse.Namespace):
             th, m = eval_th(frames_k)
             grid[key] = {'box_fit': bf_name, 'blend': bf_blend, 'L': lb, 'W': wb, 'val_th': th, 'val': m}
 
-    win_k = max(grid, key=lambda k: (grid[k]['val']['3d_ap_r40_percent'], grid[k]['val']['recall']))
+    eligible = (key for key, result in grid.items() if result['val']['fp'] <= 244)
+    win_k = max(eligible, key=lambda k: (grid[k]['val']['3d_ap_r40_percent'], grid[k]['val']['recall']), default=None)
+    if win_k is None:
+        raise ValueError('No geometry configuration meets the Val false-positive budget')
     s1 = json.loads((args.out_dir / 's1_car_cyc.json').read_text(encoding='utf-8'))
     s2 = json.loads((args.out_dir / 's2_train_stats.json').read_text(encoding='utf-8'))
     summary = build_val_fusion_summary(s1, s2, best_rule, best_rank_m, planb_rule_m, grid, win_k, time.monotonic() - t0)
@@ -363,7 +375,7 @@ def run_stage_eval_val(args: argparse.Namespace):
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('--stage', choices=('export', 'train-refiner', 'eval-val', 'all'), default='all')
+    ap.add_argument('--stage', choices=('pure-val', 'export', 'train-refiner', 'eval-val', 'all'), default='all')
     ap.add_argument('--data-root', type=Path, default=DEFAULT_DATA)
     ap.add_argument('--u8-root', type=Path, default=DEFAULT_U8_ROOT)
     ap.add_argument('--base-yaml', type=Path, default=DEFAULT_BASE_YAML)
@@ -378,6 +390,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 def main(argv: list[str] | None = None):
     args = parse_args(argv)
+    if args.stage == 'pure-val':
+        run_stage_export(args, pure_val_only=True)
+        return
     if args.stage in ('export', 'all'):
         run_stage_export(args)
     if args.stage in ('train-refiner', 'all'):

@@ -192,31 +192,32 @@ def match_gt_labels_nn(obj_xyz_local: np.ndarray, box_center: np.ndarray, scene_
     return cand_u8[d2.argmin(axis=1)]
 
 
-def run_uint8_pipeline(data_root: Path, out_root: Path, seg_weights: Path, manifest_path: Path, imgsz: int, conf: float, device: str):
+def run_uint8_pipeline(data_root: Path, out_root: Path, seg_weights: Path, manifest_path: Path, imgsz: int, conf: float, device: str, *, val_only: bool = False):
     import cv2
     import torch
+    import ultralytics
     for p in (ROOT, ROOT / 'tools', ROOT / 'external/OpenPCDet'):
         if str(p) not in sys.path:
             sys.path.insert(0, str(p))
-    from pcdet.ops.roiaware_pool3d import roiaware_pool3d_utils
-    from ultralytics import YOLO
     from visualize_predictions import module
 
     vel_u8_dir, gt_u8_dir = out_root / 'velodyne_u8', out_root / 'gt_database_u8'
     vel_u8_dir.mkdir(parents=True, exist_ok=True)
-    gt_u8_dir.mkdir(parents=True, exist_ok=True)
-    all_ids = sorted({fid for sp in ('train', 'val', 'holdout') for fid in (data_root / 'ImageSets' / f'{sp}.txt').read_text().split()})
+    splits = ('val',) if val_only else ('train', 'val', 'holdout')
+    all_ids = sorted({fid for sp in splits for fid in (data_root / 'ImageSets' / f'{sp}.txt').read_text().split()})
 
-    yolo_seg = YOLO(str(seg_weights))
+    yolo_seg = ultralytics.YOLO(str(seg_weights))
     t0, new_cnt, total_bytes = time.monotonic(), 0, 0
     with torch.inference_mode():
         for step, fid in enumerate(all_ids, 1):
             out_u8 = vel_u8_dir / f'{fid}.u8'
-            if out_u8.is_file() and out_u8.stat().st_size > 0:
+            lidar_path = data_root / 'training/velodyne' / f'{fid}.bin'
+            point_count = lidar_path.stat().st_size // 16
+            if out_u8.is_file() and out_u8.stat().st_size == point_count:
                 total_bytes += out_u8.stat().st_size
                 continue
             img = cv2.imread(str(data_root / 'training/image_2' / f'{fid}.png'))
-            pts_raw = np.fromfile(str(data_root / 'training/velodyne' / f'{fid}.bin'), dtype=np.float32).reshape(-1, 4)
+            pts_raw = np.fromfile(lidar_path, dtype=np.float32).reshape(-1, 4)
             calib = module.Calibration(str(data_root / 'training/calib' / f'{fid}.txt'))
             pts_img, pts_depth = calib.lidar_to_img(pts_raw[:, :3])
             res = yolo_seg.predict(img, imgsz=imgsz, conf=conf, iou=0.70, device=device, retina_masks=True, verbose=False)[0]
@@ -226,17 +227,23 @@ def run_uint8_pipeline(data_root: Path, out_root: Path, seg_weights: Path, manif
             else:
                 lmap = np.zeros(img.shape[:2], dtype=np.uint8)
             labels = assign_points_uint8(pts_img, pts_depth, lmap)
-            labels.tofile(str(out_u8))
+            tmp_u8 = out_u8.with_suffix('.u8.tmp')
+            labels.tofile(tmp_u8)
+            tmp_u8.replace(out_u8)
             total_bytes += len(labels)
             new_cnt += 1
-            if step % 500 == 0 or step == len(all_ids):
+            if step % (100 if val_only else 500) == 0 or step == len(all_ids):
                 print(f'[u1-u8] {step}/{len(all_ids)} new={new_cnt}', flush=True)
 
-    db_infos = pickle.loads((data_root / 'kitti_dbinfos_train.pkl').read_bytes())
     by_frame: dict[str, list[dict]] = {}
-    for entries in db_infos.values():
-        for e in entries:
-            by_frame.setdefault(str(e['image_idx']), []).append(e)
+    if not val_only:
+        from pcdet.ops.roiaware_pool3d import roiaware_pool3d_utils
+
+        gt_u8_dir.mkdir(parents=True, exist_ok=True)
+        db_infos = pickle.loads((data_root / 'kitti_dbinfos_train.pkl').read_bytes())
+        for entries in db_infos.values():
+            for e in entries:
+                by_frame.setdefault(str(e['image_idx']), []).append(e)
     gt_files, gt_bytes, fallbacks = 0, 0, 0
     for fid, entries in sorted(by_frame.items()):
         pts_raw = np.fromfile(str(data_root / 'training/velodyne' / f'{fid}.bin'), dtype=np.float32).reshape(-1, 4)
@@ -258,6 +265,7 @@ def run_uint8_pipeline(data_root: Path, out_root: Path, seg_weights: Path, manif
 
     manifest = {
         'status': 'complete', 'mode': 'uint8', 'seg_model': f'COCO pretrained {seg_weights.name} (zero KITTI leakage)',
+        'ultralytics_version': ultralytics.__version__, 'splits': splits, 'imgsz': imgsz,
         'conf_thresh_all_classes': conf, 'velodyne_u8_files': len(all_ids),
         'velodyne_u8_mb': round(total_bytes / (1024 * 1024), 2), 'gt_database_u8_files': gt_files,
         'gt_database_u8_mb': round(gt_bytes / (1024 * 1024), 2),
@@ -358,7 +366,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     ap.add_argument('--imgsz', type=int, default=1024)
     ap.add_argument('--conf', type=float, default=CONF_THRESH)
     ap.add_argument('--device', default='0')
-    return ap.parse_args(argv)
+    ap.add_argument('--val-only', action='store_true', help='Generate only the uint8 validation-frame cache')
+    args = ap.parse_args(argv)
+    if args.val_only and (args.mode != 'uint8' or args.out_root is None or args.manifest is None):
+        ap.error('--val-only requires uint8 mode, --out-root and --manifest')
+    return args
 
 
 def main(argv: list[str] | None = None):
@@ -366,7 +378,8 @@ def main(argv: list[str] | None = None):
     if args.mode == 'uint8':
         out_root = args.out_root or DEFAULT_U8_OUT
         manifest = args.manifest or (DEFAULT_MANIFEST_DIR / 'u1_uint8_prep_manifest.json')
-        run_uint8_pipeline(args.data_root, out_root, args.seg_weights, manifest, args.imgsz, args.conf, args.device)
+        run_uint8_pipeline(args.data_root, out_root, args.seg_weights, manifest, args.imgsz, args.conf, args.device,
+                           val_only=args.val_only)
     else:
         out_root = args.out_root or DEFAULT_F32_OUT
         manifest = args.manifest or (DEFAULT_MANIFEST_DIR / 'stage_a_painted_data_manifest.json')

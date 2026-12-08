@@ -10,7 +10,18 @@
 - **随机种子**：所有实验统一使用 `seed = 666`；训练与验证均开启 PyTorch AMP（`torch.amp.autocast`）。
 - **Holdout 状态**：
   - 正式已封板基准（**方案 B 全融合 + `L=1.0, W=0.5`**）在 Holdout 上为 **Car `83.11%` / Ped `60.90%` / Cyc `73.57%` / 三类 mAP `72.52%`**。
-  - U1 与 SECOND 版仅使用 `train` 与 `val`（1,218 帧）。终选沿用验证集，胜出方案定型后执行一次留出集评估。[模型终选](final_model_selection.md)
+  - 此处的 Windows U1 与 SECOND 记录使用训练集和验证集。后续冻结的 Linux U1 + YOLOv8s 已完成一次留出集评估。[模型终选](final_model_selection.md#留出集结果与正式模型)
+
+### 正式方案 B 的行人工作点
+
+Windows 端按原始评估 JSON 提供了最终方案 B 的行人指标。采用 KITTI Moderate、3D IoU 0.50，长度先验 1.0，宽度先验 0.5。在 1,218 帧验证集锁定分数阈值 1.025，排序记录中的浮点值为 `1.0250000000000006`，并应用于 986 帧留出集。[尺寸先验评估 JSON](https://github.com/2767675335-maker/song-perception/blob/6e44981aaf449e84816816160239c54a3f3a7552/outputs/three_class/recall_study_windows/part2_size_prior_9grid.json) · [排序配置与输入指纹](https://github.com/2767675335-maker/song-perception/blob/6e44981aaf449e84816816160239c54a3f3a7552/outputs/three_class/planb_fusion_yolov8s_1024/depth_ranking.json)
+
+| 划分 | TP | FP | FN | 精确率 | 召回率 | F0.5 | F1 | 3D AP_R40 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Val（1,218 帧） | 816 | 244 | 406 | 76.98% | 66.78% | 0.7470 | 0.7152 | 68.7694% |
+| Holdout（986 帧） | 579 | 194 | 396 | 74.90% | 59.38% | 0.7118 | 0.6625 | 60.8959% |
+
+精确率、召回率、F0.5 和 F1 均根据交接计数重算核对。本机无法解析 GitHub 域名，提交 `6e44981aaf449e84816816160239c54a3f3a7552` 中的原始 JSON 待本机逐字段复核。早期只使用长度先验的版本对应行人 AP 59.12% 和 571／204／404。[早期融合记录](https://github.com/2767675335-maker/song-perception/blob/6e44981aaf449e84816816160239c54a3f3a7552/outputs/three_class/planb_fusion_yolov8s_1024/pedestrian_surface_fit.json)
 
 ## 2. 实验超参、显存与耗时台账
 

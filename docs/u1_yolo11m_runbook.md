@@ -181,3 +181,59 @@ done
 ## 已修正的代码
 
 2026-12-07 修改 `tools/evaluate_u1_val_fusion.py` 第 25–28 行的四个默认路径，从 Windows 端目录结构改成本机实际位置。修改前四条默认路径在本机全部不存在，直接运行会 `FileNotFoundError`。
+
+2026-12-08 向 `song` 环境补装 `ultralytics 8.3.0` 与 `psutil`（均 `--no-deps`，不改动 torch）。此前 `song` 环境有 spconv 和 pcdet 但没有 ultralytics，`song-yolo` 有 ultralytics 但没有 spconv，而 `train-refiner` 阶段需要同时使用两者，融合无法启动。
+
+---
+
+## 执行结果（2026-12-08）
+
+### 旧缓存复现结果
+
+| 类别 | Windows 预期 | 本机实测 | 差 |
+| --- | ---: | ---: | ---: |
+| 汽车 | 79.2091 | 78.9841 | −0.23 |
+| 行人 | 49.5633 | 49.0423 | −0.52 |
+| 骑行者 | 74.5698 | 73.7851 | −0.78 |
+| mAP | 67.7807 | 67.2705 | −0.51 |
+
+旧缓存结果超出 ±0.10 个百分点的复现容差。随后以旧缓存完成了融合验证，并单独做了下述缓存复测。
+
+### 排查结论
+
+| 检查项 | 结果 |
+| --- | --- |
+| 权重完整性 | 第 80 轮，127 个张量，`strict=True` 加载通过，sha256 `f61c9cba…` |
+| 评估器与 GT | 同次导出的方案 B 纯 3D 为 64.998，与本机方案 B 记录 65.00 一致 |
+| 代码与配置 | `prepare_pointpainting_labels.py`、`train_pointpainting_u1.py`、`planb_pointpillar_012.yaml` 与 Windows 端逐字节相同 |
+| AMP | 关闭 autocast 重跑为 67.2568，与开启的 67.2705 差 0.014，排除 |
+| 涂色缓存 | 旧 Linux 缓存由 Ultralytics 8.3.0 生成，Windows 参考使用 8.4.216。复测在同一台 Linux 上更换缓存 |
+| torch | 两边均为 2.5.1+cu124 |
+
+### Ultralytics 8.4.216 涂色缓存复测
+
+在同一台 Linux GTX 1060 上用 COCO 权重 `yolov8s-seg.pt` 重建 1,218 帧 Val 的 uint8 语义缓存。两次三维评估均使用同一份 U1 第 80 轮权重、AMP、NMS 和 KITTI Moderate 3D AP_R40。训练与留出划分均在本实验范围之外。重建耗时 68.9 秒，占用 137.38 MiB。新旧缓存共有 1,184 帧出现变化，占全部 144,052,719 个点中的 158,213 个（0.1098%）。[缓存清单](../outputs/three_class/upgrade_v2/u1_painting_84216_val.vSQkVnme/cache_manifest.json)
+
+| 指标 | Linux 旧缓存 | Linux 新缓存 | Windows 参考 | 新减旧（百分点） | 新减 Windows（百分点） |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 汽车 AP | 78.9841 | 79.2109 | 79.2091 | +0.2268 | +0.0018 |
+| 行人 AP | 49.0423 | 49.5551 | 49.5633 | +0.5128 | −0.0082 |
+| 骑行者 AP | 73.7851 | 74.5640 | 74.5698 | +0.7789 | −0.0058 |
+| 三类 mAP | 67.2705 | 67.7767 | 67.7807 | +0.5062 | −0.0040 |
+
+旧缓存复跑的三类 AP 精确复现历史结果。新缓存下，三类 AP 与 Windows 参考值的偏差均小于 0.01 个百分点，通过 ±0.10 个百分点复现判据。此次换缓存解释了 99.2% 的三维 mAP 差距。新缓存的全融合指标仍待在 Val 上复核。[复测脚本](../scripts/recheck_u1_painting_val.sh) · [复测指标](../outputs/three_class/upgrade_v2/u1_painting_84216_val.vSQkVnme/comparison.json)
+
+### 旧缓存融合结果
+
+`--out-dir outputs/three_class/upgrade_v2/u1_val_fusion_yolo11m_1024`，耗时 229.9 秒。
+
+| 配置 | 汽车 | 行人 | 骑行者 | mAP |
+| --- | ---: | ---: | ---: | ---: |
+| 固定相机权重（汽车 0.5，骑行者 1.0） | 81.17 | 69.82 | 80.64 | 77.21 |
+| 验证集调权（汽车 1.0，骑行者 0.5） | 81.46 | 69.82 | 81.16 | 77.48 |
+
+行人工作点 TP／FP／FN 为 839／243／383，召回 68.66%。几何先验 L=1.0、W=0.5，`box_fit=center`，`blend=1.0`。
+
+### 已知遗留
+
+`u1_val_fusion_summary.json` 中的 `val_planb_same_geom_L1.0_W0.5` 与 `val_winner` 数值完全相同（TP 839／FP 243／FN 383），且 `val_3class_comparison.planb_fused_val` 的行人 AP 68.77 取自 Windows 基准常数而非本机方案 B 结果。因此该文件内的方案 B 对照不能直接引用，方案 B 一栏仍以 `docs/final_model_selection.md` 第三行为准。
