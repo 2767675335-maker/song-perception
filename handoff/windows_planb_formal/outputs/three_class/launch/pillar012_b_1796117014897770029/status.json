@@ -1,0 +1,111 @@
+{
+  "mode": "b",
+  "tag": "scratch80_bs2_amp_seed666",
+  "epochs": 80,
+  "lr": 0.0015,
+  "batch_size": 2,
+  "use_amp": true,
+  "pretrained": false,
+  "config": "/home/song/songui/external/OpenPCDet/tools/cfgs/custom_models/song_pointpillar_pillar012_b.yaml",
+  "config_sha256": "160524fd48c0c525397e9ee6b46c6d36b27daace6f81ee10a9d17b9941127df4",
+  "split_sha256": {
+    "train": "1aac8d5c02d6fed5b823e946006156c87834c2588911d86dd2699b9b96c2f17b",
+    "val": "b441e0b7c6a285151c3eea97d1b2fd36dfeaa13ee64ea29235ea88c9ff8dd340",
+    "holdout": "90ed393a2033b77f00d4e8c1c6492d36d8468a4a9274f79f11f6dbe9f0aec6a4"
+  },
+  "command": [
+    "/home/song/miniconda/envs/song/bin/python",
+    "train.py",
+    "--cfg_file",
+    "cfgs/custom_models/song_pointpillar_pillar012_b.yaml",
+    "--extra_tag",
+    "scratch80_bs2_amp_seed666",
+    "--batch_size",
+    "2",
+    "--workers",
+    "2",
+    "--fix_random_seed",
+    "--ckpt_save_interval",
+    "1",
+    "--max_ckpt_save_num",
+    "5",
+    "--wo_gpu_stat",
+    "--use_amp"
+  ],
+  "status": "complete",
+  "changes_vs_baseline": {
+    "voxel_size": [
+      0.12,
+      0.12,
+      4.0
+    ],
+    "point_cloud_range_y": 39.36,
+    "gt_sampling_pedestrian": 25,
+    "max_voxels_train": 30000
+  },
+  "val": {
+    "predictions_sha256": "9a09e849071d9fa93cf75bbc5405664758e56d3e7b1c94a1c25dd976f1efa8d5",
+    "moderate_ap_r40_percent": {
+      "Car": {
+        "eligible_gt": 2991,
+        "bev_ap_r40": {
+          "original": 90.45850731491211
+        },
+        "3d_ap_r40": {
+          "original": 79.81116943349494
+        }
+      },
+      "Pedestrian": {
+        "eligible_gt": 1222,
+        "bev_ap_r40": {
+          "original": 53.42259416770134
+        },
+        "3d_ap_r40": {
+          "original": 46.68352284532886
+        }
+      },
+      "Cyclist": {
+        "eligible_gt": 125,
+        "bev_ap_r40": {
+          "original": 70.14109038015647
+        },
+        "3d_ap_r40": {
+          "original": 68.58698023936654
+        }
+      }
+    }
+  },
+  "holdout": {
+    "predictions_sha256": "bf57385615f4e26cb713643314c5f38b91bc5d69d52d48518a21c08097793678",
+    "moderate_ap_r40_percent": {
+      "Car": {
+        "eligible_gt": 2144,
+        "bev_ap_r40": {
+          "original": 90.66326290947175
+        },
+        "3d_ap_r40": {
+          "original": 82.07012047983676
+        }
+      },
+      "Pedestrian": {
+        "eligible_gt": 975,
+        "bev_ap_r40": {
+          "original": 42.96779531143164
+        },
+        "3d_ap_r40": {
+          "original": 39.10835681341199
+        }
+      },
+      "Cyclist": {
+        "eligible_gt": 425,
+        "bev_ap_r40": {
+          "original": 69.62684225720443
+        },
+        "3d_ap_r40": {
+          "original": 68.54758337498731
+        }
+      }
+    }
+  },
+  "checkpoint": "/home/song/songui/external/OpenPCDet/output/custom_models/song_pointpillar_pillar012_b/scratch80_bs2_amp_seed666/ckpt/checkpoint_epoch_80.pth"
+}

@@ -1,0 +1,96 @@
+{
+  "planb_rtx3050_gpu_forward_nms_ms": {
+    "mean_ms": 57.493,
+    "p50_ms": 55.633,
+    "p95_ms": 69.511,
+    "fps_serial": 17.39
+  },
+  "step1_planb_yolov8n_768": {
+    "step": "Step1_PlanB_plus_YOLOv8n_768",
+    "balance_v2_holdout_3d": {
+      "Car": 83.04,
+      "Pedestrian": 49.24,
+      "Cyclist": 71.03
+    },
+    "balance_v2_val_ped_f1": 0.6797,
+    "nms_selected": "per_class_ped_0.20",
+    "refiner": {
+      "val": 65.66,
+      "holdout": 53.53
+    },
+    "depth_ranking": {
+      "shift": -0.45,
+      "val": 65.84,
+      "holdout": 55.59
+    },
+    "robust_box_fit": {
+      "rule": {
+        "box_components": "center",
+        "blend": 1.0
+      },
+      "val": 66.34,
+      "holdout": 55.96
+    },
+    "surface_fit": {
+      "rule": {
+        "blend": 0.0,
+        "front_offset_m": 0.0,
+        "min_projection_iou": 0.0
+      },
+      "val": 66.34,
+      "holdout": 55.96,
+      "holdout_counts": {
+        "tp": 551,
+        "fp": 217,
+        "fn": 424,
+        "precision": 0.7174479166666666,
+        "recall": 0.5651282051282052,
+        "f1": 0.6322432587492829
+      }
+    }
+  },
+  "step2_planb_yolov8s_1024": {
+    "step": "Step2_PlanB_plus_YOLOv8s_1024",
+    "balance_v2_holdout_3d": {
+      "Car": 83.11,
+      "Pedestrian": 50.6,
+      "Cyclist": 73.57
+    },
+    "balance_v2_val_ped_f1": 0.6823,
+    "nms_selected": "per_class_ped_0.20",
+    "refiner": {
+      "val": 65.67,
+      "holdout": 55.06
+    },
+    "depth_ranking": {
+      "shift": -0.6,
+      "val": 66.14,
+      "holdout": 57.73
+    },
+    "robust_box_fit": {
+      "rule": {
+        "box_components": "center",
+        "blend": 1.0
+      },
+      "val": 67.41,
+      "holdout": 59.12
+    },
+    "surface_fit": {
+      "rule": {
+        "blend": 0.0,
+        "front_offset_m": 0.0,
+        "min_projection_iou": 0.0
+      },
+      "val": 67.41,
+      "holdout": 59.12,
+      "holdout_counts": {
+        "tp": 571,
+        "fp": 204,
+        "fn": 404,
+        "precision": 0.7367741935483871,
+        "recall": 0.5856410256410256,
+        "f1": 0.6525714285714286
+      }
+    }
+  }
+}

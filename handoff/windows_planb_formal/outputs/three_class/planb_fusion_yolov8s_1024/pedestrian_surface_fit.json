@@ -1,0 +1,63 @@
+{
+  "selected_rule": {
+    "blend": 0.0,
+    "front_offset_m": 0.0,
+    "min_projection_iou": 0.0
+  },
+  "validation": {
+    "frames": 1218,
+    "inputs": {
+      "baseline_sha256": "143eeaaa05f0518fadca068b64481808e601b3f31a994c196220ff01953080db",
+      "alternative_sha256": "fab121371388453b1f6a5bf32ff0ce9265297a90797d027c97e65598a33985d8",
+      "camera_sha256": "83add789e275ac3c0b43d2909ff917bc7369a7fb2ab85b61d8ffc57fc2bd9699"
+    },
+    "baseline": {
+      "tp": 811,
+      "fp": 250,
+      "fn": 411,
+      "precision": 0.764373232799246,
+      "recall": 0.6636661211129297,
+      "f0_5": 0.7418587632638126,
+      "f1": 0.7104686815593517,
+      "3d_ap_r40_percent": 67.4122196222218
+    },
+    "candidate": {
+      "tp": 811,
+      "fp": 250,
+      "fn": 411,
+      "precision": 0.764373232799246,
+      "recall": 0.6636661211129297,
+      "f0_5": 0.7418587632638126,
+      "f1": 0.7104686815593517,
+      "3d_ap_r40_percent": 67.4122196222218
+    }
+  },
+  "holdout": {
+    "frames": 986,
+    "inputs": {
+      "baseline_sha256": "06923d7934ac8310a817edd67838a34e94a1c21807017dbbc24c9ce4e15fb911",
+      "alternative_sha256": "cf16725d98928840528c9b4511d5b11542489b0821d1762fcc003ef44740a087",
+      "camera_sha256": "f8012a3394a31f240f7c72a46a846c191d6e0bef85dc2ed6d45c2f7c58b74135"
+    },
+    "baseline": {
+      "tp": 571,
+      "fp": 204,
+      "fn": 404,
+      "precision": 0.7367741935483871,
+      "recall": 0.5856410256410256,
+      "f0_5": 0.7006134969325153,
+      "f1": 0.6525714285714286,
+      "3d_ap_r40_percent": 59.11741960170895
+    },
+    "candidate": {
+      "tp": 571,
+      "fp": 204,
+      "fn": 404,
+      "precision": 0.7367741935483871,
+      "recall": 0.5856410256410256,
+      "f0_5": 0.7006134969325153,
+      "f1": 0.6525714285714286,
+      "3d_ap_r40_percent": 59.11741960170895
+    }
+  }
+}

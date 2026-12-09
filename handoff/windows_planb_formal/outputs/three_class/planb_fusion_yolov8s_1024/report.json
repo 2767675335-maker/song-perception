@@ -1,0 +1,73 @@
+{
+  "training_proposals_sha256": "618c1e8ff9ead63933e14ea6e4044942597f9a524486910a1e6f7201d2a234f4",
+  "training_camera_sha256": "b6f622284ff29e2ed974fef936952f3d96ce3e0b3262701327c79543611befbd",
+  "checkpoint_sha256": "5651b7853e3f6f655756bead982ac259e9b478980c4cd1d1ebaba141fe49a04a",
+  "training_candidates": 6847,
+  "positive_regression_candidates": 1240,
+  "epochs": 40,
+  "seed": 666,
+  "selected_on_validation": {
+    "geometry_strength": 0.0,
+    "camera_weight": 1.0,
+    "quality_weight": 0.35,
+    "other_camera_weight": 0.0,
+    "new_box_penalty": 0.0,
+    "score_threshold": 1.0250000000000006
+  },
+  "validation": {
+    "frames": 1218,
+    "inputs": {
+      "baseline_sha256": "143eeaaa05f0518fadca068b64481808e601b3f31a994c196220ff01953080db",
+      "alternative_sha256": "fab121371388453b1f6a5bf32ff0ce9265297a90797d027c97e65598a33985d8",
+      "camera_sha256": "83add789e275ac3c0b43d2909ff917bc7369a7fb2ab85b61d8ffc57fc2bd9699"
+    },
+    "baseline": {
+      "tp": 785,
+      "fp": 294,
+      "fn": 437,
+      "precision": 0.7275254865616312,
+      "recall": 0.6423895253682488,
+      "f0_5": 0.7087396171903214,
+      "f1": 0.6823120382442416,
+      "3d_ap_r40_percent": 63.04771166815832
+    },
+    "candidate": {
+      "tp": 812,
+      "fp": 287,
+      "fn": 410,
+      "precision": 0.7388535031847133,
+      "recall": 0.6644844517184942,
+      "f0_5": 0.7226771092915628,
+      "f1": 0.6996984058595433,
+      "3d_ap_r40_percent": 65.66593085531292
+    }
+  },
+  "holdout": {
+    "frames": 986,
+    "inputs": {
+      "baseline_sha256": "06923d7934ac8310a817edd67838a34e94a1c21807017dbbc24c9ce4e15fb911",
+      "alternative_sha256": "cf16725d98928840528c9b4511d5b11542489b0821d1762fcc003ef44740a087",
+      "camera_sha256": "f8012a3394a31f240f7c72a46a846c191d6e0bef85dc2ed6d45c2f7c58b74135"
+    },
+    "baseline": {
+      "tp": 523,
+      "fp": 221,
+      "fn": 452,
+      "precision": 0.7029569892473119,
+      "recall": 0.5364102564102564,
+      "f0_5": 0.6618577575297393,
+      "f1": 0.6084933100639907,
+      "3d_ap_r40_percent": 50.60115163180038
+    },
+    "candidate": {
+      "tp": 556,
+      "fp": 233,
+      "fn": 419,
+      "precision": 0.7046894803548795,
+      "recall": 0.5702564102564103,
+      "f0_5": 0.672960542241588,
+      "f1": 0.6303854875283447,
+      "3d_ap_r40_percent": 55.061690883649405
+    }
+  }
+}

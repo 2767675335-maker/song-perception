@@ -1,0 +1,29 @@
+{
+  "checkpoint": "external/OpenPCDet/output/custom_models/song_pointpillar_pillar012_b/scratch80_bs2_amp_seed666/ckpt/checkpoint_epoch_80.pth",
+  "checkpoint_sha256": "294f5c7e0cab65b9abd616321f65b92e8fdf3b689e977d5cabdc3b61aa9a8f65",
+  "model_config": "external/OpenPCDet/tools/cfgs/custom_models/song_pointpillar_pillar012_b.yaml",
+  "model_config_sha256": "160524fd48c0c525397e9ee6b46c6d36b27daace6f81ee10a9d17b9941127df4",
+  "splits": {
+    "val": {
+      "joint_0.01": "143eeaaa05f0518fadca068b64481808e601b3f31a994c196220ff01953080db",
+      "per_class_ped_0.01": "b81aec1b7d8be848dbbc97ccff43b025b9ab8c47a4c867191806a28a4d5da578",
+      "per_class_ped_0.05": "1ace763b797f0374354e4583c5fef77983c213fce6bf818e80f5fb411bca77fa",
+      "per_class_ped_0.10": "f29ce3f62eb5324818e730360045f49343849fc1a1d27ba921f1bd5db7da2c84",
+      "per_class_ped_0.20": "fab121371388453b1f6a5bf32ff0ce9265297a90797d027c97e65598a33985d8"
+    },
+    "holdout": {
+      "joint_0.01": "06923d7934ac8310a817edd67838a34e94a1c21807017dbbc24c9ce4e15fb911",
+      "per_class_ped_0.01": "2fcef39f88a05fb1e0465e7848488ab76262402123162df098893e64f9d39de6",
+      "per_class_ped_0.05": "efa3a91667551a51f785ee8244559b8c78afa0530e39e253ec62a7d3e7647c33",
+      "per_class_ped_0.10": "200700c22afbfbb0c06a4b93b6fddf3685338323e1425c5e2090b690ea5cb382",
+      "per_class_ped_0.20": "cf16725d98928840528c9b4511d5b11542489b0821d1762fcc003ef44740a087"
+    }
+  },
+  "train_proposals_sha256": "618c1e8ff9ead63933e14ea6e4044942597f9a524486910a1e6f7201d2a234f4",
+  "rtx3050_gpu_forward_nms_ms": {
+    "mean_ms": 57.493,
+    "p50_ms": 55.633,
+    "p95_ms": 69.511,
+    "fps_serial": 17.39
+  }
+}
