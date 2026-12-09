@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KITTI 车道标线盲标</title>
+<style>
+  body { margin: 1rem auto; padding: 0 1rem; max-width: 1000px; font: 16px/1.5 sans-serif; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .75rem 0; }
+  button, select, input { font: inherit; }
+  canvas { display: block; width: 100%; max-width: 960px; background: #111; cursor: crosshair; touch-action: none; }
+</style>
+<h1>KITTI 车道标线盲标</h1>
+<p>沿每一段可见的车道分隔线或道路边界涂装中心单击描点。虚线逐段画，车身遮挡处断开。
+  路沿、轨道、箭头、斑马线和停车位线跳过。只标 960 × 540 图上长度至少 16 像素的清晰线段。</p>
+<div class="controls">
+  <button id="previous" type="button">上一帧</button>
+  <label>帧 <select id="frame"></select></label>
+  <button id="next" type="button">下一帧</button>
+  <button id="finish" type="button">完成线段</button>
+  <button id="undo" type="button">撤销最后一点或线段</button>
+  <button id="hide" type="button" aria-pressed="false">隐藏标注</button>
+  <label><input id="reviewed" type="checkbox">本帧全部复核（无标线时也勾选）</label>
+</div>
+<canvas id="canvas" width="960" height="540" aria-label="待标注的道路图像"></canvas>
+<p id="status" role="status"></p>
+<div class="controls">
+  <button id="save" type="button">导出标注或保存进度</button>
+  <label>恢复进度 <input id="restore" type="file" accept=".json,application/json"></label>
+</div>
+<p>关闭页面前请导出。用于评分的文件要求每一帧都已复核。</p>
+<script src="review_data.js"></script>
+<script>
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const data = window.REVIEW_DATA;
+  const canvas = $('canvas');
+  const ctx = canvas.getContext('2d');
+  const schema = 'song_lane_holdout_labels_v1';
+  let records = Object.fromEntries(data.frames.map(({frame}) => [frame, {reviewed: false, lines: []}]));
+  let index = 0;
+  let draft = [];
+  let image;
+  let hidden = false;
+  const current = () => records[data.frames[index].frame];
+
+  for (const [i, entry] of data.frames.entries()) $('frame').add(new Option(entry.frame, i));
+
+  function draw(message = '') {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (image) ctx.drawImage(image, 0, 0);
+    if (image && !hidden) {
+      for (const [points, color] of [
+        ...current().lines.map(line => [line, '#00ffff']), [draft, '#ffdb58']
+      ]) {
+        if (!points.length) continue;
+        ctx.beginPath();
+        ctx.moveTo(...points[0]);
+        for (const point of points.slice(1)) ctx.lineTo(...point);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = color;
+        for (const [x, y] of points) ctx.fillRect(x - 1.5, y - 1.5, 3, 3);
+      }
+    }
+    $('reviewed').checked = current().reviewed;
+    $('reviewed').disabled = !image || draft.length > 0;
+    $('finish').disabled = draft.length < 2;
+    $('undo').disabled = !draft.length && !current().lines.length;
+    $('previous').disabled = index === 0;
+    $('next').disabled = index === data.frames.length - 1;
+    const complete = Object.values(records).filter(row => row.reviewed).length;
+    $('status').textContent = message ||
+      `当前 ${current().lines.length} 段，草稿 ${draft.length} 点。已复核 ${complete} / ${data.frames.length} 帧。`;
+  }
+
+  function load(target) {
+    if (draft.length) {
+      $('frame').value = index;
+      draw('切换前请完成或撤销未保存的线段。');
+      return;
+    }
+    index = target;
+    $('frame').value = index;
+    image = null;
+    const requested = index;
+    const source = new Image();
+    source.onload = () => {
+      if (index === requested) {
+        image = source;
+        draw();
+      }
+    };
+    source.onerror = () => {
+      if (index === requested) draw('图像加载失败。');
+    };
+    source.src = data.frames[index].image;
+    draw('正在加载图像。');
+  }
+
+  function length(line) {
+    return line.slice(1).reduce((sum, [x, y], i) =>
+      sum + Math.hypot(x - line[i][0], y - line[i][1]), 0);
+  }
+
+  canvas.onpointerdown = event => {
+    if (!image || hidden || event.button !== 0) return;
+    const {left, top, width, height} = canvas.getBoundingClientRect();
+    draft.push([
+      Math.max(0, Math.min(canvas.width - 1, Math.round((event.clientX - left) * canvas.width / width))),
+      Math.max(0, Math.min(canvas.height - 1, Math.round((event.clientY - top) * canvas.height / height)))
+    ]);
+    draw();
+  };
+  $('frame').onchange = () => load(Number($('frame').value));
+  $('previous').onclick = () => load(index - 1);
+  $('next').onclick = () => load(index + 1);
+  $('finish').onclick = () => {
+    if (length(draft) < 16) return draw('线段不足 16 像素。');
+    current().lines.push(draft);
+    current().reviewed = false;
+    draft = [];
+    draw();
+  };
+  $('undo').onclick = () => {
+    if (draft.length) draft.pop();
+    else if (current().lines.pop()) current().reviewed = false;
+    draw();
+  };
+  $('hide').onclick = () => {
+    hidden = !hidden;
+    $('hide').textContent = hidden ? '显示标注' : '隐藏标注';
+    $('hide').setAttribute('aria-pressed', String(hidden));
+    draw();
+  };
+  $('reviewed').onchange = () => {
+    current().reviewed = $('reviewed').checked;
+    draw();
+  };
+  $('save').onclick = () => {
+    if (draft.length) return draw('导出前请完成或撤销未保存的线段。');
+    const payload = {schema, manifest_sha256: data.manifest_sha256, frames: records};
+    const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], {type: 'application/json'}));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'song_kitti_lane_annotations.json';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  $('restore').onchange = async event => {
+    const file = event.target.files[0];
+    if (!file) return;
+    try {
+      if (draft.length) throw Error('请先完成或撤销未保存的线段');
+      const payload = JSON.parse(await file.text());
+      if (payload.schema !== schema || payload.manifest_sha256 !== data.manifest_sha256 ||
+          Object.keys(payload.frames).length !== data.frames.length) throw Error('样本清单不匹配');
+      for (const {frame} of data.frames) {
+        const row = payload.frames[frame];
+        const validPoint = p => Array.isArray(p) && p.length === 2 &&
+          p.every((value, axis) => Number.isFinite(value) && value >= 0 && value < data.image_size[axis]);
+        if (!row || typeof row.reviewed !== 'boolean' || !Array.isArray(row.lines) ||
+            !row.lines.every(line => Array.isArray(line) && line.every(validPoint) && length(line) >= 16)) {
+          throw Error(`帧 ${frame} 的线段或复核状态有误`);
+        }
+      }
+      if (confirm('用此文件恢复进度？当前页面的标注会被替换。')) {
+        records = payload.frames;
+        draw();
+      }
+    } catch (error) {
+      draw(`恢复失败。${error.message}。`);
+    } finally {
+      event.target.value = '';
+    }
+  };
+  load(0);
+</script>
+</html>

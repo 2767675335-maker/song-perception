@@ -18,8 +18,8 @@ def known_lane_coverage(lines, labels, tolerance=8):
     prediction = np.zeros(labels.shape, dtype=np.uint8)
     for line in lines:
         points = np.asarray(line['points'], dtype=float)
-        if points.shape != (2, 2) or not np.isfinite(points).all():
-            raise ValueError('Expected finite native-image line endpoints')
+        if points.ndim != 2 or points.shape[0] < 2 or points.shape[1] != 2 or not np.isfinite(points).all():
+            raise ValueError('Expected at least two finite native-image points')
         cv2.polylines(prediction, [np.rint(points).astype(np.int32)], False, 255, 1)
     known = labels == 1
     if prediction.any():

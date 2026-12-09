@@ -24,7 +24,7 @@ from fit_pedestrian_length_head import setup
 from run_three_class_holdout import CHECKPOINT, MODEL_CONFIG
 
 
-DEMO = REPORTS/'perception_demo/data.json'
+DEMO = REPORTS.parent/'three_class/pedestrian_nms_filter/legacy_demo_reference.json'
 TOOLS = Path(__file__).resolve().parent
 DEFAULT_YOLO_PYTHON = Path(sys.executable).absolute().parents[2]/'song-yolo/bin/python'
 

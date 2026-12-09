@@ -96,7 +96,7 @@ Linux U1 + YOLOv8s 的同架构复跑进入事先给出的 77.66% 至 77.70% 对
 | Windows 方案 B + YOLOv8s@1024 | 1.025 | 579 / 194 / 396 | 74.90% | 59.38% |
 | Linux U1 + YOLOv8s@1024 | 1.200 | 567 / 231 / 408 | 71.05% | 58.15% |
 
-在各自冻结工作点下，方案 B 多检出 12 个行人、少 37 个误检，精确率高 3.85 个百分点，召回率高 1.23 个百分点。这一比较使用相同的 975 个可评行人。当前 Linux 浏览器演示仍播放已验收的旧模型预测，切换需取得 Windows 方案 B 同一版本的融合预测，或配齐该版完整推理产物并通过演示验收。[Windows 工作点记录](windows_u1_training_record.md#正式方案-b-的行人工作点) · [Linux U1 原始结果](../outputs/three_class/upgrade_v2/u1_holdout_once/holdout_result.json)
+在各自冻结工作点下，方案 B 多检出 12 个行人、少 37 个误检，精确率高 3.85 个百分点，召回率高 1.23 个百分点。这一比较使用相同的 975 个可评行人。截至 12 月 9 日，旧浏览器演示已暂停并移出，正式方案 B 仍需同步其同版本完整推理产物。[Windows 工作点记录](windows_u1_training_record.md#正式方案-b-的行人工作点) · [Linux U1 原始结果](../outputs/three_class/upgrade_v2/u1_holdout_once/holdout_result.json)
 
 ## 后处理距离阈值验证（验证集）
 
