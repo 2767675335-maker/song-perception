@@ -288,8 +288,9 @@ def train(args: argparse.Namespace):
             history = [r for r in json.loads(hist_path.read_text(encoding='utf-8')) if int(r.get('epoch', 0)) <= start_epoch]
         prior_elapsed_h = sum(float(r.get('epoch_sec', 0.0)) for r in history) / 3600.0
 
+    stop_epoch = getattr(args, 'stop_after_epoch', None) or args.epochs
     t_start, nan_skips = time.monotonic(), 0
-    for epoch in range(start_epoch + 1, args.epochs + 1):
+    for epoch in range(start_epoch + 1, stop_epoch + 1):
         model.train()
         ep_t0, ep_losses = time.monotonic(), []
         torch.cuda.reset_peak_memory_stats()
@@ -328,11 +329,16 @@ def train(args: argparse.Namespace):
         history.append(rec)
         hist_path.write_text(json.dumps(history, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
         elapsed_h = prior_elapsed_h + (time.monotonic() - t_start) / 3600.0
-        eta_h = (ep_sec * (args.epochs - epoch)) / 3600.0
-        status = {'status': 'complete' if epoch == args.epochs else 'training',
+        eta_h = (ep_sec * (stop_epoch - epoch)) / 3600.0
+        run_status = 'complete' if epoch == args.epochs else 'training'
+        if epoch == stop_epoch and stop_epoch < args.epochs:
+            run_status = 'stopped'
+        status = {'status': run_status,
                   'updated_at': datetime.datetime.now().isoformat(timespec='seconds'),
                   'epoch': epoch, 'total_epochs': args.epochs, 'elapsed_hours': round(elapsed_h, 2),
                   'eta_hours': round(eta_h, 2), 'latest': rec}
+        if stop_epoch < args.epochs:
+            status['stop_after_epoch'] = stop_epoch
         (out_dir / 'status.json').write_text(json.dumps(status, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
         logger.info(f"[U1 ep {epoch:02d}/{args.epochs}] loss={rec['mean_loss']:.4f} lr={rec['lr']:.6f} vram={rec['peak_vram_mb']:.0f}MB")
 
@@ -346,11 +352,16 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     ap.add_argument('--calib-cache-dir', type=Path, default=None)
     ap.add_argument('--batch-size', type=int, default=2)
     ap.add_argument('--epochs', type=int, default=80)
+    ap.add_argument('--stop-after-epoch', type=int,
+                    help='Stop after this epoch while keeping --epochs as the OneCycle schedule length.')
     ap.add_argument('--max-lr', type=float, default=0.0015)
     ap.add_argument('--drop-prob', type=float, default=0.20)
     ap.add_argument('--workers', type=int, default=4)
     ap.add_argument('--seed', type=int, default=666)
-    return ap.parse_args(argv)
+    args = ap.parse_args(argv)
+    if args.stop_after_epoch is not None and not 1 <= args.stop_after_epoch <= args.epochs:
+        ap.error('--stop-after-epoch must be between 1 and --epochs')
+    return args
 
 
 if __name__ == '__main__':

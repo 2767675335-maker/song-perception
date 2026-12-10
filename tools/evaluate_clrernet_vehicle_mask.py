@@ -46,7 +46,7 @@ def remove_occluded(fragments, mask):
         indices = np.flatnonzero(mask[ys, xs] == 0)
         for run in np.split(indices, np.flatnonzero(np.diff(indices) > 1) + 1):
             if len(run) >= 9:
-                visible.append({'points': points[run].tolist()})
+                visible.append({**fragment, 'points': points[run].tolist()})
     return visible
 
 

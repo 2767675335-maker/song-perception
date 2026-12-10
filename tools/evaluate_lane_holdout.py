@@ -143,25 +143,54 @@ def rasterize(lines):
         if length < MIN_LENGTH:
             continue
         mask = np.zeros(SIZE[::-1], np.uint8)
-        cv2.polylines(mask, [np.rint(coords).astype(np.int32)], False, 255, 1)
+        vertices = np.rint(coords).astype(np.int32).clip(0, np.asarray(SIZE) - 1)
+        cv2.polylines(mask, [vertices], False, 255, 1)
         rasters.append(mask)
     return rasters
 
 
-def counts(predictions, references):
+def lane_overlaps(predictions, references):
+    """Return the fraction of each prediction covered by each reference."""
+    overlaps = np.zeros((len(predictions), len(references)), dtype=float)
+    if not predictions or not references:
+        return overlaps
+    pixels = [cv2.findNonZero(mask)[:, 0] for mask in predictions]
+    bounds = np.asarray([cv2.boundingRect(coords) for coords in pixels])
+    left, top, widths, heights = bounds.T
+    for target, reference in enumerate(references):
+        x, y, w, h = cv2.boundingRect(reference)
+        x1, y1 = max(0, x - TOLERANCE), max(0, y - TOLERANCE)
+        x2 = min(reference.shape[1], x + w + TOLERANCE)
+        y2 = min(reference.shape[0], y + h + TOLERANCE)
+        # Pixels outside this box cannot be within the declared tolerance.
+        plausible = (left < x2) & (left + widths > x1) & (top < y2) & (top + heights > y1)
+        if not plausible.any():
+            continue
+        distance = cv2.distanceTransform(255 - reference[y1:y2, x1:x2], cv2.DIST_L2, 5)
+        for index in np.flatnonzero(plausible):
+            px, py = pixels[index].T
+            inside = (px >= x1) & (px < x2) & (py >= y1) & (py < y2)
+            near = distance[py[inside] - y1, px[inside] - x1] <= TOLERANCE
+            overlaps[index, target] = np.count_nonzero(near) / len(px)
+    return overlaps
+
+
+def lane_matches(predictions, references):
+    forward = lane_overlaps(predictions, references)
+    backward = lane_overlaps(references, predictions).T
+    return (forward >= MIN_OVERLAP) & (backward >= MIN_OVERLAP)
+
+
+def match_counts(hits):
     from scipy.optimize import linear_sum_assignment
 
-    hits = np.zeros((len(predictions), len(references)), dtype=bool)
-    distances = [cv2.distanceTransform(255 - ref, cv2.DIST_L2, 5)
-                 for ref in references]
-    for index, predicted in enumerate(predictions):
-        distance = cv2.distanceTransform(255 - predicted, cv2.DIST_L2, 5)
-        for target, (reference, ref_distance) in enumerate(zip(references, distances, strict=True)):
-            hits[index, target] = ((distance[reference > 0] <= TOLERANCE).mean() >= MIN_OVERLAP
-                                   and (ref_distance[predicted > 0] <= TOLERANCE).mean() >= MIN_OVERLAP)
     rows, columns = linear_sum_assignment(hits.astype(np.uint8), maximize=True)
     tp = int(hits[rows, columns].sum())
-    return {'tp': tp, 'fp': len(predictions) - tp, 'fn': len(references) - tp}
+    return {'tp': tp, 'fp': hits.shape[0] - tp, 'fn': hits.shape[1] - tp}
+
+
+def counts(predictions, references):
+    return match_counts(lane_matches(predictions, references))
 
 
 def metrics(values):

@@ -91,7 +91,7 @@ def load_model():
     module('mmdet.structures', SampleList=list)
     module('mmdet.models.dense_heads.base_dense_head', BaseDenseHead=nn.Module)
     module('nms', nms=lane_nms)
-    module('libs.utils.lane_utils', Lane=None)
+    module('libs.utils.lane_utils', Lane=SimpleNamespace)
     for path in (
         'libs/models/backbones/dla.py', 'libs/models/necks/clrernet_fpn.py',
         'libs/core/anchor/anchor_generator.py', 'libs/models/layers/attentions.py',
@@ -117,25 +117,38 @@ def load_model():
 
 
 @torch.inference_mode()
-def predict(model, image):
-    height, width = image.shape[:2]
+def image_predictions(model, image):
     # Match upstream crop proportion, BGR channel order, resize and scaling.
     test = model.bbox_head.test_cfg
-    crop = round(height * test.cut_height / test.ori_img_h)
+    crop = round(image.shape[0] * test.cut_height / test.ori_img_h)
     resized = cv2.resize(image[crop:], (model.bbox_head.img_w, model.bbox_head.img_h))
     inputs = torch.from_numpy(resized).permute(2, 0, 1).unsqueeze(0).float().div_(255)
-    raw = model.bbox_head(model.neck(model.backbone(inputs)))[-1]
-    lines, _ = model.bbox_head.get_lanes(raw, as_lanes=False, extend_bottom=test.extend_bottom)
+    return model.bbox_head(model.neck(model.backbone(inputs)))[-1], crop
+
+
+@torch.inference_mode()
+def decoded_lines(model, raw, crop, image_shape, *, with_confidence=False):
+    height, width = image_shape[:2]
+    test = model.bbox_head.test_cfg
+    lines, _ = model.bbox_head.get_lanes(raw, as_lanes=with_confidence, extend_bottom=test.extend_bottom)
     predictions = []
-    for line in lines[0]:
+    for lane in lines[0]:
+        line = torch.from_numpy(lane.points) if with_confidence else lane
         valid = (line[:, 0] >= 0) & (line[:, 0] < 1)
         points = line[valid].clone()
         points[:, 0] = (points[:, 0] * width).clamp(max=width - 1)
         y = (points[:, 1] * test.ori_img_h - test.cut_height) / (test.ori_img_h - test.cut_height)
         points[:, 1] = (crop + y * (height - crop)).clamp(0, height - 1)
         if len(points) >= 2:
-            predictions.append(points.tolist())
+            points = points.tolist()
+            predictions.append({'points': points, 'confidence': float(lane.metadata['conf'])}
+                               if with_confidence else points)
     return predictions
+
+
+def predict(model, image, *, with_confidence=False):
+    raw, crop = image_predictions(model, image)
+    return decoded_lines(model, raw, crop, image.shape, with_confidence=with_confidence)
 
 
 def main():

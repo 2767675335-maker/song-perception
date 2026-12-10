@@ -1,0 +1,53 @@
+# Validation-selected candidate for a future independent comparison.
+# Evaluate both configurations on the same new sequences with frozen thresholds.
+status: frozen_on_validation_pending_independent_data
+checkpoint: outputs/three_class/upgrade_v2/ablation_painting_onehot_40ep_seed666/ckpt/checkpoint_epoch_40.pth
+painting_cache: outputs/three_class/upgrade_v2/u1_uint8_labels_84216
+camera: YOLOv8s@1024（KITTI 三分类微调）
+fusion:
+  car_camera_weight: 0.5
+  cyclist_camera_weight: 1.0
+  pedestrian_ranking:
+    geometry_strength: 0.0
+    camera_weight: 0.5
+    quality_weight: 0.35
+    other_camera_weight: 0.0
+    new_box_penalty: 0.0
+    depth_quality_shift: -0.6
+  pedestrian_geometry:
+    box_fit: center
+    blend: 1.0
+    L: 1.0
+    W: 0.5
+  pedestrian_score_threshold: 1.05
+validation:
+  frames: 1218
+  ap_r40_percent:
+    Car_3d: 81.79
+    Ped_3d: 70.98
+    Cyc_3d: 85.1
+    mAP_3d: 79.29
+  pedestrian_working_point:
+    tp: 839
+    fp: 232
+    fn: 383
+baseline:
+  name: Windows Plan B PointPillars 0.12 m ep80 + YOLOv8s@1024
+  pedestrian_score_threshold: 1.025
+  reference: docs/final_model_selection.md#留出集结果与正式模型
+sha256:
+  outputs/three_class/upgrade_v2/ablation_painting_onehot_40ep_seed666/ckpt/checkpoint_epoch_40.pth: 5aeec28cada48f00bafc766162cef995a9bbb24c3ae7c1c2eb51ae722fea1387
+  outputs/three_class/upgrade_v2/onehot_ep40_val_fusion_yolov8s_1024/refiner.pt: 4c2573d2b063a4af2199b00a591dd8b3a3b4dc3c093ebf417d7bb982d60f2c1c
+  outputs/three_class/upgrade_v2/onehot_ep40_val_fusion_yolov8s_1024/robust_box_fit.json: 31041305daa94904d8bddf3e97f44803e2ec734ef6874dd9f7d86d79683e1202
+  outputs/three_class/upgrade_v2/onehot_ep40_val_fusion_yolov8s_1024/u1_val_fusion_summary.json: d94ba4a5da7f5f4b5b03cf46571ac38985c070b2fead251213a80aff19370854
+  outputs/three_class/yolo/yolov8s_3class_1024_amp_seed666/weights/best.pt: 49bf6bcc1a8560cc4a27ca59f42cf36e6c54a9206bf2a0dd77db6c018781e729
+  outputs/three_class/upgrade_v2/weights/yolov8s-seg.pt: 0bac0770b55e5eb5b76a61bc535673288dcec36c2bc0cd25ee0d584c632f3413
+  outputs/three_class/upgrade_v2/u1_uint8_labels_84216_manifest.json: 56b7ffd7daf9ac9e7d79a0e75ca340179c4901d0989663af17c358b235f79e49
+  configs/planb_pointpillar_012.yaml: b48aaa9fed006040c6f0aca6706f2a137327c238af9a8343890f00935d273f2c
+  data/processed/kitti_three_class_seed666/ImageSets/train.txt: bf840ebc5c40c528e66fbdaa27ef9b02672e18ca25650fb3b39ea0ff80766e44
+  data/processed/kitti_three_class_seed666/ImageSets/val.txt: cf8a56c3d1182895b2984fc3628db93a510baa0f5dbae287f4ba98bea1b2641b
+  data/processed/kitti_three_class_seed666/kitti_infos_val.pkl: 9bc0c664f46851d3340cf50ab0f80fb55d701539ea043a6325bfbc07262baab9
+  outputs/three_class/final_selection/yolov8s/val.json: 5a21c455b3aa3c64264f39700b3dcf337dc03e9ad22dc20c6452c40d7ea9b4e5
+  outputs/three_class/final_selection/yolov8s_train/train.json: 4bb0ab76883e85ee1532ef44074d545f3d4de5ba1aef05d361781e466ef0b7f1
+  tools/evaluate_u1_val_fusion.py: 092c0c27bc59d029b80971035a6d9f088eef7cb995a9c21bea049219b7ba120c
+  tools/evaluate_pedestrian_refinement.py: 7bf9465670e458792cc41aff89b3442d4cfa76cb0de1118e04ac98d7a78b2640

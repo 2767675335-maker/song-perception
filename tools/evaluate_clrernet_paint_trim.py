@@ -47,7 +47,7 @@ def supported_fragments(line, lightness, threshold, maximum_gap):
         contrasts.append(ridge - np.maximum(left, right))
     hits = np.flatnonzero(np.max(contrasts, axis=0) >= threshold)
     runs = np.split(hits, np.flatnonzero(np.diff(hits) > maximum_gap) + 1)
-    return [{'points': points[run[0]:run[-1] + 1].tolist()}
+    return [{**line, 'points': points[run[0]:run[-1] + 1].tolist()}
             for run in runs if len(run) >= 5 and run[-1] - run[0] >= 8
             and len(run) / (run[-1] - run[0] + 1) >= .33]
 
