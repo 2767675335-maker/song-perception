@@ -85,7 +85,17 @@ def prepare_rows(folder, entries, label_path, manifest, model, segmenter, classe
     return rows
 
 
-def fit(rows, penalty, columns):
+def instance_weights(row):
+    hits = row['hits']
+    quality = np.square(row['match_coverage'] * hits)
+    per_segment = quality / quality.sum(axis=0, keepdims=True).clip(min=1e-8)
+    positive = per_segment.sum(axis=1)
+    negatives = ~hits.any(axis=1)
+    negative = negatives / max(1, np.count_nonzero(negatives))
+    return positive, negative
+
+
+def fit(rows, penalty, columns, *, balance_segments=False):
     x = np.concatenate([row['features'][:, :columns] for row in rows])
     labels = np.concatenate([row['hits'].any(axis=1).astype(float) for row in rows])
     if set(labels) != {0., 1.}:
@@ -93,7 +103,11 @@ def fit(rows, penalty, columns):
     center, scale = x.mean(axis=0), x.std(axis=0)
     scale[scale < .000001] = 1.
     scaled = np.column_stack((np.ones(len(x)), (x - center) / scale))
-    weights = np.where(labels == 1, .5 / labels.sum(), .5 / (1 - labels).sum())
+    if balance_segments:
+        positive, negative = (np.concatenate(values) for values in zip(*(instance_weights(row) for row in rows)))
+        weights = .5 * (positive / positive.sum() + negative / negative.sum())
+    else:
+        weights = np.where(labels == 1, .5 / labels.sum(), .5 / (1 - labels).sum())
 
     def objective(coefs):
         logits = scaled @ coefs

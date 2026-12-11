@@ -15,6 +15,8 @@ from predict_video import OUTPUTS, annotate
 
 
 PAGE = Path(__file__).with_name('video_studio.html')
+REPLAY = OUTPUTS / 'reality_view/index.html'
+REPLAY_VIDEO = REPLAY.with_name('song-kitti-reality-view.webm')
 FORMATS = {'.mp4', '.mov', '.mkv', '.avi', '.webm', '.m4v'}
 DOWNLOADS = {'annotated.webm', 'objects.webm', 'lanes.webm', 'summary.json', 'frames.jsonl'}
 MAX_UPLOAD = 1024 ** 3
@@ -106,6 +108,20 @@ class Handler(BaseHTTPRequestHandler):
         request = urlsplit(self.path)
         if request.path == '/':
             self.reply(PAGE.read_bytes(), 'text/html; charset=utf-8')
+            return
+        if request.path in ('/replay', '/replay/'):
+            try:
+                body = REPLAY.read_bytes()
+            except FileNotFoundError:
+                self.reply('三维回放尚未生成。'.encode(), 'text/plain; charset=utf-8', HTTPStatus.NOT_FOUND)
+            else:
+                self.reply(body, 'text/html; charset=utf-8')
+            return
+        if request.path == '/replay/song-kitti-reality-view.webm':
+            if REPLAY_VIDEO.is_file():
+                self.send_file(REPLAY_VIDEO)
+            else:
+                self.send_error(HTTPStatus.NOT_FOUND)
             return
         match = re.fullmatch(r'/jobs/([a-f0-9]{32})(?:/([a-z.]+))?', request.path)
         if not match:

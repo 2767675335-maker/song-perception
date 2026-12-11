@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Song · 三维感知回放</title>
+<style>
+:root { color-scheme: dark; font-family: Inter, "Noto Sans CJK SC", system-ui, sans-serif; color: #e6eef3; background: #0b141a; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 1320px; margin: auto; padding: 30px clamp(14px, 4vw, 48px); }
+header { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+.brand { color: #77e2c4; font: 650 14px ui-monospace, monospace; letter-spacing: .14em; }
+h1 { margin: 5px 0 0; font-weight: 650; font-size: clamp(23px, 4vw, 34px); }
+#sequence { color: #a2b6c0; font: 12px ui-monospace, monospace; }
+.nav { display: flex; align-items: center; gap: 10px 16px; flex-wrap: wrap; }
+.nav a { color: #9ce9d4; font-size: 13px; text-underline-offset: 4px; }
+.stage { position: relative; overflow: hidden; border: 1px solid #334852; border-radius: 19px 19px 0 0; background: #152a34; }
+canvas { display: block; width: 100%; height: auto; }
+.inset { position: absolute; right: 16px; top: 15px; width: min(32%, 300px); overflow: hidden; border: 1px solid #50646b; border-radius: 10px; background: #111d24; margin: 0; }
+.inset img { display: block; width: 100%; }
+.inset figcaption { padding: 5px 9px; color: #cfdee5; font-size: 11px; }
+.controls { display: flex; align-items: center; gap: 14px; padding: 13px 16px; background: #13212a; border: solid #334852; border-width: 0 1px 1px; border-radius: 0 0 19px 19px; }
+button { color: #b6f6e4; background: #203c42; border: 1px solid #426466; border-radius: 8px; padding: 7px 12px; min-width: 64px; cursor: pointer; }
+.download { color: #9ce9d4; font-size: 13px; text-underline-offset: 4px; white-space: nowrap; }
+input { flex: 1; min-width: 30px; accent-color: #70dfbd; }
+#counter { font: 12px ui-monospace, monospace; color: #c6d7df; white-space: nowrap; }
+.legend { display: flex; gap: 9px 20px; flex-wrap: wrap; margin: 14px 0 9px; color: #d2e1e7; font-size: 13px; }
+.legend span::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: 50%; background: var(--swatch); }
+.note { color: #a2b6c0; font-size: 12px; margin: 0; }
+@media(max-width:550px) { main { padding-top: 18px; } .inset { right: 8px; top: 8px; width: 37%; } .controls { gap: 8px; padding-inline: 9px; flex-wrap: wrap; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div><div class="brand">SONG</div><h1>三维感知回放</h1></div>
+    <div class="nav"><div id="sequence"></div><a id="studio" href="/" hidden>返回视频工作台</a></div>
+  </header>
+  <div class="stage">
+    <canvas id="scene" width="1200" height="625" role="img" aria-label="从本车后上方观察道路、车道线和三类检测目标"></canvas>
+    <figure class="inset"><img id="front" alt="同一帧的前视相机画面"><figcaption>前视相机</figcaption></figure>
+  </div>
+  <div class="controls">
+    <button id="play" type="button">播放</button>
+    <input id="seek" type="range" min="0" value="0" aria-label="回放帧">
+    <output id="counter" for="seek"></output>
+    <a class="download" id="download" href="song-kitti-reality-view.webm" download>下载回放视频</a>
+  </div>
+  <div class="legend">
+    <span style="--swatch:#70e6cc">本车</span><span style="--swatch:#83a4ba">汽车</span>
+    <span style="--swatch:#ffd28b">行人</span><span style="--swatch:#cda7f1">骑行者</span>
+    <span style="--swatch:#f4e1ae">车道线</span>
+  </div>
+  <p class="note">PointPillars one-hot 第 40 轮 · CLRerNet 局部道路视图 · 车道线按近似地面投影</p>
+</main>
+<script id="packet" type="application/json">__REPLAY_DATA__</script>
+<script>
+"use strict";
+const replay = JSON.parse(document.getElementById("packet").textContent);
+const canvas = document.getElementById("scene");
+const ctx = canvas.getContext("2d");
+const width = canvas.width;
+const height = canvas.height;
+const front = document.getElementById("front");
+const seek = document.getElementById("seek");
+const play = document.getElementById("play");
+const counter = document.getElementById("counter");
+const studioPath = window.location.pathname;
+if (studioPath === "/replay" || studioPath === "/replay/") {
+  document.getElementById("studio").hidden = false;
+  document.getElementById("download").href = "/replay/song-kitti-reality-view.webm";
+}
+document.getElementById("sequence").textContent = "KITTI · " + replay.drive.replace("_sync", "");
+const focal = 970;
+const pitch = .35;
+const sinPitch = Math.sin(pitch);
+const cosPitch = Math.cos(pitch);
+const cameraHeight = 8.2;
+const cameraBack = 13.5;
+
+function project(x, forward, z = 0) {
+  const longitudinal = forward + cameraBack;
+  const vertical = z - cameraHeight;
+  const depth = longitudinal * cosPitch - vertical * sinPitch;
+  const rise = vertical * cosPitch + longitudinal * sinPitch;
+  return [width / 2 + focal * x / depth, 337 - focal * rise / depth, depth];
+}
+
+function polygon(points, fill) {
+  ctx.beginPath();
+  points.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+  ctx.closePath();
+  ctx.fillStyle = fill;
+  ctx.fill();
+}
+
+function stroke(points, color, lineWidth) {
+  ctx.beginPath();
+  points.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+  ctx.strokeStyle = color;
+  ctx.lineWidth = lineWidth;
+  ctx.lineJoin = "round";
+  ctx.lineCap = "round";
+  ctx.stroke();
+}
+
+function road(frame) {
+  const sky = ctx.createLinearGradient(0, 0, 0, height);
+  sky.addColorStop(0, "#162d38");
+  sky.addColorStop(.58, "#3a5a64");
+  sky.addColorStop(1, "#24363d");
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, width, height);
+
+  const ground = ctx.createLinearGradient(0, 42, 0, height);
+  ground.addColorStop(0, "#253c43");
+  ground.addColorStop(.35, "#1d3038");
+  ground.addColorStop(1, "#17262c");
+  ctx.fillStyle = ground;
+  ctx.fillRect(0, 53, width, height);
+
+  const asphalt = ctx.createLinearGradient(0, 55, 0, height);
+  asphalt.addColorStop(0, "#3b555d");
+  asphalt.addColorStop(.34, "#31454d");
+  asphalt.addColorStop(1, "#26363e");
+  polygon([project(-8.8, -5), project(-8.8, 190), project(8.8, 190), project(8.8, -5)], asphalt);
+  for (const x of [-8.8, 8.8]) {
+    stroke([project(x, -5), project(x, 190)], "#47616a", 1.8);
+  }
+  for (const line of frame.lanes) {
+    const points = line.map(([x, forward]) => project(x, forward, .025));
+    stroke(points, "#655e50", 6);
+    stroke(points, "#f4e1ae", 2.8);
+  }
+}
+
+function vehicle(x, y, breadth, length, tall, heading, ego = false) {
+  const color = ego ? ["#45a893", "#256c64", "#74deca"] : ["#678ca4", "#3b586d", "#8cabc0"];
+  const cosine = Math.cos(heading);
+  const sine = Math.sin(heading);
+  const local = (right, front, z) => project(x + right * cosine + front * sine, y + front * cosine - right * sine, z);
+  const box = (halfWidth, rear, front, z1, z2, colors) => {
+    const faces = [];
+    const s = halfWidth;
+    const leftRear = local(-s, rear, z1), rightRear = local(s, rear, z1);
+    const leftFront = local(-s, front, z1), rightFront = local(s, front, z1);
+    const tlr = local(-s, rear, z2), trr = local(s, rear, z2);
+    const tlf = local(-s, front, z2), trf = local(s, front, z2);
+    faces.push([[leftRear, rightRear, trr, tlr], colors[0]],
+               [[rightRear, rightFront, trf, trr], colors[1]],
+               [[rightFront, leftFront, tlf, trf], colors[0]],
+               [[leftFront, leftRear, tlr, tlf], colors[1]]);
+    const depth = face => face.reduce((sum, point) => sum + point[2], 0);
+    faces.sort((a,b) => depth(b[0]) - depth(a[0]));
+    faces.forEach(([points, fill]) => polygon(points, fill));
+    polygon([tlr,trr,trf,tlf], colors[2]);
+  };
+  polygon([local(-breadth*.66,-length*.58,.01),local(breadth*.66,-length*.58,.01),
+           local(breadth*.66,length*.59,.01),local(-breadth*.66,length*.59,.01)], "#14222985");
+  box(breadth/2,-length/2,length/2,.18,tall*.58,color);
+  box(breadth*.39,-length*.28,length*.23,tall*.58,tall*.96,["#294550","#1d333e",color[2]]);
+  for (const side of [-1, 1]) {
+    stroke([local(side*breadth*.45,-length*.501,tall*.44),local(side*breadth*.29,-length*.501,tall*.44)],
+           ego ? "#ff9a84" : "#e38582", 2.5);
+  }
+}
+
+function person(x, y, tall, cycling) {
+  const color = cycling ? "#cda7f1" : "#ffd28b";
+  const foot = project(x, y);
+  const head = project(x, y, tall);
+  const shoulder = project(x, y, tall*.72);
+  const hip = project(x, y, tall*.42);
+  const unit = Math.max(1, (foot[1] - head[1]) / 10);
+  if (cycling) {
+    for (const offset of [-.55,.55]) {
+      const wheel = project(x, y+offset, .29);
+      ctx.beginPath();
+      ctx.ellipse(wheel[0]+offset*unit, wheel[1], unit*1.35, unit*1.55, 0, 0, 2*Math.PI);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = Math.max(1.2, unit*.40);
+      ctx.stroke();
+    }
+  }
+  for (const side of [-1,1]) {
+    stroke([hip,[foot[0]+side*unit,foot[1]-(cycling?unit:0)]],color,unit*.65);
+    stroke([[shoulder[0]+side*.9*unit,shoulder[1]], [hip[0]+side*1.3*unit,hip[1]]],color,unit*.56);
+  }
+  stroke([shoulder,hip],color,unit*1.65);
+  ctx.beginPath();
+  ctx.arc(head[0],head[1]+unit,unit,0,2*Math.PI);
+  ctx.fillStyle = color;
+  ctx.fill();
+}
+
+let frameIndex = 0;
+let timer = null;
+function paintFrame(frame) {
+  road(frame);
+  const objects = [...frame.objects].sort((a,b) => b[2]-a[2]);
+  for (const [category,x,y,breadth,length,tall,heading] of objects) {
+    if (category === 0) vehicle(x,y,breadth,length,tall,heading);
+    else person(x,y,tall,category === 2);
+  }
+  vehicle(0,0,1.8,4.4,1.6,0,true);
+}
+
+function render(index) {
+  frameIndex = index;
+  const frame = replay.frames[index];
+  paintFrame(frame);
+  front.src = "data:image/jpeg;base64," + frame.image;
+  seek.value = index;
+  seek.setAttribute("aria-valuetext", "第 " + (index+1) + " 帧，KITTI " + frame.id);
+  counter.textContent = (index+1) + " / " + replay.frames.length + " · " + (index/replay.fps).toFixed(1) + " s";
+}
+
+function pause() {
+  clearInterval(timer);
+  timer = null;
+  play.textContent = "播放";
+}
+
+seek.max = replay.frames.length-1;
+seek.addEventListener("input", () => {
+  pause();
+  render(Number(seek.value));
+});
+play.addEventListener("click", () => {
+  if (timer !== null) {
+    pause();
+    return;
+  }
+  if (frameIndex === replay.frames.length-1) render(0);
+  play.textContent = "暂停";
+  timer = setInterval(() => {
+    render(frameIndex+1);
+    if (frameIndex === replay.frames.length-1) pause();
+  }, 1000/replay.fps);
+});
+const previewIndex = replay.frames.findIndex(frame => frame.lanes.length && frame.objects.some(row => row[0] !== 0));
+render(Math.max(0, previewIndex));
+</script>
+</body>
+</html>

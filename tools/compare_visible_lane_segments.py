@@ -19,7 +19,8 @@ from prepare_pointpainting_labels import DEFAULT_SEG_WEIGHTS
 from review_lane_bev_overlay import draw, panel
 from run_clrernet_cpu import WEIGHTS, load_model
 from src.models.lane_geometry import detect_lane_geometry
-from train_visible_lane_segments import decode, extract, head_model, probabilities, read_road_group
+from train_visible_lane_segments import (add_local_appearance, decode, extract, head_model, probabilities,
+                                         read_road_group, score)
 
 
 def render(image, references, predictions, frame):
@@ -48,8 +49,11 @@ def compare(rows, model, heads, vehicle_model, classes, paint_repair):
         predictions = {'geometry': detect_lane_geometry(image)['lines'],
                        'clrernet': original['original_short_gap_snap_support_75'],
                        'clrernet_road_focus': [line for line in focused if paint_support(line, lightness) >= .60]}
-        for name, (head, threshold) in heads.items():
-            chance, = probabilities(head, [features])
+        for name, (head, threshold, local_appearance, pyramid) in heads.items():
+            encoded = extract(model.backbone, image, local_appearance, model.neck) if pyramid else features
+            if local_appearance and not pyramid:
+                encoded = add_local_appearance(features, image)
+            chance, = probabilities(head, [encoded])
             predictions[name] = [{'points': segment} for segment in decode(chance, threshold)]
         if paint_repair:
             candidates = remove_occluded([snap_to_paint(part, lightness)
@@ -75,18 +79,31 @@ def compare(rows, model, heads, vehicle_model, classes, paint_repair):
 def read_head(trained, rows):
     archive = json.loads((trained/'report.json').read_bytes())
     saved = torch.load(trained/'head.pt', weights_only=True, map_location='cpu')
+    local_appearance = saved.get('local_appearance', False)
+    pyramid = saved.get('pyramid', False)
     if (digest(trained/'head.pt') != archive['head_sha256'] or saved['backbone_sha256'] != digest(WEIGHTS)
-            or saved['threshold'] != archive['selected']['threshold'] or saved['epoch'] != archive['selected']['epoch']):
+            or saved['threshold'] != archive['selected']['threshold'] or saved['epoch'] != archive['selected']['epoch']
+            or local_appearance != archive.get('local_appearance', False) or pyramid != archive.get('pyramid', False)):
         raise ValueError('Model does not match its frozen training report')
     seen = set(archive['training_source_sha256'])
     for group in archive['validation_source_sha256'].values():
         seen.update(group)
-    if (seen & {row['source_sha256'] for row in rows}
-            or set(archive.get('training_clips', [])) & {row['clip'] for row in rows}):
+    seen_clips = set(archive.get('training_clips', [])) | set(archive.get('validation_clips', []))
+    if seen & {row['source_sha256'] for row in rows} or seen_clips & {row['clip'] for row in rows}:
         raise ValueError('A comparison image or clip was used to train or select the segmentation head')
-    head = head_model()
+    head = head_model(local_appearance, pyramid)
     head.load_state_dict(saved['state_dict'], strict=True)
-    return (head, saved['threshold']), archive
+    return (head, saved['threshold'], local_appearance, pyramid), archive
+
+
+def compare_heads(group, model, heads):
+    options = {(local_appearance, pyramid) for _, _, local_appearance, pyramid in heads.values()}
+    encoded = {(appearance, pyramid): [extract(model.backbone, row['pixels'], appearance,
+                                               model.neck if pyramid else None) for row in group]
+               for appearance, pyramid in options}
+    scored = {name: score(group, probabilities(head, encoded[local_appearance, pyramid]), threshold)
+              for name, (head, threshold, local_appearance, pyramid) in heads.items()}
+    return {field: {name: value[field] for name, value in scored.items()} for field in ('metrics', 'frames')}
 
 
 def main():
@@ -96,16 +113,20 @@ def main():
     parser.add_argument('--trained', type=Path, required=True)
     parser.add_argument('--reference-trained', type=Path, help='Compare a second frozen head using the same images')
     parser.add_argument('--compare-paint-repair', action='store_true')
+    parser.add_argument('--heads-only', action='store_true', help='Score frozen segmentation heads without rerunning detectors')
     args = parser.parse_args()
     data, output, trained = (path.resolve() for path in (args.data, args.output, args.trained))
     if output.parent != REPORTS or output.exists() or not data.is_relative_to(ROOT) or trained.parent != REPORTS:
         parser.error('Use Song inputs and a new road_training output')
+    if args.heads_only and args.compare_paint_repair:
+        parser.error('Paint repair uses the detector branch')
     torch.set_num_threads(4)
     cv2.setNumThreads(2)
     model, _ = load_model()
     model.backbone.model.out_indices = (1, 2, 3, 4, 5)
-    vehicle_model = YOLO(str(DEFAULT_SEG_WEIGHTS))
-    classes = [index for index, name in vehicle_model.names.items() if name in VEHICLES]
+    if not args.heads_only:
+        vehicle_model = YOLO(str(DEFAULT_SEG_WEIGHTS))
+        classes = [index for index, name in vehicle_model.names.items() if name in VEHICLES]
     rows = read_road_group(data)
     head, archive = read_head(trained, rows)
     heads = {'segmentation_head': head}
@@ -124,16 +145,22 @@ def main():
         stage = Path(directory)/output.name
         stage.mkdir()
         for lighting in sorted({row['lighting'] for row in rows}):
-            results, cards = compare([row for row in rows if row['lighting'] == lighting],
-                                     model, heads, vehicle_model, classes, args.compare_paint_repair)
+            group = [row for row in rows if row['lighting'] == lighting]
+            if args.heads_only:
+                groups[lighting] = compare_heads(group, model, heads)
+                print(f'{lighting}: {len(group)} images compared', flush=True)
+                continue
+            results, cards = compare(group, model, heads, vehicle_model, classes, args.compare_paint_repair)
             groups[lighting] = results
             if not cv2.imwrite(str(stage/f'{lighting}.jpg'), cards):
                 raise OSError(f'Cannot write {lighting} comparison')
         report = {'manifest_sha256': manifest, 'annotations_sha256': labels,
                   'training_report_sha256': digest(trained/'report.json'), 'head_sha256': archive['head_sha256'],
-                  'clrernet_sha256': digest(WEIGHTS), 'vehicle_mask_sha256': digest(DEFAULT_SEG_WEIGHTS),
+                  'clrernet_sha256': digest(WEIGHTS),
                   **extra, 'scope': 'Image-only and per-frame. Fixed parameters, single-reviewer annotations '
                            'traced before inference.', 'groups': groups}
+        if not args.heads_only:
+            report['vehicle_mask_sha256'] = digest(DEFAULT_SEG_WEIGHTS)
         (stage/'report.json').write_text(dump(report))
         stage.rename(output)
     print(dump({name: group['metrics'] for name, group in groups.items()}), end='')

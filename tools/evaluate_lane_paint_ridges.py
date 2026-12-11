@@ -88,9 +88,19 @@ def branch(gray, response, direction):
             yield strength, ends
 
 
-def paint_ridges(image, vehicle_mask):
+def normalized_road_luminance(gray):
+    """Cancel gradual illumination variations before extracting narrow ridges."""
+    log_luminance = np.log(gray + 12.)
+    detail = sum(log_luminance - cv2.GaussianBlur(log_luminance, (0, 0), scale)
+                 for scale in (5., 16., 40.)) / 3.
+    return np.clip(112. + 126. * detail, 0., 255.)
+
+
+def paint_ridges(image, vehicle_mask, *, illumination_normalized=False):
     gray = cv2.cvtColor(image[ROAD_TOP:], cv2.COLOR_BGR2GRAY).astype(np.float32)
     gray = cv2.GaussianBlur(gray, (0, 0), .75)
+    if illumination_normalized:
+        gray = normalized_road_luminance(gray)
     occupied = cv2.dilate(vehicle_mask[ROAD_TOP:], np.ones((5, 5), np.uint8)).astype(bool)
     gathered = []
     for degrees in ANGLES:
