@@ -97,6 +97,27 @@ class PaintedVoxelRCNNUnitTests(unittest.TestCase):
                 py_lines = [ln for ln in src.splitlines() if not ln.lstrip().startswith(('!', '%'))]
                 ast.parse('\n'.join(py_lines))
 
+    def test_rotate_iou_cpu_without_numba_cuda(self):
+        import numpy as np
+        riou_path = ROOT / 'external/OpenPCDet/pcdet/datasets/kitti/kitti_object_eval_python/rotate_iou.py'
+        self.assertNotIn('from numba import cuda', riou_path.read_text(encoding='utf-8'))
+        spec = importlib.util.spec_from_file_location('kitti_rotate_iou_cpu', riou_path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+
+        boxes = np.array([
+            [0.0, 0.0, 2.0, 4.0, 0.0],
+            [0.0, 0.0, 2.0, 4.0, np.pi / 4.0],
+            [50.0, 50.0, 2.0, 4.0, 0.0],
+        ], dtype=np.float32)
+        iou = mod.rotate_iou_gpu_eval(boxes, boxes, criterion=-1)
+        self.assertEqual(iou.shape, (3, 3))
+        self.assertAlmostEqual(float(iou[0, 0]), 1.0, places=5)
+        self.assertAlmostEqual(float(iou[1, 1]), 1.0, places=5)
+        self.assertAlmostEqual(float(iou[0, 2]), 0.0, places=5)
+        self.assertGreater(float(iou[0, 1]), 0.4)
+        self.assertLess(float(iou[0, 1]), 0.8)
+
 
 if __name__ == '__main__':
     unittest.main()
