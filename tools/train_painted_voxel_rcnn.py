@@ -374,6 +374,22 @@ def train(args: argparse.Namespace):
             'nan_skips': nan_skips,
         }
 
+        state = {
+            'epoch': epoch,
+            'best_val_map': best_val_map,
+            'model_state': model.state_dict(),
+            'optimizer_state': optimizer.state_dict(),
+            'scheduler_state': scheduler.state_dict(),
+            'scaler_state': scaler.state_dict(),
+        }
+        save_ckpt_atomic(state, latest_ckpt)
+        sync_file_to_mirror(latest_ckpt, out_dir, args.mirror_dir)
+
+        if epoch in save_milestones:
+            ep_path = ckpt_dir / f'checkpoint_epoch_{epoch}.pth'
+            save_ckpt_atomic(state, ep_path)
+            sync_file_to_mirror(ep_path, out_dir, args.mirror_dir)
+
         do_smoke_eval = args.smoke_eval_batches > 0 and epoch == args.epochs
         if epoch in eval_milestones or do_smoke_eval:
             max_b = args.smoke_eval_batches if do_smoke_eval else 0
@@ -393,34 +409,13 @@ def train(args: argparse.Namespace):
 
             if 'mAP_3d_mod' in val_res and float(val_res['mAP_3d_mod']) > best_val_map:
                 best_val_map = float(val_res['mAP_3d_mod'])
-                best_state = {
-                    'epoch': epoch,
-                    'best_val_map': best_val_map,
-                    'model_state': model.state_dict(),
-                    'optimizer_state': optimizer.state_dict(),
-                    'scheduler_state': scheduler.state_dict(),
-                    'scaler_state': scaler.state_dict(),
-                }
+                state['best_val_map'] = best_val_map
                 best_path = ckpt_dir / 'best_val.pth'
-                save_ckpt_atomic(best_state, best_path)
+                save_ckpt_atomic(state, best_path)
                 sync_file_to_mirror(best_path, out_dir, args.mirror_dir)
+                save_ckpt_atomic(state, latest_ckpt)
+                sync_file_to_mirror(latest_ckpt, out_dir, args.mirror_dir)
                 logger.info(f'[BEST VAL] ep {epoch}: mAP={best_val_map:.4f}%')
-
-        state = {
-            'epoch': epoch,
-            'best_val_map': best_val_map,
-            'model_state': model.state_dict(),
-            'optimizer_state': optimizer.state_dict(),
-            'scheduler_state': scheduler.state_dict(),
-            'scaler_state': scaler.state_dict(),
-        }
-        save_ckpt_atomic(state, latest_ckpt)
-        sync_file_to_mirror(latest_ckpt, out_dir, args.mirror_dir)
-
-        if epoch in save_milestones:
-            ep_path = ckpt_dir / f'checkpoint_epoch_{epoch}.pth'
-            save_ckpt_atomic(state, ep_path)
-            sync_file_to_mirror(ep_path, out_dir, args.mirror_dir)
 
         history.append(rec)
         hist_path.write_text(json.dumps(history, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
