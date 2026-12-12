@@ -46,7 +46,7 @@ def parse_milestones(raw: str) -> set[int]:
 
 
 def load_voxel_rcnn_configs(config_yaml: Path, data_root: Path) -> tuple[dict, dict, dict]:
-    """Load and validate DATA_CONFIG, MODEL, and OPTIMIZATION dicts for Painted Voxel R-CNN."""
+    """Load and validate DATA_CONFIG, MODEL, and OPTIMIZATION dicts for Painted VoxelRCNN/PVRCNN."""
     cfg = yaml.safe_load(config_yaml.read_text(encoding='utf-8'))
     ds_cfg = copy.deepcopy(cfg['DATA_CONFIG'])
     ds_cfg.pop('_BASE_CONFIG_', None)
@@ -61,8 +61,8 @@ def load_voxel_rcnn_configs(config_yaml: Path, data_root: Path) -> tuple[dict, d
         )
 
     model_cfg = copy.deepcopy(cfg['MODEL'])
-    if model_cfg.get('NAME') != 'VoxelRCNN':
-        raise ValueError(f"Expected MODEL.NAME == 'VoxelRCNN', got {model_cfg.get('NAME')!r}")
+    if model_cfg.get('NAME') not in ('VoxelRCNN', 'PVRCNN'):
+        raise ValueError(f"Expected MODEL.NAME in ('VoxelRCNN', 'PVRCNN'), got {model_cfg.get('NAME')!r}")
 
     opt_cfg = copy.deepcopy(cfg.get('OPTIMIZATION', {}))
     return ds_cfg, model_cfg, opt_cfg
@@ -217,7 +217,9 @@ def train(args: argparse.Namespace):
             'SEED': int(args.seed),
         },
     }
-    cfg_path = out_dir / 'painted_voxel_rcnn_resolved.yaml'
+    model_name = model_cfg['NAME']
+    cfg_filename = 'painted_voxel_rcnn_resolved.yaml' if model_name == 'VoxelRCNN' else f'painted_{model_name.lower()}_resolved.yaml'
+    cfg_path = out_dir / cfg_filename
     cfg_path.write_text(yaml.safe_dump(cfg_snapshot, sort_keys=False), encoding='utf-8')
     sync_file_to_mirror(cfg_path, out_dir, args.mirror_dir)
 
@@ -331,7 +333,7 @@ def train(args: argparse.Namespace):
     eval_milestones = parse_milestones(args.eval_milestones)
     param_count = sum(p.numel() for p in model.parameters())
     logger.info(
-        f'Painted VoxelRCNN params={param_count:,}, bs={args.batch_size}, lr={args.max_lr}, '
+        f'Painted {model_name} params={param_count:,}, bs={args.batch_size}, lr={args.max_lr}, '
         f'amp={args.use_amp}, epochs={args.epochs}, steps_per_epoch={steps_per_epoch}'
     )
 
@@ -440,7 +442,7 @@ def train(args: argparse.Namespace):
 
         val_msg = f" val={rec['val']}" if 'val' in rec else ''
         logger.info(
-            f"[VRCNN-U1 ep {epoch:02d}/{args.epochs}] loss={rec['mean_loss']:.4f} "
+            f"[{model_name}-U1 ep {epoch:02d}/{args.epochs}] loss={rec['mean_loss']:.4f} "
             f"lr={rec['lr']:.6f} vram={rec['peak_vram_mb']:.0f}MB sec={rec['epoch_sec']:.1f}{val_msg}"
         )
 

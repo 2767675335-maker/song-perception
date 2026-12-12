@@ -131,6 +131,7 @@ def run_stage_export(args: argparse.Namespace, *, pure_val_only: bool = False):
             sys.path.insert(0, str(p))
     from audit_perception_precision import camera_overlap
     from evaluate_three_class_nms import BASELINE, PED as PED_ID, select_boxes
+    from evaluate_voxel_rcnn_val_fusion import apply_flip_x_to_dataset
     from pcdet.datasets.kitti.kitti_object_eval_python import eval as kitti_eval
     from pcdet.models import build_network, load_data_to_gpu
     from pcdet.utils.common_utils import create_logger
@@ -140,7 +141,10 @@ def run_stage_export(args: argparse.Namespace, *, pure_val_only: bool = False):
         cfg = copy.deepcopy(ds_cfg)
         cfg['DATA_SPLIT']['test'] = split
         cfg['INFO_PATH']['test'] = [f'kitti_infos_{split}.pkl']
-        return create_u1_dataset(cfg, args.data_root, args.u8_root, False, create_logger(), 0.0)
+        ds = create_u1_dataset(cfg, args.data_root, args.u8_root, False, create_logger(), 0.0)
+        if getattr(args, 'flip_x', False):
+            apply_flip_x_to_dataset(ds)
+        return ds
 
     def infer_dual(model, ds, subset_ids=None, ped_only_alt=False):
         post_cfg = model.model_cfg.POST_PROCESSING
@@ -155,6 +159,10 @@ def run_stage_export(args: argparse.Namespace, *, pure_val_only: bool = False):
                     for m in model.module_list:
                         batch = m(batch)
                 boxes = batch['batch_box_preds'][0].detach().float().cpu().contiguous()
+                if getattr(args, 'flip_x', False) and len(boxes):
+                    boxes = boxes.clone()
+                    boxes[:, 1] = -boxes[:, 1]
+                    boxes[:, 6] = -boxes[:, 6]
                 scores, labels = batch['batch_cls_preds'][0].detach().float().cpu().sigmoid().max(dim=1)
                 sel = select_boxes(boxes, scores, labels, post_cfg, {BASELINE: None, 'per_class_ped_0.20': 0.20})
                 if not ped_only_alt:
@@ -385,6 +393,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     ap.add_argument('--train-cam', type=Path, default=DEFAULT_TR_CAM)
     ap.add_argument('--yolo-weights', type=Path, default=DEFAULT_YOLO_W)
     ap.add_argument('--planb-val', type=Path, default=DEFAULT_PLANB_VAL)
+    ap.add_argument('--flip-x', action='store_true', help='Apply Y-axis flip (random_flip_along_x) TTA before voxelization and un-flip predictions')
     return ap.parse_args(argv)
 
 

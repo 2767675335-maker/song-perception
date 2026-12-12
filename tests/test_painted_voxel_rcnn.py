@@ -44,6 +44,23 @@ class PaintedVoxelRCNNUnitTests(unittest.TestCase):
         self.assertEqual(feats, ['x', 'y', 'z', 'intensity', 'is_car', 'is_ped', 'is_cyc', 'is_bg'])
         self.assertFalse(cfg['OPTIMIZATION']['USE_AMP'])
 
+    def test_pv_rcnn_config_structure(self):
+        cfg_path = ROOT / 'configs/painted_pv_rcnn_3class_u1.yaml'
+        cfg = yaml.safe_load(cfg_path.read_text(encoding='utf-8'))
+        self.assertEqual(cfg['CLASS_NAMES'], ['Car', 'Pedestrian', 'Cyclist'])
+        self.assertEqual(cfg['MODEL']['NAME'], 'PVRCNN')
+        self.assertEqual(cfg['MODEL']['PFE']['NAME'], 'VoxelSetAbstraction')
+        self.assertEqual(cfg['MODEL']['PFE']['NUM_KEYPOINTS'], 2048)
+        self.assertEqual(cfg['MODEL']['ROI_HEAD']['NAME'], 'PVRCNNHead')
+        self.assertTrue(cfg['MODEL']['ROI_HEAD']['CLASS_AGNOSTIC'])
+        feats = cfg['DATA_CONFIG']['POINT_FEATURE_ENCODING']['used_feature_list']
+        self.assertEqual(feats, ['x', 'y', 'z', 'intensity', 'is_car', 'is_ped', 'is_cyc', 'is_bg'])
+        self.assertFalse(cfg['OPTIMIZATION']['USE_AMP'])
+        mod = load_tool('train_painted_voxel_rcnn')
+        ds_cfg, model_cfg, _ = mod.load_voxel_rcnn_configs(cfg_path, Path('data/kitti_colab'))
+        self.assertEqual(model_cfg['NAME'], 'PVRCNN')
+        self.assertEqual(ds_cfg['DATA_PATH'], str(Path('data/kitti_colab')))
+
     def test_loader_and_mirror_helpers(self):
         mod = load_tool('train_painted_voxel_rcnn')
         ds_cfg, model_cfg, opt_cfg = mod.load_voxel_rcnn_configs(
