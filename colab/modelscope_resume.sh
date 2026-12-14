@@ -19,13 +19,11 @@ MAX_LR=0.003
 WORKERS=4
 
 REPO_DIR="$WORK/song"
-if [ ! -d "$REPO_DIR/.git" ]; then
+if [ ! -f "$REPO_DIR/configs/painted_pv_rcnn_3class_u1.yaml" ]; then
   git clone --depth 1 https://github.com/2767675335-maker/song-perception.git "$REPO_DIR" \
     || git clone --depth 1 https://ghfast.top/https://github.com/2767675335-maker/song-perception.git "$REPO_DIR"
-else
-  git -C "$REPO_DIR" pull --ff-only || true
 fi
-echo "Repo HEAD: $(git -C "$REPO_DIR" rev-parse --short HEAD)"
+echo "Repo dir ready: $REPO_DIR"
 
 ENV_DIR="$WORK/song_env"
 ENV_OK=0
@@ -38,21 +36,29 @@ fi
 
 if [ "$ENV_OK" -eq 0 ]; then
   if [ ! -x "$ENV_DIR/bin/python" ]; then
-    mkdir -p "$WORK/bin"
-    if [ ! -x "$WORK/bin/micromamba" ]; then
-      curl -Ls https://micro.mamba.pm/api/micromamba/linux-64/latest | tar -xvj -C "$WORK/bin" --strip-components=1 bin/micromamba
-    fi
-    "$WORK/bin/micromamba" create -y -p "$ENV_DIR" -c nvidia/label/cuda-12.4.1 -c conda-forge \
-      python=3.10 pip cuda-nvcc cuda-cudart-dev cuda-libraries-dev cuda-cccl
-    "$ENV_DIR/bin/pip" install -q uv
-    "$ENV_DIR/bin/uv" pip install --python "$ENV_DIR/bin/python" \
-      --index-url https://download.pytorch.org/whl/cu124 \
-      torch==2.5.1 torchvision==0.20.1
-    "$ENV_DIR/bin/uv" pip install --python "$ENV_DIR/bin/python" \
-      spconv-cu124 numpy==1.26.4 numba==0.60.0 easydict pyyaml tqdm scikit-image \
-      tensorboardX SharedArray kornia==0.6.12 pyquaternion scipy matplotlib \
-      opencv-python-headless ninja "setuptools<70"
+    echo "=== Installing Miniconda3-py310 (Tsinghua mirror) ==="
+    curl -fsSL --retry 3 -o /tmp/miniconda.sh https://mirrors.tuna.tsinghua.edu.cn/anaconda/miniconda/Miniconda3-py310_24.9.2-0-Linux-x86_64.sh
+    bash /tmp/miniconda.sh -b -u -p "$ENV_DIR"
+    rm -f /tmp/miniconda.sh
   fi
+  if [ ! -x "$ENV_DIR/bin/nvcc" ]; then
+    echo "=== Installing CUDA 12.4 toolkit ==="
+    "$ENV_DIR/bin/conda" install -y -q --override-channels \
+      -c https://mirrors.tuna.tsinghua.edu.cn/anaconda/cloud/conda-forge \
+      cuda-nvcc=12.4.* cuda-cudart-dev=12.4.* cuda-libraries-dev=12.4.* cuda-cccl=12.4.* \
+      || "$ENV_DIR/bin/conda" install -y -q -c nvidia/label/cuda-12.4.1 -c conda-forge \
+      cuda-nvcc cuda-cudart-dev cuda-libraries-dev cuda-cccl
+  fi
+  "$ENV_DIR/bin/pip" install -q -i https://pypi.tuna.tsinghua.edu.cn/simple uv
+  "$ENV_DIR/bin/uv" pip install --python "$ENV_DIR/bin/python" \
+    --index-url https://download.pytorch.org/whl/cu124 \
+    torch==2.5.1 torchvision==0.20.1
+  "$ENV_DIR/bin/uv" pip install --python "$ENV_DIR/bin/python" \
+    -i https://pypi.tuna.tsinghua.edu.cn/simple \
+    spconv-cu124 numpy==1.26.4 numba==0.60.0 easydict pyyaml tqdm scikit-image \
+    tensorboardX SharedArray kornia==0.6.12 pyquaternion scipy matplotlib \
+    opencv-python-headless ninja "setuptools<70"
+
   export CUDA_HOME="$ENV_DIR"
   export PATH="$ENV_DIR/bin:$PATH"
   cd "$REPO_DIR/external/OpenPCDet"
@@ -85,8 +91,9 @@ PY
 
 DATA_TR="$REPO_DIR/data/processed/kitti_three_class_seed666/training"
 if [ ! -e "$DATA_TR/velodyne/000000.bin" ]; then
-  mkdir -p "$WORK/kitti_raw"
-  cd "$WORK/kitti_raw"
+  apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq aria2 || true
+  mkdir -p /tmp/kitti_raw
+  cd /tmp/kitti_raw
   if command -v aria2c >/dev/null 2>&1; then
     aria2c -x 16 -s 16 -k 16M -c --summary-interval=20 -o data_object_calib.zip https://s3.eu-central-1.amazonaws.com/avg-kitti/data_object_calib.zip
     aria2c -x 16 -s 16 -k 16M -c --summary-interval=20 -o data_object_label_2.zip https://s3.eu-central-1.amazonaws.com/avg-kitti/data_object_label_2.zip
@@ -101,9 +108,9 @@ if [ ! -e "$DATA_TR/velodyne/000000.bin" ]; then
   unzip -q -o data_object_velodyne.zip
   rm -f data_object_calib.zip data_object_label_2.zip data_object_velodyne.zip
   mkdir -p "$DATA_TR"
-  ln -sfn "$WORK/kitti_raw/training/velodyne" "$DATA_TR/velodyne"
-  ln -sfn "$WORK/kitti_raw/training/calib" "$DATA_TR/calib"
-  ln -sfn "$WORK/kitti_raw/training/label_2" "$DATA_TR/label_2"
+  ln -sfn /tmp/kitti_raw/training/velodyne "$DATA_TR/velodyne"
+  ln -sfn /tmp/kitti_raw/training/calib "$DATA_TR/calib"
+  ln -sfn /tmp/kitti_raw/training/label_2 "$DATA_TR/label_2"
 fi
 
 "$ENV_DIR/bin/python" "$REPO_DIR/tools/rebuild_kitti_gt_database.py"
@@ -114,12 +121,7 @@ test "$GT_COUNT" -eq 22128
 OUT_DIR="$WORK/painted_pv_rcnn_u1_seed666"
 mkdir -p "$OUT_DIR/ckpt"
 if [ ! -f "$OUT_DIR/ckpt/latest.pth" ]; then
-  echo "============================================================"
-  echo "[STOP] 未检测到断点权重: $OUT_DIR/ckpt/latest.pth"
-  echo "请先把下载好的 latest.pth 上传到: $OUT_DIR/ckpt/latest.pth"
-  echo "把 metrics_history.json 上传到: $OUT_DIR/metrics_history.json"
-  echo "上传完成后再次运行本脚本即可从第 52 轮继续训练（避免从第 1 轮重跑）。"
-  echo "============================================================"
+  echo "[STOP] Missing $OUT_DIR/ckpt/latest.pth"
   exit 2
 fi
 
