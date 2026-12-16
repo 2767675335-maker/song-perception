@@ -71,8 +71,12 @@ def align_and_average_yaw(yaws: np.ndarray, weights: np.ndarray, ref_yaw: float)
     return wrap_angle_pi(mean_yaw)
 
 
-def _load_rotate_iou_fn():
-    """Load CPU rotate_iou_gpu_eval directly without triggering pcdet/__init__."""
+_ROTATE_IOU_FN = None
+_WBF_CLUSTER_FN = None
+
+
+def _load_rotate_iou_mod():
+    """Load CPU rotate_iou module directly without triggering pcdet/__init__."""
     import importlib.util
 
     mod_path = OPENPCDET_DIR / 'pcdet/datasets/kitti/kitti_object_eval_python/rotate_iou.py'
@@ -81,10 +85,131 @@ def _load_rotate_iou_fn():
         raise ImportError(f'Unable to load rotate_iou from {mod_path}')
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    return mod.rotate_iou_gpu_eval
+    return mod
 
 
-_ROTATE_IOU_FN = None
+def _load_rotate_iou_fn():
+    return _load_rotate_iou_mod().rotate_iou_gpu_eval
+
+
+def _get_wbf_cluster_fn():
+    """Compile and cache the single-threaded Numba WBF clustering kernel."""
+    global _WBF_CLUSTER_FN
+    if _WBF_CLUSTER_FN is not None:
+        return _WBF_CLUSTER_FN
+
+    import numba
+
+    riou_mod = _load_rotate_iou_mod()
+    dev_rotate_iou = riou_mod.devRotateIoUEval
+
+    @numba.njit(inline='always')
+    def _wrap_pi(angle):
+        w = (angle + math.pi) % (2.0 * math.pi) - math.pi
+        return math.pi if w == -math.pi else w
+
+    @numba.njit
+    def _wbf_cluster_njit(cand_boxes, cand_ws, cand_sc, cand_midx, num_models, iou_thresh):
+        n_cand = cand_boxes.shape[0]
+        centers = np.empty((n_cand, 7), dtype=np.float64)
+        radii = np.empty(n_cand, dtype=np.float64)
+        sum_w = np.empty(n_cand, dtype=np.float64)
+        sum_geom = np.empty((n_cand, 6), dtype=np.float64)
+        sum_sin = np.empty(n_cand, dtype=np.float64)
+        sum_cos = np.empty(n_cand, dtype=np.float64)
+        ref_yaws = np.empty(n_cand, dtype=np.float64)
+        model_best = np.full((n_cand, num_models), -1.0, dtype=np.float64)
+        rb_cand = np.empty(5, dtype=np.float32)
+        rb_cl = np.empty(5, dtype=np.float32)
+
+        n_cl = 0
+        for ci in range(n_cand):
+            bx = cand_boxes[ci, 0]
+            by = cand_boxes[ci, 1]
+            bz = cand_boxes[ci, 2]
+            bdx = cand_boxes[ci, 3]
+            bdy = cand_boxes[ci, 4]
+            bdz = cand_boxes[ci, 5]
+            byaw = cand_boxes[ci, 6]
+            ws = cand_ws[ci]
+            sc = cand_sc[ci]
+            m_idx = cand_midx[ci]
+            br = 0.5 * math.hypot(bdx, bdy)
+
+            rb_cand[0] = np.float32(bx)
+            rb_cand[1] = np.float32(by)
+            rb_cand[2] = np.float32(bdx)
+            rb_cand[3] = np.float32(bdy)
+            rb_cand[4] = np.float32(-byaw)
+
+            matched_idx = -1
+            best_iou = iou_thresh - 1e-9
+            for j in range(n_cl):
+                if abs(bz - centers[j, 2]) > 0.5 * (bdz + centers[j, 5]):
+                    continue
+                dx_c = bx - centers[j, 0]
+                dy_c = by - centers[j, 1]
+                r_sum = br + radii[j]
+                if dx_c * dx_c + dy_c * dy_c > r_sum * r_sum + 1e-4:
+                    continue
+                rb_cl[0] = np.float32(centers[j, 0])
+                rb_cl[1] = np.float32(centers[j, 1])
+                rb_cl[2] = np.float32(centers[j, 3])
+                rb_cl[3] = np.float32(centers[j, 4])
+                rb_cl[4] = np.float32(-centers[j, 6])
+                iou = float(dev_rotate_iou(rb_cand, rb_cl, -1))
+                if iou >= iou_thresh and iou > best_iou:
+                    best_iou = iou
+                    matched_idx = j
+
+            if matched_idx < 0:
+                centers[n_cl, 0] = bx
+                centers[n_cl, 1] = by
+                centers[n_cl, 2] = bz
+                centers[n_cl, 3] = bdx
+                centers[n_cl, 4] = bdy
+                centers[n_cl, 5] = bdz
+                centers[n_cl, 6] = byaw
+                radii[n_cl] = br
+                sum_w[n_cl] = ws
+                for k in range(6):
+                    sum_geom[n_cl, k] = ws * cand_boxes[ci, k]
+                sum_sin[n_cl] = ws * math.sin(byaw)
+                sum_cos[n_cl] = ws * math.cos(byaw)
+                ref_yaws[n_cl] = byaw
+                model_best[n_cl, m_idx] = sc
+                n_cl += 1
+            else:
+                if sc > model_best[matched_idx, m_idx]:
+                    model_best[matched_idx, m_idx] = sc
+                new_w = sum_w[matched_idx] + ws
+                sum_w[matched_idx] = new_w
+                if new_w > 0.0:
+                    inv_w = 1.0 / new_w
+                    for k in range(6):
+                        sg = sum_geom[matched_idx, k] + ws * cand_boxes[ci, k]
+                        sum_geom[matched_idx, k] = sg
+                        centers[matched_idx, k] = sg * inv_w
+                ryaw = ref_yaws[matched_idx]
+                diff = (byaw - ryaw + math.pi) % (2.0 * math.pi) - math.pi
+                aligned = byaw + math.pi if abs(diff) > 0.5 * math.pi else byaw
+                ss = sum_sin[matched_idx] + ws * math.sin(aligned)
+                scos = sum_cos[matched_idx] + ws * math.cos(aligned)
+                sum_sin[matched_idx] = ss
+                sum_cos[matched_idx] = scos
+                if ss == 0.0 and scos == 0.0:
+                    mean_yaw = ryaw
+                else:
+                    mean_yaw = math.atan2(ss, scos)
+                if math.cos(mean_yaw - ryaw) < 0.0:
+                    mean_yaw += math.pi
+                centers[matched_idx, 6] = _wrap_pi(mean_yaw)
+                radii[matched_idx] = 0.5 * math.hypot(centers[matched_idx, 3], centers[matched_idx, 4])
+
+        return centers[:n_cl], model_best[:n_cl]
+
+    _WBF_CLUSTER_FN = _wbf_cluster_njit
+    return _WBF_CLUSTER_FN
 
 
 def rotated_bev_iou_lidar(boxes_a: np.ndarray, boxes_b: np.ndarray) -> np.ndarray:
@@ -140,51 +265,18 @@ def wbf_class_boxes(
 
     candidates.sort(key=lambda item: (item[0], item[1], -item[2]), reverse=True)
 
-    clusters: list[dict] = []
-    cluster_centers: list[np.ndarray] = []
+    n_cand = len(candidates)
+    cand_boxes = np.asarray([c[3] for c in candidates], dtype=np.float64)
+    cand_ws = np.asarray([c[0] for c in candidates], dtype=np.float64)
+    cand_sc = np.asarray([c[1] for c in candidates], dtype=np.float64)
+    cand_midx = np.asarray([c[2] for c in candidates], dtype=np.int64)
 
-    for ws, sc, m_idx, box in candidates:
-        matched_idx = -1
-        if clusters:
-            centers_arr = np.asarray(cluster_centers, dtype=np.float32)
-            ious = rotated_bev_iou_lidar(box[None, :].astype(np.float32), centers_arr)[0]
-            z_ok = np.abs(box[2] - centers_arr[:, 2]) <= 0.5 * (box[5] + centers_arr[:, 5])
-            ious = np.where(z_ok & (ious >= iou_thresh), ious, -1.0)
-            best_pos = int(np.argmax(ious))
-            if ious[best_pos] >= iou_thresh:
-                matched_idx = best_pos
-
-        if matched_idx < 0:
-            clusters.append({
-                'ref_yaw': float(box[6]),
-                'geom_weights': [ws],
-                'boxes': [box],
-                'model_best_score': {m_idx: sc},
-            })
-            cluster_centers.append(box.copy())
-        else:
-            cl = clusters[matched_idx]
-            cl['geom_weights'].append(ws)
-            cl['boxes'].append(box)
-            prev_best = cl['model_best_score'].get(m_idx, -1.0)
-            if sc > prev_best:
-                cl['model_best_score'][m_idx] = sc
-
-            gw = np.asarray(cl['geom_weights'], dtype=np.float64)
-            bx = np.asarray(cl['boxes'], dtype=np.float64)
-            gw_sum = float(gw.sum())
-            fused_6 = np.sum(gw[:, None] * bx[:, :6], axis=0) / gw_sum if gw_sum > 0.0 else bx[0, :6]
-            fused_yaw = align_and_average_yaw(bx[:, 6], gw, cl['ref_yaw'])
-            cluster_centers[matched_idx] = np.r_[fused_6, fused_yaw]
-
-    out_boxes = np.asarray(cluster_centers, dtype=np.float32)
-    out_scores = np.asarray(
-        [
-            sum(float(w_arr[m_idx]) * s_m for m_idx, s_m in cl['model_best_score'].items()) / w_sum
-            for cl in clusters
-        ],
-        dtype=np.float32,
+    centers, model_best = _get_wbf_cluster_fn()(
+        cand_boxes, cand_ws, cand_sc, cand_midx, num_models, float(iou_thresh)
     )
+    out_boxes = centers.astype(np.float32)
+    valid_m = model_best >= 0.0
+    out_scores = ((np.where(valid_m, model_best, 0.0) @ w_arr) / w_sum).astype(np.float32)
     order = np.argsort(-out_scores, kind='mergesort')
     return out_boxes[order], out_scores[order]
 
@@ -366,6 +458,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     ap.add_argument('--val-cam', type=Path, default=DEFAULT_VAL_CAM)
     ap.add_argument('--train-cam', type=Path, default=DEFAULT_TR_CAM)
     ap.add_argument('--yolo-weights', type=Path, default=DEFAULT_YOLO_W)
+    ap.add_argument('--camera-imgsz', type=int, default=1024)
+    ap.add_argument('--camera-ensemble', action='store_true')
     ap.add_argument('--planb-val', type=Path, default=DEFAULT_PLANB_VAL)
     ap.add_argument(
         '--weights-json',
@@ -387,45 +481,30 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     ap.add_argument(
         '--stage',
-        choices=('wbf-export', 'train-refiner', 'eval-val', 'all'),
+        choices=('wbf-export', 's1-only', 'train-refiner', 'eval-val', 'all'),
         default='all',
     )
     return ap.parse_args(argv)
 
 
-def run_wbf_export(args: argparse.Namespace):
-    """Run WBF on Val (1,218) + Train (880) predictions and save s1_car_cyc.json."""
-    args.out_dir.mkdir(parents=True, exist_ok=True)
+def _resolve_wbf_params(args: argparse.Namespace) -> tuple[dict[str, list[float]], dict[str, float]]:
     if args.wbf_config is not None:
         cfg_data = json.loads(args.wbf_config.read_text(encoding='utf-8'))
-        class_weights = cfg_data.get('class_weights', json.loads(args.weights_json))
-        class_iou = cfg_data.get('class_iou_thresh', json.loads(args.iou_json))
-    else:
-        class_weights = json.loads(args.weights_json)
-        class_iou = json.loads(args.iou_json)
-    for cls_name in CLASSES:
-        if len(class_weights[cls_name]) != len(args.model_dirs):
-            raise ValueError(f'Weight length mismatch for {cls_name}: {class_weights[cls_name]} vs {len(args.model_dirs)}')
+        return (
+            cfg_data.get('class_weights', json.loads(args.weights_json)),
+            cfg_data.get('class_iou_thresh', json.loads(args.iou_json)),
+        )
+    return json.loads(args.weights_json), json.loads(args.iou_json)
 
-    val_infos = pickle.loads((args.data_root / 'kitti_infos_val.pkl').read_bytes())
-    val_info_map = {inf['point_cloud']['lidar_idx']: inf for inf in val_infos}
-    tr_infos = pickle.loads((args.data_root / 'kitti_infos_train.pkl').read_bytes())
-    tr_info_map = {inf['point_cloud']['lidar_idx']: inf for inf in tr_infos}
 
-    val_joint_lists = [pickle.loads((d / 'val_joint_0.01.pkl').read_bytes()) for d in args.model_dirs]
-    val_alt_lists = [pickle.loads((d / 'val_per_class_ped_0.20.pkl').read_bytes()) for d in args.model_dirs]
-    tr_lists = [pickle.loads((d / 'train_proposals.pkl').read_bytes()) for d in args.model_dirs]
-
-    val_base = fuse_split_predictions(val_joint_lists, class_weights, class_iou, args.data_root, val_info_map)
-    val_alt = fuse_split_predictions(val_alt_lists, class_weights, class_iou, args.data_root, val_info_map)
-    tr_fused = fuse_split_predictions(
-        tr_lists, class_weights, class_iou, args.data_root, tr_info_map, pedestrian_only=True
-    )
-
-    (args.out_dir / 'val_joint_0.01.pkl').write_bytes(pickle.dumps(val_base, protocol=pickle.HIGHEST_PROTOCOL))
-    (args.out_dir / 'val_per_class_ped_0.20.pkl').write_bytes(pickle.dumps(val_alt, protocol=pickle.HIGHEST_PROTOCOL))
-    (args.out_dir / 'train_proposals.pkl').write_bytes(pickle.dumps(tr_fused, protocol=pickle.HIGHEST_PROTOCOL))
-
+def evaluate_s1_car_cyc(
+    args: argparse.Namespace,
+    val_infos: list[dict],
+    val_base: list[dict],
+    class_weights: dict[str, list[float]] | None = None,
+    class_iou: dict[str, float] | None = None,
+) -> dict:
+    """Evaluate Car/Cyclist camera corroboration on Val proposals and write s1_car_cyc.json."""
     planb_base = pickle.loads(args.planb_val.read_bytes())
     val_cam = json.loads(args.val_cam.read_text(encoding='utf-8'))['frames']
     best_w = {
@@ -455,6 +534,36 @@ def run_wbf_export(args: argparse.Namespace):
     }
     (args.out_dir / 's1_car_cyc.json').write_text(json.dumps(res, indent=2) + '\n', encoding='utf-8')
     print('[WBF EXPORT S1 DONE]', json.dumps(res['u1_pure_val']), flush=True)
+    return res
+
+
+def run_wbf_export(args: argparse.Namespace):
+    """Run WBF on Val (1,218) + Train (880) predictions and save s1_car_cyc.json."""
+    args.out_dir.mkdir(parents=True, exist_ok=True)
+    class_weights, class_iou = _resolve_wbf_params(args)
+    for cls_name in CLASSES:
+        if len(class_weights[cls_name]) != len(args.model_dirs):
+            raise ValueError(f'Weight length mismatch for {cls_name}: {class_weights[cls_name]} vs {len(args.model_dirs)}')
+
+    val_infos = pickle.loads((args.data_root / 'kitti_infos_val.pkl').read_bytes())
+    val_info_map = {inf['point_cloud']['lidar_idx']: inf for inf in val_infos}
+    tr_infos = pickle.loads((args.data_root / 'kitti_infos_train.pkl').read_bytes())
+    tr_info_map = {inf['point_cloud']['lidar_idx']: inf for inf in tr_infos}
+
+    val_joint_lists = [pickle.loads((d / 'val_joint_0.01.pkl').read_bytes()) for d in args.model_dirs]
+    val_alt_lists = [pickle.loads((d / 'val_per_class_ped_0.20.pkl').read_bytes()) for d in args.model_dirs]
+    tr_lists = [pickle.loads((d / 'train_proposals.pkl').read_bytes()) for d in args.model_dirs]
+
+    val_base = fuse_split_predictions(val_joint_lists, class_weights, class_iou, args.data_root, val_info_map)
+    val_alt = fuse_split_predictions(val_alt_lists, class_weights, class_iou, args.data_root, val_info_map)
+    tr_fused = fuse_split_predictions(
+        tr_lists, class_weights, class_iou, args.data_root, tr_info_map, pedestrian_only=True
+    )
+
+    (args.out_dir / 'val_joint_0.01.pkl').write_bytes(pickle.dumps(val_base, protocol=pickle.HIGHEST_PROTOCOL))
+    (args.out_dir / 'val_per_class_ped_0.20.pkl').write_bytes(pickle.dumps(val_alt, protocol=pickle.HIGHEST_PROTOCOL))
+    (args.out_dir / 'train_proposals.pkl').write_bytes(pickle.dumps(tr_fused, protocol=pickle.HIGHEST_PROTOCOL))
+    evaluate_s1_car_cyc(args, val_infos, val_base, class_weights, class_iou)
 
 
 def main(argv: list[str] | None = None):
@@ -463,6 +572,14 @@ def main(argv: list[str] | None = None):
     args = parse_args(argv)
     if args.stage in ('wbf-export', 'all'):
         run_wbf_export(args)
+    elif args.stage == 's1-only':
+        val_infos = pickle.loads((args.data_root / 'kitti_infos_val.pkl').read_bytes())
+        val_base = pickle.loads((args.out_dir / 'val_joint_0.01.pkl').read_bytes())
+        wbf_cfg = args.out_dir / 'wbf_config.json'
+        if wbf_cfg.is_file() and args.wbf_config is None:
+            args.wbf_config = wbf_cfg
+        class_weights, class_iou = _resolve_wbf_params(args)
+        evaluate_s1_car_cyc(args, val_infos, val_base, class_weights, class_iou)
     if args.stage in ('train-refiner', 'all'):
         run_stage_train_refiner(args)
     if args.stage in ('eval-val', 'all'):
