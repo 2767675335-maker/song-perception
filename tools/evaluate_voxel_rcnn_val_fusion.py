@@ -37,13 +37,16 @@ DEFAULT_YOLO_W = ROOT / 'outputs/three_class/yolo/yolov8s_3class_1024_amp_seed66
 DEFAULT_PLANB_VAL = ROOT / 'outputs/three_class/planb_pillar012_3d/val_joint_0.01.pkl'
 
 
-def extract_voxel_rcnn_preds(batch: dict, *, flip_x: bool = False):
+def extract_voxel_rcnn_preds(batch: dict, *, flip_x: bool = False, scale: float = 1.0):
     """Extract FP32 boxes, sigmoid scores, and 0-based class labels from VoxelRCNN batch."""
     boxes = batch['batch_box_preds'][0].detach().float().cpu().contiguous()
-    if flip_x and len(boxes):
+    if (flip_x or scale != 1.0) and len(boxes):
         boxes = boxes.clone()
-        boxes[:, 1] = -boxes[:, 1]
-        boxes[:, 6] = -boxes[:, 6]
+        if scale != 1.0:
+            boxes[:, :6] = boxes[:, :6] / float(scale)
+        if flip_x:
+            boxes[:, 1] = -boxes[:, 1]
+            boxes[:, 6] = -boxes[:, 6]
     raw_cls = batch['batch_cls_preds'][0].detach().float().cpu()
     if not batch.get('cls_preds_normalized', False):
         raw_cls = raw_cls.sigmoid()
@@ -58,18 +61,26 @@ def extract_voxel_rcnn_preds(batch: dict, *, flip_x: bool = False):
     return boxes, scores, labels
 
 
-def apply_flip_x_to_dataset(ds) -> None:
-    """Flip points along Y (X-axis symmetry) after FOV filtering and before voxelization."""
+def apply_tta_to_dataset(ds, *, flip_x: bool = False, scale: float = 1.0) -> None:
+    """Apply scale and Y-flip TTA after FOV filtering and before voxelization."""
     orig_prepare = ds.prepare_data
 
-    def _flipped_prepare(data_dict):
-        if data_dict.get('points') is not None:
+    def _tta_prepare(data_dict):
+        if data_dict.get('points') is not None and (flip_x or scale != 1.0):
             pts = data_dict['points'].copy()
-            pts[:, 1] = -pts[:, 1]
+            if scale != 1.0:
+                pts[:, :3] *= float(scale)
+            if flip_x:
+                pts[:, 1] = -pts[:, 1]
             data_dict['points'] = pts
         return orig_prepare(data_dict)
 
-    ds.prepare_data = _flipped_prepare
+    ds.prepare_data = _tta_prepare
+
+
+def apply_flip_x_to_dataset(ds) -> None:
+    """Flip points along Y (X-axis symmetry) after FOV filtering and before voxelization."""
+    apply_tta_to_dataset(ds, flip_x=True, scale=1.0)
 
 
 def run_stage_export(args: argparse.Namespace, *, pure_val_only: bool = False):
@@ -93,8 +104,8 @@ def run_stage_export(args: argparse.Namespace, *, pure_val_only: bool = False):
         cfg['DATA_SPLIT']['test'] = split
         cfg['INFO_PATH']['test'] = [f'kitti_infos_{split}.pkl']
         ds = create_u1_dataset(cfg, args.data_root, args.u8_root, False, create_logger(), 0.0)
-        if args.flip_x:
-            apply_flip_x_to_dataset(ds)
+        if args.flip_x or args.scale != 1.0:
+            apply_tta_to_dataset(ds, flip_x=args.flip_x, scale=args.scale)
         return ds
 
     def infer_dual(model, ds, subset_ids=None, ped_only_alt: bool = False):
@@ -109,7 +120,7 @@ def run_stage_export(args: argparse.Namespace, *, pure_val_only: bool = False):
                 # VoxelRCNN was trained in FP32 (pointnet2_stack_cuda safety); keep inference in FP32.
                 for m in model.module_list:
                     batch = m(batch)
-                boxes, scores, labels = extract_voxel_rcnn_preds(batch, flip_x=args.flip_x)
+                boxes, scores, labels = extract_voxel_rcnn_preds(batch, flip_x=args.flip_x, scale=args.scale)
                 sel = select_boxes(boxes, scores, labels, post_cfg, {BASELINE: None, 'per_class_ped_0.20': 0.20})
                 if not ped_only_alt:
                     k0 = sel[BASELINE]
@@ -241,7 +252,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     ap.add_argument('--yolo-weights', type=Path, default=DEFAULT_YOLO_W)
     ap.add_argument('--planb-val', type=Path, default=DEFAULT_PLANB_VAL)
     ap.add_argument('--flip-x', action='store_true', help='Apply Y-axis flip (random_flip_along_x) TTA before voxelization and un-flip predictions')
-    return ap.parse_args(argv)
+    ap.add_argument('--scale', type=float, default=1.0, help='Apply global point cloud scale TTA in [0.5, 1.5] and un-scale predictions')
+    args = ap.parse_args(argv)
+    if not 0.5 <= args.scale <= 1.5:
+        ap.error('--scale must be in [0.5, 1.5]')
+    return args
 
 
 def main(argv: list[str] | None = None):
