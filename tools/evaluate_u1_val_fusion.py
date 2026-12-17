@@ -251,11 +251,9 @@ def run_stage_train_refiner(args: argparse.Namespace):
     torch.set_num_threads(4)
     cv2.setNumThreads(1)
     t0 = time.monotonic()
-    camera_weights = None if getattr(args, 'camera_ensemble', False) else args.yolo_weights
-    camera_imgsz = getattr(args, 'camera_imgsz', 1024)
     tensors = ref_mod.prepare_training(
         args.out_dir / 'train_proposals.pkl', args.train_cam, score_adjusted_boxes=True,
-        camera_weights=camera_weights, camera_imgsz=camera_imgsz, size_prior_hwl=ref_mod.LENGTH_ONLY_PRIOR,
+        camera_weights=args.yolo_weights, camera_imgsz=1024, size_prior_hwl=ref_mod.LENGTH_ONLY_PRIOR,
     )
     features, _, ious, positives = tensors
     (mean, scale, coeffs), center_count = robust_fit_mod.fit(tensors)
@@ -293,16 +291,15 @@ def run_stage_eval_val(args: argparse.Namespace):
     ev['image_box_overlap'] = numba.njit(ev['image_box_overlap'])
     ev['compute_statistics_jit'] = numba.njit(ev['compute_statistics_jit'])
     stats_fn = ev['compute_statistics_jit']
-    sweep_fn = ref_mod._get_sweep_fn(stats_fn)
-    thresholds_arr = np.arange(0.35, 2.26, 0.025, dtype=np.float64)
 
     def eval_th(frames):
-        filt = [(m[0][m[2][:, -1] >= 0], m[1], m[2][m[2][:, -1] >= 0], m[3], m[4][m[2][:, -1] >= 0], m[5]) for m, _ in frames]
-        packed = ref_mod.pack_eval_frames(filt)
-        tps, fps, _ = sweep_fn(*packed, thresholds_arr)
-        th_rows = [(float(th), int(tp), int(fp)) for th, tp, fp in zip(thresholds_arr, tps, fps)]
+        filt = [(m[0][m[2][:, -1] >= 0], m[1], m[2][m[2][:, -1] >= 0], m[3], m[4][m[2][:, -1] >= 0], *m[5:]) for m, _ in frames]
+        th_rows = []
+        for th in np.arange(0.35, 2.26, 0.025):
+            tot = np.sum([stats_fn(*e, float(th), True)[:3] for e in filt], axis=0)
+            th_rows.append((float(th), int(tot[0]), int(tot[1])))
         ch = select_best_threshold_under_fp(th_rows, max_fp=244)
-        return ch, ref_mod.summarize(frames, ev, ch, packed=packed)
+        return ch, ref_mod.summarize(frames, ev, ch)
 
     val_infos = pickle.loads((args.data_root / 'kitti_infos_val.pkl').read_bytes())
     val_base = pickle.loads((args.out_dir / 'val_joint_0.01.pkl').read_bytes())
@@ -348,15 +345,12 @@ def run_stage_eval_val(args: argparse.Namespace):
         pre.append((info, raw, sel, sc, idxs, fitted, gt, np.column_stack((gt['bbox'], gt['alpha']))))
 
     grid = {}
-    for lb, wb in product((1.0, 0.5, 0.0), (1.0, 0.5, 0.0)):
-        resized_pre = [
-            (info, eth_mod.resize_pedestrians(raw, info, dims, (0.0, wb, lb)), sel, sc, idxs, fitted, gt, gt_data)
-            for info, raw, sel, sc, idxs, fitted, gt, gt_data in pre
-        ]
-        for bf_name, bf_blend in (('none', 0.0), ('center', 0.6), ('center', 1.0)):
+    for bf_name, bf_blend in (('none', 0.0), ('center', 0.6), ('center', 1.0)):
+        for lb, wb in product((1.0, 0.5, 0.0), (1.0, 0.5, 0.0)):
             key = f'{bf_name}_{bf_blend:.1f}_L{lb}_W{wb}'
             frames_k = []
-            for info, adj, sel, sc, idxs, fitted, gt, gt_data in resized_pre:
+            for info, raw, sel, sc, idxs, fitted, gt, gt_data in pre:
+                adj = eth_mod.resize_pedestrians(raw, info, dims, (0.0, wb, lb))
                 if bf_blend > 0.0 and fitted is not None:
                     corr = adj['boxes_lidar'][idxs].copy()
                     corr[:, :3] += bf_blend * (fitted[:, :3] - corr[:, :3])
@@ -390,8 +384,6 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     ap.add_argument('--val-cam', type=Path, default=DEFAULT_VAL_CAM)
     ap.add_argument('--train-cam', type=Path, default=DEFAULT_TR_CAM)
     ap.add_argument('--yolo-weights', type=Path, default=DEFAULT_YOLO_W)
-    ap.add_argument('--camera-imgsz', type=int, default=1024)
-    ap.add_argument('--camera-ensemble', action='store_true')
     ap.add_argument('--planb-val', type=Path, default=DEFAULT_PLANB_VAL)
     return ap.parse_args(argv)
 
