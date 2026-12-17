@@ -1,0 +1,326 @@
+[
+  {
+    "epoch": 1,
+    "steps": 1319,
+    "mean_loss": 11.2679,
+    "lr": 0.000307,
+    "epoch_sec": 1131.7,
+    "peak_vram_mb": 4395.4,
+    "nan_skips": 0
+  },
+  {
+    "epoch": 2,
+    "steps": 1319,
+    "mean_loss": 6.7793,
+    "lr": 0.000326,
+    "epoch_sec": 1118.6,
+    "peak_vram_mb": 4386.8,
+    "nan_skips": 0
+  },
+  {
+    "epoch": 3,
+    "steps": 1319,
+    "mean_loss": 5.8801,
+    "lr": 0.000358,
+    "epoch_sec": 1115.3,
+    "peak_vram_mb": 4381.3,
+    "nan_skips": 0
+  },
+  {
+    "epoch": 4,
+    "steps": 1319,
+    "mean_loss": 5.3586,
+    "lr": 0.000403,
+    "epoch_sec": 1115.0,
+    "peak_vram_mb": 4362.6,
+    "nan_skips": 0
+  },
+  {
+    "epoch": 5,
+    "steps": 1319,
+    "mean_loss": 5.0363,
+    "lr": 0.000459,
+    "epoch_sec": 1105.6,
+    "peak_vram_mb": 4369.4,
+    "nan_skips": 0
+  },
+  {
+    "epoch": 6,
+    "steps": 1319,
+    "mean_loss": 4.8148,
+    "lr": 0.000528,
+    "epoch_sec": 1112.5,
+    "peak_vram_mb": 4378.1,
+    "nan_skips": 0
+  },
+  {
+    "epoch": 7,
+    "steps": 1319,
+    "mean_loss": 4.6565,
+    "lr": 0.000606,
+    "epoch_sec": 1114.0,
+    "peak_vram_mb": 4378.2,
+    "nan_skips": 0
+  },
+  {
+    "epoch": 8,
+    "steps": 1319,
+    "mean_loss": 4.5334,
+    "lr": 0.000695,
+    "epoch_sec": 1114.0,
+    "peak_vram_mb": 4404.9,
+    "nan_skips": 0
+  },
+  {
+    "epoch": 9,
+    "steps": 1319,
+    "mean_loss": 4.4054,
+    "lr": 0.000794,
+    "epoch_sec": 1107.9,
+    "peak_vram_mb": 4400.3,
+    "nan_skips": 0
+  },
+  {
+    "epoch": 10,
+    "steps": 1319,
+    "mean_loss": 4.3528,
+    "lr": 0.0009,
+    "epoch_sec": 1109.0,
+    "peak_vram_mb": 4369.6,
+    "nan_skips": 0
+  },
+  {
+    "epoch": 11,
+    "steps": 1319,
+    "mean_loss": 4.2495,
+    "lr": 0.001014,
+    "epoch_sec": 1118.2,
+    "peak_vram_mb": 4393.0,
+    "nan_skips": 0
+  },
+  {
+    "epoch": 12,
+    "steps": 1319,
+    "mean_loss": 4.1707,
+    "lr": 0.001133,
+    "epoch_sec": 1112.5,
+    "peak_vram_mb": 4381.8,
+    "nan_skips": 0
+  },
+  {
+    "epoch": 13,
+    "steps": 1319,
+    "mean_loss": 4.0918,
+    "lr": 0.001258,
+    "epoch_sec": 1111.5,
+    "peak_vram_mb": 4380.4,
+    "nan_skips": 0
+  },
+  {
+    "epoch": 14,
+    "steps": 1319,
+    "mean_loss": 4.0269,
+    "lr": 0.001387,
+    "epoch_sec": 1112.5,
+    "peak_vram_mb": 4406.5,
+    "nan_skips": 0
+  },
+  {
+    "epoch": 15,
+    "steps": 1319,
+    "mean_loss": 3.9595,
+    "lr": 0.001518,
+    "epoch_sec": 1112.9,
+    "peak_vram_mb": 4373.3,
+    "nan_skips": 0
+  },
+  {
+    "epoch": 16,
+    "steps": 1319,
+    "mean_loss": 3.891,
+    "lr": 0.00165,
+    "epoch_sec": 1107.4,
+    "peak_vram_mb": 4369.1,
+    "nan_skips": 0
+  },
+  {
+    "epoch": 17,
+    "steps": 1319,
+    "mean_loss": 3.8501,
+    "lr": 0.001782,
+    "epoch_sec": 1111.2,
+    "peak_vram_mb": 4399.4,
+    "nan_skips": 0
+  },
+  {
+    "epoch": 18,
+    "steps": 1319,
+    "mean_loss": 3.8057,
+    "lr": 0.001913,
+    "epoch_sec": 1117.2,
+    "peak_vram_mb": 4393.2,
+    "nan_skips": 0
+  },
+  {
+    "epoch": 19,
+    "steps": 1319,
+    "mean_loss": 3.736,
+    "lr": 0.002042,
+    "epoch_sec": 1119.6,
+    "peak_vram_mb": 4380.5,
+    "nan_skips": 0
+  },
+  {
+    "epoch": 20,
+    "steps": 1319,
+    "mean_loss": 3.6941,
+    "lr": 0.002167,
+    "epoch_sec": 1115.4,
+    "peak_vram_mb": 4402.3,
+    "nan_skips": 0
+  },
+  {
+    "epoch": 21,
+    "steps": 1319,
+    "mean_loss": 3.6492,
+    "lr": 0.002286,
+    "epoch_sec": 1114.9,
+    "peak_vram_mb": 4392.9,
+    "nan_skips": 0
+  },
+  {
+    "epoch": 22,
+    "steps": 1319,
+    "mean_loss": 3.5959,
+    "lr": 0.0024,
+    "epoch_sec": 1121.7,
+    "peak_vram_mb": 4417.2,
+    "nan_skips": 0
+  },
+  {
+    "epoch": 23,
+    "steps": 1319,
+    "mean_loss": 3.5788,
+    "lr": 0.002506,
+    "epoch_sec": 1114.2,
+    "peak_vram_mb": 4384.1,
+    "nan_skips": 0
+  },
+  {
+    "epoch": 24,
+    "steps": 1319,
+    "mean_loss": 3.5438,
+    "lr": 0.002605,
+    "epoch_sec": 1112.4,
+    "peak_vram_mb": 4365.9,
+    "nan_skips": 0
+  },
+  {
+    "epoch": 25,
+    "steps": 1319,
+    "mean_loss": 3.4769,
+    "lr": 0.002694,
+    "epoch_sec": 1110.3,
+    "peak_vram_mb": 4399.0,
+    "nan_skips": 0
+  },
+  {
+    "epoch": 26,
+    "steps": 1319,
+    "mean_loss": 3.4388,
+    "lr": 0.002773,
+    "epoch_sec": 1107.4,
+    "peak_vram_mb": 4367.1,
+    "nan_skips": 0
+  },
+  {
+    "epoch": 27,
+    "steps": 1319,
+    "mean_loss": 3.4138,
+    "lr": 0.002841,
+    "epoch_sec": 1100.8,
+    "peak_vram_mb": 4378.6,
+    "nan_skips": 0
+  },
+  {
+    "epoch": 28,
+    "steps": 1319,
+    "mean_loss": 3.3757,
+    "lr": 0.002897,
+    "epoch_sec": 1119.9,
+    "peak_vram_mb": 4388.8,
+    "nan_skips": 0
+  },
+  {
+    "epoch": 29,
+    "steps": 1319,
+    "mean_loss": 3.3352,
+    "lr": 0.002942,
+    "epoch_sec": 1105.0,
+    "peak_vram_mb": 4401.8,
+    "nan_skips": 0
+  },
+  {
+    "epoch": 30,
+    "steps": 1319,
+    "mean_loss": 3.3167,
+    "lr": 0.002974,
+    "epoch_sec": 1103.1,
+    "peak_vram_mb": 4380.5,
+    "nan_skips": 0
+  },
+  {
+    "epoch": 31,
+    "steps": 1319,
+    "mean_loss": 3.2644,
+    "lr": 0.002994,
+    "epoch_sec": 1106.5,
+    "peak_vram_mb": 4390.2,
+    "nan_skips": 0
+  },
+  {
+    "epoch": 32,
+    "steps": 1319,
+    "mean_loss": 3.2362,
+    "lr": 0.003,
+    "epoch_sec": 1108.0,
+    "peak_vram_mb": 4390.4,
+    "nan_skips": 0
+  },
+  {
+    "epoch": 33,
+    "steps": 1319,
+    "mean_loss": 3.2018,
+    "lr": 0.002997,
+    "epoch_sec": 1106.3,
+    "peak_vram_mb": 4379.9,
+    "nan_skips": 0
+  },
+  {
+    "epoch": 34,
+    "steps": 1319,
+    "mean_loss": 3.1512,
+    "lr": 0.002987,
+    "epoch_sec": 1106.3,
+    "peak_vram_mb": 4390.6,
+    "nan_skips": 0
+  },
+  {
+    "epoch": 35,
+    "steps": 1319,
+    "mean_loss": 3.1214,
+    "lr": 0.002971,
+    "epoch_sec": 1104.0,
+    "peak_vram_mb": 4383.5,
+    "nan_skips": 0
+  },
+  {
+    "epoch": 36,
+    "steps": 1319,
+    "mean_loss": 3.089,
+    "lr": 0.002949,
+    "epoch_sec": 1100.7,
+    "peak_vram_mb": 4382.9,
+    "nan_skips": 0
+  }
+]
