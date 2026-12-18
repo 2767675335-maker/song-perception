@@ -47,7 +47,7 @@ def draw_annotations(cv2, np, frame, detections, lanes, layers):
     return overlay
 
 
-def annotate(source, output, progress, device='cpu'):
+def annotate(source, output, progress, device='cpu', lane_method='clrernet'):
     import cv2
     import numpy as np
     import torch
@@ -58,7 +58,18 @@ def annotate(source, output, progress, device='cpu'):
     from ultralytics import YOLO
 
     sys.path.insert(0, str(ROOT))
-    from src.models.lane_geometry import detect_lane_geometry
+    if lane_method == 'clrernet':
+        from src.models.lane_clrernet import ClrernetLaneDetector
+        lane_detector = ClrernetLaneDetector()
+        detect_lanes = lambda img: lane_detector.detect(img)['lines']
+        lane_label = 'CLRerNet DLA-34 (road_focus) + YOLOv8s-seg mask + paint trim'
+    elif lane_method == 'geometry':
+        from src.models.lane_geometry import detect_lane_geometry
+        lane_detector = None
+        detect_lanes = lambda img: detect_lane_geometry(img)['lines']
+        lane_label = 'Song image geometry baseline'
+    else:
+        raise ValueError(f'Unsupported lane_method: {lane_method}')
 
     torch.set_num_threads(4)
     cv2.setNumThreads(2)
@@ -100,7 +111,7 @@ def annotate(source, output, progress, device='cpu'):
                            for box, confidence, category in zip(result.boxes.xyxy.cpu().tolist(),
                                                                result.boxes.conf.cpu().tolist(),
                                                                result.boxes.cls.cpu().tolist(), strict=True)]
-                lines = [line['points'] for line in detect_lane_geometry(frame)['lines']]
+                lines = [line['points'] for line in detect_lanes(frame)]
                 frame_counts = Counter(item['class'] for item in objects)
                 seen.update(frame_counts)
                 lane_total += len(lines)
@@ -141,7 +152,9 @@ def annotate(source, output, progress, device='cpu'):
                'playback_fps': fps, 'processing_fps': number / duration,
                'class_counts': dict(seen), 'lane_segments': lane_total, 'object_confidence_threshold': CONFIDENCE,
                'weights_sha256': fingerprint(WEIGHTS), 'input_sha256': fingerprint(source),
-               'object_model': 'YOLOv8s@1024', 'lane_method': 'Song image geometry baseline',
+               'object_model': 'YOLOv8s@1024', 'lane_method': lane_label,
+               'clrernet_weights_sha256': lane_detector.clrernet_weights_sha256 if lane_detector else None,
+               'vehicle_weights_sha256': lane_detector.vehicle_weights_sha256 if lane_detector else None,
                'device': device, 'audio': 'omitted', 'timestamp_basis': 'decoded frame index / nominal input FPS',
                'views': {view: f'{view}.webm' for view in writers}}
     (output / 'summary.json').write_text(json.dumps(summary, indent=2) + '\n', encoding='utf-8')
@@ -153,6 +166,7 @@ def main():
     parser.add_argument('input', type=Path)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--device', default='cpu')
+    parser.add_argument('--lane-method', choices=('clrernet', 'geometry'), default='clrernet')
     args = parser.parse_args()
     source = args.input.resolve()
     output = args.output.resolve()
@@ -163,7 +177,7 @@ def main():
         result = Path(folder) / 'result'
         result.mkdir()
         summary = annotate(source, result, lambda event: print(json.dumps(event, ensure_ascii=False), flush=True),
-                           args.device)
+                           args.device, lane_method=args.lane_method)
         result.rename(output)
     print(json.dumps(summary, ensure_ascii=False, indent=2))
 
