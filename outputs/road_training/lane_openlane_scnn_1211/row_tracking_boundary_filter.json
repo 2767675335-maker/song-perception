@@ -1,0 +1,1090 @@
+{
+  "scope": "Previously evaluated groups, fixed visible segment scoring",
+  "row_tracking_sha256": "49f543e2ff338041e513f6d50c11c3f657776295586fc69e945c0a18d06d5a3d",
+  "semantic_report_sha256": "a7b234e5b347101483a6083c658d6391f3395523330432981609e5b42debb732",
+  "boundary_filter": "candidate coverage >= 0.50 with any all-boundaries polyline, with no paint-only polyline at >= 0.50 coverage",
+  "results": {
+    "development": {
+      "dataset": "lane_style_blind_1210",
+      "metrics": {
+        "day": {
+          "baseline": {
+            "tp": 6,
+            "fp": 5,
+            "fn": 12,
+            "precision": 0.5454545454545454,
+            "recall": 0.3333333333333333,
+            "f1": 0.41379310344827586
+          },
+          "supplement": {
+            "tp": 6,
+            "fp": 7,
+            "fn": 12,
+            "precision": 0.46153846153846156,
+            "recall": 0.3333333333333333,
+            "f1": 0.3870967741935484
+          },
+          "boundary_filter": {
+            "tp": 6,
+            "fp": 5,
+            "fn": 12,
+            "precision": 0.5454545454545454,
+            "recall": 0.3333333333333333,
+            "f1": 0.41379310344827586
+          },
+          "supplement_and_boundary_filter": {
+            "tp": 6,
+            "fp": 7,
+            "fn": 12,
+            "precision": 0.46153846153846156,
+            "recall": 0.3333333333333333,
+            "f1": 0.3870967741935484
+          }
+        },
+        "night": {
+          "baseline": {
+            "tp": 11,
+            "fp": 16,
+            "fn": 23,
+            "precision": 0.4074074074074074,
+            "recall": 0.3235294117647059,
+            "f1": 0.36065573770491804
+          },
+          "supplement": {
+            "tp": 14,
+            "fp": 22,
+            "fn": 20,
+            "precision": 0.3888888888888889,
+            "recall": 0.4117647058823529,
+            "f1": 0.4
+          },
+          "boundary_filter": {
+            "tp": 11,
+            "fp": 15,
+            "fn": 23,
+            "precision": 0.4230769230769231,
+            "recall": 0.3235294117647059,
+            "f1": 0.36666666666666664
+          },
+          "supplement_and_boundary_filter": {
+            "tp": 14,
+            "fp": 21,
+            "fn": 20,
+            "precision": 0.4,
+            "recall": 0.4117647058823529,
+            "f1": 0.4057971014492754
+          }
+        }
+      },
+      "frames": {
+        "S01": {
+          "lighting": "day",
+          "scores": {
+            "baseline": {
+              "tp": 2,
+              "fp": 1,
+              "fn": 2
+            },
+            "supplement": {
+              "tp": 2,
+              "fp": 1,
+              "fn": 2
+            },
+            "boundary_filter": {
+              "tp": 2,
+              "fp": 1,
+              "fn": 2
+            },
+            "supplement_and_boundary_filter": {
+              "tp": 2,
+              "fp": 1,
+              "fn": 2
+            }
+          }
+        },
+        "S02": {
+          "lighting": "day",
+          "scores": {
+            "baseline": {
+              "tp": 2,
+              "fp": 3,
+              "fn": 5
+            },
+            "supplement": {
+              "tp": 2,
+              "fp": 4,
+              "fn": 5
+            },
+            "boundary_filter": {
+              "tp": 2,
+              "fp": 3,
+              "fn": 5
+            },
+            "supplement_and_boundary_filter": {
+              "tp": 2,
+              "fp": 4,
+              "fn": 5
+            }
+          }
+        },
+        "S03": {
+          "lighting": "day",
+          "scores": {
+            "baseline": {
+              "tp": 2,
+              "fp": 1,
+              "fn": 2
+            },
+            "supplement": {
+              "tp": 2,
+              "fp": 1,
+              "fn": 2
+            },
+            "boundary_filter": {
+              "tp": 2,
+              "fp": 1,
+              "fn": 2
+            },
+            "supplement_and_boundary_filter": {
+              "tp": 2,
+              "fp": 1,
+              "fn": 2
+            }
+          }
+        },
+        "S04": {
+          "lighting": "day",
+          "scores": {
+            "baseline": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 3
+            },
+            "supplement": {
+              "tp": 0,
+              "fp": 1,
+              "fn": 3
+            },
+            "boundary_filter": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 3
+            },
+            "supplement_and_boundary_filter": {
+              "tp": 0,
+              "fp": 1,
+              "fn": 3
+            }
+          }
+        },
+        "S05": {
+          "lighting": "day",
+          "scores": {
+            "baseline": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "supplement": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "boundary_filter": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "supplement_and_boundary_filter": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            }
+          }
+        },
+        "S06": {
+          "lighting": "night",
+          "scores": {
+            "baseline": {
+              "tp": 1,
+              "fp": 3,
+              "fn": 1
+            },
+            "supplement": {
+              "tp": 1,
+              "fp": 3,
+              "fn": 1
+            },
+            "boundary_filter": {
+              "tp": 1,
+              "fp": 2,
+              "fn": 1
+            },
+            "supplement_and_boundary_filter": {
+              "tp": 1,
+              "fp": 2,
+              "fn": 1
+            }
+          }
+        },
+        "S07": {
+          "lighting": "night",
+          "scores": {
+            "baseline": {
+              "tp": 1,
+              "fp": 4,
+              "fn": 6
+            },
+            "supplement": {
+              "tp": 1,
+              "fp": 6,
+              "fn": 6
+            },
+            "boundary_filter": {
+              "tp": 1,
+              "fp": 4,
+              "fn": 6
+            },
+            "supplement_and_boundary_filter": {
+              "tp": 1,
+              "fp": 6,
+              "fn": 6
+            }
+          }
+        },
+        "S08": {
+          "lighting": "night",
+          "scores": {
+            "baseline": {
+              "tp": 2,
+              "fp": 2,
+              "fn": 2
+            },
+            "supplement": {
+              "tp": 2,
+              "fp": 4,
+              "fn": 2
+            },
+            "boundary_filter": {
+              "tp": 2,
+              "fp": 2,
+              "fn": 2
+            },
+            "supplement_and_boundary_filter": {
+              "tp": 2,
+              "fp": 4,
+              "fn": 2
+            }
+          }
+        },
+        "S09": {
+          "lighting": "night",
+          "scores": {
+            "baseline": {
+              "tp": 2,
+              "fp": 1,
+              "fn": 2
+            },
+            "supplement": {
+              "tp": 2,
+              "fp": 1,
+              "fn": 2
+            },
+            "boundary_filter": {
+              "tp": 2,
+              "fp": 1,
+              "fn": 2
+            },
+            "supplement_and_boundary_filter": {
+              "tp": 2,
+              "fp": 1,
+              "fn": 2
+            }
+          }
+        },
+        "S10": {
+          "lighting": "night",
+          "scores": {
+            "baseline": {
+              "tp": 1,
+              "fp": 1,
+              "fn": 4
+            },
+            "supplement": {
+              "tp": 4,
+              "fp": 2,
+              "fn": 1
+            },
+            "boundary_filter": {
+              "tp": 1,
+              "fp": 1,
+              "fn": 4
+            },
+            "supplement_and_boundary_filter": {
+              "tp": 4,
+              "fp": 2,
+              "fn": 1
+            }
+          }
+        },
+        "S11": {
+          "lighting": "night",
+          "scores": {
+            "baseline": {
+              "tp": 0,
+              "fp": 4,
+              "fn": 3
+            },
+            "supplement": {
+              "tp": 0,
+              "fp": 4,
+              "fn": 3
+            },
+            "boundary_filter": {
+              "tp": 0,
+              "fp": 4,
+              "fn": 3
+            },
+            "supplement_and_boundary_filter": {
+              "tp": 0,
+              "fp": 4,
+              "fn": 3
+            }
+          }
+        },
+        "S12": {
+          "lighting": "night",
+          "scores": {
+            "baseline": {
+              "tp": 2,
+              "fp": 1,
+              "fn": 2
+            },
+            "supplement": {
+              "tp": 2,
+              "fp": 2,
+              "fn": 2
+            },
+            "boundary_filter": {
+              "tp": 2,
+              "fp": 1,
+              "fn": 2
+            },
+            "supplement_and_boundary_filter": {
+              "tp": 2,
+              "fp": 2,
+              "fn": 2
+            }
+          }
+        },
+        "S13": {
+          "lighting": "night",
+          "scores": {
+            "baseline": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 3
+            },
+            "supplement": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 3
+            },
+            "boundary_filter": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 3
+            },
+            "supplement_and_boundary_filter": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 3
+            }
+          }
+        }
+      }
+    },
+    "day": {
+      "dataset": "lane_day_kitti_reserve_1211",
+      "metrics": {
+        "day": {
+          "baseline": {
+            "tp": 3,
+            "fp": 7,
+            "fn": 1,
+            "precision": 0.3,
+            "recall": 0.75,
+            "f1": 0.42857142857142855
+          },
+          "supplement": {
+            "tp": 3,
+            "fp": 7,
+            "fn": 1,
+            "precision": 0.3,
+            "recall": 0.75,
+            "f1": 0.42857142857142855
+          },
+          "boundary_filter": {
+            "tp": 3,
+            "fp": 6,
+            "fn": 1,
+            "precision": 0.3333333333333333,
+            "recall": 0.75,
+            "f1": 0.46153846153846156
+          },
+          "supplement_and_boundary_filter": {
+            "tp": 3,
+            "fp": 6,
+            "fn": 1,
+            "precision": 0.3333333333333333,
+            "recall": 0.75,
+            "f1": 0.46153846153846156
+          }
+        }
+      },
+      "frames": {
+        "K01": {
+          "lighting": "day",
+          "scores": {
+            "baseline": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "supplement": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "boundary_filter": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "supplement_and_boundary_filter": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            }
+          }
+        },
+        "K02": {
+          "lighting": "day",
+          "scores": {
+            "baseline": {
+              "tp": 1,
+              "fp": 1,
+              "fn": 0
+            },
+            "supplement": {
+              "tp": 1,
+              "fp": 1,
+              "fn": 0
+            },
+            "boundary_filter": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0
+            },
+            "supplement_and_boundary_filter": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0
+            }
+          }
+        },
+        "K03": {
+          "lighting": "day",
+          "scores": {
+            "baseline": {
+              "tp": 0,
+              "fp": 4,
+              "fn": 0
+            },
+            "supplement": {
+              "tp": 0,
+              "fp": 4,
+              "fn": 0
+            },
+            "boundary_filter": {
+              "tp": 0,
+              "fp": 4,
+              "fn": 0
+            },
+            "supplement_and_boundary_filter": {
+              "tp": 0,
+              "fp": 4,
+              "fn": 0
+            }
+          }
+        },
+        "K04": {
+          "lighting": "day",
+          "scores": {
+            "baseline": {
+              "tp": 2,
+              "fp": 2,
+              "fn": 1
+            },
+            "supplement": {
+              "tp": 2,
+              "fp": 2,
+              "fn": 1
+            },
+            "boundary_filter": {
+              "tp": 2,
+              "fp": 2,
+              "fn": 1
+            },
+            "supplement_and_boundary_filter": {
+              "tp": 2,
+              "fp": 2,
+              "fn": 1
+            }
+          }
+        }
+      }
+    },
+    "night": {
+      "dataset": "lane_night_queue_1211",
+      "metrics": {
+        "night": {
+          "baseline": {
+            "tp": 14,
+            "fp": 6,
+            "fn": 7,
+            "precision": 0.7,
+            "recall": 0.6666666666666666,
+            "f1": 0.6829268292682927
+          },
+          "supplement": {
+            "tp": 15,
+            "fp": 7,
+            "fn": 6,
+            "precision": 0.6818181818181818,
+            "recall": 0.7142857142857143,
+            "f1": 0.6976744186046512
+          },
+          "boundary_filter": {
+            "tp": 14,
+            "fp": 6,
+            "fn": 7,
+            "precision": 0.7,
+            "recall": 0.6666666666666666,
+            "f1": 0.6829268292682927
+          },
+          "supplement_and_boundary_filter": {
+            "tp": 15,
+            "fp": 7,
+            "fn": 6,
+            "precision": 0.6818181818181818,
+            "recall": 0.7142857142857143,
+            "f1": 0.6976744186046512
+          }
+        }
+      },
+      "frames": {
+        "Q01": {
+          "lighting": "night",
+          "scores": {
+            "baseline": {
+              "tp": 3,
+              "fp": 1,
+              "fn": 2
+            },
+            "supplement": {
+              "tp": 4,
+              "fp": 1,
+              "fn": 1
+            },
+            "boundary_filter": {
+              "tp": 3,
+              "fp": 1,
+              "fn": 2
+            },
+            "supplement_and_boundary_filter": {
+              "tp": 4,
+              "fp": 1,
+              "fn": 1
+            }
+          }
+        },
+        "Q02": {
+          "lighting": "night",
+          "scores": {
+            "baseline": {
+              "tp": 2,
+              "fp": 5,
+              "fn": 2
+            },
+            "supplement": {
+              "tp": 2,
+              "fp": 5,
+              "fn": 2
+            },
+            "boundary_filter": {
+              "tp": 2,
+              "fp": 5,
+              "fn": 2
+            },
+            "supplement_and_boundary_filter": {
+              "tp": 2,
+              "fp": 5,
+              "fn": 2
+            }
+          }
+        },
+        "Q03": {
+          "lighting": "night",
+          "scores": {
+            "baseline": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 1
+            },
+            "supplement": {
+              "tp": 5,
+              "fp": 1,
+              "fn": 1
+            },
+            "boundary_filter": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 1
+            },
+            "supplement_and_boundary_filter": {
+              "tp": 5,
+              "fp": 1,
+              "fn": 1
+            }
+          }
+        },
+        "Q04": {
+          "lighting": "night",
+          "scores": {
+            "baseline": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 2
+            },
+            "supplement": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 2
+            },
+            "boundary_filter": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 2
+            },
+            "supplement_and_boundary_filter": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 2
+            }
+          }
+        }
+      }
+    },
+    "crosscamera": {
+      "dataset": "lane_crosscamera_blind_1210",
+      "metrics": {
+        "day": {
+          "baseline": {
+            "tp": 8,
+            "fp": 16,
+            "fn": 26,
+            "precision": 0.3333333333333333,
+            "recall": 0.23529411764705882,
+            "f1": 0.27586206896551724
+          },
+          "supplement": {
+            "tp": 11,
+            "fp": 21,
+            "fn": 23,
+            "precision": 0.34375,
+            "recall": 0.3235294117647059,
+            "f1": 0.3333333333333333
+          },
+          "boundary_filter": {
+            "tp": 8,
+            "fp": 16,
+            "fn": 26,
+            "precision": 0.3333333333333333,
+            "recall": 0.23529411764705882,
+            "f1": 0.27586206896551724
+          },
+          "supplement_and_boundary_filter": {
+            "tp": 11,
+            "fp": 21,
+            "fn": 23,
+            "precision": 0.34375,
+            "recall": 0.3235294117647059,
+            "f1": 0.3333333333333333
+          }
+        },
+        "night": {
+          "baseline": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 6,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "supplement": {
+            "tp": 3,
+            "fp": 4,
+            "fn": 3,
+            "precision": 0.42857142857142855,
+            "recall": 0.5,
+            "f1": 0.46153846153846156
+          },
+          "boundary_filter": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 6,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "supplement_and_boundary_filter": {
+            "tp": 3,
+            "fp": 4,
+            "fn": 3,
+            "precision": 0.42857142857142855,
+            "recall": 0.5,
+            "f1": 0.46153846153846156
+          }
+        }
+      },
+      "frames": {
+        "X01": {
+          "lighting": "day",
+          "scores": {
+            "baseline": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "supplement": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "boundary_filter": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "supplement_and_boundary_filter": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            }
+          }
+        },
+        "X02": {
+          "lighting": "day",
+          "scores": {
+            "baseline": {
+              "tp": 0,
+              "fp": 2,
+              "fn": 0
+            },
+            "supplement": {
+              "tp": 0,
+              "fp": 2,
+              "fn": 0
+            },
+            "boundary_filter": {
+              "tp": 0,
+              "fp": 2,
+              "fn": 0
+            },
+            "supplement_and_boundary_filter": {
+              "tp": 0,
+              "fp": 2,
+              "fn": 0
+            }
+          }
+        },
+        "X03": {
+          "lighting": "day",
+          "scores": {
+            "baseline": {
+              "tp": 0,
+              "fp": 2,
+              "fn": 0
+            },
+            "supplement": {
+              "tp": 0,
+              "fp": 2,
+              "fn": 0
+            },
+            "boundary_filter": {
+              "tp": 0,
+              "fp": 2,
+              "fn": 0
+            },
+            "supplement_and_boundary_filter": {
+              "tp": 0,
+              "fp": 2,
+              "fn": 0
+            }
+          }
+        },
+        "X04": {
+          "lighting": "day",
+          "scores": {
+            "baseline": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "supplement": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "boundary_filter": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "supplement_and_boundary_filter": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            }
+          }
+        },
+        "X05": {
+          "lighting": "day",
+          "scores": {
+            "baseline": {
+              "tp": 0,
+              "fp": 1,
+              "fn": 9
+            },
+            "supplement": {
+              "tp": 2,
+              "fp": 3,
+              "fn": 7
+            },
+            "boundary_filter": {
+              "tp": 0,
+              "fp": 1,
+              "fn": 9
+            },
+            "supplement_and_boundary_filter": {
+              "tp": 2,
+              "fp": 3,
+              "fn": 7
+            }
+          }
+        },
+        "X06": {
+          "lighting": "day",
+          "scores": {
+            "baseline": {
+              "tp": 0,
+              "fp": 5,
+              "fn": 11
+            },
+            "supplement": {
+              "tp": 0,
+              "fp": 8,
+              "fn": 11
+            },
+            "boundary_filter": {
+              "tp": 0,
+              "fp": 5,
+              "fn": 11
+            },
+            "supplement_and_boundary_filter": {
+              "tp": 0,
+              "fp": 8,
+              "fn": 11
+            }
+          }
+        },
+        "X09": {
+          "lighting": "night",
+          "scores": {
+            "baseline": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "supplement": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "boundary_filter": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "supplement_and_boundary_filter": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            }
+          }
+        },
+        "X10": {
+          "lighting": "night",
+          "scores": {
+            "baseline": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1
+            },
+            "supplement": {
+              "tp": 0,
+              "fp": 2,
+              "fn": 1
+            },
+            "boundary_filter": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1
+            },
+            "supplement_and_boundary_filter": {
+              "tp": 0,
+              "fp": 2,
+              "fn": 1
+            }
+          }
+        },
+        "X13": {
+          "lighting": "night",
+          "scores": {
+            "baseline": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "supplement": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "boundary_filter": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "supplement_and_boundary_filter": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            }
+          }
+        },
+        "X14": {
+          "lighting": "night",
+          "scores": {
+            "baseline": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 5
+            },
+            "supplement": {
+              "tp": 3,
+              "fp": 2,
+              "fn": 2
+            },
+            "boundary_filter": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 5
+            },
+            "supplement_and_boundary_filter": {
+              "tp": 3,
+              "fp": 2,
+              "fn": 2
+            }
+          }
+        },
+        "X15": {
+          "lighting": "day",
+          "scores": {
+            "baseline": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 1
+            },
+            "supplement": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 0
+            },
+            "boundary_filter": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 1
+            },
+            "supplement_and_boundary_filter": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 0
+            }
+          }
+        },
+        "X16": {
+          "lighting": "day",
+          "scores": {
+            "baseline": {
+              "tp": 2,
+              "fp": 3,
+              "fn": 2
+            },
+            "supplement": {
+              "tp": 2,
+              "fp": 3,
+              "fn": 2
+            },
+            "boundary_filter": {
+              "tp": 2,
+              "fp": 3,
+              "fn": 2
+            },
+            "supplement_and_boundary_filter": {
+              "tp": 2,
+              "fp": 3,
+              "fn": 2
+            }
+          }
+        },
+        "X17": {
+          "lighting": "day",
+          "scores": {
+            "baseline": {
+              "tp": 2,
+              "fp": 3,
+              "fn": 3
+            },
+            "supplement": {
+              "tp": 2,
+              "fp": 3,
+              "fn": 3
+            },
+            "boundary_filter": {
+              "tp": 2,
+              "fp": 3,
+              "fn": 3
+            },
+            "supplement_and_boundary_filter": {
+              "tp": 2,
+              "fp": 3,
+              "fn": 3
+            }
+          }
+        }
+      }
+    }
+  }
+}

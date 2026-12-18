@@ -1,0 +1,464 @@
+{
+  "device": "cpu",
+  "thresholds": [
+    0.2,
+    0.35,
+    0.5,
+    0.65,
+    0.8
+  ],
+  "metrics": {
+    "0.2": {
+      "tp": 2,
+      "fp": 9,
+      "fn": 23,
+      "precision": 0.18181818181818182,
+      "recall": 0.08,
+      "f1": 0.1111111111111111
+    },
+    "0.35": {
+      "tp": 2,
+      "fp": 9,
+      "fn": 23,
+      "precision": 0.18181818181818182,
+      "recall": 0.08,
+      "f1": 0.1111111111111111
+    },
+    "0.5": {
+      "tp": 2,
+      "fp": 3,
+      "fn": 23,
+      "precision": 0.4,
+      "recall": 0.08,
+      "f1": 0.13333333333333333
+    },
+    "0.65": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 25,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "0.8": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 25,
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0
+    }
+  },
+  "frames": [
+    {
+      "frame": "004993",
+      "candidate_count": 2,
+      "candidate_semantic_scores": [
+        0.7303186655044556,
+        0.6037540435791016
+      ],
+      "thresholds": {
+        "0.2": {
+          "tp": 1,
+          "fp": 1,
+          "fn": 4
+        },
+        "0.35": {
+          "tp": 1,
+          "fp": 1,
+          "fn": 4
+        },
+        "0.5": {
+          "tp": 1,
+          "fp": 1,
+          "fn": 4
+        },
+        "0.65": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 5
+        },
+        "0.8": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 5
+        }
+      }
+    },
+    {
+      "frame": "003677",
+      "candidate_count": 2,
+      "candidate_semantic_scores": [
+        0.3911592960357666,
+        0.47553953528404236
+      ],
+      "thresholds": {
+        "0.2": {
+          "tp": 0,
+          "fp": 2,
+          "fn": 0
+        },
+        "0.35": {
+          "tp": 0,
+          "fp": 2,
+          "fn": 0
+        },
+        "0.5": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "0.65": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "0.8": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        }
+      }
+    },
+    {
+      "frame": "003149",
+      "candidate_count": 1,
+      "candidate_semantic_scores": [
+        0.39845699071884155
+      ],
+      "thresholds": {
+        "0.2": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 0
+        },
+        "0.35": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 0
+        },
+        "0.5": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "0.65": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "0.8": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        }
+      }
+    },
+    {
+      "frame": "004617",
+      "candidate_count": 0,
+      "candidate_semantic_scores": [],
+      "thresholds": {
+        "0.2": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 3
+        },
+        "0.35": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 3
+        },
+        "0.5": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 3
+        },
+        "0.65": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 3
+        },
+        "0.8": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 3
+        }
+      }
+    },
+    {
+      "frame": "003489",
+      "candidate_count": 0,
+      "candidate_semantic_scores": [],
+      "thresholds": {
+        "0.2": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 6
+        },
+        "0.35": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 6
+        },
+        "0.5": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 6
+        },
+        "0.65": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 6
+        },
+        "0.8": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 6
+        }
+      }
+    },
+    {
+      "frame": "004231",
+      "candidate_count": 0,
+      "candidate_semantic_scores": [],
+      "thresholds": {
+        "0.2": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "0.35": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "0.5": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "0.65": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "0.8": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        }
+      }
+    },
+    {
+      "frame": "003199",
+      "candidate_count": 0,
+      "candidate_semantic_scores": [],
+      "thresholds": {
+        "0.2": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "0.35": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "0.5": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "0.65": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "0.8": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        }
+      }
+    },
+    {
+      "frame": "005422",
+      "candidate_count": 0,
+      "candidate_semantic_scores": [],
+      "thresholds": {
+        "0.2": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "0.35": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "0.5": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "0.65": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "0.8": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        }
+      }
+    },
+    {
+      "frame": "000310",
+      "candidate_count": 2,
+      "candidate_semantic_scores": [
+        0.4392685890197754,
+        0.6259608864784241
+      ],
+      "thresholds": {
+        "0.2": {
+          "tp": 0,
+          "fp": 2,
+          "fn": 0
+        },
+        "0.35": {
+          "tp": 0,
+          "fp": 2,
+          "fn": 0
+        },
+        "0.5": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 0
+        },
+        "0.65": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "0.8": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        }
+      }
+    },
+    {
+      "frame": "000725",
+      "candidate_count": 3,
+      "candidate_semantic_scores": [
+        0.5291301608085632,
+        0.5229893326759338,
+        0.47012731432914734
+      ],
+      "thresholds": {
+        "0.2": {
+          "tp": 1,
+          "fp": 2,
+          "fn": 4
+        },
+        "0.35": {
+          "tp": 1,
+          "fp": 2,
+          "fn": 4
+        },
+        "0.5": {
+          "tp": 1,
+          "fp": 1,
+          "fn": 4
+        },
+        "0.65": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 5
+        },
+        "0.8": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 5
+        }
+      }
+    },
+    {
+      "frame": "004190",
+      "candidate_count": 1,
+      "candidate_semantic_scores": [
+        0.12127659469842911
+      ],
+      "thresholds": {
+        "0.2": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 3
+        },
+        "0.35": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 3
+        },
+        "0.5": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 3
+        },
+        "0.65": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 3
+        },
+        "0.8": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 3
+        }
+      }
+    },
+    {
+      "frame": "005839",
+      "candidate_count": 2,
+      "candidate_semantic_scores": [
+        0.07574626803398132,
+        0.36138829588890076
+      ],
+      "thresholds": {
+        "0.2": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 3
+        },
+        "0.35": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 3
+        },
+        "0.5": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 3
+        },
+        "0.65": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 3
+        },
+        "0.8": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 3
+        }
+      }
+    }
+  ],
+  "semantic_checkpoint_sha256": "2effa7565322d4c3fad0099e6d454fc911d948a80e84a888555ba9e0febf350f",
+  "clrernet_checkpoint_sha256": "424422f1008a5fe1717d52bbc5f631dcc2731808f8adb96110d126fa83d3a8aa",
+  "annotations_sha256": "d2780036a65b47c97b5cc73f3e4f30a7f4ec9830321f8c30e878989a79409ef9",
+  "source_predictions_sha256": "bcc2926f3d7e8d92b0f4766ac6cd8f7a63d2d4dfdcb7c6d25abae7b4c84f7ca3",
+  "manifest_sha256": "b905ba5f174c6bab0a48c2c1fd4961683862abac95c2ba8d6dc3cdea0a292ede",
+  "scope": "Exploratory filter test on the previously reviewed 12-frame KITTI holdout. The labels and predictions were previously inspected. This is not an independent test."
+}

@@ -1,0 +1,77 @@
+{
+  "scope": "Six images originally reserved for blind review. Both clips overlap frozen checkpoint development records. Excluded from independent acceptance.",
+  "frames": [
+    {
+      "frame": "R01",
+      "collection": "0907_EM4_EMX_night",
+      "clip": "2023-11-22-05-30-28",
+      "camera": "Front_camera",
+      "source_file": "1788783471750732032.jpeg",
+      "source_sha256": "40df90b186174d985a339561e6ccd5be8597e46e07c1a6aaaec4a82825dbf3f1",
+      "quantile": 0.2,
+      "lighting": "night",
+      "image": "images/R01.png",
+      "image_sha256": "ae081c7848c3f73d166602eb5324675ffd3843270ca92c30b0c6da770d7885ce"
+    },
+    {
+      "frame": "R02",
+      "collection": "0907_EM4_EMX_night",
+      "clip": "2023-11-22-05-30-28",
+      "camera": "Front_camera",
+      "source_file": "1788783508050667008.jpeg",
+      "source_sha256": "8cd05822214582927598523f4fedcc745d7f9c979c2e00db5b0a2c3343b5a34b",
+      "quantile": 0.5,
+      "lighting": "night",
+      "image": "images/R02.png",
+      "image_sha256": "669fe0e95f58a3aabdfcecdbcbbdfd783ccb6fb261414b66b1ceab3570307b85"
+    },
+    {
+      "frame": "R03",
+      "collection": "0907_EM4_EMX_night",
+      "clip": "2023-11-22-05-30-28",
+      "camera": "Front_camera",
+      "source_file": "1788783544300681984.jpeg",
+      "source_sha256": "e05afdf599c3700a29324f2baf5a451fe1f63ec0e85051840139a7518d23db43",
+      "quantile": 0.8,
+      "lighting": "night",
+      "image": "images/R03.png",
+      "image_sha256": "e582e00da9915fefc28f8116610e715e998728f9bb53c9e2cf3044f109e120b6"
+    },
+    {
+      "frame": "R04",
+      "collection": "0907_EM4_EMX_night",
+      "clip": "2023-11-22-05-52-28",
+      "camera": "Front_camera",
+      "source_file": "1788784791850667008.jpeg",
+      "source_sha256": "2caee87d953f3fcb6b5f94fb9e2f4e83e256df68a94982ac5da6598b5ae44cf1",
+      "quantile": 0.2,
+      "lighting": "night",
+      "image": "images/R04.png",
+      "image_sha256": "20fac9fd654b0532f899ee84ef8e39207c113a993db56840ddcf8bb67dd23ffb"
+    },
+    {
+      "frame": "R05",
+      "collection": "0907_EM4_EMX_night",
+      "clip": "2023-11-22-05-52-28",
+      "camera": "Front_camera",
+      "source_file": "1788784828150668032.jpeg",
+      "source_sha256": "3f6474f4b424e62662973f75831c4ab82e3945226579d5d5bb399ab548c1deb0",
+      "quantile": 0.5,
+      "lighting": "night",
+      "image": "images/R05.png",
+      "image_sha256": "73959662e0ea8d73b4e88dca0ef0d7030311a485623bccd14336d79d74ea20ec"
+    },
+    {
+      "frame": "R06",
+      "collection": "0907_EM4_EMX_night",
+      "clip": "2023-11-22-05-52-28",
+      "camera": "Front_camera",
+      "source_file": "1788784864450699008.jpeg",
+      "source_sha256": "7806b0d0ad28b80a3fab049a26e680b7ad178fd65dc2c9737c78c15096593e81",
+      "quantile": 0.8,
+      "lighting": "night",
+      "image": "images/R06.png",
+      "image_sha256": "edcafe049260856d2bc2c2d994824ade14010345dc4eadcb70123a754ae1ae69"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "schema": "song_lane_holdout_labels_v1",
+  "manifest_sha256": "dbc26d3f18b576e45c66baa0dc320d6f556c999ec4dba4450fa40a5bb28b0558",
+  "frames": {
+    "BG01": {
+      "reviewed": true,
+      "lines": []
+    },
+    "BG02": {
+      "reviewed": true,
+      "lines": []
+    },
+    "BG03": {
+      "reviewed": true,
+      "lines": []
+    },
+    "BG04": {
+      "reviewed": true,
+      "lines": []
+    },
+    "BG05": {
+      "reviewed": true,
+      "lines": []
+    },
+    "BG06": {
+      "reviewed": true,
+      "lines": []
+    }
+  }
+}

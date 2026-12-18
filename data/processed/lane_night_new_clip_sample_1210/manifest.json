@@ -1,0 +1,59 @@
+{
+  "image_size": [
+    960,
+    540
+  ],
+  "frames": [
+    {
+      "frame": "Y01",
+      "collection": "0907_EM4_EMX_night",
+      "clip": "2023-11-22-05-16-28-err",
+      "lighting": "night",
+      "image": "images/Y01.png",
+      "source_file": "1788782621950664960.jpeg",
+      "source_sha256": "b08d2b6216bbbcfbaba8480836bc13c4aaeb5ddd2081657ac1614087afaf689c",
+      "image_sha256": "ff2cc25af0bea6b86e3ab87608a6699a06f13a574de0e90ff73e994f62734747"
+    },
+    {
+      "frame": "Y02",
+      "collection": "0907_EM4_EMX_night",
+      "clip": "2023-11-22-05-16-28-err",
+      "lighting": "night",
+      "image": "images/Y02.png",
+      "source_file": "1788782642550676224.jpeg",
+      "source_sha256": "557fa69623f1a685a8091cfdd69a594f49ca1f38cb4cb57b4950bffb25286338",
+      "image_sha256": "3527212ae75dc9ff11f92769f2f13dd1e52d4d225f50cc33e7293f0349b4e9cc"
+    },
+    {
+      "frame": "Y03",
+      "collection": "0907_EM4_EMX_night",
+      "clip": "2023-11-22-05-16-28-err",
+      "lighting": "night",
+      "image": "images/Y03.png",
+      "source_file": "1788782665500678144.jpeg",
+      "source_sha256": "e3831a7c61e3008b300636f3ac3c6e3a4ec403bf034cd06f97b00692bb35ccb5",
+      "image_sha256": "c021d113f692605d5cf211e87e609e519c2c5b0f6c412076043a93eaa1748a05"
+    },
+    {
+      "frame": "Y04",
+      "collection": "0907_EM4_EMX_night",
+      "clip": "2023-11-22-05-16-28-err",
+      "lighting": "night",
+      "image": "images/Y04.png",
+      "source_file": "1788782688500685056.jpeg",
+      "source_sha256": "aea18e251f230e6d19ca69ab8c31dce230041234e2a7dd8161ca274a5469475a",
+      "image_sha256": "e165e099455376115a6a74219bb2770332152e8534c4960eb61cc7c769abaa7e"
+    },
+    {
+      "frame": "Y05",
+      "collection": "0907_EM4_EMX_night",
+      "clip": "2023-11-22-05-16-28-err",
+      "lighting": "night",
+      "image": "images/Y05.png",
+      "source_file": "1788782713900674048.jpeg",
+      "source_sha256": "02e61415f0803fe7653f5f47af07141c8eea53ee5606f48855a6bb7d78f99d10",
+      "image_sha256": "34e0a974697ec6ac597ca0ae10fe52488c43f62c4d5b15201b0d90675987be60"
+    }
+  ],
+  "selection": "Five fixed time fractions from a capture excluded from all prior training and diagnostic samples."
+}

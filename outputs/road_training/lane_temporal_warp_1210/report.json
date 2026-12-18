@@ -1,0 +1,639 @@
+{
+  "manifest_sha256": "81e74f53dd63c2aa28a6acf0a225e90953e06cc8e3aca3d5cc32675e634131ee",
+  "annotations_sha256": "0e8b7f46d4f4d0b0ef4480a314a653eb20688a22057953e9e8ae4e64b779ef49",
+  "baseline_sha256": "f04a69b8baf5ef12549129a07787e7c92eacbdf31554f04dd71a274c3bd8a428",
+  "source_frame_offset": 3,
+  "scope": "Only clips with adjacent local camera images are eligible. Uses past and future images.",
+  "frames": {
+    "D07": {
+      "scores": {
+        "center": {
+          "tp": 3,
+          "fp": 1,
+          "fn": 1
+        },
+        "confirmed": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 4
+        },
+        "recovered": {
+          "tp": 3,
+          "fp": 1,
+          "fn": 1
+        }
+      },
+      "neighbors": [
+        {
+          "name": "1787732187400691968.jpeg",
+          "sha256": "4d426a022d969017c5e141b83e1956726958eacc2915ce79b6033f7a705fb49e",
+          "delta_ms": -150.017024
+        },
+        {
+          "name": "1787732187700679936.jpeg",
+          "sha256": "7318e569f1e9768ade588f9dc561c375b5cc4a047d8eddbb78cc3899820f37e2",
+          "delta_ms": 149.970944
+        }
+      ],
+      "ready": [
+        12,
+        8
+      ],
+      "supplements": []
+    },
+    "D08": {
+      "scores": {
+        "center": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 6
+        },
+        "confirmed": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 6
+        },
+        "recovered": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 6
+        }
+      },
+      "neighbors": [
+        {
+          "name": "1787732787450722048.jpeg",
+          "sha256": "fd39aa5cd56be9dbbba109db63c250d66e15eb978b716217214c5d6efcedb38e",
+          "delta_ms": -149.970944
+        },
+        {
+          "name": "1787732787750683904.jpeg",
+          "sha256": "099b1aa689c06475aaca116ced6bd61795874513150193aa342cff3fb8b6aeca",
+          "delta_ms": 149.990912
+        }
+      ],
+      "ready": [
+        2,
+        1
+      ],
+      "supplements": []
+    },
+    "D09": {
+      "scores": {
+        "center": {
+          "tp": 3,
+          "fp": 4,
+          "fn": 3
+        },
+        "confirmed": {
+          "tp": 1,
+          "fp": 2,
+          "fn": 5
+        },
+        "recovered": {
+          "tp": 3,
+          "fp": 4,
+          "fn": 3
+        }
+      },
+      "neighbors": [
+        {
+          "name": "1787734656550690048.jpeg",
+          "sha256": "e84d26e34a74f4d4132ece6676e3dd2a11d201872777b75acaf0579da17c1b98",
+          "delta_ms": -149.989888
+        },
+        {
+          "name": "1787734656850696960.jpeg",
+          "sha256": "819229361a7f9288e0623a9002257dfb417a22266c9736e8c5d4d2f645c76263",
+          "delta_ms": 150.017024
+        }
+      ],
+      "ready": [
+        5,
+        5
+      ],
+      "supplements": []
+    },
+    "D10": {
+      "scores": {
+        "center": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 2
+        },
+        "confirmed": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 2
+        },
+        "recovered": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 2
+        }
+      },
+      "neighbors": [
+        {
+          "name": "1787736756650693888.jpeg",
+          "sha256": "8c45a2aa2ede2f8b1c0c07107af47174739db40e5370a3912491acf906a5f8e7",
+          "delta_ms": -150.017024
+        },
+        {
+          "name": "1787736756950701056.jpeg",
+          "sha256": "a4869fdf378ab2a20dca076ef865a7fe98138c532f8bbefadb5b15aeb71588dc",
+          "delta_ms": 149.990144
+        }
+      ],
+      "ready": [
+        0,
+        0
+      ],
+      "supplements": []
+    },
+    "N01": {
+      "scores": {
+        "center": {
+          "tp": 6,
+          "fp": 1,
+          "fn": 2
+        },
+        "confirmed": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 6
+        },
+        "recovered": {
+          "tp": 6,
+          "fp": 1,
+          "fn": 2
+        }
+      },
+      "neighbors": [
+        {
+          "name": "1788782779300677120.jpeg",
+          "sha256": "c4ddda11e3089046dd32e2e37760a71e97b4cd535933a17b064c49f89d2c1923",
+          "delta_ms": -149.989888
+        },
+        {
+          "name": "1788782779600666112.jpeg",
+          "sha256": "3634497a090703b384230a54027fe9571bebe426b2f652f825b184fe27234ad1",
+          "delta_ms": 149.999104
+        }
+      ],
+      "ready": [
+        5,
+        10
+      ],
+      "supplements": []
+    },
+    "N02": {
+      "scores": {
+        "center": {
+          "tp": 1,
+          "fp": 2,
+          "fn": 1
+        },
+        "confirmed": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 2
+        },
+        "recovered": {
+          "tp": 1,
+          "fp": 2,
+          "fn": 1
+        }
+      },
+      "neighbors": [
+        {
+          "name": "1788782803500675072.jpeg",
+          "sha256": "67dcbb291273d07b9065fcb22af9b680430ee789c5f2646592e6318d68f4c028",
+          "delta_ms": -149.972992
+        },
+        {
+          "name": "1788782803800664064.jpeg",
+          "sha256": "603893bf514170a484f3d78b8f0b7c7e2a86cf6c1c52172d040e4e394d9693cf",
+          "delta_ms": 150.016
+        }
+      ],
+      "ready": [
+        2,
+        4
+      ],
+      "supplements": []
+    },
+    "N03": {
+      "scores": {
+        "center": {
+          "tp": 2,
+          "fp": 1,
+          "fn": 1
+        },
+        "confirmed": {
+          "tp": 1,
+          "fp": 1,
+          "fn": 2
+        },
+        "recovered": {
+          "tp": 2,
+          "fp": 1,
+          "fn": 1
+        }
+      },
+      "neighbors": [
+        {
+          "name": "1788783139400691968.jpeg",
+          "sha256": "b49cfc7517776d517a6437121e14da06ae0fe868c73f8ac981278e614c86b85a",
+          "delta_ms": -149.990144
+        },
+        {
+          "name": "1788783139700653056.jpeg",
+          "sha256": "436561779850ee039e04feb4830933c1e6a6e02ea2788bebfaab662fb9a2e7bf",
+          "delta_ms": 149.970944
+        }
+      ],
+      "ready": [
+        6,
+        5
+      ],
+      "supplements": []
+    },
+    "N04": {
+      "scores": {
+        "center": {
+          "tp": 2,
+          "fp": 1,
+          "fn": 2
+        },
+        "confirmed": {
+          "tp": 2,
+          "fp": 1,
+          "fn": 2
+        },
+        "recovered": {
+          "tp": 2,
+          "fp": 1,
+          "fn": 2
+        }
+      },
+      "neighbors": [
+        {
+          "name": "1788783163600683008.jpeg",
+          "sha256": "91881ceb2b8af11911615949447a46a5bc3decbf93456727b3a78a7b336d6a2b",
+          "delta_ms": -149.990144
+        },
+        {
+          "name": "1788783163900690176.jpeg",
+          "sha256": "e64879749c463c67709b7f7db488710c8bcc2eed9b0dca993dcceec5706b70f0",
+          "delta_ms": 150.017024
+        }
+      ],
+      "ready": [
+        2,
+        3
+      ],
+      "supplements": []
+    },
+    "N05": {
+      "scores": {
+        "center": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 5
+        },
+        "confirmed": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 5
+        },
+        "recovered": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 5
+        }
+      },
+      "neighbors": [
+        {
+          "name": "1788783984250663168.jpeg",
+          "sha256": "8eaa86194340df56e9edec1481e2baa279bf6f83229d0f55054ceebf5c817fbd",
+          "delta_ms": -150.017024
+        },
+        {
+          "name": "1788783984550669824.jpeg",
+          "sha256": "6faef14fc046cc618b95ff62aa2f0c899228b916f0bf44c241ed0cb2e2cf8fa8",
+          "delta_ms": 149.989632
+        }
+      ],
+      "ready": [
+        3,
+        0
+      ],
+      "supplements": []
+    },
+    "N06": {
+      "scores": {
+        "center": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 1
+        },
+        "confirmed": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 3
+        },
+        "recovered": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 1
+        }
+      },
+      "neighbors": [
+        {
+          "name": "1788784344300688896.jpeg",
+          "sha256": "970cf1094407cf394104a21fbcac509541febc674d925791142386422727b81f",
+          "delta_ms": -149.991168
+        },
+        {
+          "name": "1788784344600670208.jpeg",
+          "sha256": "b8fb1340b33b7141206849e5744912a2f7c3a90df0d839003f946ef2e998e50f",
+          "delta_ms": 149.990144
+        }
+      ],
+      "ready": [
+        1,
+        3
+      ],
+      "supplements": []
+    },
+    "N07": {
+      "scores": {
+        "center": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 2
+        },
+        "confirmed": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 3
+        },
+        "recovered": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 2
+        }
+      },
+      "neighbors": [
+        {
+          "name": "1788785064400659968.jpeg",
+          "sha256": "d17550fae44d2dd54820cee3b7a47ebf20c8917a9eac1006ee94a8458451e871",
+          "delta_ms": -150.017024
+        },
+        {
+          "name": "1788785064700668160.jpeg",
+          "sha256": "9356a5cc14ee7c358ceb208f31856181d3aa8a8a703466205dadc72336a99d8d",
+          "delta_ms": 149.991168
+        }
+      ],
+      "ready": [
+        3,
+        0
+      ],
+      "supplements": []
+    },
+    "N08": {
+      "scores": {
+        "center": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 3
+        },
+        "confirmed": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 4
+        },
+        "recovered": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 3
+        }
+      },
+      "neighbors": [
+        {
+          "name": "1788785424400711936.jpeg",
+          "sha256": "f64485a81c69393de45b90efddd0c38f926f80b515a1c89ff8a20a5a946298b6",
+          "delta_ms": -149.990144
+        },
+        {
+          "name": "1788785424700692992.jpeg",
+          "sha256": "b01c9dcb3ecbae58b999461b034c8d683b43601f0b15a5a9421bd9536fdbe167",
+          "delta_ms": 149.990912
+        }
+      ],
+      "ready": [
+        2,
+        2
+      ],
+      "supplements": []
+    },
+    "N09": {
+      "scores": {
+        "center": {
+          "tp": 4,
+          "fp": 3,
+          "fn": 2
+        },
+        "confirmed": {
+          "tp": 1,
+          "fp": 2,
+          "fn": 5
+        },
+        "recovered": {
+          "tp": 4,
+          "fp": 3,
+          "fn": 2
+        }
+      },
+      "neighbors": [
+        {
+          "name": "1788786259650688000.jpeg",
+          "sha256": "e4f13fd39a48968b6aa5fa47b2a195e689effcdf020bc4ee8ef8e0e5bc150a67",
+          "delta_ms": -149.990912
+        },
+        {
+          "name": "1788786259950695936.jpeg",
+          "sha256": "336a0bcc729e5057c86fbeaf5511035c66767f0d92d17b24b1073534bd09633e",
+          "delta_ms": 150.017024
+        }
+      ],
+      "ready": [
+        10,
+        11
+      ],
+      "supplements": []
+    },
+    "N10": {
+      "scores": {
+        "center": {
+          "tp": 2,
+          "fp": 3,
+          "fn": 3
+        },
+        "confirmed": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 5
+        },
+        "recovered": {
+          "tp": 2,
+          "fp": 3,
+          "fn": 3
+        }
+      },
+      "neighbors": [
+        {
+          "name": "1788786283850684928.jpeg",
+          "sha256": "38b9969e8a32d50119fd3a370b818d5c10f411a5b2be3db7e796f08138408037",
+          "delta_ms": -149.990144
+        },
+        {
+          "name": "1788786284150665984.jpeg",
+          "sha256": "357264054350861ec7f1ab3d166c030eca3d982bd47fa95cc93aace52366d15d",
+          "delta_ms": 149.990912
+        }
+      ],
+      "ready": [
+        3,
+        4
+      ],
+      "supplements": []
+    },
+    "N11": {
+      "scores": {
+        "center": {
+          "tp": 1,
+          "fp": 3,
+          "fn": 3
+        },
+        "confirmed": {
+          "tp": 0,
+          "fp": 2,
+          "fn": 4
+        },
+        "recovered": {
+          "tp": 1,
+          "fp": 3,
+          "fn": 3
+        }
+      },
+      "neighbors": [
+        {
+          "name": "1788786859750693120.jpeg",
+          "sha256": "58079184458fb7caccb4db0e56f52ca702fa0e2867de7d0fed42a790baa8a54b",
+          "delta_ms": -149.989888
+        },
+        {
+          "name": "1788786860050672896.jpeg",
+          "sha256": "5e9746b5a250b16a4d1f4a663a1d920968654e6e61b803dc17b1f7adfbde25ff",
+          "delta_ms": 149.989888
+        }
+      ],
+      "ready": [
+        2,
+        3
+      ],
+      "supplements": []
+    },
+    "N12": {
+      "scores": {
+        "center": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 1
+        },
+        "confirmed": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 3
+        },
+        "recovered": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 1
+        }
+      },
+      "neighbors": [
+        {
+          "name": "1788786883950726912.jpeg",
+          "sha256": "e12853720c2a4d1497cf6e6d08ed900f04f10aaaca1f6e8cf2a52b546339b0e6",
+          "delta_ms": -149.990144
+        },
+        {
+          "name": "1788786884250735104.jpeg",
+          "sha256": "47e5f4893e809d6182086915aad59e8a183706e828490da767d82c0bbc543379",
+          "delta_ms": 150.018048
+        }
+      ],
+      "ready": [
+        9,
+        4
+      ],
+      "supplements": []
+    }
+  },
+  "groups": {
+    "day": {
+      "center": {
+        "tp": 6,
+        "fp": 6,
+        "fn": 12,
+        "precision": 0.5,
+        "recall": 0.3333333333333333,
+        "f1": 0.4
+      },
+      "confirmed": {
+        "tp": 1,
+        "fp": 2,
+        "fn": 17,
+        "precision": 0.3333333333333333,
+        "recall": 0.05555555555555555,
+        "f1": 0.09523809523809523
+      },
+      "recovered": {
+        "tp": 6,
+        "fp": 6,
+        "fn": 12,
+        "precision": 0.5,
+        "recall": 0.3333333333333333,
+        "f1": 0.4
+      }
+    },
+    "night": {
+      "center": {
+        "tp": 29,
+        "fp": 14,
+        "fn": 26,
+        "precision": 0.6744186046511628,
+        "recall": 0.5272727272727272,
+        "f1": 0.5918367346938775
+      },
+      "confirmed": {
+        "tp": 11,
+        "fp": 8,
+        "fn": 44,
+        "precision": 0.5789473684210527,
+        "recall": 0.2,
+        "f1": 0.2972972972972973
+      },
+      "recovered": {
+        "tp": 29,
+        "fp": 14,
+        "fn": 26,
+        "precision": 0.6744186046511628,
+        "recall": 0.5272727272727272,
+        "f1": 0.5918367346938775
+      }
+    }
+  }
+}

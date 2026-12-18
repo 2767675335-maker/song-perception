@@ -1,0 +1,623 @@
+{
+  "image_size": [
+    960,
+    540
+  ],
+  "tolerance_pixels": 8,
+  "scope": "Selected visible portions on the previously reviewed clip. No full-image precision or recall.",
+  "totals": {
+    "geometry": {
+      "covered": 210,
+      "reference": 3016,
+      "segments_at_least_half_covered": 2
+    },
+    "clrernet": {
+      "covered": 1495,
+      "reference": 3016,
+      "segments_at_least_half_covered": 9
+    },
+    "trimmed": {
+      "covered": 1487,
+      "reference": 3016,
+      "segments_at_least_half_covered": 9
+    },
+    "hood_clipped": {
+      "covered": 1480,
+      "reference": 3016,
+      "segments_at_least_half_covered": 9
+    }
+  },
+  "frames": [
+    {
+      "frame": "frame_000000",
+      "reference_lines": {
+        "left": [
+          [
+            66,
+            418
+          ],
+          [
+            179,
+            369
+          ],
+          [
+            277,
+            326
+          ],
+          [
+            329,
+            303
+          ]
+        ],
+        "ego_left": [
+          [
+            344,
+            459
+          ],
+          [
+            362,
+            421
+          ],
+          [
+            389,
+            371
+          ],
+          [
+            408,
+            336
+          ]
+        ],
+        "ego_right": [
+          [
+            763,
+            455
+          ],
+          [
+            694,
+            412
+          ],
+          [
+            622,
+            367
+          ],
+          [
+            541,
+            315
+          ]
+        ],
+        "outer_right": [
+          [
+            947,
+            377
+          ],
+          [
+            829,
+            354
+          ],
+          [
+            746,
+            335
+          ],
+          [
+            635,
+            310
+          ]
+        ]
+      },
+      "coverage": {
+        "geometry": {
+          "left": {
+            "covered": 0,
+            "reference": 264
+          },
+          "ego_left": {
+            "covered": 0,
+            "reference": 124
+          },
+          "ego_right": {
+            "covered": 0,
+            "reference": 223
+          },
+          "outer_right": {
+            "covered": 0,
+            "reference": 313
+          }
+        },
+        "clrernet": {
+          "left": {
+            "covered": 13,
+            "reference": 264
+          },
+          "ego_left": {
+            "covered": 111,
+            "reference": 124
+          },
+          "ego_right": {
+            "covered": 223,
+            "reference": 223
+          },
+          "outer_right": {
+            "covered": 217,
+            "reference": 313
+          }
+        },
+        "trimmed": {
+          "left": {
+            "covered": 5,
+            "reference": 264
+          },
+          "ego_left": {
+            "covered": 106,
+            "reference": 124
+          },
+          "ego_right": {
+            "covered": 223,
+            "reference": 223
+          },
+          "outer_right": {
+            "covered": 225,
+            "reference": 313
+          }
+        },
+        "hood_clipped": {
+          "left": {
+            "covered": 5,
+            "reference": 264
+          },
+          "ego_left": {
+            "covered": 99,
+            "reference": 124
+          },
+          "ego_right": {
+            "covered": 223,
+            "reference": 223
+          },
+          "outer_right": {
+            "covered": 225,
+            "reference": 313
+          }
+        }
+      }
+    },
+    {
+      "frame": "frame_000035",
+      "reference_lines": {
+        "left": [
+          [
+            87,
+            386
+          ],
+          [
+            187,
+            353
+          ],
+          [
+            297,
+            315
+          ],
+          [
+            344,
+            299
+          ]
+        ],
+        "ego_left": [
+          [
+            329,
+            465
+          ],
+          [
+            366,
+            415
+          ],
+          [
+            402,
+            365
+          ],
+          [
+            435,
+            317
+          ]
+        ],
+        "ego_right": [
+          [
+            748,
+            452
+          ],
+          [
+            679,
+            407
+          ],
+          [
+            609,
+            361
+          ],
+          [
+            537,
+            313
+          ]
+        ],
+        "outer_right": [
+          [
+            949,
+            369
+          ],
+          [
+            841,
+            347
+          ],
+          [
+            737,
+            325
+          ],
+          [
+            642,
+            304
+          ]
+        ]
+      },
+      "coverage": {
+        "geometry": {
+          "left": {
+            "covered": 0,
+            "reference": 258
+          },
+          "ego_left": {
+            "covered": 0,
+            "reference": 149
+          },
+          "ego_right": {
+            "covered": 113,
+            "reference": 212
+          },
+          "outer_right": {
+            "covered": 0,
+            "reference": 308
+          }
+        },
+        "clrernet": {
+          "left": {
+            "covered": 0,
+            "reference": 258
+          },
+          "ego_left": {
+            "covered": 149,
+            "reference": 149
+          },
+          "ego_right": {
+            "covered": 212,
+            "reference": 212
+          },
+          "outer_right": {
+            "covered": 0,
+            "reference": 308
+          }
+        },
+        "trimmed": {
+          "left": {
+            "covered": 0,
+            "reference": 258
+          },
+          "ego_left": {
+            "covered": 147,
+            "reference": 149
+          },
+          "ego_right": {
+            "covered": 212,
+            "reference": 212
+          },
+          "outer_right": {
+            "covered": 0,
+            "reference": 308
+          }
+        },
+        "hood_clipped": {
+          "left": {
+            "covered": 0,
+            "reference": 258
+          },
+          "ego_left": {
+            "covered": 147,
+            "reference": 149
+          },
+          "ego_right": {
+            "covered": 212,
+            "reference": 212
+          },
+          "outer_right": {
+            "covered": 0,
+            "reference": 308
+          }
+        }
+      }
+    },
+    {
+      "frame": "frame_000090",
+      "reference_lines": {
+        "left": [
+          [
+            25,
+            412
+          ],
+          [
+            133,
+            371
+          ],
+          [
+            220,
+            336
+          ],
+          [
+            298,
+            306
+          ]
+        ],
+        "ego_left": [
+          [
+            272,
+            473
+          ],
+          [
+            329,
+            411
+          ],
+          [
+            378,
+            354
+          ],
+          [
+            419,
+            314
+          ]
+        ],
+        "ego_right": [
+          [
+            491,
+            306
+          ],
+          [
+            554,
+            357
+          ],
+          [
+            631,
+            416
+          ],
+          [
+            653,
+            433
+          ]
+        ]
+      },
+      "coverage": {
+        "geometry": {
+          "left": {
+            "covered": 0,
+            "reference": 274
+          },
+          "ego_left": {
+            "covered": 0,
+            "reference": 161
+          },
+          "ego_right": {
+            "covered": 0,
+            "reference": 163
+          }
+        },
+        "clrernet": {
+          "left": {
+            "covered": 0,
+            "reference": 274
+          },
+          "ego_left": {
+            "covered": 161,
+            "reference": 161
+          },
+          "ego_right": {
+            "covered": 35,
+            "reference": 163
+          }
+        },
+        "trimmed": {
+          "left": {
+            "covered": 0,
+            "reference": 274
+          },
+          "ego_left": {
+            "covered": 161,
+            "reference": 161
+          },
+          "ego_right": {
+            "covered": 34,
+            "reference": 163
+          }
+        },
+        "hood_clipped": {
+          "left": {
+            "covered": 0,
+            "reference": 274
+          },
+          "ego_left": {
+            "covered": 161,
+            "reference": 161
+          },
+          "ego_right": {
+            "covered": 34,
+            "reference": 163
+          }
+        }
+      }
+    },
+    {
+      "frame": "frame_000167",
+      "reference_lines": {
+        "ego_left": [
+          [
+            241,
+            483
+          ],
+          [
+            294,
+            430
+          ],
+          [
+            345,
+            379
+          ],
+          [
+            390,
+            333
+          ]
+        ],
+        "ego_right": [
+          [
+            514,
+            322
+          ],
+          [
+            558,
+            367
+          ],
+          [
+            605,
+            418
+          ]
+        ]
+      },
+      "coverage": {
+        "geometry": {
+          "ego_left": {
+            "covered": 0,
+            "reference": 151
+          },
+          "ego_right": {
+            "covered": 97,
+            "reference": 97
+          }
+        },
+        "clrernet": {
+          "ego_left": {
+            "covered": 151,
+            "reference": 151
+          },
+          "ego_right": {
+            "covered": 59,
+            "reference": 97
+          }
+        },
+        "trimmed": {
+          "ego_left": {
+            "covered": 151,
+            "reference": 151
+          },
+          "ego_right": {
+            "covered": 59,
+            "reference": 97
+          }
+        },
+        "hood_clipped": {
+          "ego_left": {
+            "covered": 151,
+            "reference": 151
+          },
+          "ego_right": {
+            "covered": 59,
+            "reference": 97
+          }
+        }
+      }
+    },
+    {
+      "frame": "frame_001125",
+      "reference_lines": {
+        "ego_left": [
+          [
+            251,
+            490
+          ],
+          [
+            320,
+            427
+          ],
+          [
+            372,
+            380
+          ],
+          [
+            418,
+            341
+          ]
+        ],
+        "ego_right": [
+          [
+            531,
+            345
+          ],
+          [
+            582,
+            398
+          ],
+          [
+            631,
+            441
+          ],
+          [
+            679,
+            477
+          ]
+        ]
+      },
+      "coverage": {
+        "geometry": {
+          "ego_left": {
+            "covered": 0,
+            "reference": 168
+          },
+          "ego_right": {
+            "covered": 0,
+            "reference": 151
+          }
+        },
+        "clrernet": {
+          "ego_left": {
+            "covered": 164,
+            "reference": 168
+          },
+          "ego_right": {
+            "covered": 0,
+            "reference": 151
+          }
+        },
+        "trimmed": {
+          "ego_left": {
+            "covered": 164,
+            "reference": 168
+          },
+          "ego_right": {
+            "covered": 0,
+            "reference": 151
+          }
+        },
+        "hood_clipped": {
+          "ego_left": {
+            "covered": 164,
+            "reference": 168
+          },
+          "ego_right": {
+            "covered": 0,
+            "reference": 151
+          }
+        }
+      }
+    },
+    {
+      "frame": "frame_001180",
+      "reference_lines": {},
+      "coverage": {
+        "geometry": {},
+        "clrernet": {},
+        "trimmed": {},
+        "hood_clipped": {}
+      }
+    }
+  ]
+}

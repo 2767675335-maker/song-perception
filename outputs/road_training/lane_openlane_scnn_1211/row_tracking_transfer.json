@@ -1,0 +1,221 @@
+{
+  "locked_cfg": "focus_plus_rows_0.60_8_1",
+  "configuration_sha256": "49f543e2ff338041e513f6d50c11c3f657776295586fc69e945c0a18d06d5a3d",
+  "scope": "Previously reviewed routes. No parameter changes.",
+  "results": {
+    "lane_mcap_day_reserve_1210": {
+      "baseline_sha256": "5f58e31abb1c782453109d1411e6e6f3fbd937a6d7d9d96f9e0faa9fe790f3a6",
+      "metrics": {
+        "focus": {
+          "tp": 8,
+          "fp": 13,
+          "fn": 6,
+          "precision": 0.38095238095238093,
+          "recall": 0.5714285714285714,
+          "f1": 0.45714285714285713
+        },
+        "combined": {
+          "tp": 11,
+          "fp": 18,
+          "fn": 3,
+          "precision": 0.3793103448275862,
+          "recall": 0.7857142857142857,
+          "f1": 0.5116279069767442
+        }
+      },
+      "frames": {
+        "M01": {
+          "focus": {
+            "tp": 0,
+            "fp": 2,
+            "fn": 0
+          },
+          "combined": {
+            "tp": 0,
+            "fp": 2,
+            "fn": 0
+          }
+        },
+        "M02": {
+          "focus": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "combined": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "M03": {
+          "focus": {
+            "tp": 4,
+            "fp": 1,
+            "fn": 3
+          },
+          "combined": {
+            "tp": 5,
+            "fp": 1,
+            "fn": 2
+          }
+        },
+        "M04": {
+          "focus": {
+            "tp": 1,
+            "fp": 4,
+            "fn": 1
+          },
+          "combined": {
+            "tp": 1,
+            "fp": 4,
+            "fn": 1
+          }
+        },
+        "M05": {
+          "focus": {
+            "tp": 1,
+            "fp": 2,
+            "fn": 0
+          },
+          "combined": {
+            "tp": 1,
+            "fp": 3,
+            "fn": 0
+          }
+        },
+        "M06": {
+          "focus": {
+            "tp": 1,
+            "fp": 2,
+            "fn": 0
+          },
+          "combined": {
+            "tp": 1,
+            "fp": 3,
+            "fn": 0
+          }
+        },
+        "M07": {
+          "focus": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "combined": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "M08": {
+          "focus": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 2
+          },
+          "combined": {
+            "tp": 2,
+            "fp": 3,
+            "fn": 0
+          }
+        },
+        "M09": {
+          "focus": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 0
+          },
+          "combined": {
+            "tp": 1,
+            "fp": 2,
+            "fn": 0
+          }
+        }
+      }
+    },
+    "lane_night_new_clip_sample_1210": {
+      "baseline_sha256": "b05f7ed9158717d5b6ae0974f69c0d520346077d943e3debe3e6c214912202eb",
+      "metrics": {
+        "focus": {
+          "tp": 1,
+          "fp": 3,
+          "fn": 11,
+          "precision": 0.25,
+          "recall": 0.08333333333333333,
+          "f1": 0.125
+        },
+        "combined": {
+          "tp": 2,
+          "fp": 4,
+          "fn": 10,
+          "precision": 0.3333333333333333,
+          "recall": 0.16666666666666666,
+          "f1": 0.2222222222222222
+        }
+      },
+      "frames": {
+        "Y01": {
+          "focus": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "combined": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "Y02": {
+          "focus": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 4
+          },
+          "combined": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 3
+          }
+        },
+        "Y03": {
+          "focus": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 4
+          },
+          "combined": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 4
+          }
+        },
+        "Y04": {
+          "focus": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "combined": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "Y05": {
+          "focus": {
+            "tp": 1,
+            "fp": 3,
+            "fn": 3
+          },
+          "combined": {
+            "tp": 1,
+            "fp": 3,
+            "fn": 3
+          }
+        }
+      }
+    }
+  }
+}

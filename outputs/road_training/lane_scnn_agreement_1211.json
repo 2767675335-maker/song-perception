@@ -1,0 +1,1283 @@
+{
+  "scope": "Fixed SCNN and CLRerNet outputs on previously reviewed lighting groups.",
+  "scnn_reports_sha256": [
+    "1d74be90f4a73cc584a57311a9ccf98a69e8d6625a3e7e3574627366b3dd0ef7",
+    "dd159a0c309f6531f85a1506878c9f21131d8be5e93dc8b201fd105d31e9215c"
+  ],
+  "selected_on_development": "scnn",
+  "results": {
+    "lane_style_blind_1210": {
+      "detector_report_sha256": "692e329c6a5afcfbf10fc9896db1a628ba9d66d73578bd8af282cfd1d69944cd",
+      "metrics": {
+        "day": {
+          "clrernet": {
+            "tp": 9,
+            "fp": 5,
+            "fn": 9,
+            "precision": 0.6428571428571429,
+            "recall": 0.5,
+            "f1": 0.5625
+          },
+          "scnn": {
+            "tp": 4,
+            "fp": 5,
+            "fn": 14,
+            "precision": 0.4444444444444444,
+            "recall": 0.2222222222222222,
+            "f1": 0.2962962962962963
+          },
+          "add_scnn": {
+            "tp": 9,
+            "fp": 6,
+            "fn": 9,
+            "precision": 0.6,
+            "recall": 0.5,
+            "f1": 0.5454545454545454
+          },
+          "scnn_with_confirmed_clrernet": {
+            "tp": 6,
+            "fp": 5,
+            "fn": 12,
+            "precision": 0.5454545454545454,
+            "recall": 0.3333333333333333,
+            "f1": 0.41379310344827586
+          }
+        },
+        "night": {
+          "clrernet": {
+            "tp": 8,
+            "fp": 23,
+            "fn": 26,
+            "precision": 0.25806451612903225,
+            "recall": 0.23529411764705882,
+            "f1": 0.24615384615384617
+          },
+          "scnn": {
+            "tp": 7,
+            "fp": 11,
+            "fn": 27,
+            "precision": 0.3888888888888889,
+            "recall": 0.20588235294117646,
+            "f1": 0.2692307692307692
+          },
+          "add_scnn": {
+            "tp": 9,
+            "fp": 25,
+            "fn": 25,
+            "precision": 0.2647058823529412,
+            "recall": 0.2647058823529412,
+            "f1": 0.2647058823529412
+          },
+          "scnn_with_confirmed_clrernet": {
+            "tp": 6,
+            "fp": 12,
+            "fn": 28,
+            "precision": 0.3333333333333333,
+            "recall": 0.17647058823529413,
+            "f1": 0.23076923076923078
+          }
+        }
+      },
+      "frames": {
+        "S01": {
+          "lighting": "day",
+          "counts": {
+            "clrernet": {
+              "tp": 3,
+              "fp": 1,
+              "fn": 1
+            },
+            "scnn": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 4
+            },
+            "add_scnn": {
+              "tp": 3,
+              "fp": 1,
+              "fn": 1
+            },
+            "scnn_with_confirmed_clrernet": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 4
+            }
+          }
+        },
+        "S02": {
+          "lighting": "day",
+          "counts": {
+            "clrernet": {
+              "tp": 4,
+              "fp": 3,
+              "fn": 3
+            },
+            "scnn": {
+              "tp": 3,
+              "fp": 3,
+              "fn": 4
+            },
+            "add_scnn": {
+              "tp": 4,
+              "fp": 4,
+              "fn": 3
+            },
+            "scnn_with_confirmed_clrernet": {
+              "tp": 4,
+              "fp": 4,
+              "fn": 3
+            }
+          }
+        },
+        "S03": {
+          "lighting": "day",
+          "counts": {
+            "clrernet": {
+              "tp": 2,
+              "fp": 1,
+              "fn": 2
+            },
+            "scnn": {
+              "tp": 1,
+              "fp": 2,
+              "fn": 3
+            },
+            "add_scnn": {
+              "tp": 2,
+              "fp": 1,
+              "fn": 2
+            },
+            "scnn_with_confirmed_clrernet": {
+              "tp": 2,
+              "fp": 1,
+              "fn": 2
+            }
+          }
+        },
+        "S04": {
+          "lighting": "day",
+          "counts": {
+            "clrernet": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 3
+            },
+            "scnn": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 3
+            },
+            "add_scnn": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 3
+            },
+            "scnn_with_confirmed_clrernet": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 3
+            }
+          }
+        },
+        "S05": {
+          "lighting": "day",
+          "counts": {
+            "clrernet": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "scnn": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "add_scnn": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "scnn_with_confirmed_clrernet": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            }
+          }
+        },
+        "S06": {
+          "lighting": "night",
+          "counts": {
+            "clrernet": {
+              "tp": 1,
+              "fp": 5,
+              "fn": 1
+            },
+            "scnn": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2
+            },
+            "add_scnn": {
+              "tp": 1,
+              "fp": 5,
+              "fn": 1
+            },
+            "scnn_with_confirmed_clrernet": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2
+            }
+          }
+        },
+        "S07": {
+          "lighting": "night",
+          "counts": {
+            "clrernet": {
+              "tp": 0,
+              "fp": 4,
+              "fn": 7
+            },
+            "scnn": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 7
+            },
+            "add_scnn": {
+              "tp": 0,
+              "fp": 4,
+              "fn": 7
+            },
+            "scnn_with_confirmed_clrernet": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 7
+            }
+          }
+        },
+        "S08": {
+          "lighting": "night",
+          "counts": {
+            "clrernet": {
+              "tp": 1,
+              "fp": 3,
+              "fn": 3
+            },
+            "scnn": {
+              "tp": 3,
+              "fp": 3,
+              "fn": 1
+            },
+            "add_scnn": {
+              "tp": 2,
+              "fp": 4,
+              "fn": 2
+            },
+            "scnn_with_confirmed_clrernet": {
+              "tp": 2,
+              "fp": 4,
+              "fn": 2
+            }
+          }
+        },
+        "S09": {
+          "lighting": "night",
+          "counts": {
+            "clrernet": {
+              "tp": 1,
+              "fp": 2,
+              "fn": 3
+            },
+            "scnn": {
+              "tp": 1,
+              "fp": 2,
+              "fn": 3
+            },
+            "add_scnn": {
+              "tp": 1,
+              "fp": 2,
+              "fn": 3
+            },
+            "scnn_with_confirmed_clrernet": {
+              "tp": 1,
+              "fp": 2,
+              "fn": 3
+            }
+          }
+        },
+        "S10": {
+          "lighting": "night",
+          "counts": {
+            "clrernet": {
+              "tp": 1,
+              "fp": 2,
+              "fn": 4
+            },
+            "scnn": {
+              "tp": 1,
+              "fp": 1,
+              "fn": 4
+            },
+            "add_scnn": {
+              "tp": 1,
+              "fp": 2,
+              "fn": 4
+            },
+            "scnn_with_confirmed_clrernet": {
+              "tp": 1,
+              "fp": 1,
+              "fn": 4
+            }
+          }
+        },
+        "S11": {
+          "lighting": "night",
+          "counts": {
+            "clrernet": {
+              "tp": 0,
+              "fp": 4,
+              "fn": 3
+            },
+            "scnn": {
+              "tp": 0,
+              "fp": 2,
+              "fn": 3
+            },
+            "add_scnn": {
+              "tp": 0,
+              "fp": 4,
+              "fn": 3
+            },
+            "scnn_with_confirmed_clrernet": {
+              "tp": 0,
+              "fp": 2,
+              "fn": 3
+            }
+          }
+        },
+        "S12": {
+          "lighting": "night",
+          "counts": {
+            "clrernet": {
+              "tp": 2,
+              "fp": 1,
+              "fn": 2
+            },
+            "scnn": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 4
+            },
+            "add_scnn": {
+              "tp": 2,
+              "fp": 1,
+              "fn": 2
+            },
+            "scnn_with_confirmed_clrernet": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 4
+            }
+          }
+        },
+        "S13": {
+          "lighting": "night",
+          "counts": {
+            "clrernet": {
+              "tp": 2,
+              "fp": 2,
+              "fn": 3
+            },
+            "scnn": {
+              "tp": 2,
+              "fp": 3,
+              "fn": 3
+            },
+            "add_scnn": {
+              "tp": 2,
+              "fp": 3,
+              "fn": 3
+            },
+            "scnn_with_confirmed_clrernet": {
+              "tp": 2,
+              "fp": 3,
+              "fn": 3
+            }
+          }
+        }
+      }
+    },
+    "lane_day_kitti_reserve_1211": {
+      "detector_report_sha256": "8359721db87e62e7677699670e5a40cfc710152598eef1c497553d53dd8810fb",
+      "metrics": {
+        "day": {
+          "clrernet": {
+            "tp": 4,
+            "fp": 13,
+            "fn": 0,
+            "precision": 0.23529411764705882,
+            "recall": 1.0,
+            "f1": 0.38095238095238093
+          },
+          "scnn": {
+            "tp": 3,
+            "fp": 3,
+            "fn": 1,
+            "precision": 0.5,
+            "recall": 0.75,
+            "f1": 0.6
+          },
+          "add_scnn": {
+            "tp": 4,
+            "fp": 15,
+            "fn": 0,
+            "precision": 0.21052631578947367,
+            "recall": 1.0,
+            "f1": 0.34782608695652173
+          },
+          "scnn_with_confirmed_clrernet": {
+            "tp": 3,
+            "fp": 3,
+            "fn": 1,
+            "precision": 0.5,
+            "recall": 0.75,
+            "f1": 0.6
+          }
+        }
+      },
+      "frames": {
+        "K01": {
+          "lighting": "day",
+          "counts": {
+            "clrernet": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "scnn": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "add_scnn": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "scnn_with_confirmed_clrernet": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            }
+          }
+        },
+        "K02": {
+          "lighting": "day",
+          "counts": {
+            "clrernet": {
+              "tp": 1,
+              "fp": 1,
+              "fn": 0
+            },
+            "scnn": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1
+            },
+            "add_scnn": {
+              "tp": 1,
+              "fp": 1,
+              "fn": 0
+            },
+            "scnn_with_confirmed_clrernet": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1
+            }
+          }
+        },
+        "K03": {
+          "lighting": "day",
+          "counts": {
+            "clrernet": {
+              "tp": 0,
+              "fp": 8,
+              "fn": 0
+            },
+            "scnn": {
+              "tp": 0,
+              "fp": 3,
+              "fn": 0
+            },
+            "add_scnn": {
+              "tp": 0,
+              "fp": 10,
+              "fn": 0
+            },
+            "scnn_with_confirmed_clrernet": {
+              "tp": 0,
+              "fp": 3,
+              "fn": 0
+            }
+          }
+        },
+        "K04": {
+          "lighting": "day",
+          "counts": {
+            "clrernet": {
+              "tp": 3,
+              "fp": 4,
+              "fn": 0
+            },
+            "scnn": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0
+            },
+            "add_scnn": {
+              "tp": 3,
+              "fp": 4,
+              "fn": 0
+            },
+            "scnn_with_confirmed_clrernet": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0
+            }
+          }
+        }
+      }
+    },
+    "lane_day_kitti_six_drives_1211": {
+      "detector_report_sha256": "4694591ce4c4f2df7167fccad310ebf627a542c7ee0e45c7aa32d193d2f0894b",
+      "metrics": {
+        "day": {
+          "clrernet": {
+            "tp": 5,
+            "fp": 12,
+            "fn": 9,
+            "precision": 0.29411764705882354,
+            "recall": 0.35714285714285715,
+            "f1": 0.3225806451612903
+          },
+          "scnn": {
+            "tp": 3,
+            "fp": 1,
+            "fn": 11,
+            "precision": 0.75,
+            "recall": 0.21428571428571427,
+            "f1": 0.3333333333333333
+          },
+          "add_scnn": {
+            "tp": 5,
+            "fp": 12,
+            "fn": 9,
+            "precision": 0.29411764705882354,
+            "recall": 0.35714285714285715,
+            "f1": 0.3225806451612903
+          },
+          "scnn_with_confirmed_clrernet": {
+            "tp": 3,
+            "fp": 1,
+            "fn": 11,
+            "precision": 0.75,
+            "recall": 0.21428571428571427,
+            "f1": 0.3333333333333333
+          }
+        }
+      },
+      "frames": {
+        "B01": {
+          "lighting": "day",
+          "counts": {
+            "clrernet": {
+              "tp": 2,
+              "fp": 2,
+              "fn": 3
+            },
+            "scnn": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 3
+            },
+            "add_scnn": {
+              "tp": 2,
+              "fp": 2,
+              "fn": 3
+            },
+            "scnn_with_confirmed_clrernet": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 3
+            }
+          }
+        },
+        "B02": {
+          "lighting": "day",
+          "counts": {
+            "clrernet": {
+              "tp": 1,
+              "fp": 1,
+              "fn": 5
+            },
+            "scnn": {
+              "tp": 1,
+              "fp": 1,
+              "fn": 5
+            },
+            "add_scnn": {
+              "tp": 1,
+              "fp": 1,
+              "fn": 5
+            },
+            "scnn_with_confirmed_clrernet": {
+              "tp": 1,
+              "fp": 1,
+              "fn": 5
+            }
+          }
+        },
+        "B03": {
+          "lighting": "day",
+          "counts": {
+            "clrernet": {
+              "tp": 0,
+              "fp": 3,
+              "fn": 0
+            },
+            "scnn": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "add_scnn": {
+              "tp": 0,
+              "fp": 3,
+              "fn": 0
+            },
+            "scnn_with_confirmed_clrernet": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            }
+          }
+        },
+        "B04": {
+          "lighting": "day",
+          "counts": {
+            "clrernet": {
+              "tp": 0,
+              "fp": 3,
+              "fn": 0
+            },
+            "scnn": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "add_scnn": {
+              "tp": 0,
+              "fp": 3,
+              "fn": 0
+            },
+            "scnn_with_confirmed_clrernet": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            }
+          }
+        },
+        "B05": {
+          "lighting": "day",
+          "counts": {
+            "clrernet": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "scnn": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "add_scnn": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "scnn_with_confirmed_clrernet": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            }
+          }
+        },
+        "B06": {
+          "lighting": "day",
+          "counts": {
+            "clrernet": {
+              "tp": 2,
+              "fp": 3,
+              "fn": 1
+            },
+            "scnn": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 3
+            },
+            "add_scnn": {
+              "tp": 2,
+              "fp": 3,
+              "fn": 1
+            },
+            "scnn_with_confirmed_clrernet": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 3
+            }
+          }
+        }
+      }
+    },
+    "lane_night_queue_1211": {
+      "detector_report_sha256": "0ef328304257e50d3c5b7aeb350fe687cd1130773d0f38fe5d0f169a556c2d5c",
+      "metrics": {
+        "night": {
+          "clrernet": {
+            "tp": 14,
+            "fp": 9,
+            "fn": 7,
+            "precision": 0.6086956521739131,
+            "recall": 0.6666666666666666,
+            "f1": 0.6363636363636364
+          },
+          "scnn": {
+            "tp": 11,
+            "fp": 4,
+            "fn": 10,
+            "precision": 0.7333333333333333,
+            "recall": 0.5238095238095238,
+            "f1": 0.6111111111111112
+          },
+          "add_scnn": {
+            "tp": 14,
+            "fp": 9,
+            "fn": 7,
+            "precision": 0.6086956521739131,
+            "recall": 0.6666666666666666,
+            "f1": 0.6363636363636364
+          },
+          "scnn_with_confirmed_clrernet": {
+            "tp": 12,
+            "fp": 3,
+            "fn": 9,
+            "precision": 0.8,
+            "recall": 0.5714285714285714,
+            "f1": 0.6666666666666666
+          }
+        }
+      },
+      "frames": {
+        "Q01": {
+          "lighting": "night",
+          "counts": {
+            "clrernet": {
+              "tp": 3,
+              "fp": 2,
+              "fn": 2
+            },
+            "scnn": {
+              "tp": 3,
+              "fp": 1,
+              "fn": 2
+            },
+            "add_scnn": {
+              "tp": 3,
+              "fp": 2,
+              "fn": 2
+            },
+            "scnn_with_confirmed_clrernet": {
+              "tp": 3,
+              "fp": 1,
+              "fn": 2
+            }
+          }
+        },
+        "Q02": {
+          "lighting": "night",
+          "counts": {
+            "clrernet": {
+              "tp": 2,
+              "fp": 6,
+              "fn": 2
+            },
+            "scnn": {
+              "tp": 2,
+              "fp": 2,
+              "fn": 2
+            },
+            "add_scnn": {
+              "tp": 2,
+              "fp": 6,
+              "fn": 2
+            },
+            "scnn_with_confirmed_clrernet": {
+              "tp": 2,
+              "fp": 2,
+              "fn": 2
+            }
+          }
+        },
+        "Q03": {
+          "lighting": "night",
+          "counts": {
+            "clrernet": {
+              "tp": 5,
+              "fp": 1,
+              "fn": 1
+            },
+            "scnn": {
+              "tp": 4,
+              "fp": 1,
+              "fn": 2
+            },
+            "add_scnn": {
+              "tp": 5,
+              "fp": 1,
+              "fn": 1
+            },
+            "scnn_with_confirmed_clrernet": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 1
+            }
+          }
+        },
+        "Q04": {
+          "lighting": "night",
+          "counts": {
+            "clrernet": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 2
+            },
+            "scnn": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 4
+            },
+            "add_scnn": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 2
+            },
+            "scnn_with_confirmed_clrernet": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 4
+            }
+          }
+        }
+      }
+    },
+    "lane_crosscamera_blind_1210": {
+      "detector_report_sha256": "97ff68b3e0e9f1135265263055f799f6efc92ac64bd5a8d5f94d377480306275",
+      "metrics": {
+        "day": {
+          "clrernet": {
+            "tp": 9,
+            "fp": 29,
+            "fn": 25,
+            "precision": 0.23684210526315788,
+            "recall": 0.2647058823529412,
+            "f1": 0.25
+          },
+          "scnn": {
+            "tp": 6,
+            "fp": 14,
+            "fn": 28,
+            "precision": 0.3,
+            "recall": 0.17647058823529413,
+            "f1": 0.2222222222222222
+          },
+          "add_scnn": {
+            "tp": 9,
+            "fp": 31,
+            "fn": 25,
+            "precision": 0.225,
+            "recall": 0.2647058823529412,
+            "f1": 0.24324324324324326
+          },
+          "scnn_with_confirmed_clrernet": {
+            "tp": 5,
+            "fp": 16,
+            "fn": 29,
+            "precision": 0.23809523809523808,
+            "recall": 0.14705882352941177,
+            "f1": 0.18181818181818182
+          }
+        },
+        "night": {
+          "clrernet": {
+            "tp": 0,
+            "fp": 2,
+            "fn": 6,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "scnn": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 6,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "add_scnn": {
+            "tp": 0,
+            "fp": 2,
+            "fn": 6,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "scnn_with_confirmed_clrernet": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 6,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        }
+      },
+      "frames": {
+        "X01": {
+          "lighting": "day",
+          "counts": {
+            "clrernet": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "scnn": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "add_scnn": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "scnn_with_confirmed_clrernet": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            }
+          }
+        },
+        "X02": {
+          "lighting": "day",
+          "counts": {
+            "clrernet": {
+              "tp": 0,
+              "fp": 3,
+              "fn": 0
+            },
+            "scnn": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "add_scnn": {
+              "tp": 0,
+              "fp": 3,
+              "fn": 0
+            },
+            "scnn_with_confirmed_clrernet": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            }
+          }
+        },
+        "X03": {
+          "lighting": "day",
+          "counts": {
+            "clrernet": {
+              "tp": 0,
+              "fp": 2,
+              "fn": 0
+            },
+            "scnn": {
+              "tp": 0,
+              "fp": 3,
+              "fn": 0
+            },
+            "add_scnn": {
+              "tp": 0,
+              "fp": 3,
+              "fn": 0
+            },
+            "scnn_with_confirmed_clrernet": {
+              "tp": 0,
+              "fp": 3,
+              "fn": 0
+            }
+          }
+        },
+        "X04": {
+          "lighting": "day",
+          "counts": {
+            "clrernet": {
+              "tp": 0,
+              "fp": 1,
+              "fn": 0
+            },
+            "scnn": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "add_scnn": {
+              "tp": 0,
+              "fp": 1,
+              "fn": 0
+            },
+            "scnn_with_confirmed_clrernet": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            }
+          }
+        },
+        "X05": {
+          "lighting": "day",
+          "counts": {
+            "clrernet": {
+              "tp": 2,
+              "fp": 1,
+              "fn": 7
+            },
+            "scnn": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 9
+            },
+            "add_scnn": {
+              "tp": 2,
+              "fp": 1,
+              "fn": 7
+            },
+            "scnn_with_confirmed_clrernet": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 9
+            }
+          }
+        },
+        "X06": {
+          "lighting": "day",
+          "counts": {
+            "clrernet": {
+              "tp": 0,
+              "fp": 10,
+              "fn": 11
+            },
+            "scnn": {
+              "tp": 0,
+              "fp": 5,
+              "fn": 11
+            },
+            "add_scnn": {
+              "tp": 0,
+              "fp": 11,
+              "fn": 11
+            },
+            "scnn_with_confirmed_clrernet": {
+              "tp": 0,
+              "fp": 5,
+              "fn": 11
+            }
+          }
+        },
+        "X09": {
+          "lighting": "night",
+          "counts": {
+            "clrernet": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "scnn": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "add_scnn": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "scnn_with_confirmed_clrernet": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            }
+          }
+        },
+        "X10": {
+          "lighting": "night",
+          "counts": {
+            "clrernet": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1
+            },
+            "scnn": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1
+            },
+            "add_scnn": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1
+            },
+            "scnn_with_confirmed_clrernet": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1
+            }
+          }
+        },
+        "X13": {
+          "lighting": "night",
+          "counts": {
+            "clrernet": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "scnn": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "add_scnn": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "scnn_with_confirmed_clrernet": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            }
+          }
+        },
+        "X14": {
+          "lighting": "night",
+          "counts": {
+            "clrernet": {
+              "tp": 0,
+              "fp": 2,
+              "fn": 5
+            },
+            "scnn": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 5
+            },
+            "add_scnn": {
+              "tp": 0,
+              "fp": 2,
+              "fn": 5
+            },
+            "scnn_with_confirmed_clrernet": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 5
+            }
+          }
+        },
+        "X15": {
+          "lighting": "day",
+          "counts": {
+            "clrernet": {
+              "tp": 4,
+              "fp": 3,
+              "fn": 1
+            },
+            "scnn": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 3
+            },
+            "add_scnn": {
+              "tp": 4,
+              "fp": 3,
+              "fn": 1
+            },
+            "scnn_with_confirmed_clrernet": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 3
+            }
+          }
+        },
+        "X16": {
+          "lighting": "day",
+          "counts": {
+            "clrernet": {
+              "tp": 1,
+              "fp": 6,
+              "fn": 3
+            },
+            "scnn": {
+              "tp": 2,
+              "fp": 3,
+              "fn": 2
+            },
+            "add_scnn": {
+              "tp": 1,
+              "fp": 6,
+              "fn": 3
+            },
+            "scnn_with_confirmed_clrernet": {
+              "tp": 1,
+              "fp": 5,
+              "fn": 3
+            }
+          }
+        },
+        "X17": {
+          "lighting": "day",
+          "counts": {
+            "clrernet": {
+              "tp": 2,
+              "fp": 3,
+              "fn": 3
+            },
+            "scnn": {
+              "tp": 2,
+              "fp": 3,
+              "fn": 3
+            },
+            "add_scnn": {
+              "tp": 2,
+              "fp": 3,
+              "fn": 3
+            },
+            "scnn_with_confirmed_clrernet": {
+              "tp": 2,
+              "fp": 3,
+              "fn": 3
+            }
+          }
+        }
+      }
+    }
+  }
+}

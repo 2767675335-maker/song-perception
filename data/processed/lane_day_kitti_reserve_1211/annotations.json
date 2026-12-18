@@ -1,0 +1,81 @@
+{
+  "schema": "song_lane_holdout_labels_v1",
+  "manifest_sha256": "4650b4ec73a6d421d1efd92951348bbd16f9d91cf0097daf60aa300d9c1ad02d",
+  "scope": "Single-reviewer visible-paint annotations before inference. Crosswalks, seams, rails and curbs excluded.",
+  "frames": {
+    "K01": {
+      "reviewed": true,
+      "lines": []
+    },
+    "K02": {
+      "reviewed": true,
+      "lines": [
+        [
+          [
+            455,
+            477
+          ],
+          [
+            456,
+            539
+          ]
+        ]
+      ]
+    },
+    "K03": {
+      "reviewed": true,
+      "lines": []
+    },
+    "K04": {
+      "reviewed": true,
+      "lines": [
+        [
+          [
+            235,
+            538
+          ],
+          [
+            273,
+            494
+          ],
+          [
+            304,
+            458
+          ]
+        ],
+        [
+          [
+            325,
+            431
+          ],
+          [
+            365,
+            383
+          ],
+          [
+            416,
+            319
+          ]
+        ],
+        [
+          [
+            602,
+            539
+          ],
+          [
+            550,
+            430
+          ],
+          [
+            501,
+            344
+          ],
+          [
+            469,
+            274
+          ]
+        ]
+      ]
+    }
+  }
+}

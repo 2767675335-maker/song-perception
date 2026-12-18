@@ -1,0 +1,40 @@
+{
+  "frames": [
+    {
+      "frame": "frame_000400",
+      "clip": "2026-08-26-16-13-35",
+      "view_image": "frame_000400_960.jpg",
+      "view_image_sha256": "c403e9f9c8d8e78af7022bcf16cf498bc1c61eda35978b679dbac855e95dba64"
+    },
+    {
+      "frame": "frame_000900",
+      "clip": "2026-08-26-16-13-35",
+      "view_image": "frame_000900_960.jpg",
+      "view_image_sha256": "a15059d046274e6f52a481d259a44957c162784cb14011622c857e61a55dbfbe"
+    },
+    {
+      "frame": "frame_001400",
+      "clip": "2026-08-26-16-13-35",
+      "view_image": "frame_001400_960.jpg",
+      "view_image_sha256": "1b239892a61a9e244ad15afc155b0f9edf1117a3dc6366f20526e68a9014f7e5"
+    },
+    {
+      "frame": "frame_001900",
+      "clip": "2026-08-26-16-13-35",
+      "view_image": "frame_001900_960.jpg",
+      "view_image_sha256": "000242926fe618bfd87ddc657184d5b952c6916193864009b02a9fe13f0daeb7"
+    },
+    {
+      "frame": "frame_002400",
+      "clip": "2026-08-26-16-13-35",
+      "view_image": "frame_002400_960.jpg",
+      "view_image_sha256": "df312abee45ed0aed0e9993c351329056141b63cc77282e7d98b88ae9e9b4c93"
+    },
+    {
+      "frame": "frame_002800",
+      "clip": "2026-08-26-16-13-35",
+      "view_image": "frame_002800_960.jpg",
+      "view_image_sha256": "19fab1b7f0c67d4c3e44f23eefcdc03b3088c711257bbc0a4f68503a8e200eba"
+    }
+  ]
+}

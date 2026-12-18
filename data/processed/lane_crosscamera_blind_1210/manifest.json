@@ -1,0 +1,196 @@
+{
+  "image_size": [
+    960,
+    540
+  ],
+  "selection": "Fixed fractions by clip. Day, dusk, night and indoor negative frames assigned by source imagery before model predictions. Night wet-road images come from one clip. The development and test clips differ.",
+  "frames": [
+    {
+      "frame": "X01",
+      "clip": "2026-10-22-17-33-22_cam_1",
+      "collection": "Germany_hana",
+      "camera": "Front_pinhole_camera",
+      "source_file": "1792661628654688000.jpeg",
+      "image": "images/X01.png",
+      "source_sha256": "032fbee224d6baf8862c9c8fb1e0ed1ac0d1091393027cb7eca4f8663f1fdf17",
+      "image_sha256": "fbef656f496f58618fa6bc1ba6de6437bf2695e2d5fb3097aefe72cd5c855672",
+      "lighting": "day"
+    },
+    {
+      "frame": "X02",
+      "clip": "2026-10-22-17-33-22_cam_1",
+      "collection": "Germany_hana",
+      "camera": "Front_pinhole_camera",
+      "source_file": "1792661681457431552.jpeg",
+      "image": "images/X02.png",
+      "source_sha256": "8e204ee3d48fc3ff1567a1836a3374df6de0681792f46cf02c63eddc1fa319a8",
+      "image_sha256": "a05744458e767e083f61f7a1629570eb7d8d4d81ad247fc3bf60129cac6c4c1a",
+      "lighting": "day"
+    },
+    {
+      "frame": "X03",
+      "clip": "2026-10-22-17-36-22_cam_2",
+      "collection": "Germany_hana",
+      "camera": "Front_pinhole_camera",
+      "source_file": "1792661809457489408.jpeg",
+      "image": "images/X03.png",
+      "source_sha256": "e23c2a419608457008476a7324586d252d2e6b2e10ce224abc72807fffd89bbb",
+      "image_sha256": "093755d3736ce6cda938ab3b30dc21417af41f9ec77c11ee16b8a55edf2de18b",
+      "lighting": "day"
+    },
+    {
+      "frame": "X04",
+      "clip": "2026-10-22-17-36-22_cam_2",
+      "collection": "Germany_hana",
+      "camera": "Front_pinhole_camera",
+      "source_file": "1792661864054302208.jpeg",
+      "image": "images/X04.png",
+      "source_sha256": "f186e9d03576ccbc3b7feb9b78cfc9eba0c184eb87a3e26c11a00abdcb16f9eb",
+      "image_sha256": "6732305cd01a004e731fc9fe046e7c333fba6fe839cd5f69f9adfa3e21296cb8",
+      "lighting": "day"
+    },
+    {
+      "frame": "X05",
+      "clip": "2026-10-23-20-31-43_final_1",
+      "collection": "Germany_hana",
+      "camera": "Front_pinhole_camera",
+      "source_file": "1792755261301146880.jpeg",
+      "image": "images/X05.png",
+      "source_sha256": "4a37fb44664ddefc274b2ff2bd43f77f9958b4a2a486de641ecabb594dc59a6a",
+      "image_sha256": "3895c9b5bc47bd42f7a96eb706173c0aba14be9af4db447ba7e61908ef6afcca",
+      "lighting": "day"
+    },
+    {
+      "frame": "X06",
+      "clip": "2026-10-23-20-31-43_final_1",
+      "collection": "Germany_hana",
+      "camera": "Front_pinhole_camera",
+      "source_file": "1792755384201159936.jpeg",
+      "image": "images/X06.png",
+      "source_sha256": "f4710fc92ade104e86a38fa3d19c6e2214caf49bf59123e0947f2085657b8f3e",
+      "image_sha256": "019cb3ad0aa4472907a5d6f75084400bb9c85e63ce0b2be991596d884077e153",
+      "lighting": "day"
+    },
+    {
+      "frame": "X07",
+      "clip": "2026-10-20-17-15-43",
+      "collection": "dazhong",
+      "camera": "front_60_camera",
+      "source_file": "1792487633351044864.jpeg",
+      "image": "images/X07.png",
+      "source_sha256": "3326bb412439a4930c2f367539b5c87b67a6eb21486140e51976cef8fb5ec939",
+      "image_sha256": "25d8b90e2b750a3bf76861c8789a4964ac9f84ab0f0b725df8d365ff6e4fe99c",
+      "lighting": "indoor"
+    },
+    {
+      "frame": "X08",
+      "clip": "2026-10-20-17-15-43",
+      "collection": "dazhong",
+      "camera": "front_60_camera",
+      "source_file": "1792487769201040896.jpeg",
+      "image": "images/X08.png",
+      "source_sha256": "8f15af6322f9cbfa9ca479963b0db3ab51e1e6039546759d2bf374db7105a8ea",
+      "image_sha256": "92d86290e6e8fe640b8c94b9f6a91b66dbddb9e7678fd2068a170ee1117cabac",
+      "lighting": "indoor"
+    },
+    {
+      "frame": "X09",
+      "clip": "2026-10-20-17-45-43",
+      "collection": "dazhong",
+      "camera": "front_60_camera",
+      "source_file": "1792489433451047936.jpeg",
+      "image": "images/X09.png",
+      "source_sha256": "d6539248a95b9a99ac7878fe0d76823262c08e132da22a7e521721a78220fdd2",
+      "image_sha256": "6b90863121d824098d952131e3d06570e5959cfb957f6e6f0c26ead5e3bf9647",
+      "lighting": "night"
+    },
+    {
+      "frame": "X10",
+      "clip": "2026-10-20-17-45-43",
+      "collection": "dazhong",
+      "camera": "front_60_camera",
+      "source_file": "1792489569301076992.jpeg",
+      "image": "images/X10.png",
+      "source_sha256": "cd324b96241189f02eb0bcddf380d00e00313af1b0b1730b9bccce9aabce7f5a",
+      "image_sha256": "9b712b874650b755160b80a05a049540a3d17e442a0ac468218cb383b7b66539",
+      "lighting": "night"
+    },
+    {
+      "frame": "X11",
+      "clip": "2026-11-19-16-47-49",
+      "collection": "dazhong",
+      "camera": "front_60_camera",
+      "source_file": "1795077927251055872.jpeg",
+      "image": "images/X11.png",
+      "source_sha256": "2a71aa02f7633f71a1cd704bc154394a34ba44e5f1575429287db0486099a940",
+      "image_sha256": "86b4b420d184f81091aaa60e326c3f157ff8d660a7938edcea4d304fb4c3a6eb",
+      "lighting": "dusk"
+    },
+    {
+      "frame": "X12",
+      "clip": "2026-11-19-16-47-49",
+      "collection": "dazhong",
+      "camera": "front_60_camera",
+      "source_file": "1795077984101038080.jpeg",
+      "image": "images/X12.png",
+      "source_sha256": "f09444cef14e1d779e1432520ab079b8393871a1cb568d26ba664f78d19148bf",
+      "image_sha256": "cf4834621525198309c3c24e146b212bf705adb17323c099902fda8d19212ce8",
+      "lighting": "dusk"
+    },
+    {
+      "frame": "X13",
+      "clip": "2026-10-20-17-45-43",
+      "collection": "dazhong",
+      "camera": "front_60_camera",
+      "source_file": "1792489466651043840.jpeg",
+      "image": "images/X13.png",
+      "source_sha256": "1e9e4c727e310b1078f7f8c2047d15a0d0c01afbfa6e827dae26ea1fe87140aa",
+      "image_sha256": "261a2e66a54175f481fa60b740f9e38a2dd59385756ce1a6eed7f2acedbfbc92",
+      "lighting": "night"
+    },
+    {
+      "frame": "X14",
+      "clip": "2026-10-20-17-45-43",
+      "collection": "dazhong",
+      "camera": "front_60_camera",
+      "source_file": "1792489620651042048.jpeg",
+      "image": "images/X14.png",
+      "source_sha256": "a2c9d471628704e41fc8314033be6b6ec7b340592938ce5efff7f333c80edb12",
+      "image_sha256": "ecfae7a4f152f74789921031e12ac1ad69d6cfe101a50745ec51fb7bbdc6896f",
+      "lighting": "night"
+    },
+    {
+      "frame": "X15",
+      "clip": "2023-11-22-05-21-23",
+      "collection": "0908_EM4_EMX",
+      "camera": "Front_camera",
+      "source_file": "1788825355050668032.jpeg",
+      "image": "images/X15.png",
+      "source_sha256": "4d30a3793385263ed081571156f1f07f48f7af5cb5990ef8e187e427f30aab4e",
+      "image_sha256": "34b334bedae7a20dc7535a73a03e5c36f44d516e1ce13badc6718c92aa595b8d",
+      "lighting": "day"
+    },
+    {
+      "frame": "X16",
+      "clip": "2023-11-22-05-23-23",
+      "collection": "0908_EM4_EMX",
+      "camera": "Front_camera",
+      "source_file": "1788825469000668928.jpeg",
+      "image": "images/X16.png",
+      "source_sha256": "7bc0107b661f696e92d91ef3a8a877165ef9ca761b1fc91e0e301a2ba7e09ed8",
+      "image_sha256": "d1f2b698196b7e6ae5fb7be168808382bc2dc916e5a7a820ac9b8a3fd40d82d4",
+      "lighting": "day"
+    },
+    {
+      "frame": "X17",
+      "clip": "2023-11-22-05-37-23",
+      "collection": "0908_EM4_EMX",
+      "camera": "Front_camera",
+      "source_file": "1788826316350686976.jpeg",
+      "image": "images/X17.png",
+      "source_sha256": "1adea38adcbe3a144fb510e6cf84adc6394e17e8210188ca57bcf049829c3c9d",
+      "image_sha256": "8db4e41ec57c5264e88bffd2450ecf4a72fe963ccdcb5708e244fff8e7ffd81d",
+      "lighting": "day"
+    }
+  ]
+}

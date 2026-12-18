@@ -1,0 +1,77 @@
+{
+  "scope": "Lane development-isolated KITTI daylight, six local sequences with the most available files. One median raw-time frame per sequence.",
+  "mapping_sha256": "31003bb1fe7b866a2d6a043a040f342bd86da58265c25d6f64204acf8013f885",
+  "audit_files": 284,
+  "available_lane_unseen_drives": 111,
+  "image_size": [
+    960,
+    540
+  ],
+  "locked_methods": [
+    "CLRerNet road focus paints 8, gap 8, support 0.60 with vehicle masks",
+    "CULane SCNN fixed_paint",
+    "Frozen CLRerNet full and lane heads as logged secondary comparisons"
+  ],
+  "frames": [
+    {
+      "frame": "B01",
+      "clip": "2011_09_26_drive_0056_sync",
+      "lighting": "day",
+      "raw_frame": 148,
+      "source_file": "003968.png",
+      "image": "images/B01.png",
+      "image_sha256": "29bd82e347653561d0e49445832a704953d9c8a1f05d1abf8d84e7454e2c2d06",
+      "source_sha256": "613eda7f67eb60731c44c166d15ffaf93275728b935101baff30b1893e925c89"
+    },
+    {
+      "frame": "B02",
+      "clip": "2011_09_26_drive_0032_sync",
+      "lighting": "day",
+      "raw_frame": 136,
+      "source_file": "000636.png",
+      "image": "images/B02.png",
+      "image_sha256": "d3aa517ab79f7947b4b624aed0f2616ab41e42f1a24868ffad160b8084eeffe5",
+      "source_sha256": "3d15faab66ee8bec6593521c776e8313d901e38bd4e72cd3d2b0a61538b06f32"
+    },
+    {
+      "frame": "B03",
+      "clip": "2011_09_26_drive_0059_sync",
+      "lighting": "day",
+      "raw_frame": 150,
+      "source_file": "001612.png",
+      "image": "images/B03.png",
+      "image_sha256": "e1c7e71c7ff7f4de71b0395e55723e185c3641bd1f046410516fb579c6ab820a",
+      "source_sha256": "5cd55f0897d17e2888e5a6453045dd720bde9f48690a962d0e2236be05844515"
+    },
+    {
+      "frame": "B04",
+      "clip": "2011_09_26_drive_0104_sync",
+      "lighting": "day",
+      "raw_frame": 156,
+      "source_file": "002704.png",
+      "image": "images/B04.png",
+      "image_sha256": "9455cccded5888cdeab790a28ea844be6665a7132bdf435ea109b908376b7b28",
+      "source_sha256": "f8fafe304a98b6dc0fcbfd8551554ac858b901e1187b08e30ef691a61178f3da"
+    },
+    {
+      "frame": "B05",
+      "clip": "2011_09_26_drive_0019_sync",
+      "lighting": "day",
+      "raw_frame": 232,
+      "source_file": "006283.png",
+      "image": "images/B05.png",
+      "image_sha256": "1c7cf8061c6cbe706d5015b193ede921cdbdf03f726a0e5cbd45545360ed549f",
+      "source_sha256": "7397cc857a9e906e1d0b68d65b86b9955fe1bbb7df5d754bff891d28ec55ff79"
+    },
+    {
+      "frame": "B06",
+      "clip": "2011_09_26_drive_0028_sync",
+      "lighting": "day",
+      "raw_frame": 265,
+      "source_file": "001004.png",
+      "image": "images/B06.png",
+      "image_sha256": "65cecd122a63b2e0907d266de6191510f66f61f735114e6e57f17124083eec1c",
+      "source_sha256": "fee5d1484972f0a775f605779caf9f011c251568e92834a427de7e01fab10f23"
+    }
+  ]
+}

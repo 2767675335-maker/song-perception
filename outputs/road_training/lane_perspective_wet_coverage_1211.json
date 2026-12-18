@@ -1,0 +1,136 @@
+{
+  "scope": "Label-guided maximum, assuming zero false positives. Previous pool includes row tracking and pyramid segmentation.",
+  "inputs": {
+    "openlane": "a7b234e5b347101483a6083c658d6391f3395523330432981609e5b42debb732",
+    "rows": "49f543e2ff338041e513f6d50c11c3f657776295586fc69e945c0a18d06d5a3d",
+    "paint": "bd7c970d62b496d6bd4f164d5cacbe44ecf3473b9f67cff2a1d95eb066488aa9"
+  },
+  "frames": {
+    "X09": {
+      "previous": {
+        "scores": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null
+        },
+        "matched_reference_indices": []
+      },
+      "expanded": {
+        "scores": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null
+        },
+        "matched_reference_indices": []
+      }
+    },
+    "X10": {
+      "previous": {
+        "scores": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "matched_reference_indices": [
+          1
+        ]
+      },
+      "expanded": {
+        "scores": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "matched_reference_indices": [
+          1
+        ]
+      }
+    },
+    "X13": {
+      "previous": {
+        "scores": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null
+        },
+        "matched_reference_indices": []
+      },
+      "expanded": {
+        "scores": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null
+        },
+        "matched_reference_indices": []
+      }
+    },
+    "X14": {
+      "previous": {
+        "scores": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.6,
+          "f1": 0.75
+        },
+        "matched_reference_indices": [
+          1,
+          2,
+          5
+        ]
+      },
+      "expanded": {
+        "scores": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.6,
+          "f1": 0.75
+        },
+        "matched_reference_indices": [
+          1,
+          2,
+          5
+        ]
+      }
+    }
+  },
+  "metrics": {
+    "previous": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 2,
+      "precision": 1.0,
+      "recall": 0.6666666666666666,
+      "f1": 0.8
+    },
+    "expanded": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 2,
+      "precision": 1.0,
+      "recall": 0.6666666666666666,
+      "f1": 0.8
+    }
+  }
+}

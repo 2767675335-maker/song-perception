@@ -1,0 +1,53 @@
+{
+  "scope": "One reserved clip with moving and stopped scenes.",
+  "frames": [
+    {
+      "frame": "Q01",
+      "lighting": "night",
+      "clip": "2023-11-22-05-32-28",
+      "collection": "0907_EM4_EMX_night",
+      "camera": "Front_camera",
+      "quantile": 0.02,
+      "source_file": "1788783569950680064.jpeg",
+      "source_sha256": "43933b50c3fe590c678ebafeb9b5a7d86c8accc1d7c913bf0c5b60cdc9d8c0c3",
+      "image": "images/Q01.png",
+      "image_sha256": "b9b688768f2c8af6686c8fc298e3902d001dbf3f4e37b962720e31491352b624"
+    },
+    {
+      "frame": "Q02",
+      "lighting": "night",
+      "clip": "2023-11-22-05-32-28",
+      "collection": "0907_EM4_EMX_night",
+      "camera": "Front_camera",
+      "quantile": 0.05,
+      "source_file": "1788783573600692992.jpeg",
+      "source_sha256": "242ed99324a2fcce4bb2ab7d61fd0c53af6a41596183fea33ace0add5e792201",
+      "image": "images/Q02.png",
+      "image_sha256": "03b8563fd33ded68e5afba809ed1cb4e4ede106bf6f821e84671eafc0c2cc660"
+    },
+    {
+      "frame": "Q03",
+      "lighting": "night",
+      "clip": "2023-11-22-05-32-28",
+      "collection": "0907_EM4_EMX_night",
+      "camera": "Front_camera",
+      "quantile": 0.1,
+      "source_file": "1788783579650706176.jpeg",
+      "source_sha256": "697efbff00bbb26ab273c1f04cad8ea52771eafed006b5f845b882141f36c8d7",
+      "image": "images/Q03.png",
+      "image_sha256": "5c2fb1cffc3376a836d238d3a32a9e7240f0947746b83e8843afe424b698725c"
+    },
+    {
+      "frame": "Q04",
+      "lighting": "night",
+      "clip": "2023-11-22-05-32-28",
+      "collection": "0907_EM4_EMX_night",
+      "camera": "Front_camera",
+      "quantile": 0.2,
+      "source_file": "1788783591750662144.jpeg",
+      "source_sha256": "55e3a5c5d03e413119acdc5a99eb461fdc69393691d0ed2ac6e7a5eb395fe3af",
+      "image": "images/Q04.png",
+      "image_sha256": "ce81a6b7ed973a8deb9f37d45c9135169257ea3ce670b2a67229a3dd379a36d0"
+    }
+  ]
+}

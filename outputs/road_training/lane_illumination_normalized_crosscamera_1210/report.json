@@ -1,0 +1,1684 @@
+{
+  "manifest_sha256": "ba786f809ea16f704bd2e51058a59d0ebb761491ff0ca47107cac82e4ccd80d2",
+  "annotations_sha256": "5230e7996c53766eb27a5b5691e8f8df5d142a1b22274b1f16ade13de3ceedd2",
+  "ranking_sha256": "9ac7996daf06b34bf272eff14054dcc84e268ee5cde47a5aa788b2d91b1ba7c5",
+  "scope": "Per-reference coverage is diagnostic. Oracle totals use one-to-one assignment and zero false positives.",
+  "metrics": {
+    "day": {
+      "raw": {
+        "tp": 2,
+        "fp": 18,
+        "fn": 32,
+        "precision": 0.1,
+        "recall": 0.058823529411764705,
+        "f1": 0.07407407407407407
+      },
+      "baseline": {
+        "tp": 9,
+        "fp": 29,
+        "fn": 25,
+        "precision": 0.23684210526315788,
+        "recall": 0.2647058823529412,
+        "f1": 0.25
+      },
+      "expanded": {
+        "tp": 13,
+        "fp": 657,
+        "fn": 21,
+        "precision": 0.019402985074626865,
+        "recall": 0.38235294117647056,
+        "f1": 0.036931818181818184
+      },
+      "ridge": {
+        "tp": 9,
+        "fp": 1405,
+        "fn": 25,
+        "precision": 0.006364922206506365,
+        "recall": 0.2647058823529412,
+        "f1": 0.012430939226519336
+      },
+      "frozen_ranker": {
+        "tp": 9,
+        "fp": 27,
+        "fn": 25,
+        "precision": 0.25,
+        "recall": 0.2647058823529412,
+        "f1": 0.2571428571428571
+      },
+      "normalized_ridge": {
+        "tp": 8,
+        "fp": 1419,
+        "fn": 26,
+        "precision": 0.005606166783461808,
+        "recall": 0.23529411764705882,
+        "f1": 0.010951403148528405
+      },
+      "oracle": {
+        "tp": 15,
+        "fp": 0,
+        "fn": 19,
+        "precision": 1.0,
+        "recall": 0.4411764705882353,
+        "f1": 0.6122448979591837
+      },
+      "oracle_with_normalized_ridge": {
+        "tp": 15,
+        "fp": 0,
+        "fn": 19,
+        "precision": 1.0,
+        "recall": 0.4411764705882353,
+        "f1": 0.6122448979591837
+      }
+    },
+    "night": {
+      "raw": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 6,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "baseline": {
+        "tp": 0,
+        "fp": 2,
+        "fn": 6,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "expanded": {
+        "tp": 2,
+        "fp": 47,
+        "fn": 4,
+        "precision": 0.04081632653061224,
+        "recall": 0.3333333333333333,
+        "f1": 0.07272727272727272
+      },
+      "ridge": {
+        "tp": 2,
+        "fp": 547,
+        "fn": 4,
+        "precision": 0.0036429872495446266,
+        "recall": 0.3333333333333333,
+        "f1": 0.007207207207207207
+      },
+      "frozen_ranker": {
+        "tp": 1,
+        "fp": 2,
+        "fn": 5,
+        "precision": 0.3333333333333333,
+        "recall": 0.16666666666666666,
+        "f1": 0.2222222222222222
+      },
+      "normalized_ridge": {
+        "tp": 2,
+        "fp": 712,
+        "fn": 4,
+        "precision": 0.0028011204481792717,
+        "recall": 0.3333333333333333,
+        "f1": 0.005555555555555556
+      },
+      "oracle": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 3,
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6666666666666666
+      },
+      "oracle_with_normalized_ridge": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 3,
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6666666666666666
+      }
+    }
+  },
+  "failure_categories": {
+    "day": {
+      "baseline_has_match": 9,
+      "alternate_candidate_exists": 6,
+      "no_local_candidate": 18,
+      "partial_overlap_only": 1
+    },
+    "night": {
+      "alternate_candidate_exists": 3,
+      "no_local_candidate": 2,
+      "partial_overlap_only": 1
+    }
+  },
+  "frames": {
+    "X01": {
+      "lighting": "day",
+      "references": {},
+      "counts": {
+        "raw": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "baseline": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "expanded": {
+          "tp": 0,
+          "fp": 3,
+          "fn": 0
+        },
+        "ridge": {
+          "tp": 0,
+          "fp": 180,
+          "fn": 0
+        },
+        "frozen_ranker": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "normalized_ridge": {
+          "tp": 0,
+          "fp": 180,
+          "fn": 0
+        },
+        "oracle": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "oracle_with_normalized_ridge": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        }
+      }
+    },
+    "X02": {
+      "lighting": "day",
+      "references": {},
+      "counts": {
+        "raw": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 0
+        },
+        "baseline": {
+          "tp": 0,
+          "fp": 3,
+          "fn": 0
+        },
+        "expanded": {
+          "tp": 0,
+          "fp": 48,
+          "fn": 0
+        },
+        "ridge": {
+          "tp": 0,
+          "fp": 65,
+          "fn": 0
+        },
+        "frozen_ranker": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "normalized_ridge": {
+          "tp": 0,
+          "fp": 86,
+          "fn": 0
+        },
+        "oracle": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "oracle_with_normalized_ridge": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        }
+      }
+    },
+    "X03": {
+      "lighting": "day",
+      "references": {},
+      "counts": {
+        "raw": {
+          "tp": 0,
+          "fp": 2,
+          "fn": 0
+        },
+        "baseline": {
+          "tp": 0,
+          "fp": 2,
+          "fn": 0
+        },
+        "expanded": {
+          "tp": 0,
+          "fp": 112,
+          "fn": 0
+        },
+        "ridge": {
+          "tp": 0,
+          "fp": 180,
+          "fn": 0
+        },
+        "frozen_ranker": {
+          "tp": 0,
+          "fp": 5,
+          "fn": 0
+        },
+        "normalized_ridge": {
+          "tp": 0,
+          "fp": 180,
+          "fn": 0
+        },
+        "oracle": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "oracle_with_normalized_ridge": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        }
+      }
+    },
+    "X04": {
+      "lighting": "day",
+      "references": {},
+      "counts": {
+        "raw": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 0
+        },
+        "baseline": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 0
+        },
+        "expanded": {
+          "tp": 0,
+          "fp": 50,
+          "fn": 0
+        },
+        "ridge": {
+          "tp": 0,
+          "fp": 180,
+          "fn": 0
+        },
+        "frozen_ranker": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 0
+        },
+        "normalized_ridge": {
+          "tp": 0,
+          "fp": 180,
+          "fn": 0
+        },
+        "oracle": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "oracle_with_normalized_ridge": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        }
+      }
+    },
+    "X05": {
+      "lighting": "day",
+      "references": {
+        "1": {
+          "reference": [
+            [
+              558,
+              433
+            ],
+            [
+              655,
+              391
+            ]
+          ],
+          "status": "baseline_has_match",
+          "matched_by": {
+            "raw": false,
+            "baseline": true,
+            "expanded": true,
+            "ridge": false,
+            "frozen_ranker": true,
+            "normalized_ridge": false
+          },
+          "best_bilateral_overlap": 1.0
+        },
+        "2": {
+          "reference": [
+            [
+              710,
+              367
+            ],
+            [
+              735,
+              349
+            ]
+          ],
+          "status": "baseline_has_match",
+          "matched_by": {
+            "raw": false,
+            "baseline": true,
+            "expanded": true,
+            "ridge": true,
+            "frozen_ranker": false,
+            "normalized_ridge": true
+          },
+          "best_bilateral_overlap": 1.0
+        },
+        "3": {
+          "reference": [
+            [
+              748,
+              341
+            ],
+            [
+              765,
+              330
+            ]
+          ],
+          "status": "alternate_candidate_exists",
+          "matched_by": {
+            "raw": false,
+            "baseline": false,
+            "expanded": true,
+            "ridge": false,
+            "frozen_ranker": false,
+            "normalized_ridge": false
+          },
+          "best_bilateral_overlap": 1.0
+        },
+        "4": {
+          "reference": [
+            [
+              397,
+              391
+            ],
+            [
+              509,
+              368
+            ],
+            [
+              651,
+              334
+            ]
+          ],
+          "status": "alternate_candidate_exists",
+          "matched_by": {
+            "raw": false,
+            "baseline": false,
+            "expanded": true,
+            "ridge": false,
+            "frozen_ranker": true,
+            "normalized_ridge": false
+          },
+          "best_bilateral_overlap": 0.9372549019607843
+        },
+        "5": {
+          "reference": [
+            [
+              401,
+              387
+            ],
+            [
+              509,
+              365
+            ],
+            [
+              648,
+              331
+            ]
+          ],
+          "status": "alternate_candidate_exists",
+          "matched_by": {
+            "raw": false,
+            "baseline": false,
+            "expanded": true,
+            "ridge": false,
+            "frozen_ranker": true,
+            "normalized_ridge": false
+          },
+          "best_bilateral_overlap": 0.9516129032258065
+        },
+        "6": {
+          "reference": [
+            [
+              288,
+              344
+            ],
+            [
+              353,
+              332
+            ],
+            [
+              487,
+              310
+            ],
+            [
+              622,
+              290
+            ]
+          ],
+          "status": "no_local_candidate",
+          "matched_by": {
+            "raw": false,
+            "baseline": false,
+            "expanded": false,
+            "ridge": false,
+            "frozen_ranker": false,
+            "normalized_ridge": false
+          },
+          "best_bilateral_overlap": 0.10149253731343283
+        },
+        "7": {
+          "reference": [
+            [
+              397,
+              421
+            ],
+            [
+              433,
+              433
+            ]
+          ],
+          "status": "no_local_candidate",
+          "matched_by": {
+            "raw": false,
+            "baseline": false,
+            "expanded": false,
+            "ridge": false,
+            "frozen_ranker": false,
+            "normalized_ridge": false
+          },
+          "best_bilateral_overlap": 0.0
+        },
+        "8": {
+          "reference": [
+            [
+              462,
+              444
+            ],
+            [
+              504,
+              455
+            ]
+          ],
+          "status": "no_local_candidate",
+          "matched_by": {
+            "raw": false,
+            "baseline": false,
+            "expanded": false,
+            "ridge": false,
+            "frozen_ranker": false,
+            "normalized_ridge": false
+          },
+          "best_bilateral_overlap": 0.08176100628930817
+        },
+        "9": {
+          "reference": [
+            [
+              213,
+              374
+            ],
+            [
+              265,
+              389
+            ]
+          ],
+          "status": "no_local_candidate",
+          "matched_by": {
+            "raw": false,
+            "baseline": false,
+            "expanded": false,
+            "ridge": false,
+            "frozen_ranker": false,
+            "normalized_ridge": false
+          },
+          "best_bilateral_overlap": 0.0
+        }
+      },
+      "counts": {
+        "raw": {
+          "tp": 0,
+          "fp": 2,
+          "fn": 9
+        },
+        "baseline": {
+          "tp": 2,
+          "fp": 1,
+          "fn": 7
+        },
+        "expanded": {
+          "tp": 5,
+          "fp": 32,
+          "fn": 4
+        },
+        "ridge": {
+          "tp": 1,
+          "fp": 179,
+          "fn": 8
+        },
+        "frozen_ranker": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 7
+        },
+        "normalized_ridge": {
+          "tp": 1,
+          "fp": 179,
+          "fn": 8
+        },
+        "oracle": {
+          "tp": 5,
+          "fp": 0,
+          "fn": 4
+        },
+        "oracle_with_normalized_ridge": {
+          "tp": 5,
+          "fp": 0,
+          "fn": 4
+        }
+      }
+    },
+    "X06": {
+      "lighting": "day",
+      "references": {
+        "1": {
+          "reference": [
+            [
+              581,
+              423
+            ],
+            [
+              638,
+              481
+            ]
+          ],
+          "status": "no_local_candidate",
+          "matched_by": {
+            "raw": false,
+            "baseline": false,
+            "expanded": false,
+            "ridge": false,
+            "frozen_ranker": false,
+            "normalized_ridge": false
+          },
+          "best_bilateral_overlap": 0.0
+        },
+        "2": {
+          "reference": [
+            [
+              538,
+              367
+            ],
+            [
+              557,
+              390
+            ]
+          ],
+          "status": "no_local_candidate",
+          "matched_by": {
+            "raw": false,
+            "baseline": false,
+            "expanded": false,
+            "ridge": false,
+            "frozen_ranker": false,
+            "normalized_ridge": false
+          },
+          "best_bilateral_overlap": 0.0
+        },
+        "3": {
+          "reference": [
+            [
+              504,
+              331
+            ],
+            [
+              518,
+              348
+            ]
+          ],
+          "status": "no_local_candidate",
+          "matched_by": {
+            "raw": false,
+            "baseline": false,
+            "expanded": false,
+            "ridge": false,
+            "frozen_ranker": false,
+            "normalized_ridge": false
+          },
+          "best_bilateral_overlap": 0.0
+        },
+        "4": {
+          "reference": [
+            [
+              378,
+              436
+            ],
+            [
+              399,
+              413
+            ]
+          ],
+          "status": "no_local_candidate",
+          "matched_by": {
+            "raw": false,
+            "baseline": false,
+            "expanded": false,
+            "ridge": false,
+            "frozen_ranker": false,
+            "normalized_ridge": false
+          },
+          "best_bilateral_overlap": 0.0
+        },
+        "5": {
+          "reference": [
+            [
+              419,
+              391
+            ],
+            [
+              432,
+              372
+            ]
+          ],
+          "status": "no_local_candidate",
+          "matched_by": {
+            "raw": false,
+            "baseline": false,
+            "expanded": false,
+            "ridge": false,
+            "frozen_ranker": false,
+            "normalized_ridge": false
+          },
+          "best_bilateral_overlap": 0.0
+        },
+        "6": {
+          "reference": [
+            [
+              444,
+              356
+            ],
+            [
+              457,
+              343
+            ]
+          ],
+          "status": "no_local_candidate",
+          "matched_by": {
+            "raw": false,
+            "baseline": false,
+            "expanded": false,
+            "ridge": false,
+            "frozen_ranker": false,
+            "normalized_ridge": false
+          },
+          "best_bilateral_overlap": 0.0
+        },
+        "7": {
+          "reference": [
+            [
+              754,
+              403
+            ],
+            [
+              823,
+              421
+            ]
+          ],
+          "status": "no_local_candidate",
+          "matched_by": {
+            "raw": false,
+            "baseline": false,
+            "expanded": false,
+            "ridge": false,
+            "frozen_ranker": false,
+            "normalized_ridge": false
+          },
+          "best_bilateral_overlap": 0.0
+        },
+        "8": {
+          "reference": [
+            [
+              688,
+              379
+            ],
+            [
+              721,
+              389
+            ]
+          ],
+          "status": "no_local_candidate",
+          "matched_by": {
+            "raw": false,
+            "baseline": false,
+            "expanded": false,
+            "ridge": false,
+            "frozen_ranker": false,
+            "normalized_ridge": false
+          },
+          "best_bilateral_overlap": 0.0
+        },
+        "9": {
+          "reference": [
+            [
+              887,
+              503
+            ],
+            [
+              922,
+              486
+            ]
+          ],
+          "status": "alternate_candidate_exists",
+          "matched_by": {
+            "raw": false,
+            "baseline": false,
+            "expanded": false,
+            "ridge": true,
+            "frozen_ranker": false,
+            "normalized_ridge": false
+          },
+          "best_bilateral_overlap": 0.5
+        },
+        "10": {
+          "reference": [
+            [
+              351,
+              365
+            ],
+            [
+              389,
+              349
+            ]
+          ],
+          "status": "no_local_candidate",
+          "matched_by": {
+            "raw": false,
+            "baseline": false,
+            "expanded": false,
+            "ridge": false,
+            "frozen_ranker": false,
+            "normalized_ridge": false
+          },
+          "best_bilateral_overlap": 0.0
+        },
+        "11": {
+          "reference": [
+            [
+              392,
+              343
+            ],
+            [
+              421,
+              330
+            ]
+          ],
+          "status": "no_local_candidate",
+          "matched_by": {
+            "raw": false,
+            "baseline": false,
+            "expanded": false,
+            "ridge": false,
+            "frozen_ranker": false,
+            "normalized_ridge": false
+          },
+          "best_bilateral_overlap": 0.0
+        }
+      },
+      "counts": {
+        "raw": {
+          "tp": 0,
+          "fp": 4,
+          "fn": 11
+        },
+        "baseline": {
+          "tp": 0,
+          "fp": 10,
+          "fn": 11
+        },
+        "expanded": {
+          "tp": 0,
+          "fp": 188,
+          "fn": 11
+        },
+        "ridge": {
+          "tp": 1,
+          "fp": 179,
+          "fn": 10
+        },
+        "frozen_ranker": {
+          "tp": 0,
+          "fp": 8,
+          "fn": 11
+        },
+        "normalized_ridge": {
+          "tp": 0,
+          "fp": 179,
+          "fn": 11
+        },
+        "oracle": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 10
+        },
+        "oracle_with_normalized_ridge": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 10
+        }
+      }
+    },
+    "X09": {
+      "lighting": "night",
+      "references": {},
+      "counts": {
+        "raw": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "baseline": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "expanded": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "ridge": {
+          "tp": 0,
+          "fp": 180,
+          "fn": 0
+        },
+        "frozen_ranker": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "normalized_ridge": {
+          "tp": 0,
+          "fp": 180,
+          "fn": 0
+        },
+        "oracle": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "oracle_with_normalized_ridge": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        }
+      }
+    },
+    "X10": {
+      "lighting": "night",
+      "references": {
+        "1": {
+          "reference": [
+            [
+              0,
+              449
+            ],
+            [
+              109,
+              409
+            ],
+            [
+              247,
+              357
+            ]
+          ],
+          "status": "alternate_candidate_exists",
+          "matched_by": {
+            "raw": false,
+            "baseline": false,
+            "expanded": true,
+            "ridge": false,
+            "frozen_ranker": true,
+            "normalized_ridge": false
+          },
+          "best_bilateral_overlap": 0.5498392282958199
+        }
+      },
+      "counts": {
+        "raw": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1
+        },
+        "baseline": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1
+        },
+        "expanded": {
+          "tp": 1,
+          "fp": 11,
+          "fn": 0
+        },
+        "ridge": {
+          "tp": 0,
+          "fp": 159,
+          "fn": 1
+        },
+        "frozen_ranker": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "normalized_ridge": {
+          "tp": 0,
+          "fp": 180,
+          "fn": 1
+        },
+        "oracle": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "oracle_with_normalized_ridge": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        }
+      }
+    },
+    "X13": {
+      "lighting": "night",
+      "references": {},
+      "counts": {
+        "raw": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "baseline": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "expanded": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "ridge": {
+          "tp": 0,
+          "fp": 138,
+          "fn": 0
+        },
+        "frozen_ranker": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "normalized_ridge": {
+          "tp": 0,
+          "fp": 180,
+          "fn": 0
+        },
+        "oracle": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "oracle_with_normalized_ridge": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        }
+      }
+    },
+    "X14": {
+      "lighting": "night",
+      "references": {
+        "1": {
+          "reference": [
+            [
+              277,
+              499
+            ],
+            [
+              330,
+              458
+            ]
+          ],
+          "status": "alternate_candidate_exists",
+          "matched_by": {
+            "raw": false,
+            "baseline": false,
+            "expanded": false,
+            "ridge": true,
+            "frozen_ranker": false,
+            "normalized_ridge": true
+          },
+          "best_bilateral_overlap": 0.9814814814814815
+        },
+        "2": {
+          "reference": [
+            [
+              362,
+              418
+            ],
+            [
+              382,
+              400
+            ]
+          ],
+          "status": "alternate_candidate_exists",
+          "matched_by": {
+            "raw": false,
+            "baseline": false,
+            "expanded": true,
+            "ridge": true,
+            "frozen_ranker": false,
+            "normalized_ridge": true
+          },
+          "best_bilateral_overlap": 0.9523809523809523
+        },
+        "3": {
+          "reference": [
+            [
+              553,
+              377
+            ],
+            [
+              576,
+              402
+            ]
+          ],
+          "status": "no_local_candidate",
+          "matched_by": {
+            "raw": false,
+            "baseline": false,
+            "expanded": false,
+            "ridge": false,
+            "frozen_ranker": false,
+            "normalized_ridge": false
+          },
+          "best_bilateral_overlap": 0.18181818181818182
+        },
+        "4": {
+          "reference": [
+            [
+              650,
+              462
+            ],
+            [
+              695,
+              512
+            ]
+          ],
+          "status": "no_local_candidate",
+          "matched_by": {
+            "raw": false,
+            "baseline": false,
+            "expanded": false,
+            "ridge": false,
+            "frozen_ranker": false,
+            "normalized_ridge": false
+          },
+          "best_bilateral_overlap": 0.12903225806451613
+        },
+        "5": {
+          "reference": [
+            [
+              396,
+              381
+            ],
+            [
+              406,
+              368
+            ]
+          ],
+          "status": "partial_overlap_only",
+          "matched_by": {
+            "raw": false,
+            "baseline": false,
+            "expanded": false,
+            "ridge": false,
+            "frozen_ranker": false,
+            "normalized_ridge": false
+          },
+          "best_bilateral_overlap": 0.38461538461538464
+        }
+      },
+      "counts": {
+        "raw": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 5
+        },
+        "baseline": {
+          "tp": 0,
+          "fp": 2,
+          "fn": 5
+        },
+        "expanded": {
+          "tp": 1,
+          "fp": 36,
+          "fn": 4
+        },
+        "ridge": {
+          "tp": 2,
+          "fp": 70,
+          "fn": 3
+        },
+        "frozen_ranker": {
+          "tp": 0,
+          "fp": 2,
+          "fn": 5
+        },
+        "normalized_ridge": {
+          "tp": 2,
+          "fp": 172,
+          "fn": 3
+        },
+        "oracle": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 3
+        },
+        "oracle_with_normalized_ridge": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 3
+        }
+      }
+    },
+    "X15": {
+      "lighting": "day",
+      "references": {
+        "1": {
+          "reference": [
+            [
+              369,
+              451
+            ],
+            [
+              432,
+              361
+            ]
+          ],
+          "status": "baseline_has_match",
+          "matched_by": {
+            "raw": false,
+            "baseline": true,
+            "expanded": true,
+            "ridge": true,
+            "frozen_ranker": true,
+            "normalized_ridge": true
+          },
+          "best_bilateral_overlap": 0.9120879120879121
+        },
+        "2": {
+          "reference": [
+            [
+              448,
+              322
+            ],
+            [
+              456,
+              307
+            ]
+          ],
+          "status": "no_local_candidate",
+          "matched_by": {
+            "raw": false,
+            "baseline": false,
+            "expanded": false,
+            "ridge": false,
+            "frozen_ranker": false,
+            "normalized_ridge": false
+          },
+          "best_bilateral_overlap": 0.10638297872340426
+        },
+        "3": {
+          "reference": [
+            [
+              612,
+              359
+            ],
+            [
+              707,
+              408
+            ]
+          ],
+          "status": "baseline_has_match",
+          "matched_by": {
+            "raw": false,
+            "baseline": true,
+            "expanded": true,
+            "ridge": true,
+            "frozen_ranker": true,
+            "normalized_ridge": true
+          },
+          "best_bilateral_overlap": 1.0
+        },
+        "4": {
+          "reference": [
+            [
+              688,
+              331
+            ],
+            [
+              815,
+              351
+            ],
+            [
+              879,
+              370
+            ]
+          ],
+          "status": "baseline_has_match",
+          "matched_by": {
+            "raw": false,
+            "baseline": true,
+            "expanded": true,
+            "ridge": true,
+            "frozen_ranker": true,
+            "normalized_ridge": true
+          },
+          "best_bilateral_overlap": 0.5364583333333334
+        },
+        "5": {
+          "reference": [
+            [
+              181,
+              391
+            ],
+            [
+              222,
+              367
+            ]
+          ],
+          "status": "baseline_has_match",
+          "matched_by": {
+            "raw": false,
+            "baseline": true,
+            "expanded": true,
+            "ridge": true,
+            "frozen_ranker": false,
+            "normalized_ridge": true
+          },
+          "best_bilateral_overlap": 1.0
+        }
+      },
+      "counts": {
+        "raw": {
+          "tp": 0,
+          "fp": 4,
+          "fn": 5
+        },
+        "baseline": {
+          "tp": 4,
+          "fp": 3,
+          "fn": 1
+        },
+        "expanded": {
+          "tp": 4,
+          "fp": 58,
+          "fn": 1
+        },
+        "ridge": {
+          "tp": 4,
+          "fp": 95,
+          "fn": 1
+        },
+        "frozen_ranker": {
+          "tp": 3,
+          "fp": 2,
+          "fn": 2
+        },
+        "normalized_ridge": {
+          "tp": 4,
+          "fp": 89,
+          "fn": 1
+        },
+        "oracle": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 1
+        },
+        "oracle_with_normalized_ridge": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 1
+        }
+      }
+    },
+    "X16": {
+      "lighting": "day",
+      "references": {
+        "1": {
+          "reference": [
+            [
+              302,
+              483
+            ],
+            [
+              361,
+              407
+            ],
+            [
+              425,
+              333
+            ],
+            [
+              467,
+              290
+            ]
+          ],
+          "status": "alternate_candidate_exists",
+          "matched_by": {
+            "raw": true,
+            "baseline": false,
+            "expanded": true,
+            "ridge": false,
+            "frozen_ranker": true,
+            "normalized_ridge": false
+          },
+          "best_bilateral_overlap": 0.7976653696498055
+        },
+        "2": {
+          "reference": [
+            [
+              646,
+              399
+            ],
+            [
+              727,
+              462
+            ]
+          ],
+          "status": "baseline_has_match",
+          "matched_by": {
+            "raw": false,
+            "baseline": true,
+            "expanded": true,
+            "ridge": true,
+            "frozen_ranker": true,
+            "normalized_ridge": true
+          },
+          "best_bilateral_overlap": 1.0
+        },
+        "3": {
+          "reference": [
+            [
+              532,
+              327
+            ],
+            [
+              553,
+              346
+            ]
+          ],
+          "status": "no_local_candidate",
+          "matched_by": {
+            "raw": false,
+            "baseline": false,
+            "expanded": false,
+            "ridge": false,
+            "frozen_ranker": false,
+            "normalized_ridge": false
+          },
+          "best_bilateral_overlap": 0.0
+        },
+        "4": {
+          "reference": [
+            [
+              646,
+              330
+            ],
+            [
+              695,
+              344
+            ]
+          ],
+          "status": "partial_overlap_only",
+          "matched_by": {
+            "raw": false,
+            "baseline": false,
+            "expanded": false,
+            "ridge": false,
+            "frozen_ranker": false,
+            "normalized_ridge": false
+          },
+          "best_bilateral_overlap": 0.3835616438356164
+        }
+      },
+      "counts": {
+        "raw": {
+          "tp": 1,
+          "fp": 2,
+          "fn": 3
+        },
+        "baseline": {
+          "tp": 1,
+          "fp": 6,
+          "fn": 3
+        },
+        "expanded": {
+          "tp": 2,
+          "fp": 98,
+          "fn": 2
+        },
+        "ridge": {
+          "tp": 1,
+          "fp": 170,
+          "fn": 3
+        },
+        "frozen_ranker": {
+          "tp": 2,
+          "fp": 7,
+          "fn": 2
+        },
+        "normalized_ridge": {
+          "tp": 1,
+          "fp": 168,
+          "fn": 3
+        },
+        "oracle": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 2
+        },
+        "oracle_with_normalized_ridge": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 2
+        }
+      }
+    },
+    "X17": {
+      "lighting": "day",
+      "references": {
+        "1": {
+          "reference": [
+            [
+              303,
+              495
+            ],
+            [
+              343,
+              443
+            ],
+            [
+              380,
+              395
+            ],
+            [
+              422,
+              338
+            ],
+            [
+              459,
+              304
+            ]
+          ],
+          "status": "baseline_has_match",
+          "matched_by": {
+            "raw": true,
+            "baseline": true,
+            "expanded": true,
+            "ridge": false,
+            "frozen_ranker": true,
+            "normalized_ridge": false
+          },
+          "best_bilateral_overlap": 0.8358974358974359
+        },
+        "2": {
+          "reference": [
+            [
+              695,
+              423
+            ],
+            [
+              756,
+              461
+            ]
+          ],
+          "status": "baseline_has_match",
+          "matched_by": {
+            "raw": false,
+            "baseline": true,
+            "expanded": true,
+            "ridge": true,
+            "frozen_ranker": true,
+            "normalized_ridge": true
+          },
+          "best_bilateral_overlap": 1.0
+        },
+        "3": {
+          "reference": [
+            [
+              517,
+              328
+            ],
+            [
+              566,
+              361
+            ]
+          ],
+          "status": "no_local_candidate",
+          "matched_by": {
+            "raw": false,
+            "baseline": false,
+            "expanded": false,
+            "ridge": false,
+            "frozen_ranker": false,
+            "normalized_ridge": false
+          },
+          "best_bilateral_overlap": 0.0
+        },
+        "4": {
+          "reference": [
+            [
+              901,
+              409
+            ],
+            [
+              959,
+              425
+            ]
+          ],
+          "status": "alternate_candidate_exists",
+          "matched_by": {
+            "raw": false,
+            "baseline": false,
+            "expanded": false,
+            "ridge": true,
+            "frozen_ranker": false,
+            "normalized_ridge": true
+          },
+          "best_bilateral_overlap": 0.5932203389830508
+        },
+        "5": {
+          "reference": [
+            [
+              616,
+              331
+            ],
+            [
+              684,
+              355
+            ]
+          ],
+          "status": "no_local_candidate",
+          "matched_by": {
+            "raw": false,
+            "baseline": false,
+            "expanded": false,
+            "ridge": false,
+            "frozen_ranker": false,
+            "normalized_ridge": false
+          },
+          "best_bilateral_overlap": 0.0
+        }
+      },
+      "counts": {
+        "raw": {
+          "tp": 1,
+          "fp": 2,
+          "fn": 4
+        },
+        "baseline": {
+          "tp": 2,
+          "fp": 3,
+          "fn": 3
+        },
+        "expanded": {
+          "tp": 2,
+          "fp": 68,
+          "fn": 3
+        },
+        "ridge": {
+          "tp": 2,
+          "fp": 177,
+          "fn": 3
+        },
+        "frozen_ranker": {
+          "tp": 2,
+          "fp": 4,
+          "fn": 3
+        },
+        "normalized_ridge": {
+          "tp": 2,
+          "fp": 178,
+          "fn": 3
+        },
+        "oracle": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 2
+        },
+        "oracle_with_normalized_ridge": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 2
+        }
+      }
+    }
+  }
+}

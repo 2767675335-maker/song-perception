@@ -1,0 +1,207 @@
+{
+  "image_size": [
+    960,
+    540
+  ],
+  "selection": "Fixed separated clips, front camera, fractions set before inference or label review. Night clips from one collection.",
+  "frames": [
+    {
+      "frame": "D01",
+      "lighting": "day",
+      "clip": "2011_09_26_drive_0001_sync",
+      "source_file": "002611.png",
+      "source_sha256": "a134711f425749090f035feecfd616b530426d03bc0da1b12bbabea88669c7c0",
+      "image": "images/D01.png",
+      "image_sha256": "0ce13513b3777b107c95ec9bdca534f599951fe448b23d2240aa25754f956bd4"
+    },
+    {
+      "frame": "D02",
+      "lighting": "day",
+      "clip": "2011_09_26_drive_0018_sync",
+      "source_file": "001510.png",
+      "source_sha256": "f08de960818f4103ad3a2228f4427b097cf8e14364ec6c74482d8e517792cc9e",
+      "image": "images/D02.png",
+      "image_sha256": "814bfc1a4ea412796d7f3e40a401014995a6095f8b1d22c67c8f2bfc63075d37"
+    },
+    {
+      "frame": "D03",
+      "lighting": "day",
+      "clip": "2011_09_26_drive_0035_sync",
+      "source_file": "005178.png",
+      "source_sha256": "513a0f77e2aceefe722f9097686e0632b845993728eda415fb768e443b920633",
+      "image": "images/D03.png",
+      "image_sha256": "de145a447b60b9e2ca85c78bfb812dbc167bc0fdd33bc2dc33ac95d9abf3baf2"
+    },
+    {
+      "frame": "D04",
+      "lighting": "day",
+      "clip": "2011_09_26_drive_0064_sync",
+      "source_file": "005586.png",
+      "source_sha256": "d7066f46ebc1ff13ddbf63e894ed9ca9d97dc3317e894421202367165579ff6c",
+      "image": "images/D04.png",
+      "image_sha256": "6522af1f538a518900cdf4fccaccdbcf7472c52f9e8856368322e26136823889"
+    },
+    {
+      "frame": "D05",
+      "lighting": "day",
+      "clip": "2011_09_26_drive_0101_sync",
+      "source_file": "002720.png",
+      "source_sha256": "d1e037259ddb4010f41586041d9a699d7399b50b72f72f2094e647e5dd11e80f",
+      "image": "images/D05.png",
+      "image_sha256": "e28d2433aae8a3cbe069129541fd4b44b5413967d5f6497878cbb0338a9baadb"
+    },
+    {
+      "frame": "D06",
+      "lighting": "day",
+      "clip": "2011_09_29_drive_0071_sync",
+      "source_file": "000559.png",
+      "source_sha256": "fe3d47bfbbff472475c82e84bdbf67d2c1c7e1cf973ea2d9c90f5515bccd15fd",
+      "image": "images/D06.png",
+      "image_sha256": "eeaa07bd0d57f53296b08fd6b5d4ebf2a5fd104abe3185e185a3ea47b04672e4"
+    },
+    {
+      "frame": "D07",
+      "lighting": "day",
+      "clip": "2026-08-26-16-13-35",
+      "source_file": "1787732187550708992.jpeg",
+      "source_sha256": "207ab42c988f7bb79d0f9d8b8a8d8893b2a35d3af48597dac1b5b568780a8fc3",
+      "image": "images/D07.png",
+      "image_sha256": "029345b31b43ed31e35277eb29f7346eeb71bb58a34dd2b5e89bf2891a46f4f1"
+    },
+    {
+      "frame": "D08",
+      "lighting": "day",
+      "clip": "2026-08-26-16-23-35",
+      "source_file": "1787732787600692992.jpeg",
+      "source_sha256": "909243a769e04269f646f98570c129738e34e7cc13b4cec91b10ffb39eef5a92",
+      "image": "images/D08.png",
+      "image_sha256": "8a1066ea4d249da39da90a08419c330909eb766c111f48df5f322b5fdedf688c"
+    },
+    {
+      "frame": "D09",
+      "lighting": "day",
+      "clip": "2026-08-26-16-54-44",
+      "source_file": "1787734656700679936.jpeg",
+      "source_sha256": "91c667e68ccac731622d6668aa86fc4e23de5047b9ca5f043681a7d9b70aa2bb",
+      "image": "images/D09.png",
+      "image_sha256": "b4606ab998a43bbfac3c543bf80e125a3cd13d875262fc5ceb8190a56c0a0da4"
+    },
+    {
+      "frame": "D10",
+      "lighting": "day",
+      "clip": "2026-08-26-17-29-44",
+      "source_file": "1787736756800710912.jpeg",
+      "source_sha256": "13eed9f7758b7166ecba7757331b8ab915643d98652e309dc3ac3d13743793a3",
+      "image": "images/D10.png",
+      "image_sha256": "9b1588ba46f205da2c7a24d218106c4be967803f9c3599bc8307cd0381dcc569"
+    },
+    {
+      "frame": "N01",
+      "lighting": "night",
+      "clip": "2023-11-22-05-18-28",
+      "source_file": "1788782779450667008.jpeg",
+      "source_sha256": "4c1c9806aca47c7f25e114662b3f2663fe3716950f5fa4b4d95880803f93256e",
+      "image": "images/N01.png",
+      "image_sha256": "5d9760df9362f113fb912cc5aca084b79ffb7b02d666418af024fc757a6ce43b"
+    },
+    {
+      "frame": "N02",
+      "lighting": "night",
+      "clip": "2023-11-22-05-18-28",
+      "source_file": "1788782803650648064.jpeg",
+      "source_sha256": "47a8c75ef6deb97c45b9d06107e0b888f4629ed8e8832aaa26f4d8242c236906",
+      "image": "images/N02.png",
+      "image_sha256": "71ec91ec8df85b663efaed03f7970962bd9076391400e9128dbeb84a4cadbba1"
+    },
+    {
+      "frame": "N03",
+      "lighting": "night",
+      "clip": "2023-11-22-05-24-28",
+      "source_file": "1788783139550682112.jpeg",
+      "source_sha256": "cb64f1a881df84c079cd0ac073188d81d13c95076937e4a61f92fd93d0d1c57d",
+      "image": "images/N03.png",
+      "image_sha256": "572419a47197e7f20d06a2d08f71228a9e49f05be3f2cea7137fed2740889690"
+    },
+    {
+      "frame": "N04",
+      "lighting": "night",
+      "clip": "2023-11-22-05-24-28",
+      "source_file": "1788783163750673152.jpeg",
+      "source_sha256": "0336041704f48f96d346b0419f43b266828bcd6e0761affb64ad55bbb5799de5",
+      "image": "images/N04.png",
+      "image_sha256": "e4f76f9b1c94fe8b8b60e80b1feb5f2a44befc9b2224b78955d969adeb9c53a2"
+    },
+    {
+      "frame": "N05",
+      "lighting": "night",
+      "clip": "2023-11-22-05-38-28",
+      "source_file": "1788783984400680192.jpeg",
+      "source_sha256": "4dc6a69ae42056192cd9d5d77a430c8829c34ca862bc5b41a516728ee80bb2a8",
+      "image": "images/N05.png",
+      "image_sha256": "ffe849580f1bd5e400e8a78b0d3ccd1550f0ab44083d284d2afbd955be6edcec"
+    },
+    {
+      "frame": "N06",
+      "lighting": "night",
+      "clip": "2023-11-22-05-44-28",
+      "source_file": "1788784344450680064.jpeg",
+      "source_sha256": "123f616bfc0e3204c0caa1a6f108f7ea29f77d871bc6ad231d9fbd83df1f22db",
+      "image": "images/N06.png",
+      "image_sha256": "4827e4257a5937835f96471c7d1b2eb9605827cbecdb5368404568b8ebd6f0f1"
+    },
+    {
+      "frame": "N07",
+      "lighting": "night",
+      "clip": "2023-11-22-05-56-28",
+      "source_file": "1788785064550676992.jpeg",
+      "source_sha256": "3366fda5cfbbcc758f9230bc9c1adc73d8796c06a9c8fec86e367500669e5999",
+      "image": "images/N07.png",
+      "image_sha256": "e2730e1e110520fe0b2a88c11825d78c0320fcf08d225af050c5c90354a3e29f"
+    },
+    {
+      "frame": "N08",
+      "lighting": "night",
+      "clip": "2023-11-22-06-02-28",
+      "source_file": "1788785424550702080.jpeg",
+      "source_sha256": "419e9647227e525a1509b9bc7bcc3125790ec021ec0a7c4a433254fc2b699d01",
+      "image": "images/N08.png",
+      "image_sha256": "9649a5bdb7702edcc33f868df639a67277c068e5c39c577035fe06db73fbd85d"
+    },
+    {
+      "frame": "N09",
+      "lighting": "night",
+      "clip": "2023-11-22-06-16-28",
+      "source_file": "1788786259800678912.jpeg",
+      "source_sha256": "54f474d711f13d7c7f7b799909040ca1454e22004e69fb4a73ab649bfdd88f80",
+      "image": "images/N09.png",
+      "image_sha256": "2c6225fa9298d8f5d8d9c002ec4103521be23b7d691fc216fce8ae21ea5f2500"
+    },
+    {
+      "frame": "N10",
+      "lighting": "night",
+      "clip": "2023-11-22-06-16-28",
+      "source_file": "1788786284000675072.jpeg",
+      "source_sha256": "ac681e40ac464a65e2b10b5b24b53c997e07e0febcbf539d79f308ae1e2748ed",
+      "image": "images/N10.png",
+      "image_sha256": "f269ca5968adc63a28346086780772d4c5e15240fdfd3c6af38d9981d77d3989"
+    },
+    {
+      "frame": "N11",
+      "lighting": "night",
+      "clip": "2023-11-22-06-26-28",
+      "source_file": "1788786859900683008.jpeg",
+      "source_sha256": "faa3eea8858407a1d692a4abf38cd681d5fc301d73823bde8dd986f6bd45a079",
+      "image": "images/N11.png",
+      "image_sha256": "882019a31bc68dcd87ff46f658cf61c5364a46aa38ac9354afe6be5f438f3697"
+    },
+    {
+      "frame": "N12",
+      "lighting": "night",
+      "clip": "2023-11-22-06-26-28",
+      "source_file": "1788786884100717056.jpeg",
+      "source_sha256": "da18dcab1f485a6ebcb260359516cfdb3ec6503db4bad44baa89ca05d9b5684c",
+      "image": "images/N12.png",
+      "image_sha256": "217997d1f1de65082689e6a8e0bc4e72a2b164882b2fe0cef3aa601c3a6d3c20"
+    }
+  ]
+}

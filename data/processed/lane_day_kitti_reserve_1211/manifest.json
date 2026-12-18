@@ -1,0 +1,46 @@
+{
+  "scope": "Four unused lane-evaluation KITTI drives. These drives supply object-training frames, separate from lane development.",
+  "mapping_sha256": "31003bb1fe7b866a2d6a043a040f342bd86da58265c25d6f64204acf8013f885",
+  "frames": [
+    {
+      "frame": "K01",
+      "image": "images/K01.png",
+      "image_sha256": "70772763b2324b4cea23d45e19a7a1baeaf4db2daae5ffdf23ac0da37822a387",
+      "clip": "2011_09_26_drive_0009_sync",
+      "lighting": "day",
+      "source_sha256": "7d12fefa54b2cc6f6fc753a0c993265e8fbcef62d4a956265f8353683a90b22a",
+      "source_file": "005176.png",
+      "raw_frame": 213
+    },
+    {
+      "frame": "K02",
+      "image": "images/K02.png",
+      "image_sha256": "f774784143352e534f5cfc085eee6daea7d3afef58964dc80054bf390079ba24",
+      "clip": "2011_09_26_drive_0036_sync",
+      "lighting": "day",
+      "source_sha256": "6fa6d950ce06e63410f6edfeb30e7520d8442b494916f6c4871461f505f56441",
+      "source_file": "007137.png",
+      "raw_frame": 249
+    },
+    {
+      "frame": "K03",
+      "image": "images/K03.png",
+      "image_sha256": "ac4e7d2fba4a0c8b3bbadb279b4da82a25ae3e76613492e0607830db7eb76d0a",
+      "clip": "2011_09_26_drive_0096_sync",
+      "lighting": "day",
+      "source_sha256": "f94c12a4867903acc641465f7eacd3072eac1d0a02997145e95e67c7369ccc55",
+      "source_file": "002288.png",
+      "raw_frame": 223
+    },
+    {
+      "frame": "K04",
+      "image": "images/K04.png",
+      "image_sha256": "06fbdfe1d14eafc636991503e26bc62232ad5fd1fe335c93ad6326e6b55f50bd",
+      "clip": "2011_09_26_drive_0015_sync",
+      "lighting": "day",
+      "source_sha256": "e355979005620221f69bbbbdc068a47fdb53ea2c6e8a461adc781397758f1717",
+      "source_file": "003585.png",
+      "raw_frame": 172
+    }
+  ]
+}

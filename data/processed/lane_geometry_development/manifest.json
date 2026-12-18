@@ -1,0 +1,28 @@
+{
+  "frames": [
+    {
+      "frame": "2026-08-26-16-33-35_frame_000100",
+      "image": "data/processed/lane_geometry_development/2026-08-26-16-33-35_frame_000100.jpg"
+    },
+    {
+      "frame": "2026-08-26-16-33-35_frame_000300",
+      "image": "data/processed/lane_geometry_development/2026-08-26-16-33-35_frame_000300.jpg"
+    },
+    {
+      "frame": "2026-08-26-16-33-35_frame_000500",
+      "image": "data/processed/lane_geometry_development/2026-08-26-16-33-35_frame_000500.jpg"
+    },
+    {
+      "frame": "2026-08-26-16-33-35_frame_000700",
+      "image": "data/processed/lane_geometry_development/2026-08-26-16-33-35_frame_000700.jpg"
+    },
+    {
+      "frame": "2026-08-26-16-33-35_frame_000900",
+      "image": "data/processed/lane_geometry_development/2026-08-26-16-33-35_frame_000900.jpg"
+    },
+    {
+      "frame": "2026-08-26-16-33-35_frame_001100",
+      "image": "data/processed/lane_geometry_development/2026-08-26-16-33-35_frame_001100.jpg"
+    }
+  ]
+}

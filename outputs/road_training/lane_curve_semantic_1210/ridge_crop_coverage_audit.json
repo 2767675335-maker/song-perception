@@ -1,0 +1,517 @@
+{
+  "scope": "Exploratory reuse of cross-camera diagnostic routes. Ceiling assumes zero false positives.",
+  "source_sha256": "a97b066184428321a98de8a4027fe75a728a808d204c50c1beb07a07bfc90401",
+  "detector_sha256": "0bac0770b55e5eb5b76a61bc535673288dcec36c2bc0cd25ee0d584c632f3413",
+  "views": {
+    "full": [
+      0,
+      0,
+      960,
+      540
+    ],
+    "upper_road": [
+      0,
+      75,
+      960,
+      435
+    ],
+    "center": [
+      160,
+      80,
+      800,
+      460
+    ],
+    "left": [
+      0,
+      65,
+      730,
+      500
+    ],
+    "right": [
+      230,
+      65,
+      960,
+      500
+    ]
+  },
+  "summary": {
+    "day": {
+      "native_unfiltered": {
+        "tp": 9,
+        "fp": 1405,
+        "fn": 25,
+        "precision": 0.006364922206506365,
+        "recall": 0.2647058823529412,
+        "f1": 0.012430939226519336
+      },
+      "crops_unfiltered": {
+        "tp": 11,
+        "fp": 2793,
+        "fn": 23,
+        "precision": 0.0039229671897289585,
+        "recall": 0.3235294117647059,
+        "f1": 0.007751937984496124
+      },
+      "semantic_ceiling": {
+        "tp": 14,
+        "fp": 0,
+        "fn": 20,
+        "precision": 1.0,
+        "recall": 0.4117647058823529,
+        "f1": 0.5833333333333334
+      },
+      "native_ceiling": {
+        "tp": 16,
+        "fp": 0,
+        "fn": 18,
+        "precision": 1.0,
+        "recall": 0.47058823529411764,
+        "f1": 0.64
+      },
+      "full_ceiling": {
+        "tp": 17,
+        "fp": 0,
+        "fn": 17,
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6666666666666666
+      }
+    },
+    "night": {
+      "native_unfiltered": {
+        "tp": 2,
+        "fp": 547,
+        "fn": 4,
+        "precision": 0.0036429872495446266,
+        "recall": 0.3333333333333333,
+        "f1": 0.007207207207207207
+      },
+      "crops_unfiltered": {
+        "tp": 2,
+        "fp": 1027,
+        "fn": 4,
+        "precision": 0.001943634596695821,
+        "recall": 0.3333333333333333,
+        "f1": 0.003864734299516908
+      },
+      "semantic_ceiling": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 4,
+        "precision": 1.0,
+        "recall": 0.3333333333333333,
+        "f1": 0.5
+      },
+      "native_ceiling": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 3,
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6666666666666666
+      },
+      "full_ceiling": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 3,
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6666666666666666
+      }
+    }
+  },
+  "frames": {
+    "X01": {
+      "scores": {
+        "native_unfiltered": {
+          "tp": 0,
+          "fp": 180,
+          "fn": 0
+        },
+        "crops_unfiltered": {
+          "tp": 0,
+          "fp": 384,
+          "fn": 0
+        },
+        "semantic_ceiling": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "native_ceiling": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "full_ceiling": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "newly_eligible_reference_indices_1_based": []
+    },
+    "X02": {
+      "scores": {
+        "native_unfiltered": {
+          "tp": 0,
+          "fp": 65,
+          "fn": 0
+        },
+        "crops_unfiltered": {
+          "tp": 0,
+          "fp": 148,
+          "fn": 0
+        },
+        "semantic_ceiling": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "native_ceiling": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "full_ceiling": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "newly_eligible_reference_indices_1_based": []
+    },
+    "X03": {
+      "scores": {
+        "native_unfiltered": {
+          "tp": 0,
+          "fp": 180,
+          "fn": 0
+        },
+        "crops_unfiltered": {
+          "tp": 0,
+          "fp": 373,
+          "fn": 0
+        },
+        "semantic_ceiling": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "native_ceiling": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "full_ceiling": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "newly_eligible_reference_indices_1_based": []
+    },
+    "X04": {
+      "scores": {
+        "native_unfiltered": {
+          "tp": 0,
+          "fp": 180,
+          "fn": 0
+        },
+        "crops_unfiltered": {
+          "tp": 0,
+          "fp": 373,
+          "fn": 0
+        },
+        "semantic_ceiling": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "native_ceiling": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "full_ceiling": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "newly_eligible_reference_indices_1_based": []
+    },
+    "X05": {
+      "scores": {
+        "native_unfiltered": {
+          "tp": 1,
+          "fp": 179,
+          "fn": 8
+        },
+        "crops_unfiltered": {
+          "tp": 3,
+          "fp": 325,
+          "fn": 6
+        },
+        "semantic_ceiling": {
+          "tp": 5,
+          "fp": 0,
+          "fn": 4
+        },
+        "native_ceiling": {
+          "tp": 5,
+          "fp": 0,
+          "fn": 4
+        },
+        "full_ceiling": {
+          "tp": 6,
+          "fp": 0,
+          "fn": 3
+        }
+      },
+      "newly_eligible_reference_indices_1_based": [
+        3
+      ]
+    },
+    "X06": {
+      "scores": {
+        "native_unfiltered": {
+          "tp": 1,
+          "fp": 179,
+          "fn": 10
+        },
+        "crops_unfiltered": {
+          "tp": 0,
+          "fp": 384,
+          "fn": 11
+        },
+        "semantic_ceiling": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 11
+        },
+        "native_ceiling": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 10
+        },
+        "full_ceiling": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 10
+        }
+      },
+      "newly_eligible_reference_indices_1_based": []
+    },
+    "X09": {
+      "scores": {
+        "native_unfiltered": {
+          "tp": 0,
+          "fp": 180,
+          "fn": 0
+        },
+        "crops_unfiltered": {
+          "tp": 0,
+          "fp": 290,
+          "fn": 0
+        },
+        "semantic_ceiling": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "native_ceiling": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "full_ceiling": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "newly_eligible_reference_indices_1_based": []
+    },
+    "X10": {
+      "scores": {
+        "native_unfiltered": {
+          "tp": 0,
+          "fp": 159,
+          "fn": 1
+        },
+        "crops_unfiltered": {
+          "tp": 0,
+          "fp": 277,
+          "fn": 1
+        },
+        "semantic_ceiling": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "native_ceiling": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "full_ceiling": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "newly_eligible_reference_indices_1_based": []
+    },
+    "X13": {
+      "scores": {
+        "native_unfiltered": {
+          "tp": 0,
+          "fp": 138,
+          "fn": 0
+        },
+        "crops_unfiltered": {
+          "tp": 0,
+          "fp": 275,
+          "fn": 0
+        },
+        "semantic_ceiling": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "native_ceiling": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "full_ceiling": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "newly_eligible_reference_indices_1_based": []
+    },
+    "X14": {
+      "scores": {
+        "native_unfiltered": {
+          "tp": 2,
+          "fp": 70,
+          "fn": 3
+        },
+        "crops_unfiltered": {
+          "tp": 2,
+          "fp": 185,
+          "fn": 3
+        },
+        "semantic_ceiling": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 4
+        },
+        "native_ceiling": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 3
+        },
+        "full_ceiling": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 3
+        }
+      },
+      "newly_eligible_reference_indices_1_based": []
+    },
+    "X15": {
+      "scores": {
+        "native_unfiltered": {
+          "tp": 4,
+          "fp": 95,
+          "fn": 1
+        },
+        "crops_unfiltered": {
+          "tp": 4,
+          "fp": 171,
+          "fn": 1
+        },
+        "semantic_ceiling": {
+          "tp": 5,
+          "fp": 0,
+          "fn": 0
+        },
+        "native_ceiling": {
+          "tp": 5,
+          "fp": 0,
+          "fn": 0
+        },
+        "full_ceiling": {
+          "tp": 5,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "newly_eligible_reference_indices_1_based": []
+    },
+    "X16": {
+      "scores": {
+        "native_unfiltered": {
+          "tp": 1,
+          "fp": 170,
+          "fn": 3
+        },
+        "crops_unfiltered": {
+          "tp": 1,
+          "fp": 272,
+          "fn": 3
+        },
+        "semantic_ceiling": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 2
+        },
+        "native_ceiling": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 2
+        },
+        "full_ceiling": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 2
+        }
+      },
+      "newly_eligible_reference_indices_1_based": []
+    },
+    "X17": {
+      "scores": {
+        "native_unfiltered": {
+          "tp": 2,
+          "fp": 177,
+          "fn": 3
+        },
+        "crops_unfiltered": {
+          "tp": 3,
+          "fp": 363,
+          "fn": 2
+        },
+        "semantic_ceiling": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 3
+        },
+        "native_ceiling": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 2
+        },
+        "full_ceiling": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 2
+        }
+      },
+      "newly_eligible_reference_indices_1_based": []
+    }
+  }
+}

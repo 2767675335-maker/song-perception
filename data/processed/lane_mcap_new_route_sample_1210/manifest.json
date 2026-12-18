@@ -1,0 +1,150 @@
+{
+  "image_size": [
+    960,
+    540
+  ],
+  "metadata_sha256": "d4dd194d985a2392e9b89e34289390f0f8bcc10526896aed6e27fe930f689243",
+  "selection": "Fixed positions within files. No predictions used for sampling.",
+  "frames": [
+    {
+      "frame": "M01",
+      "clip": "rosbag2_2026_12_03-15_32_02",
+      "source_file": "rosbag2_2026_12_03-15_32_02_0.mcap",
+      "timestamp_ns": 1796283155242949871,
+      "topic": "/front_120/image_processed",
+      "source_sha256": "8d649a61343fa18a1342b4e4b6a1014d823f7f92c265464fc684219cae356d66",
+      "image": "images/M01.png",
+      "image_sha256": "ceaf80530f30bde0e4fe86f4edd229977ef54b8e266e361eb4156a37af18ef28",
+      "source_dimensions": [
+        1920,
+        1080
+      ]
+    },
+    {
+      "frame": "M02",
+      "clip": "rosbag2_2026_12_03-15_32_02",
+      "source_file": "rosbag2_2026_12_03-15_32_02_0.mcap",
+      "timestamp_ns": 1796283210443777968,
+      "topic": "/front_120/image_processed",
+      "source_sha256": "a7e8a48a2bf0d7d4fa43c85bc3b294f32649e6a44d6c14c2acc2db95bf1427ac",
+      "image": "images/M02.png",
+      "image_sha256": "7204f4523e1ab5bdcb60deda3a87052115eae924254680a1d72ee936f4c97b7b",
+      "source_dimensions": [
+        1920,
+        1080
+      ]
+    },
+    {
+      "frame": "M03",
+      "clip": "rosbag2_2026_12_03-15_32_02",
+      "source_file": "rosbag2_2026_12_03-15_32_02_2.mcap",
+      "timestamp_ns": 1796283395247495459,
+      "topic": "/front_120/image_processed",
+      "source_sha256": "e681ca590c0ba98563004414f2ea67877c46869dce6907d3bdf491d3038715d5",
+      "image": "images/M03.png",
+      "image_sha256": "4aada9a0b3e9eee4f0bc00cf138bf8c875be8c68f7c2478610a0a243dcf52467",
+      "source_dimensions": [
+        1920,
+        1080
+      ]
+    },
+    {
+      "frame": "M04",
+      "clip": "rosbag2_2026_12_03-15_32_02",
+      "source_file": "rosbag2_2026_12_03-15_32_02_2.mcap",
+      "timestamp_ns": 1796283450449784246,
+      "topic": "/front_120/image_processed",
+      "source_sha256": "fdfbf11cb72c5c80fab9b1c8c0a9adfe936a74e287524751b10358f771212b06",
+      "image": "images/M04.png",
+      "image_sha256": "113f5d1f7fb222b182d324e5aabba958649ae722d23d95f71154541099fcd26b",
+      "source_dimensions": [
+        1920,
+        1080
+      ]
+    },
+    {
+      "frame": "M05",
+      "clip": "rosbag2_2026_12_03-15_32_02",
+      "source_file": "rosbag2_2026_12_03-15_32_02_4.mcap",
+      "timestamp_ns": 1796283635252242737,
+      "topic": "/front_120/image_processed",
+      "source_sha256": "ca0f6adf272192d03dbcd3e411c22a52e9560546aac1c2c6f13cabe6194a723a",
+      "image": "images/M05.png",
+      "image_sha256": "cdfc9141c6d1349fbd2ab07f73abcec60e893daff77125b151b36730530db9c3",
+      "source_dimensions": [
+        1920,
+        1080
+      ]
+    },
+    {
+      "frame": "M06",
+      "clip": "rosbag2_2026_12_03-15_32_02",
+      "source_file": "rosbag2_2026_12_03-15_32_02_4.mcap",
+      "timestamp_ns": 1796283690455454529,
+      "topic": "/front_120/image_processed",
+      "source_sha256": "f3f1365838c86d690efebeef368186b44c13b1bbf21c33677a76858cb6768bda",
+      "image": "images/M06.png",
+      "image_sha256": "4d11aa1083231f5ab939b827b8b168ccac73cf0d63851aef6867bc3e2c5522b6",
+      "source_dimensions": [
+        1920,
+        1080
+      ]
+    },
+    {
+      "frame": "M07",
+      "clip": "rosbag2_2026_12_03-15_32_02",
+      "source_file": "rosbag2_2026_12_03-15_32_02_6.mcap",
+      "timestamp_ns": 1796283875258433846,
+      "topic": "/front_120/image_processed",
+      "source_sha256": "5c97eee2c1b9069c99353b82cab3561307ef3abac2996b0f8ff6f4c73013dec1",
+      "image": "images/M07.png",
+      "image_sha256": "154baa060cfc1e0b68d205673807fe58c07a286ff3ce16a828eaea1a94329bed",
+      "source_dimensions": [
+        1920,
+        1080
+      ]
+    },
+    {
+      "frame": "M08",
+      "clip": "rosbag2_2026_12_03-15_32_02",
+      "source_file": "rosbag2_2026_12_03-15_32_02_6.mcap",
+      "timestamp_ns": 1796283930458698584,
+      "topic": "/front_120/image_processed",
+      "source_sha256": "819883af4290ea590f9137355b2c5b95949a2a51c26e8075a688a5487d294463",
+      "image": "images/M08.png",
+      "image_sha256": "ede670928ee6ffab2ca68d099ba78b15f18d7a1c07593ced4bf57de950882ae5",
+      "source_dimensions": [
+        1920,
+        1080
+      ]
+    },
+    {
+      "frame": "M09",
+      "clip": "rosbag2_2026_12_03-15_32_02",
+      "source_file": "rosbag2_2026_12_03-15_32_02_7.mcap",
+      "timestamp_ns": 1796283972861676152,
+      "topic": "/front_120/image_processed",
+      "source_sha256": "e4d8eb8e40b68eb231305981075f274c27c2db89daeedfc8f952ec2c4d1b5831",
+      "image": "images/M09.png",
+      "image_sha256": "82f5a11bd997c310abd47a0bcf24bb98ecd873bf3fba1820fddfd90281a2e36a",
+      "source_dimensions": [
+        1920,
+        1080
+      ]
+    },
+    {
+      "frame": "M10",
+      "clip": "rosbag2_2026_12_03-15_32_02",
+      "source_file": "rosbag2_2026_12_03-15_32_02_7.mcap",
+      "timestamp_ns": 1796283989861802123,
+      "topic": "/front_120/image_processed",
+      "source_sha256": "7a6908cf5299199aea685cb4d2f5c05d4d5200a7d47b0deb5181c634b46b7a60",
+      "image": "images/M10.png",
+      "image_sha256": "b30f8ce5bd97e25fd495b44a7e808d8b20fa7963d920b876381d70ac4ca99bac",
+      "source_dimensions": [
+        1920,
+        1080
+      ]
+    }
+  ]
+}

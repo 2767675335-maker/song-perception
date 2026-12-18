@@ -1,0 +1,246 @@
+{
+  "weights_sha256": "424422f1008a5fe1717d52bbc5f631dcc2731808f8adb96110d126fa83d3a8aa",
+  "manifest_sha256": "b905ba5f174c6bab0a48c2c1fd4961683862abac95c2ba8d6dc3cdea0a292ede",
+  "predictions_sha256": "bcc2926f3d7e8d92b0f4766ac6cd8f7a63d2d4dfdcb7c6d25abae7b4c84f7ca3",
+  "annotation_sha256": "d2780036a65b47c97b5cc73f3e4f30a7f4ec9830321f8c30e878989a79409ef9",
+  "night_manifest_sha256": "bba69773b822d7bfb13071af4bfbc7b65888a5712b62cb0f5ed41b0a30b42a00",
+  "night_predictions_sha256": "b8c0bd82da8550db542088ce0a279e20be7ba215085951a4fe27ffa5b25fe498",
+  "totals": {
+    "kitti": {
+      "default": {
+        "tp": 4,
+        "fp": 9,
+        "fn": 21,
+        "precision": 0.3076923076923077,
+        "recall": 0.16,
+        "f1": 0.21052631578947367
+      },
+      "no_extension": {
+        "tp": 4,
+        "fp": 9,
+        "fn": 21,
+        "precision": 0.3076923076923077,
+        "recall": 0.16,
+        "f1": 0.21052631578947367
+      }
+    },
+    "night": {
+      "default": {
+        "hood_pixels": 936,
+        "outside_pixels": 4980
+      },
+      "no_extension": {
+        "hood_pixels": 936,
+        "outside_pixels": 4980
+      }
+    }
+  },
+  "kitti_frames": {
+    "004993": {
+      "default": {
+        "tp": 1,
+        "fp": 1,
+        "fn": 4
+      },
+      "no_extension": {
+        "tp": 1,
+        "fp": 1,
+        "fn": 4
+      }
+    },
+    "003677": {
+      "default": {
+        "tp": 0,
+        "fp": 2,
+        "fn": 0
+      },
+      "no_extension": {
+        "tp": 0,
+        "fp": 2,
+        "fn": 0
+      }
+    },
+    "003149": {
+      "default": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 0
+      },
+      "no_extension": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 0
+      }
+    },
+    "004617": {
+      "default": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 3
+      },
+      "no_extension": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 3
+      }
+    },
+    "003489": {
+      "default": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 6
+      },
+      "no_extension": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 6
+      }
+    },
+    "004231": {
+      "default": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      },
+      "no_extension": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    "003199": {
+      "default": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      },
+      "no_extension": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    "005422": {
+      "default": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      },
+      "no_extension": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    "000310": {
+      "default": {
+        "tp": 0,
+        "fp": 2,
+        "fn": 0
+      },
+      "no_extension": {
+        "tp": 0,
+        "fp": 2,
+        "fn": 0
+      }
+    },
+    "000725": {
+      "default": {
+        "tp": 1,
+        "fp": 2,
+        "fn": 4
+      },
+      "no_extension": {
+        "tp": 1,
+        "fp": 2,
+        "fn": 4
+      }
+    },
+    "004190": {
+      "default": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 2
+      },
+      "no_extension": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 2
+      }
+    },
+    "005839": {
+      "default": {
+        "tp": 1,
+        "fp": 1,
+        "fn": 2
+      },
+      "no_extension": {
+        "tp": 1,
+        "fp": 1,
+        "fn": 2
+      }
+    }
+  },
+  "night_frames": {
+    "frame_000000": {
+      "default": {
+        "hood_pixels": 234,
+        "outside_pixels": 1315
+      },
+      "no_extension": {
+        "hood_pixels": 234,
+        "outside_pixels": 1315
+      }
+    },
+    "frame_000035": {
+      "default": {
+        "hood_pixels": 208,
+        "outside_pixels": 1286
+      },
+      "no_extension": {
+        "hood_pixels": 208,
+        "outside_pixels": 1286
+      }
+    },
+    "frame_000090": {
+      "default": {
+        "hood_pixels": 168,
+        "outside_pixels": 784
+      },
+      "no_extension": {
+        "hood_pixels": 168,
+        "outside_pixels": 784
+      }
+    },
+    "frame_000167": {
+      "default": {
+        "hood_pixels": 166,
+        "outside_pixels": 982
+      },
+      "no_extension": {
+        "hood_pixels": 166,
+        "outside_pixels": 982
+      }
+    },
+    "frame_001125": {
+      "default": {
+        "hood_pixels": 160,
+        "outside_pixels": 613
+      },
+      "no_extension": {
+        "hood_pixels": 160,
+        "outside_pixels": 613
+      }
+    },
+    "frame_001180": {
+      "default": {
+        "hood_pixels": 0,
+        "outside_pixels": 0
+      },
+      "no_extension": {
+        "hood_pixels": 0,
+        "outside_pixels": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "source_clip": "/media/robosense/geely_data_0/0907_EM4_EMX_night/2023-11-22-06-10-28",
+  "selection": "six positions around departure, approach, stop and departure again",
+  "files": [
+    {
+      "source": "BYD__2024-11-15.yaml",
+      "local": "calibration.yaml",
+      "sha256": "c70b95810e7221c745cb586a357ed4bcbfb5c1d273a5ac7c4ffc291426d2b6d3",
+      "bytes": 3627
+    },
+    {
+      "source": "result/bev/labeler_output/frame_labels/frame_000000.json",
+      "local": "frame_000000.json",
+      "sha256": "d9299562533c7b2480dac520847a21a4784b6354a44acf207d743611b050a31f",
+      "bytes": 770032
+    },
+    {
+      "source": "raw/image/Front_camera/1788785849500734976.jpeg",
+      "local": "frame_000000.jpeg",
+      "sha256": "dcbb8c57fc052aa95a8fa490e81b861815271178dded8c93a29efb39aee98f6d",
+      "bytes": 329819
+    },
+    {
+      "source": "result/bev/labeler_output/frame_labels/frame_000035.json",
+      "local": "frame_000035.json",
+      "sha256": "85132894aa7d82390ef7415e55aaa7c5f0f4ae97ca56939b96c4ad019fd341fa",
+      "bytes": 1168634
+    },
+    {
+      "source": "raw/image/Front_camera/1788785853000739072.jpeg",
+      "local": "frame_000035.jpeg",
+      "sha256": "2f48dc3c60f75e205c727387392c4f6a5daf5fba4973e4d62d71a6f42ed726c8",
+      "bytes": 344921
+    },
+    {
+      "source": "result/bev/labeler_output/frame_labels/frame_000090.json",
+      "local": "frame_000090.json",
+      "sha256": "0f905d8051dafe1fc7415e2c985608067c58c16512a802886cc9305793b73af9",
+      "bytes": 1283087
+    },
+    {
+      "source": "raw/image/Front_camera/1788785858500677120.jpeg",
+      "local": "frame_000090.jpeg",
+      "sha256": "04dd465bfbb1c15a9452dc2000d815f3eacdad2426999008b67083ddd3a3240b",
+      "bytes": 386214
+    },
+    {
+      "source": "result/bev/labeler_output/frame_labels/frame_000167.json",
+      "local": "frame_000167.json",
+      "sha256": "06f78af84ad2a8738f51343025df68ee837cbc475f205b33cca553a9183e7f6a",
+      "bytes": 1204727
+    },
+    {
+      "source": "raw/image/Front_camera/1788785866200686848.jpeg",
+      "local": "frame_000167.jpeg",
+      "sha256": "1b47ad9fef03d6a0697c359eaec4be9aeb415cb73afb3fbd6c874d90eb1fcb31",
+      "bytes": 405566
+    },
+    {
+      "source": "result/bev/labeler_output/frame_labels/frame_001125.json",
+      "local": "frame_001125.json",
+      "sha256": "490b12668ccb5187d7f6d269953e5f0991d8200d10a357f198fb5d9e38e67a3a",
+      "bytes": 1265006
+    },
+    {
+      "source": "raw/image/Front_camera/1788785962000688128.jpeg",
+      "local": "frame_001125.jpeg",
+      "sha256": "3844f212bd7f44cdda7d3814ffb3c60d89c2b82bfb7267f95ca8df306171088c",
+      "bytes": 411231
+    },
+    {
+      "source": "result/bev/labeler_output/frame_labels/frame_001180.json",
+      "local": "frame_001180.json",
+      "sha256": "6b2ed8b14c34b018ad90e7b6d492551f6d404f3a89e4ca07f06ada647c08d0f4",
+      "bytes": 1004207
+    },
+    {
+      "source": "raw/image/Front_camera/1788785967500708096.jpeg",
+      "local": "frame_001180.jpeg",
+      "sha256": "a141e2596384aaf44ef37a4d66c83d13d783263ee28b19792183b588e9f5443b",
+      "bytes": 341231
+    }
+  ],
+  "source_hashes_verified_after": true
+}

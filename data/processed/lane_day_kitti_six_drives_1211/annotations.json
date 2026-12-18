@@ -1,0 +1,251 @@
+{
+  "schema": "song_lane_holdout_labels_v1",
+  "manifest_sha256": "851e03bcd38f91f3031e8f7e2911abd492f667066d8c2f2c65c5f5fecd0845ee",
+  "provenance": "One assistant visual pass using source images and coordinate grids, recorded before inference. Visible longitudinal painted centerlines only. Uncertain cues on sunlit construction pavement were not extrapolated.",
+  "frames": {
+    "B01": {
+      "reviewed": true,
+      "lines": [
+        [
+          [
+            159,
+            480
+          ],
+          [
+            242,
+            418
+          ]
+        ],
+        [
+          [
+            289,
+            386
+          ],
+          [
+            322,
+            362
+          ]
+        ],
+        [
+          [
+            346,
+            343
+          ],
+          [
+            369,
+            327
+          ]
+        ],
+        [
+          [
+            300,
+            539
+          ],
+          [
+            356,
+            453
+          ],
+          [
+            399,
+            380
+          ],
+          [
+            446,
+            302
+          ]
+        ],
+        [
+          [
+            499,
+            282
+          ],
+          [
+            530,
+            321
+          ],
+          [
+            557,
+            354
+          ],
+          [
+            585,
+            387
+          ]
+        ]
+      ]
+    },
+    "B02": {
+      "reviewed": true,
+      "lines": [
+        [
+          [
+            1,
+            518
+          ],
+          [
+            123,
+            446
+          ],
+          [
+            238,
+            378
+          ],
+          [
+            331,
+            329
+          ]
+        ],
+        [
+          [
+            18,
+            539
+          ],
+          [
+            152,
+            458
+          ],
+          [
+            249,
+            400
+          ],
+          [
+            337,
+            344
+          ]
+        ],
+        [
+          [
+            281,
+            539
+          ],
+          [
+            334,
+            461
+          ],
+          [
+            381,
+            385
+          ],
+          [
+            428,
+            318
+          ]
+        ],
+        [
+          [
+            350,
+            466
+          ],
+          [
+            387,
+            405
+          ]
+        ],
+        [
+          [
+            407,
+            371
+          ],
+          [
+            420,
+            345
+          ]
+        ],
+        [
+          [
+            487,
+            272
+          ],
+          [
+            512,
+            331
+          ],
+          [
+            552,
+            413
+          ],
+          [
+            614,
+            539
+          ]
+        ]
+      ]
+    },
+    "B03": {
+      "reviewed": true,
+      "lines": []
+    },
+    "B04": {
+      "reviewed": true,
+      "lines": []
+    },
+    "B05": {
+      "reviewed": true,
+      "lines": []
+    },
+    "B06": {
+      "reviewed": true,
+      "lines": [
+        [
+          [
+            57,
+            539
+          ],
+          [
+            170,
+            455
+          ],
+          [
+            294,
+            366
+          ],
+          [
+            399,
+            303
+          ]
+        ],
+        [
+          [
+            306,
+            539
+          ],
+          [
+            359,
+            449
+          ],
+          [
+            414,
+            360
+          ],
+          [
+            469,
+            278
+          ]
+        ],
+        [
+          [
+            570,
+            539
+          ],
+          [
+            548,
+            466
+          ],
+          [
+            517,
+            390
+          ],
+          [
+            500,
+            342
+          ]
+        ]
+      ]
+    }
+  },
+  "review_notes": {
+    "B02": "Construction markings. Trace clearly visible longitudinal paint, do not bridge glare.",
+    "B03": "No clear longitudinal paint. Opposite road has ambiguous paired linear features that resemble rails.",
+    "B04": "No clear longitudinal paint; asphalt seams and parking boundaries excluded."
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "source_clip": "2026-11-26-11-25-26_part_000",
+  "purpose": "Local BEV-to-front-camera lane projection reference sample.",
+  "frames": [
+    {
+      "keyframe_index": 0,
+      "front_camera_timestamp": "1795663516300681216",
+      "pose_timestamp": "1795663516299871488",
+      "projected_segment_count": 228,
+      "image": "raw/image/Front_camera/1795663516300681216.jpeg"
+    },
+    {
+      "keyframe_index": 109,
+      "front_camera_timestamp": "1795663531000715008",
+      "pose_timestamp": "1795663530999876352",
+      "projected_segment_count": 713,
+      "image": "raw/image/Front_camera/1795663531000715008.jpeg"
+    },
+    {
+      "keyframe_index": 219,
+      "front_camera_timestamp": "1795663542000706816",
+      "pose_timestamp": "1795663541999845376",
+      "projected_segment_count": 720,
+      "image": "raw/image/Front_camera/1795663542000706816.jpeg"
+    },
+    {
+      "keyframe_index": 328,
+      "front_camera_timestamp": "1795663552900704000",
+      "pose_timestamp": "1795663552899855360",
+      "projected_segment_count": 714,
+      "image": "raw/image/Front_camera/1795663552900704000.jpeg"
+    },
+    {
+      "keyframe_index": 438,
+      "front_camera_timestamp": "1795663563900716032",
+      "pose_timestamp": "1795663563899868160",
+      "projected_segment_count": 577,
+      "image": "raw/image/Front_camera/1795663563900716032.jpeg"
+    },
+    {
+      "keyframe_index": 548,
+      "front_camera_timestamp": "1795663574900652032",
+      "pose_timestamp": "1795663574899849472",
+      "projected_segment_count": 147,
+      "image": "raw/image/Front_camera/1795663574900652032.jpeg"
+    }
+  ],
+  "files": [
+    {
+      "path": "result/bev/labeler_output/label_output.json",
+      "bytes": 205680,
+      "sha256": "7ea0f8e47e2a4347c277dc4e6688573dce2c74aac9cb35312717bfdbcc61b7e2"
+    },
+    {
+      "path": "result/bev/BEV_pose.json",
+      "bytes": 119680,
+      "sha256": "6d60433547361d279d25aaefb03288dba68784527726c309f3e9dcf1be9603c6"
+    },
+    {
+      "path": "result/bev/BEV_label.json",
+      "bytes": 168,
+      "sha256": "e4b8d5bc6e6f6205f3a13d4163460d2aaf63839b4b11d3ad5e1c829b87c51bbe"
+    },
+    {
+      "path": "result/bev/labeler_input/keyframe.json",
+      "bytes": 188588,
+      "sha256": "e810263192fb3b515ffa7cfd96184f187b898bd65cf5db921196de66d841369d"
+    },
+    {
+      "path": "BYD__2024-11-15.yaml",
+      "bytes": 3235,
+      "sha256": "a7785b718705d590e9aeef3c7d9dcb8e68e81f5e79fcd7ed8849369cf71b2d8d"
+    },
+    {
+      "path": "raw/image/Front_camera/1795663516300681216.jpeg",
+      "bytes": 517207,
+      "sha256": "1071bb6b9aaf76f4b1a58c8a488738467e98215bcada3de6d60eed60dbd21d12"
+    },
+    {
+      "path": "raw/image/Front_camera/1795663531000715008.jpeg",
+      "bytes": 510889,
+      "sha256": "1325bc597b2e3797da3845b16966de7b44cad6fb6eaae7aa611c5556d1dd1bed"
+    },
+    {
+      "path": "raw/image/Front_camera/1795663542000706816.jpeg",
+      "bytes": 583502,
+      "sha256": "def43bea89e228ae15c7ce3e24b42cf6038b807698f81ed9dd893ade92f523e6"
+    },
+    {
+      "path": "raw/image/Front_camera/1795663552900704000.jpeg",
+      "bytes": 518516,
+      "sha256": "e1223186774c0885db0854e4c661bc3658c66aabd020b6df5f7378e4262e485f"
+    },
+    {
+      "path": "raw/image/Front_camera/1795663563900716032.jpeg",
+      "bytes": 599658,
+      "sha256": "ed643a56c348e205bfe2e4827a447bc213e5811257632f33c198f7b66715a755"
+    },
+    {
+      "path": "raw/image/Front_camera/1795663574900652032.jpeg",
+      "bytes": 577400,
+      "sha256": "bc1348390cd4c3267715cf169652c6eca03b8d3eba05e49d441af06e02761cc8"
+    }
+  ]
+}

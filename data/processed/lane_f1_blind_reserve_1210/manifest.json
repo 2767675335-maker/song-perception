@@ -1,0 +1,144 @@
+{
+  "image_size": [
+    960,
+    540
+  ],
+  "selection": "Reserved before inference. Distinct clips with fixed time percentiles. Night clips come from the same collection.",
+  "frames": [
+    {
+      "frame": "RD01",
+      "lighting": "day",
+      "clip": "2011_09_26_drive_0011_sync",
+      "source_file": "000813.png",
+      "image": "images/RD01.png",
+      "source_sha256": "560adafa6a25050506e47156f1e57ca9167cbb4819ff76bf9505e526b6dd7b1e",
+      "image_sha256": "1bd0b3848eccb855fdca5c4d706dc8378e2d1d4fb042f81568d1bbfcdc4ee996"
+    },
+    {
+      "frame": "RD02",
+      "lighting": "day",
+      "clip": "2011_09_26_drive_0029_sync",
+      "source_file": "007190.png",
+      "image": "images/RD02.png",
+      "source_sha256": "607be294dc0af3810acb90ee887ce1dff47d0283433be71cf3682bae878df268",
+      "image_sha256": "190a6d1e9a359ce41f446f59e7e7fcf6b30096af948c9867bf125614e4f3ef03"
+    },
+    {
+      "frame": "RD03",
+      "lighting": "day",
+      "clip": "2011_09_26_drive_0084_sync",
+      "source_file": "002221.png",
+      "image": "images/RD03.png",
+      "source_sha256": "3122e1ea2d3c8f1553cdd45fa1ca2902607817e7d60db436d92abdf791a13c93",
+      "image_sha256": "877e43a699c73dbd054ae09882120b817ad9b01cada31df16dbb05601a6142e8"
+    },
+    {
+      "frame": "RD04",
+      "lighting": "day",
+      "clip": "2011_09_29_drive_0004_sync",
+      "source_file": "005574.png",
+      "image": "images/RD04.png",
+      "source_sha256": "6ec72df13fae47a045978865568b40fd13444303bffbabfe5ad963f342d3e91f",
+      "image_sha256": "cc557c1f9acbde23d50c994b0e3ee93dbfbec0ab14fd50b7eabdf4d3083fc12f"
+    },
+    {
+      "frame": "RD05",
+      "lighting": "day",
+      "clip": "2026-08-26-16-18-35",
+      "source_file": "1787732463500716032.jpeg",
+      "image": "images/RD05.png",
+      "source_sha256": "ef1ab75882ebf3496643c74a48c0be5e1ec499013c2dac5710489cd8d2603549",
+      "image_sha256": "f86ceba03cbd5b339d356db8b71ac4970c97f307ea3a2c62ded70c8e5f7abb9e"
+    },
+    {
+      "frame": "RD06",
+      "lighting": "day",
+      "clip": "2026-08-26-16-44-44",
+      "source_file": "1787734107800676096.jpeg",
+      "image": "images/RD06.png",
+      "source_sha256": "27cd08555355973edbcee2dabd9018e0da60d164fcbfeb92e2f6fc8d9a3e33a0",
+      "image_sha256": "7dfc12987193ca7e450b82f9950e33b6049b63c79859491d2e1b0038e8adedf3"
+    },
+    {
+      "frame": "RD07",
+      "lighting": "day",
+      "clip": "2026-08-26-17-39-44",
+      "source_file": "1787737332700694016.jpeg",
+      "image": "images/RD07.png",
+      "source_sha256": "f91e103fd7c2859f74e76c92a8955b49b0fac335ffa1cd0ae8b7f279d2269df2",
+      "image_sha256": "5356d09bbd25a0f625f88ba4c00bd3fe3da63cd6dfe7d36f26b94a0883203116"
+    },
+    {
+      "frame": "RN01",
+      "lighting": "night",
+      "clip": "2023-11-22-05-20-28",
+      "source_file": "1788782894650713856.jpeg",
+      "image": "images/RN01.png",
+      "source_sha256": "8a08b36dce047489e1489e96bbcf31d26d22bcd251a3c54bd84f83b01817b7f4",
+      "image_sha256": "1d256ccc1b71192d4a258bde0449cebec1fb546179acb5a88ccffe195b5de44c"
+    },
+    {
+      "frame": "RN02",
+      "lighting": "night",
+      "clip": "2023-11-22-05-28-28",
+      "source_file": "1788783404950686976.jpeg",
+      "image": "images/RN02.png",
+      "source_sha256": "5bf3463ba503606be7f77a010ee69c3b57203e3dc743af636d06b06a7bc721c0",
+      "image_sha256": "350f21a4e778b3e6f7d6e5ae275ae201a89f0cb0fac1155945a053654d2e8a38"
+    },
+    {
+      "frame": "RN03",
+      "lighting": "night",
+      "clip": "2023-11-22-05-34-28",
+      "source_file": "1788783734700690944.jpeg",
+      "image": "images/RN03.png",
+      "source_sha256": "b9f1a8621cb995ac0ebc7a9c42dbd9c0a85ed693f695df6f8b8eebebae701fa5",
+      "image_sha256": "963df14d36b2a8edb6e16a3a55647fa56fe4039927b189ecc9010c459913b81e"
+    },
+    {
+      "frame": "RN04",
+      "lighting": "night",
+      "clip": "2023-11-22-05-42-28",
+      "source_file": "1788784245000702976.jpeg",
+      "image": "images/RN04.png",
+      "source_sha256": "d0760f9fe1ad2c278fa140d8f136f7b1045e44c797bf3017849de1efde3a52b7",
+      "image_sha256": "7e94f67721b8288c4ad0aba81a0253816abebb3a0de20c1386709ebce77395cb"
+    },
+    {
+      "frame": "RN05",
+      "lighting": "night",
+      "clip": "2023-11-22-05-50-28",
+      "source_file": "1788784694800674048.jpeg",
+      "image": "images/RN05.png",
+      "source_sha256": "77d54196bda47afba6f2e5110185a9609fad1cf8cf268bd072f7b39bc64e72a0",
+      "image_sha256": "c9b9e8a6362e7427cd90510a59cbb03a5a6dd0f5b26cd0f2a623d6184f1c1b94"
+    },
+    {
+      "frame": "RN06",
+      "lighting": "night",
+      "clip": "2023-11-22-06-06-28",
+      "source_file": "1788785685150686976.jpeg",
+      "image": "images/RN06.png",
+      "source_sha256": "b6de13b46c35fb683f6a20d53c5e1f0829b0e521ba200be8eb3726e7e8499d8a",
+      "image_sha256": "06ef9dd7f89d997f09c0befe04e3a25e22b6a09a8f933faa59ab6eaf981e5fad"
+    },
+    {
+      "frame": "RN07",
+      "lighting": "night",
+      "clip": "2023-11-22-06-14-28",
+      "source_file": "1788786134950684160.jpeg",
+      "image": "images/RN07.png",
+      "source_sha256": "c77ddfb5b7ef7d4482b0745c6ed8b63bbc4a2da929600db67663cec1aae60dd7",
+      "image_sha256": "9ff2ab5633205daa6bdb094748866872a9481a381803da19c1fb0760c1311ec3"
+    },
+    {
+      "frame": "RN08",
+      "lighting": "night",
+      "clip": "2023-11-22-06-22-28",
+      "source_file": "1788786645250714112.jpeg",
+      "image": "images/RN08.png",
+      "source_sha256": "9ab69a8e8dc051be4981fdea504e3114f765b30f292997d92ac0a5cc5ffc468f",
+      "image_sha256": "26d130491105aa70f0c02b048fc7c9449e4eb316b6f323b1188628d748d2b825"
+    }
+  ]
+}

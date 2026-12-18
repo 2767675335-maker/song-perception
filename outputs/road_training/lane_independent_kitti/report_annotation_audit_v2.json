@@ -1,0 +1,482 @@
+{
+  "manifest_sha256": "b905ba5f174c6bab0a48c2c1fd4961683862abac95c2ba8d6dc3cdea0a292ede",
+  "annotations_sha256": "d2780036a65b47c97b5cc73f3e4f30a7f4ec9830321f8c30e878989a79409ef9",
+  "label_provenance": "Assistant visual annotations on 12 frozen images. The 005839 transcription was corrected against the original image after inspecting prediction overlays. Single annotator; audit-only, no independent second reviewer.",
+  "predictions_sha256": "bcc2926f3d7e8d92b0f4766ac6cd8f7a63d2d4dfdcb7c6d25abae7b4c84f7ca3",
+  "image_size": [
+    960,
+    540
+  ],
+  "tolerance": 8,
+  "minimum_bidirectional_overlap": 0.5,
+  "minimum_length": 16,
+  "unit": "visible painted segment",
+  "frames": {
+    "004993": {
+      "geometry": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 5
+      },
+      "clrernet": {
+        "tp": 1,
+        "fp": 1,
+        "fn": 4
+      },
+      "fusion": {
+        "tp": 1,
+        "fp": 3,
+        "fn": 4
+      }
+    },
+    "003677": {
+      "geometry": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 0
+      },
+      "clrernet": {
+        "tp": 0,
+        "fp": 2,
+        "fn": 0
+      },
+      "fusion": {
+        "tp": 0,
+        "fp": 4,
+        "fn": 0
+      }
+    },
+    "003149": {
+      "geometry": {
+        "tp": 0,
+        "fp": 2,
+        "fn": 0
+      },
+      "clrernet": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 0
+      },
+      "fusion": {
+        "tp": 0,
+        "fp": 3,
+        "fn": 0
+      }
+    },
+    "004617": {
+      "geometry": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 3
+      },
+      "clrernet": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 3
+      },
+      "fusion": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 3
+      }
+    },
+    "003489": {
+      "geometry": {
+        "tp": 0,
+        "fp": 2,
+        "fn": 6
+      },
+      "clrernet": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 6
+      },
+      "fusion": {
+        "tp": 0,
+        "fp": 2,
+        "fn": 6
+      }
+    },
+    "004231": {
+      "geometry": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 0
+      },
+      "clrernet": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      },
+      "fusion": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 0
+      }
+    },
+    "003199": {
+      "geometry": {
+        "tp": 0,
+        "fp": 5,
+        "fn": 0
+      },
+      "clrernet": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      },
+      "fusion": {
+        "tp": 0,
+        "fp": 5,
+        "fn": 0
+      }
+    },
+    "005422": {
+      "geometry": {
+        "tp": 0,
+        "fp": 2,
+        "fn": 0
+      },
+      "clrernet": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      },
+      "fusion": {
+        "tp": 0,
+        "fp": 2,
+        "fn": 0
+      }
+    },
+    "000310": {
+      "geometry": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 0
+      },
+      "clrernet": {
+        "tp": 0,
+        "fp": 2,
+        "fn": 0
+      },
+      "fusion": {
+        "tp": 0,
+        "fp": 3,
+        "fn": 0
+      }
+    },
+    "000725": {
+      "geometry": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 5
+      },
+      "clrernet": {
+        "tp": 1,
+        "fp": 2,
+        "fn": 4
+      },
+      "fusion": {
+        "tp": 3,
+        "fp": 1,
+        "fn": 2
+      }
+    },
+    "004190": {
+      "geometry": {
+        "tp": 1,
+        "fp": 1,
+        "fn": 2
+      },
+      "clrernet": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 2
+      },
+      "fusion": {
+        "tp": 2,
+        "fp": 1,
+        "fn": 1
+      }
+    },
+    "005839": {
+      "geometry": {
+        "tp": 0,
+        "fp": 9,
+        "fn": 3
+      },
+      "clrernet": {
+        "tp": 1,
+        "fp": 1,
+        "fn": 2
+      },
+      "fusion": {
+        "tp": 1,
+        "fp": 11,
+        "fn": 2
+      }
+    }
+  },
+  "drives": {
+    "2011_09_26_drive_0005_sync": {
+      "geometry": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": 0.0
+      },
+      "clrernet": {
+        "tp": 0,
+        "fp": 2,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": 0.0
+      },
+      "fusion": {
+        "tp": 0,
+        "fp": 3,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": 0.0
+      }
+    },
+    "2011_09_26_drive_0046_sync": {
+      "geometry": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": 0.0
+      },
+      "clrernet": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "fusion": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": 0.0
+      }
+    },
+    "2011_09_26_drive_0051_sync": {
+      "geometry": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 3,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "clrernet": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 3,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "fusion": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 3,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0
+      }
+    },
+    "2011_09_26_drive_0091_sync": {
+      "geometry": {
+        "tp": 0,
+        "fp": 2,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": 0.0
+      },
+      "clrernet": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": 0.0
+      },
+      "fusion": {
+        "tp": 0,
+        "fp": 3,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": 0.0
+      }
+    },
+    "2011_09_26_drive_0095_sync": {
+      "geometry": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": 0.0
+      },
+      "clrernet": {
+        "tp": 0,
+        "fp": 2,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": 0.0
+      },
+      "fusion": {
+        "tp": 0,
+        "fp": 4,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": 0.0
+      }
+    },
+    "2011_09_28_drive_0002_sync": {
+      "geometry": {
+        "tp": 0,
+        "fp": 2,
+        "fn": 6,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "clrernet": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 6,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "fusion": {
+        "tp": 0,
+        "fp": 2,
+        "fn": 6,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      }
+    },
+    "2011_09_28_drive_0039_sync": {
+      "geometry": {
+        "tp": 0,
+        "fp": 5,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": 0.0
+      },
+      "clrernet": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "fusion": {
+        "tp": 0,
+        "fp": 5,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": 0.0
+      }
+    },
+    "2011_09_28_drive_0153_sync": {
+      "geometry": {
+        "tp": 0,
+        "fp": 2,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": 0.0
+      },
+      "clrernet": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "fusion": {
+        "tp": 0,
+        "fp": 2,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": 0.0
+      }
+    },
+    "2011_10_03_drive_0047_sync": {
+      "geometry": {
+        "tp": 1,
+        "fp": 11,
+        "fn": 15,
+        "precision": 0.08333333333333333,
+        "recall": 0.0625,
+        "f1": 0.07142857142857142
+      },
+      "clrernet": {
+        "tp": 4,
+        "fp": 4,
+        "fn": 12,
+        "precision": 0.5,
+        "recall": 0.25,
+        "f1": 0.3333333333333333
+      },
+      "fusion": {
+        "tp": 7,
+        "fp": 16,
+        "fn": 9,
+        "precision": 0.30434782608695654,
+        "recall": 0.4375,
+        "f1": 0.358974358974359
+      }
+    }
+  },
+  "totals": {
+    "geometry": {
+      "tp": 1,
+      "fp": 25,
+      "fn": 24,
+      "precision": 0.038461538461538464,
+      "recall": 0.04,
+      "f1": 0.0392156862745098
+    },
+    "clrernet": {
+      "tp": 4,
+      "fp": 9,
+      "fn": 21,
+      "precision": 0.3076923076923077,
+      "recall": 0.16,
+      "f1": 0.21052631578947367
+    },
+    "fusion": {
+      "tp": 7,
+      "fp": 36,
+      "fn": 18,
+      "precision": 0.16279069767441862,
+      "recall": 0.28,
+      "f1": 0.20588235294117646
+    }
+  }
+}

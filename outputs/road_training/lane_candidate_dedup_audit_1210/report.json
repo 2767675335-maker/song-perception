@@ -1,0 +1,1990 @@
+{
+  "scope": "Exact duplicate candidate rasters removed before optimistic truth-guided matching. Coverage threshold is 50% in both directions within 8 px. The one-sided bucket can include either truncated or overly long candidates.",
+  "evaluations": {
+    "day": {
+      "inputs": {
+        "manifest_sha256": "7f0faefa863d2e2c221a1df6dd3e99bced9b090edd10e32991aa56de73c75c47",
+        "annotations_sha256": "bd1f625d412cc5cdf30ae18ce412b4dee9f1b748fbd2c5e55737cff7d594cd8f",
+        "detector_report_sha256": "5f58e31abb1c782453109d1411e6e6f3fbd937a6d7d9d96f9e0faa9fe790f3a6",
+        "crop_report_sha256": "49ca51043a5c10ddffd344f542d66d479c10e841639cb8b42ff13709a2b50122"
+      },
+      "upper_bound": {
+        "day": {
+          "tp": 13,
+          "fp": 0,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.9285714285714286,
+          "f1": 0.9629629629629629
+        }
+      },
+      "failure_reasons": {
+        "day": {
+          "matched": 13,
+          "one_sided_coverage": 1
+        }
+      },
+      "frames": {
+        "M01": {
+          "lighting": "day",
+          "counts": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "old_matches": 0,
+          "raw_predictions": 31,
+          "unique_predictions": 30,
+          "segments": []
+        },
+        "M02": {
+          "lighting": "day",
+          "counts": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "old_matches": 0,
+          "raw_predictions": 15,
+          "unique_predictions": 14,
+          "segments": []
+        },
+        "M03": {
+          "lighting": "day",
+          "counts": {
+            "tp": 6,
+            "fp": 0,
+            "fn": 1
+          },
+          "old_matches": 6,
+          "raw_predictions": 71,
+          "unique_predictions": 68,
+          "segments": [
+            {
+              "reference": [
+                [
+                  798,
+                  519
+                ],
+                [
+                  709,
+                  457
+                ],
+                [
+                  604,
+                  376
+                ],
+                [
+                  515,
+                  311
+                ],
+                [
+                  477,
+                  283
+                ]
+              ],
+              "reason": "matched",
+              "best_prediction_coverage": 1.0,
+              "best_reference_coverage": 1.0,
+              "evidence_sources": [
+                "crop_mean"
+              ]
+            },
+            {
+              "reference": [
+                [
+                  386,
+                  369
+                ],
+                [
+                  406,
+                  340
+                ]
+              ],
+              "reason": "matched",
+              "best_prediction_coverage": 1.0,
+              "best_reference_coverage": 1.0,
+              "evidence_sources": [
+                "clrernet"
+              ]
+            },
+            {
+              "reference": [
+                [
+                  418,
+                  320
+                ],
+                [
+                  432,
+                  301
+                ]
+              ],
+              "reason": "one_sided_coverage",
+              "best_prediction_coverage": 0.3225806451612903,
+              "best_reference_coverage": 1.0,
+              "evidence_sources": [
+                "segmentation_head"
+              ]
+            },
+            {
+              "reference": [
+                [
+                  58,
+                  420
+                ],
+                [
+                  105,
+                  403
+                ]
+              ],
+              "reason": "matched",
+              "best_prediction_coverage": 1.0,
+              "best_reference_coverage": 1.0,
+              "evidence_sources": [
+                "clrernet"
+              ]
+            },
+            {
+              "reference": [
+                [
+                  139,
+                  392
+                ],
+                [
+                  177,
+                  376
+                ]
+              ],
+              "reason": "matched",
+              "best_prediction_coverage": 1.0,
+              "best_reference_coverage": 1.0,
+              "evidence_sources": [
+                "clrernet"
+              ]
+            },
+            {
+              "reference": [
+                [
+                  207,
+                  365
+                ],
+                [
+                  225,
+                  359
+                ]
+              ],
+              "reason": "matched",
+              "best_prediction_coverage": 0.8333333333333334,
+              "best_reference_coverage": 1.0,
+              "evidence_sources": [
+                "segmentation_reference"
+              ]
+            },
+            {
+              "reference": [
+                [
+                  241,
+                  352
+                ],
+                [
+                  264,
+                  343
+                ]
+              ],
+              "reason": "matched",
+              "best_prediction_coverage": 1.0,
+              "best_reference_coverage": 1.0,
+              "evidence_sources": [
+                "clrernet"
+              ]
+            }
+          ]
+        },
+        "M04": {
+          "lighting": "day",
+          "counts": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0
+          },
+          "old_matches": 2,
+          "raw_predictions": 39,
+          "unique_predictions": 38,
+          "segments": [
+            {
+              "reference": [
+                [
+                  396,
+                  465
+                ],
+                [
+                  410,
+                  440
+                ]
+              ],
+              "reason": "matched",
+              "best_prediction_coverage": 1.0,
+              "best_reference_coverage": 1.0,
+              "evidence_sources": [
+                "crop_confirmation"
+              ]
+            },
+            {
+              "reference": [
+                [
+                  456,
+                  348
+                ],
+                [
+                  465,
+                  334
+                ]
+              ],
+              "reason": "matched",
+              "best_prediction_coverage": 1.0,
+              "best_reference_coverage": 1.0,
+              "evidence_sources": [
+                "clrernet"
+              ]
+            }
+          ]
+        },
+        "M05": {
+          "lighting": "day",
+          "counts": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          },
+          "old_matches": 1,
+          "raw_predictions": 38,
+          "unique_predictions": 38,
+          "segments": [
+            {
+              "reference": [
+                [
+                  435,
+                  403
+                ],
+                [
+                  445,
+                  352
+                ]
+              ],
+              "reason": "matched",
+              "best_prediction_coverage": 1.0,
+              "best_reference_coverage": 1.0,
+              "evidence_sources": [
+                "clrernet"
+              ]
+            }
+          ]
+        },
+        "M06": {
+          "lighting": "day",
+          "counts": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          },
+          "old_matches": 1,
+          "raw_predictions": 30,
+          "unique_predictions": 30,
+          "segments": [
+            {
+              "reference": [
+                [
+                  228,
+                  498
+                ],
+                [
+                  292,
+                  442
+                ],
+                [
+                  348,
+                  390
+                ],
+                [
+                  399,
+                  341
+                ],
+                [
+                  434,
+                  311
+                ]
+              ],
+              "reason": "matched",
+              "best_prediction_coverage": 1.0,
+              "best_reference_coverage": 0.9951690821256038,
+              "evidence_sources": [
+                "segmentation_head"
+              ]
+            }
+          ]
+        },
+        "M07": {
+          "lighting": "day",
+          "counts": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "old_matches": 0,
+          "raw_predictions": 16,
+          "unique_predictions": 16,
+          "segments": []
+        },
+        "M08": {
+          "lighting": "day",
+          "counts": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0
+          },
+          "old_matches": 2,
+          "raw_predictions": 28,
+          "unique_predictions": 26,
+          "segments": [
+            {
+              "reference": [
+                [
+                  294,
+                  475
+                ],
+                [
+                  352,
+                  408
+                ]
+              ],
+              "reason": "matched",
+              "best_prediction_coverage": 1.0,
+              "best_reference_coverage": 1.0,
+              "evidence_sources": [
+                "full_image"
+              ]
+            },
+            {
+              "reference": [
+                [
+                  405,
+                  346
+                ],
+                [
+                  421,
+                  327
+                ]
+              ],
+              "reason": "matched",
+              "best_prediction_coverage": 1.0,
+              "best_reference_coverage": 1.0,
+              "evidence_sources": [
+                "segmentation_head"
+              ]
+            }
+          ]
+        },
+        "M09": {
+          "lighting": "day",
+          "counts": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          },
+          "old_matches": 1,
+          "raw_predictions": 18,
+          "unique_predictions": 17,
+          "segments": [
+            {
+              "reference": [
+                [
+                  319,
+                  421
+                ],
+                [
+                  354,
+                  384
+                ]
+              ],
+              "reason": "matched",
+              "best_prediction_coverage": 1.0,
+              "best_reference_coverage": 1.0,
+              "evidence_sources": [
+                "clrernet"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "night": {
+      "inputs": {
+        "manifest_sha256": "f77790cf5ec23beabcec28d02db31d63fd435bf2e3d884217abc9fe07bd8eccd",
+        "annotations_sha256": "8a02764d8da02ed874cebef6a14bdb8e597dac260265b934ebbcdd48efc81b15",
+        "detector_report_sha256": "b05f7ed9158717d5b6ae0974f69c0d520346077d943e3debe3e6c214912202eb",
+        "crop_report_sha256": "c105934152388d65570679f7bbebe9b600e8767fa0d53e22c0e1c5686f6a4d0c"
+      },
+      "upper_bound": {
+        "night": {
+          "tp": 9,
+          "fp": 0,
+          "fn": 3,
+          "precision": 1.0,
+          "recall": 0.75,
+          "f1": 0.8571428571428571
+        }
+      },
+      "failure_reasons": {
+        "night": {
+          "matched": 9,
+          "no_nearby_agreement": 2,
+          "one_sided_coverage": 1
+        }
+      },
+      "frames": {
+        "Y01": {
+          "lighting": "night",
+          "counts": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "old_matches": 0,
+          "raw_predictions": 4,
+          "unique_predictions": 4,
+          "segments": []
+        },
+        "Y02": {
+          "lighting": "night",
+          "counts": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 0
+          },
+          "old_matches": 4,
+          "raw_predictions": 31,
+          "unique_predictions": 31,
+          "segments": [
+            {
+              "reference": [
+                [
+                  139,
+                  392
+                ],
+                [
+                  206,
+                  368
+                ]
+              ],
+              "reason": "matched",
+              "best_prediction_coverage": 1.0,
+              "best_reference_coverage": 1.0,
+              "evidence_sources": [
+                "segmentation_head"
+              ]
+            },
+            {
+              "reference": [
+                [
+                  283,
+                  337
+                ],
+                [
+                  305,
+                  328
+                ]
+              ],
+              "reason": "matched",
+              "best_prediction_coverage": 1.0,
+              "best_reference_coverage": 1.0,
+              "evidence_sources": [
+                "full_image"
+              ]
+            },
+            {
+              "reference": [
+                [
+                  382,
+                  376
+                ],
+                [
+                  397,
+                  350
+                ],
+                [
+                  414,
+                  320
+                ]
+              ],
+              "reason": "matched",
+              "best_prediction_coverage": 1.0,
+              "best_reference_coverage": 0.9824561403508771,
+              "evidence_sources": [
+                "segmentation_head"
+              ]
+            },
+            {
+              "reference": [
+                [
+                  391,
+                  402
+                ],
+                [
+                  422,
+                  420
+                ],
+                [
+                  464,
+                  435
+                ],
+                [
+                  497,
+                  445
+                ]
+              ],
+              "reason": "matched",
+              "best_prediction_coverage": 1.0,
+              "best_reference_coverage": 0.8878504672897196,
+              "evidence_sources": [
+                "segmentation_head"
+              ]
+            }
+          ]
+        },
+        "Y03": {
+          "lighting": "night",
+          "counts": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 1
+          },
+          "old_matches": 3,
+          "raw_predictions": 22,
+          "unique_predictions": 21,
+          "segments": [
+            {
+              "reference": [
+                [
+                  166,
+                  365
+                ],
+                [
+                  220,
+                  365
+                ],
+                [
+                  267,
+                  361
+                ]
+              ],
+              "reason": "matched",
+              "best_prediction_coverage": 1.0,
+              "best_reference_coverage": 0.8137254901960784,
+              "evidence_sources": [
+                "full_image"
+              ]
+            },
+            {
+              "reference": [
+                [
+                  479,
+                  409
+                ],
+                [
+                  479,
+                  394
+                ],
+                [
+                  482,
+                  376
+                ]
+              ],
+              "reason": "no_nearby_agreement",
+              "best_prediction_coverage": 0.0,
+              "best_reference_coverage": 0.0,
+              "evidence_sources": []
+            },
+            {
+              "reference": [
+                [
+                  439,
+                  345
+                ],
+                [
+                  501,
+                  338
+                ],
+                [
+                  564,
+                  324
+                ]
+              ],
+              "reason": "matched",
+              "best_prediction_coverage": 1.0,
+              "best_reference_coverage": 0.5952380952380952,
+              "evidence_sources": [
+                "segmentation_head"
+              ]
+            },
+            {
+              "reference": [
+                [
+                  552,
+                  333
+                ],
+                [
+                  576,
+                  324
+                ],
+                [
+                  604,
+                  316
+                ]
+              ],
+              "reason": "matched",
+              "best_prediction_coverage": 0.5490196078431373,
+              "best_reference_coverage": 1.0,
+              "evidence_sources": [
+                "full_image"
+              ]
+            }
+          ]
+        },
+        "Y04": {
+          "lighting": "night",
+          "counts": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "old_matches": 0,
+          "raw_predictions": 7,
+          "unique_predictions": 7,
+          "segments": []
+        },
+        "Y05": {
+          "lighting": "night",
+          "counts": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 2
+          },
+          "old_matches": 2,
+          "raw_predictions": 38,
+          "unique_predictions": 34,
+          "segments": [
+            {
+              "reference": [
+                [
+                  426,
+                  449
+                ],
+                [
+                  431,
+                  414
+                ]
+              ],
+              "reason": "matched",
+              "best_prediction_coverage": 0.8461538461538461,
+              "best_reference_coverage": 1.0,
+              "evidence_sources": [
+                "crop_maximum",
+                "full_image"
+              ]
+            },
+            {
+              "reference": [
+                [
+                  438,
+                  357
+                ],
+                [
+                  438,
+                  341
+                ]
+              ],
+              "reason": "no_nearby_agreement",
+              "best_prediction_coverage": 0.0,
+              "best_reference_coverage": 0.0,
+              "evidence_sources": []
+            },
+            {
+              "reference": [
+                [
+                  102,
+                  436
+                ],
+                [
+                  147,
+                  417
+                ],
+                [
+                  179,
+                  396
+                ]
+              ],
+              "reason": "matched",
+              "best_prediction_coverage": 1.0,
+              "best_reference_coverage": 1.0,
+              "evidence_sources": [
+                "full_image"
+              ]
+            },
+            {
+              "reference": [
+                [
+                  218,
+                  374
+                ],
+                [
+                  272,
+                  345
+                ],
+                [
+                  310,
+                  326
+                ]
+              ],
+              "reason": "one_sided_coverage",
+              "best_prediction_coverage": 0.6136363636363636,
+              "best_reference_coverage": 0.3333333333333333,
+              "evidence_sources": [
+                "segmentation_head"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "cross": {
+      "inputs": {
+        "manifest_sha256": "ba786f809ea16f704bd2e51058a59d0ebb761491ff0ca47107cac82e4ccd80d2",
+        "annotations_sha256": "5230e7996c53766eb27a5b5691e8f8df5d142a1b22274b1f16ade13de3ceedd2",
+        "detector_report_sha256": "9e618dd97633bd5ff49f1603df0d34640dd24031707ce081fe506a2bbdc8d59a",
+        "crop_report_sha256": "de6e2028c5d2e7f6989c1dd9b5e37c4e96947cf07446582741956e82b72f6a54"
+      },
+      "upper_bound": {
+        "day": {
+          "tp": 15,
+          "fp": 0,
+          "fn": 19,
+          "precision": 1.0,
+          "recall": 0.4411764705882353,
+          "f1": 0.6122448979591837
+        },
+        "indoor": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null
+        },
+        "night": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 4,
+          "precision": 1.0,
+          "recall": 0.3333333333333333,
+          "f1": 0.5
+        },
+        "dusk": {
+          "tp": 8,
+          "fp": 0,
+          "fn": 3,
+          "precision": 1.0,
+          "recall": 0.7272727272727273,
+          "f1": 0.8421052631578947
+        }
+      },
+      "failure_reasons": {
+        "day": {
+          "matched": 15,
+          "no_nearby_agreement": 19
+        },
+        "night": {
+          "matched": 2,
+          "no_nearby_agreement": 4
+        },
+        "dusk": {
+          "matched": 8,
+          "one_sided_coverage": 2,
+          "weak_two_way_overlap": 1
+        }
+      },
+      "frames": {
+        "X01": {
+          "lighting": "day",
+          "counts": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "old_matches": 0,
+          "raw_predictions": 68,
+          "unique_predictions": 64,
+          "segments": []
+        },
+        "X02": {
+          "lighting": "day",
+          "counts": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "old_matches": 0,
+          "raw_predictions": 20,
+          "unique_predictions": 20,
+          "segments": []
+        },
+        "X03": {
+          "lighting": "day",
+          "counts": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "old_matches": 0,
+          "raw_predictions": 41,
+          "unique_predictions": 38,
+          "segments": []
+        },
+        "X04": {
+          "lighting": "day",
+          "counts": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "old_matches": 0,
+          "raw_predictions": 20,
+          "unique_predictions": 19,
+          "segments": []
+        },
+        "X05": {
+          "lighting": "day",
+          "counts": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 4
+          },
+          "old_matches": 5,
+          "raw_predictions": 52,
+          "unique_predictions": 52,
+          "segments": [
+            {
+              "reference": [
+                [
+                  558,
+                  433
+                ],
+                [
+                  655,
+                  391
+                ]
+              ],
+              "reason": "matched",
+              "best_prediction_coverage": 1.0,
+              "best_reference_coverage": 1.0,
+              "evidence_sources": [
+                "clrernet"
+              ]
+            },
+            {
+              "reference": [
+                [
+                  710,
+                  367
+                ],
+                [
+                  735,
+                  349
+                ]
+              ],
+              "reason": "matched",
+              "best_prediction_coverage": 1.0,
+              "best_reference_coverage": 1.0,
+              "evidence_sources": [
+                "segmentation_head"
+              ]
+            },
+            {
+              "reference": [
+                [
+                  748,
+                  341
+                ],
+                [
+                  765,
+                  330
+                ]
+              ],
+              "reason": "matched",
+              "best_prediction_coverage": 0.6666666666666666,
+              "best_reference_coverage": 1.0,
+              "evidence_sources": [
+                "segmentation_reference"
+              ]
+            },
+            {
+              "reference": [
+                [
+                  397,
+                  391
+                ],
+                [
+                  509,
+                  368
+                ],
+                [
+                  651,
+                  334
+                ]
+              ],
+              "reason": "matched",
+              "best_prediction_coverage": 1.0,
+              "best_reference_coverage": 0.9333333333333333,
+              "evidence_sources": [
+                "crop_confirmation"
+              ]
+            },
+            {
+              "reference": [
+                [
+                  401,
+                  387
+                ],
+                [
+                  509,
+                  365
+                ],
+                [
+                  648,
+                  331
+                ]
+              ],
+              "reason": "matched",
+              "best_prediction_coverage": 1.0,
+              "best_reference_coverage": 0.9516129032258065,
+              "evidence_sources": [
+                "crop_maximum"
+              ]
+            },
+            {
+              "reference": [
+                [
+                  288,
+                  344
+                ],
+                [
+                  353,
+                  332
+                ],
+                [
+                  487,
+                  310
+                ],
+                [
+                  622,
+                  290
+                ]
+              ],
+              "reason": "no_nearby_agreement",
+              "best_prediction_coverage": 0.4666666666666667,
+              "best_reference_coverage": 0.08656716417910448,
+              "evidence_sources": []
+            },
+            {
+              "reference": [
+                [
+                  397,
+                  421
+                ],
+                [
+                  433,
+                  433
+                ]
+              ],
+              "reason": "no_nearby_agreement",
+              "best_prediction_coverage": 0.0,
+              "best_reference_coverage": 0.0,
+              "evidence_sources": []
+            },
+            {
+              "reference": [
+                [
+                  462,
+                  444
+                ],
+                [
+                  504,
+                  455
+                ]
+              ],
+              "reason": "no_nearby_agreement",
+              "best_prediction_coverage": 0.005988023952095809,
+              "best_reference_coverage": 0.09302325581395349,
+              "evidence_sources": []
+            },
+            {
+              "reference": [
+                [
+                  213,
+                  374
+                ],
+                [
+                  265,
+                  389
+                ]
+              ],
+              "reason": "no_nearby_agreement",
+              "best_prediction_coverage": 0.0,
+              "best_reference_coverage": 0.0,
+              "evidence_sources": []
+            }
+          ]
+        },
+        "X06": {
+          "lighting": "day",
+          "counts": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 10
+          },
+          "old_matches": 1,
+          "raw_predictions": 84,
+          "unique_predictions": 80,
+          "segments": [
+            {
+              "reference": [
+                [
+                  581,
+                  423
+                ],
+                [
+                  638,
+                  481
+                ]
+              ],
+              "reason": "no_nearby_agreement",
+              "best_prediction_coverage": 0.0,
+              "best_reference_coverage": 0.0,
+              "evidence_sources": []
+            },
+            {
+              "reference": [
+                [
+                  538,
+                  367
+                ],
+                [
+                  557,
+                  390
+                ]
+              ],
+              "reason": "no_nearby_agreement",
+              "best_prediction_coverage": 0.0,
+              "best_reference_coverage": 0.0,
+              "evidence_sources": []
+            },
+            {
+              "reference": [
+                [
+                  504,
+                  331
+                ],
+                [
+                  518,
+                  348
+                ]
+              ],
+              "reason": "no_nearby_agreement",
+              "best_prediction_coverage": 0.0,
+              "best_reference_coverage": 0.0,
+              "evidence_sources": []
+            },
+            {
+              "reference": [
+                [
+                  378,
+                  436
+                ],
+                [
+                  399,
+                  413
+                ]
+              ],
+              "reason": "no_nearby_agreement",
+              "best_prediction_coverage": 0.0,
+              "best_reference_coverage": 0.0,
+              "evidence_sources": []
+            },
+            {
+              "reference": [
+                [
+                  419,
+                  391
+                ],
+                [
+                  432,
+                  372
+                ]
+              ],
+              "reason": "no_nearby_agreement",
+              "best_prediction_coverage": 0.0,
+              "best_reference_coverage": 0.0,
+              "evidence_sources": []
+            },
+            {
+              "reference": [
+                [
+                  444,
+                  356
+                ],
+                [
+                  457,
+                  343
+                ]
+              ],
+              "reason": "no_nearby_agreement",
+              "best_prediction_coverage": 0.0,
+              "best_reference_coverage": 0.0,
+              "evidence_sources": []
+            },
+            {
+              "reference": [
+                [
+                  754,
+                  403
+                ],
+                [
+                  823,
+                  421
+                ]
+              ],
+              "reason": "no_nearby_agreement",
+              "best_prediction_coverage": 0.0,
+              "best_reference_coverage": 0.0,
+              "evidence_sources": []
+            },
+            {
+              "reference": [
+                [
+                  688,
+                  379
+                ],
+                [
+                  721,
+                  389
+                ]
+              ],
+              "reason": "no_nearby_agreement",
+              "best_prediction_coverage": 0.0,
+              "best_reference_coverage": 0.0,
+              "evidence_sources": []
+            },
+            {
+              "reference": [
+                [
+                  887,
+                  503
+                ],
+                [
+                  922,
+                  486
+                ]
+              ],
+              "reason": "matched",
+              "best_prediction_coverage": 0.75,
+              "best_reference_coverage": 1.0,
+              "evidence_sources": [
+                "crop_mean"
+              ]
+            },
+            {
+              "reference": [
+                [
+                  351,
+                  365
+                ],
+                [
+                  389,
+                  349
+                ]
+              ],
+              "reason": "no_nearby_agreement",
+              "best_prediction_coverage": 0.0,
+              "best_reference_coverage": 0.0,
+              "evidence_sources": []
+            },
+            {
+              "reference": [
+                [
+                  392,
+                  343
+                ],
+                [
+                  421,
+                  330
+                ]
+              ],
+              "reason": "no_nearby_agreement",
+              "best_prediction_coverage": 0.0,
+              "best_reference_coverage": 0.0,
+              "evidence_sources": []
+            }
+          ]
+        },
+        "X07": {
+          "lighting": "indoor",
+          "counts": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "old_matches": 0,
+          "raw_predictions": 2,
+          "unique_predictions": 2,
+          "segments": []
+        },
+        "X08": {
+          "lighting": "indoor",
+          "counts": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "old_matches": 0,
+          "raw_predictions": 2,
+          "unique_predictions": 2,
+          "segments": []
+        },
+        "X09": {
+          "lighting": "night",
+          "counts": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "old_matches": 0,
+          "raw_predictions": 9,
+          "unique_predictions": 9,
+          "segments": []
+        },
+        "X10": {
+          "lighting": "night",
+          "counts": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          },
+          "old_matches": 1,
+          "raw_predictions": 17,
+          "unique_predictions": 17,
+          "segments": [
+            {
+              "reference": [
+                [
+                  0,
+                  449
+                ],
+                [
+                  109,
+                  409
+                ],
+                [
+                  247,
+                  357
+                ]
+              ],
+              "reason": "matched",
+              "best_prediction_coverage": 0.7750865051903114,
+              "best_reference_coverage": 0.9153225806451613,
+              "evidence_sources": [
+                "full_image"
+              ]
+            }
+          ]
+        },
+        "X11": {
+          "lighting": "dusk",
+          "counts": {
+            "tp": 6,
+            "fp": 0,
+            "fn": 1
+          },
+          "old_matches": 6,
+          "raw_predictions": 82,
+          "unique_predictions": 80,
+          "segments": [
+            {
+              "reference": [
+                [
+                  337,
+                  481
+                ],
+                [
+                  386,
+                  416
+                ]
+              ],
+              "reason": "matched",
+              "best_prediction_coverage": 1.0,
+              "best_reference_coverage": 1.0,
+              "evidence_sources": [
+                "full_image"
+              ]
+            },
+            {
+              "reference": [
+                [
+                  420,
+                  379
+                ],
+                [
+                  437,
+                  358
+                ]
+              ],
+              "reason": "matched",
+              "best_prediction_coverage": 1.0,
+              "best_reference_coverage": 1.0,
+              "evidence_sources": [
+                "full_image"
+              ]
+            },
+            {
+              "reference": [
+                [
+                  452,
+                  335
+                ],
+                [
+                  466,
+                  321
+                ]
+              ],
+              "reason": "matched",
+              "best_prediction_coverage": 1.0,
+              "best_reference_coverage": 1.0,
+              "evidence_sources": [
+                "clrernet_road_focus"
+              ]
+            },
+            {
+              "reference": [
+                [
+                  603,
+                  424
+                ],
+                [
+                  681,
+                  475
+                ]
+              ],
+              "reason": "matched",
+              "best_prediction_coverage": 0.6565656565656566,
+              "best_reference_coverage": 0.759493670886076,
+              "evidence_sources": [
+                "crop_maximum",
+                "full_image"
+              ]
+            },
+            {
+              "reference": [
+                [
+                  543,
+                  360
+                ],
+                [
+                  559,
+                  374
+                ]
+              ],
+              "reason": "matched",
+              "best_prediction_coverage": 0.9545454545454546,
+              "best_reference_coverage": 1.0,
+              "evidence_sources": [
+                "crop_mean"
+              ]
+            },
+            {
+              "reference": [
+                [
+                  514,
+                  326
+                ],
+                [
+                  539,
+                  346
+                ]
+              ],
+              "reason": "matched",
+              "best_prediction_coverage": 0.8571428571428571,
+              "best_reference_coverage": 1.0,
+              "evidence_sources": [
+                "crop_mean"
+              ]
+            },
+            {
+              "reference": [
+                [
+                  588,
+                  337
+                ],
+                [
+                  699,
+                  382
+                ],
+                [
+                  819,
+                  411
+                ],
+                [
+                  958,
+                  451
+                ]
+              ],
+              "reason": "one_sided_coverage",
+              "best_prediction_coverage": 0.6395348837209303,
+              "best_reference_coverage": 0.33423180592991913,
+              "evidence_sources": [
+                "crop_mean"
+              ]
+            }
+          ]
+        },
+        "X12": {
+          "lighting": "dusk",
+          "counts": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 2
+          },
+          "old_matches": 2,
+          "raw_predictions": 43,
+          "unique_predictions": 42,
+          "segments": [
+            {
+              "reference": [
+                [
+                  298,
+                  538
+                ],
+                [
+                  344,
+                  480
+                ],
+                [
+                  409,
+                  387
+                ],
+                [
+                  431,
+                  356
+                ]
+              ],
+              "reason": "matched",
+              "best_prediction_coverage": 1.0,
+              "best_reference_coverage": 1.0,
+              "evidence_sources": [
+                "crop_mean"
+              ]
+            },
+            {
+              "reference": [
+                [
+                  735,
+                  538
+                ],
+                [
+                  663,
+                  471
+                ],
+                [
+                  585,
+                  406
+                ],
+                [
+                  548,
+                  370
+                ]
+              ],
+              "reason": "matched",
+              "best_prediction_coverage": 1.0,
+              "best_reference_coverage": 1.0,
+              "evidence_sources": [
+                "segmentation_reference"
+              ]
+            },
+            {
+              "reference": [
+                [
+                  954,
+                  463
+                ],
+                [
+                  813,
+                  425
+                ],
+                [
+                  675,
+                  388
+                ],
+                [
+                  594,
+                  360
+                ]
+              ],
+              "reason": "weak_two_way_overlap",
+              "best_prediction_coverage": 0.4662576687116564,
+              "best_reference_coverage": 0.4293628808864266,
+              "evidence_sources": [
+                "segmentation_head"
+              ]
+            },
+            {
+              "reference": [
+                [
+                  0,
+                  473
+                ],
+                [
+                  123,
+                  414
+                ],
+                [
+                  263,
+                  373
+                ],
+                [
+                  361,
+                  352
+                ]
+              ],
+              "reason": "one_sided_coverage",
+              "best_prediction_coverage": 1.0,
+              "best_reference_coverage": 0.3756906077348066,
+              "evidence_sources": [
+                "segmentation_head"
+              ]
+            }
+          ]
+        },
+        "X13": {
+          "lighting": "night",
+          "counts": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "old_matches": 0,
+          "raw_predictions": 3,
+          "unique_predictions": 3,
+          "segments": []
+        },
+        "X14": {
+          "lighting": "night",
+          "counts": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 4
+          },
+          "old_matches": 1,
+          "raw_predictions": 32,
+          "unique_predictions": 30,
+          "segments": [
+            {
+              "reference": [
+                [
+                  277,
+                  499
+                ],
+                [
+                  330,
+                  458
+                ]
+              ],
+              "reason": "matched",
+              "best_prediction_coverage": 1.0,
+              "best_reference_coverage": 0.8333333333333334,
+              "evidence_sources": [
+                "crop_maximum"
+              ]
+            },
+            {
+              "reference": [
+                [
+                  362,
+                  418
+                ],
+                [
+                  382,
+                  400
+                ]
+              ],
+              "reason": "no_nearby_agreement",
+              "best_prediction_coverage": 0.0,
+              "best_reference_coverage": 0.0,
+              "evidence_sources": []
+            },
+            {
+              "reference": [
+                [
+                  553,
+                  377
+                ],
+                [
+                  576,
+                  402
+                ]
+              ],
+              "reason": "no_nearby_agreement",
+              "best_prediction_coverage": 0.0,
+              "best_reference_coverage": 0.0,
+              "evidence_sources": []
+            },
+            {
+              "reference": [
+                [
+                  650,
+                  462
+                ],
+                [
+                  695,
+                  512
+                ]
+              ],
+              "reason": "no_nearby_agreement",
+              "best_prediction_coverage": 0.13414634146341464,
+              "best_reference_coverage": 0.17647058823529413,
+              "evidence_sources": []
+            },
+            {
+              "reference": [
+                [
+                  396,
+                  381
+                ],
+                [
+                  406,
+                  368
+                ]
+              ],
+              "reason": "no_nearby_agreement",
+              "best_prediction_coverage": 0.0,
+              "best_reference_coverage": 0.0,
+              "evidence_sources": []
+            }
+          ]
+        },
+        "X15": {
+          "lighting": "day",
+          "counts": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 0
+          },
+          "old_matches": 5,
+          "raw_predictions": 51,
+          "unique_predictions": 48,
+          "segments": [
+            {
+              "reference": [
+                [
+                  369,
+                  451
+                ],
+                [
+                  432,
+                  361
+                ]
+              ],
+              "reason": "matched",
+              "best_prediction_coverage": 1.0,
+              "best_reference_coverage": 1.0,
+              "evidence_sources": [
+                "crop_maximum",
+                "full_image"
+              ]
+            },
+            {
+              "reference": [
+                [
+                  448,
+                  322
+                ],
+                [
+                  456,
+                  307
+                ]
+              ],
+              "reason": "matched",
+              "best_prediction_coverage": 0.9285714285714286,
+              "best_reference_coverage": 1.0,
+              "evidence_sources": [
+                "segmentation_head"
+              ]
+            },
+            {
+              "reference": [
+                [
+                  612,
+                  359
+                ],
+                [
+                  707,
+                  408
+                ]
+              ],
+              "reason": "matched",
+              "best_prediction_coverage": 1.0,
+              "best_reference_coverage": 1.0,
+              "evidence_sources": [
+                "segmentation_reference"
+              ]
+            },
+            {
+              "reference": [
+                [
+                  688,
+                  331
+                ],
+                [
+                  815,
+                  351
+                ],
+                [
+                  879,
+                  370
+                ]
+              ],
+              "reason": "matched",
+              "best_prediction_coverage": 1.0,
+              "best_reference_coverage": 0.6458333333333334,
+              "evidence_sources": [
+                "full_image"
+              ]
+            },
+            {
+              "reference": [
+                [
+                  181,
+                  391
+                ],
+                [
+                  222,
+                  367
+                ]
+              ],
+              "reason": "matched",
+              "best_prediction_coverage": 1.0,
+              "best_reference_coverage": 1.0,
+              "evidence_sources": [
+                "clrernet_road_focus"
+              ]
+            }
+          ]
+        },
+        "X16": {
+          "lighting": "day",
+          "counts": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 2
+          },
+          "old_matches": 2,
+          "raw_predictions": 69,
+          "unique_predictions": 68,
+          "segments": [
+            {
+              "reference": [
+                [
+                  302,
+                  483
+                ],
+                [
+                  361,
+                  407
+                ],
+                [
+                  425,
+                  333
+                ],
+                [
+                  467,
+                  290
+                ]
+              ],
+              "reason": "matched",
+              "best_prediction_coverage": 1.0,
+              "best_reference_coverage": 0.9845360824742269,
+              "evidence_sources": [
+                "crop_mean"
+              ]
+            },
+            {
+              "reference": [
+                [
+                  646,
+                  399
+                ],
+                [
+                  727,
+                  462
+                ]
+              ],
+              "reason": "matched",
+              "best_prediction_coverage": 1.0,
+              "best_reference_coverage": 1.0,
+              "evidence_sources": [
+                "clrernet"
+              ]
+            },
+            {
+              "reference": [
+                [
+                  532,
+                  327
+                ],
+                [
+                  553,
+                  346
+                ]
+              ],
+              "reason": "no_nearby_agreement",
+              "best_prediction_coverage": 0.0,
+              "best_reference_coverage": 0.0,
+              "evidence_sources": []
+            },
+            {
+              "reference": [
+                [
+                  646,
+                  330
+                ],
+                [
+                  695,
+                  344
+                ]
+              ],
+              "reason": "no_nearby_agreement",
+              "best_prediction_coverage": 0.0,
+              "best_reference_coverage": 0.0,
+              "evidence_sources": []
+            }
+          ]
+        },
+        "X17": {
+          "lighting": "day",
+          "counts": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 3
+          },
+          "old_matches": 2,
+          "raw_predictions": 56,
+          "unique_predictions": 55,
+          "segments": [
+            {
+              "reference": [
+                [
+                  303,
+                  495
+                ],
+                [
+                  343,
+                  443
+                ],
+                [
+                  380,
+                  395
+                ],
+                [
+                  422,
+                  338
+                ],
+                [
+                  459,
+                  304
+                ]
+              ],
+              "reason": "matched",
+              "best_prediction_coverage": 0.9554140127388535,
+              "best_reference_coverage": 0.7487179487179487,
+              "evidence_sources": [
+                "clrernet"
+              ]
+            },
+            {
+              "reference": [
+                [
+                  695,
+                  423
+                ],
+                [
+                  756,
+                  461
+                ]
+              ],
+              "reason": "matched",
+              "best_prediction_coverage": 1.0,
+              "best_reference_coverage": 1.0,
+              "evidence_sources": [
+                "clrernet"
+              ]
+            },
+            {
+              "reference": [
+                [
+                  517,
+                  328
+                ],
+                [
+                  566,
+                  361
+                ]
+              ],
+              "reason": "no_nearby_agreement",
+              "best_prediction_coverage": 0.0,
+              "best_reference_coverage": 0.0,
+              "evidence_sources": []
+            },
+            {
+              "reference": [
+                [
+                  901,
+                  409
+                ],
+                [
+                  959,
+                  425
+                ]
+              ],
+              "reason": "no_nearby_agreement",
+              "best_prediction_coverage": 0.0,
+              "best_reference_coverage": 0.0,
+              "evidence_sources": []
+            },
+            {
+              "reference": [
+                [
+                  616,
+                  331
+                ],
+                [
+                  684,
+                  355
+                ]
+              ],
+              "reason": "no_nearby_agreement",
+              "best_prediction_coverage": 0.0,
+              "best_reference_coverage": 0.0,
+              "evidence_sources": []
+            }
+          ]
+        }
+      }
+    }
+  }
+}

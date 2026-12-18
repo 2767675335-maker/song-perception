@@ -1,0 +1,243 @@
+{
+  "scope": "Diagnostic projection only; no candidate labels or fusion scores. Scan-level compensation with recorded pose. Camera timing offset field is unverified and unused.",
+  "calibration_sha256": "c3fa9199a56da93a79562fa2735c7fdada938bb8b7df336fe52a32cd5e35890f",
+  "pose_sha256": "e57a7bf67ac1e493b5fda3ce59efd48f49a245c551657396cbef69d4bac42165",
+  "frames": {
+    "X09": {
+      "timestamp_offset_ms": 49.467648,
+      "cloud_sha256": "19f487fc5341ff9c810b88b557aa5ea7ac0b4c595770672dc0c7c6bbba1f1092",
+      "ground_count": 5959,
+      "projection": {
+        "before_original": {
+          "projected": 938,
+          "strong_returns": 2,
+          "reference_evidence": []
+        },
+        "before_pinhole": {
+          "projected": 711,
+          "strong_returns": 0,
+          "reference_evidence": []
+        },
+        "after_original": {
+          "projected": 938,
+          "strong_returns": 2,
+          "reference_evidence": []
+        },
+        "after_pinhole": {
+          "projected": 711,
+          "strong_returns": 0,
+          "reference_evidence": []
+        }
+      }
+    },
+    "X10": {
+      "timestamp_offset_ms": -0.567296,
+      "cloud_sha256": "608831b7d34553ec42cb481f58c4fb30d4aa2ea8a2ddf2272267b99d2adc2f21",
+      "ground_count": 5634,
+      "projection": {
+        "before_original": {
+          "projected": 503,
+          "strong_returns": 0,
+          "reference_evidence": [
+            {
+              "near": 0,
+              "bright": 0,
+              "bright_span": 0.0
+            }
+          ]
+        },
+        "before_pinhole": {
+          "projected": 238,
+          "strong_returns": 0,
+          "reference_evidence": [
+            {
+              "near": 0,
+              "bright": 0,
+              "bright_span": 0.0
+            }
+          ]
+        },
+        "after_original": {
+          "projected": 503,
+          "strong_returns": 0,
+          "reference_evidence": [
+            {
+              "near": 0,
+              "bright": 0,
+              "bright_span": 0.0
+            }
+          ]
+        },
+        "after_pinhole": {
+          "projected": 238,
+          "strong_returns": 0,
+          "reference_evidence": [
+            {
+              "near": 0,
+              "bright": 0,
+              "bright_span": 0.0
+            }
+          ]
+        }
+      }
+    },
+    "X13": {
+      "timestamp_offset_ms": 49.487872,
+      "cloud_sha256": "5a70765a50272a1941ed676af3de9d289e8fb26bb44f6fae5ec53dcae4992a56",
+      "ground_count": 5752,
+      "projection": {
+        "before_original": {
+          "projected": 534,
+          "strong_returns": 0,
+          "reference_evidence": []
+        },
+        "before_pinhole": {
+          "projected": 245,
+          "strong_returns": 0,
+          "reference_evidence": []
+        },
+        "after_original": {
+          "projected": 606,
+          "strong_returns": 0,
+          "reference_evidence": []
+        },
+        "after_pinhole": {
+          "projected": 301,
+          "strong_returns": 0,
+          "reference_evidence": []
+        }
+      }
+    },
+    "X14": {
+      "timestamp_offset_ms": 49.452544,
+      "cloud_sha256": "5f63f4cc072c66424e8cdc8ac112942ce9ef0223322bbd5b4aedb82a6c6c1ea1",
+      "ground_count": 6664,
+      "projection": {
+        "before_original": {
+          "projected": 1235,
+          "strong_returns": 0,
+          "reference_evidence": [
+            {
+              "near": 5,
+              "bright": 0,
+              "bright_span": 0.0
+            },
+            {
+              "near": 0,
+              "bright": 0,
+              "bright_span": 0.0
+            },
+            {
+              "near": 0,
+              "bright": 0,
+              "bright_span": 0.0
+            },
+            {
+              "near": 8,
+              "bright": 0,
+              "bright_span": 0.0
+            },
+            {
+              "near": 0,
+              "bright": 0,
+              "bright_span": 0.0
+            }
+          ]
+        },
+        "before_pinhole": {
+          "projected": 896,
+          "strong_returns": 0,
+          "reference_evidence": [
+            {
+              "near": 3,
+              "bright": 0,
+              "bright_span": 0.0
+            },
+            {
+              "near": 0,
+              "bright": 0,
+              "bright_span": 0.0
+            },
+            {
+              "near": 0,
+              "bright": 0,
+              "bright_span": 0.0
+            },
+            {
+              "near": 6,
+              "bright": 0,
+              "bright_span": 0.0
+            },
+            {
+              "near": 0,
+              "bright": 0,
+              "bright_span": 0.0
+            }
+          ]
+        },
+        "after_original": {
+          "projected": 1447,
+          "strong_returns": 0,
+          "reference_evidence": [
+            {
+              "near": 9,
+              "bright": 0,
+              "bright_span": 0.0
+            },
+            {
+              "near": 0,
+              "bright": 0,
+              "bright_span": 0.0
+            },
+            {
+              "near": 0,
+              "bright": 0,
+              "bright_span": 0.0
+            },
+            {
+              "near": 12,
+              "bright": 0,
+              "bright_span": 0.0
+            },
+            {
+              "near": 0,
+              "bright": 0,
+              "bright_span": 0.0
+            }
+          ]
+        },
+        "after_pinhole": {
+          "projected": 1039,
+          "strong_returns": 0,
+          "reference_evidence": [
+            {
+              "near": 5,
+              "bright": 0,
+              "bright_span": 0.0
+            },
+            {
+              "near": 0,
+              "bright": 0,
+              "bright_span": 0.0
+            },
+            {
+              "near": 0,
+              "bright": 0,
+              "bright_span": 0.0
+            },
+            {
+              "near": 10,
+              "bright": 0,
+              "bright_span": 0.0
+            },
+            {
+              "near": 0,
+              "bright": 0,
+              "bright_span": 0.0
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,2100 @@
+{
+  "scope": "Selection on the existing development set. Other routes are diagnostic replays.",
+  "inputs_sha256": {
+    "development": "692e329c6a5afcfbf10fc9896db1a628ba9d66d73578bd8af282cfd1d69944cd",
+    "day_kitti": "8359721db87e62e7677699670e5a40cfc710152598eef1c497553d53dd8810fb",
+    "night_queue": "0ef328304257e50d3c5b7aeb350fe687cd1130773d0f38fe5d0f169a556c2d5c",
+    "crosscamera": "97ff68b3e0e9f1135265263055f799f6efc92ac64bd5a8d5f94d377480306275",
+    "stability": "083e867a4e91f10ad5605fa53f4f8536eef236b4d94dbf907261b249713dc59c",
+    "day_transfer": "5f58e31abb1c782453109d1411e6e6f3fbd937a6d7d9d96f9e0faa9fe790f3a6",
+    "night_transfer": "b05f7ed9158717d5b6ae0974f69c0d520346077d943e3debe3e6c214912202eb"
+  },
+  "rules": {
+    "focus": [
+      "focus",
+      "baseline",
+      0.0
+    ],
+    "full": [
+      "full",
+      "baseline",
+      0.0
+    ],
+    "previous_union": [
+      "focus",
+      "one_way",
+      0.55
+    ],
+    "selected": [
+      "focus",
+      "baseline",
+      0.0
+    ],
+    "selected_fusion": [
+      "focus",
+      "one_way",
+      0.55
+    ]
+  },
+  "development": {
+    "('focus', 'baseline', 0.0)": {
+      "day": {
+        "tp": 6,
+        "fp": 5,
+        "fn": 12,
+        "precision": 0.5454545454545454,
+        "recall": 0.3333333333333333,
+        "f1": 0.41379310344827586
+      },
+      "night": {
+        "tp": 11,
+        "fp": 16,
+        "fn": 23,
+        "precision": 0.4074074074074074,
+        "recall": 0.3235294117647059,
+        "f1": 0.36065573770491804
+      }
+    },
+    "('full', 'baseline', 0.0)": {
+      "day": {
+        "tp": 9,
+        "fp": 5,
+        "fn": 9,
+        "precision": 0.6428571428571429,
+        "recall": 0.5,
+        "f1": 0.5625
+      },
+      "night": {
+        "tp": 8,
+        "fp": 23,
+        "fn": 26,
+        "precision": 0.25806451612903225,
+        "recall": 0.23529411764705882,
+        "f1": 0.24615384615384617
+      }
+    },
+    "('focus', 'one_way', 0.55)": {
+      "day": {
+        "tp": 7,
+        "fp": 5,
+        "fn": 11,
+        "precision": 0.5833333333333334,
+        "recall": 0.3888888888888889,
+        "f1": 0.4666666666666667
+      },
+      "night": {
+        "tp": 11,
+        "fp": 20,
+        "fn": 23,
+        "precision": 0.3548387096774194,
+        "recall": 0.3235294117647059,
+        "f1": 0.3384615384615385
+      }
+    },
+    "('full', 'one_way', 0.55)": {
+      "day": {
+        "tp": 9,
+        "fp": 6,
+        "fn": 9,
+        "precision": 0.6,
+        "recall": 0.5,
+        "f1": 0.5454545454545454
+      },
+      "night": {
+        "tp": 9,
+        "fp": 24,
+        "fn": 25,
+        "precision": 0.2727272727272727,
+        "recall": 0.2647058823529412,
+        "f1": 0.26865671641791045
+      }
+    },
+    "('focus', 'reciprocal', 0.4)": {
+      "day": {
+        "tp": 9,
+        "fp": 6,
+        "fn": 9,
+        "precision": 0.6,
+        "recall": 0.5,
+        "f1": 0.5454545454545454
+      },
+      "night": {
+        "tp": 11,
+        "fp": 21,
+        "fn": 23,
+        "precision": 0.34375,
+        "recall": 0.3235294117647059,
+        "f1": 0.3333333333333333
+      }
+    },
+    "('focus', 'reciprocal', 0.55)": {
+      "day": {
+        "tp": 9,
+        "fp": 6,
+        "fn": 9,
+        "precision": 0.6,
+        "recall": 0.5,
+        "f1": 0.5454545454545454
+      },
+      "night": {
+        "tp": 11,
+        "fp": 22,
+        "fn": 23,
+        "precision": 0.3333333333333333,
+        "recall": 0.3235294117647059,
+        "f1": 0.3283582089552239
+      }
+    },
+    "('focus', 'reciprocal', 0.7)": {
+      "day": {
+        "tp": 10,
+        "fp": 7,
+        "fn": 8,
+        "precision": 0.5882352941176471,
+        "recall": 0.5555555555555556,
+        "f1": 0.5714285714285714
+      },
+      "night": {
+        "tp": 11,
+        "fp": 24,
+        "fn": 23,
+        "precision": 0.3142857142857143,
+        "recall": 0.3235294117647059,
+        "f1": 0.3188405797101449
+      }
+    },
+    "('full', 'reciprocal', 0.4)": {
+      "day": {
+        "tp": 9,
+        "fp": 6,
+        "fn": 9,
+        "precision": 0.6,
+        "recall": 0.5,
+        "f1": 0.5454545454545454
+      },
+      "night": {
+        "tp": 9,
+        "fp": 24,
+        "fn": 25,
+        "precision": 0.2727272727272727,
+        "recall": 0.2647058823529412,
+        "f1": 0.26865671641791045
+      }
+    },
+    "('full', 'reciprocal', 0.55)": {
+      "day": {
+        "tp": 9,
+        "fp": 6,
+        "fn": 9,
+        "precision": 0.6,
+        "recall": 0.5,
+        "f1": 0.5454545454545454
+      },
+      "night": {
+        "tp": 9,
+        "fp": 24,
+        "fn": 25,
+        "precision": 0.2727272727272727,
+        "recall": 0.2647058823529412,
+        "f1": 0.26865671641791045
+      }
+    },
+    "('full', 'reciprocal', 0.7)": {
+      "day": {
+        "tp": 10,
+        "fp": 7,
+        "fn": 8,
+        "precision": 0.5882352941176471,
+        "recall": 0.5555555555555556,
+        "f1": 0.5714285714285714
+      },
+      "night": {
+        "tp": 10,
+        "fp": 25,
+        "fn": 24,
+        "precision": 0.2857142857142857,
+        "recall": 0.29411764705882354,
+        "f1": 0.2898550724637681
+      }
+    }
+  },
+  "results": {
+    "day_kitti": {
+      "focus": {
+        "metrics": {
+          "day": {
+            "tp": 3,
+            "fp": 7,
+            "fn": 1,
+            "precision": 0.3,
+            "recall": 0.75,
+            "f1": 0.42857142857142855
+          }
+        },
+        "frames": {
+          "K01": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "K02": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 0
+          },
+          "K03": {
+            "tp": 0,
+            "fp": 4,
+            "fn": 0
+          },
+          "K04": {
+            "tp": 2,
+            "fp": 2,
+            "fn": 1
+          }
+        }
+      },
+      "full": {
+        "metrics": {
+          "day": {
+            "tp": 4,
+            "fp": 13,
+            "fn": 0,
+            "precision": 0.23529411764705882,
+            "recall": 1.0,
+            "f1": 0.38095238095238093
+          }
+        },
+        "frames": {
+          "K01": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "K02": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 0
+          },
+          "K03": {
+            "tp": 0,
+            "fp": 8,
+            "fn": 0
+          },
+          "K04": {
+            "tp": 3,
+            "fp": 4,
+            "fn": 0
+          }
+        }
+      },
+      "previous_union": {
+        "metrics": {
+          "day": {
+            "tp": 3,
+            "fp": 9,
+            "fn": 1,
+            "precision": 0.25,
+            "recall": 0.75,
+            "f1": 0.375
+          }
+        },
+        "frames": {
+          "K01": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "K02": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 0
+          },
+          "K03": {
+            "tp": 0,
+            "fp": 6,
+            "fn": 0
+          },
+          "K04": {
+            "tp": 2,
+            "fp": 2,
+            "fn": 1
+          }
+        }
+      },
+      "selected": {
+        "metrics": {
+          "day": {
+            "tp": 3,
+            "fp": 7,
+            "fn": 1,
+            "precision": 0.3,
+            "recall": 0.75,
+            "f1": 0.42857142857142855
+          }
+        },
+        "frames": {
+          "K01": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "K02": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 0
+          },
+          "K03": {
+            "tp": 0,
+            "fp": 4,
+            "fn": 0
+          },
+          "K04": {
+            "tp": 2,
+            "fp": 2,
+            "fn": 1
+          }
+        }
+      },
+      "selected_fusion": {
+        "metrics": {
+          "day": {
+            "tp": 3,
+            "fp": 9,
+            "fn": 1,
+            "precision": 0.25,
+            "recall": 0.75,
+            "f1": 0.375
+          }
+        },
+        "frames": {
+          "K01": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "K02": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 0
+          },
+          "K03": {
+            "tp": 0,
+            "fp": 6,
+            "fn": 0
+          },
+          "K04": {
+            "tp": 2,
+            "fp": 2,
+            "fn": 1
+          }
+        }
+      }
+    },
+    "night_queue": {
+      "focus": {
+        "metrics": {
+          "night": {
+            "tp": 14,
+            "fp": 6,
+            "fn": 7,
+            "precision": 0.7,
+            "recall": 0.6666666666666666,
+            "f1": 0.6829268292682927
+          }
+        },
+        "frames": {
+          "Q01": {
+            "tp": 3,
+            "fp": 1,
+            "fn": 2
+          },
+          "Q02": {
+            "tp": 2,
+            "fp": 5,
+            "fn": 2
+          },
+          "Q03": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 1
+          },
+          "Q04": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 2
+          }
+        }
+      },
+      "full": {
+        "metrics": {
+          "night": {
+            "tp": 14,
+            "fp": 9,
+            "fn": 7,
+            "precision": 0.6086956521739131,
+            "recall": 0.6666666666666666,
+            "f1": 0.6363636363636364
+          }
+        },
+        "frames": {
+          "Q01": {
+            "tp": 3,
+            "fp": 2,
+            "fn": 2
+          },
+          "Q02": {
+            "tp": 2,
+            "fp": 6,
+            "fn": 2
+          },
+          "Q03": {
+            "tp": 5,
+            "fp": 1,
+            "fn": 1
+          },
+          "Q04": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 2
+          }
+        }
+      },
+      "previous_union": {
+        "metrics": {
+          "night": {
+            "tp": 14,
+            "fp": 10,
+            "fn": 7,
+            "precision": 0.5833333333333334,
+            "recall": 0.6666666666666666,
+            "f1": 0.6222222222222222
+          }
+        },
+        "frames": {
+          "Q01": {
+            "tp": 3,
+            "fp": 2,
+            "fn": 2
+          },
+          "Q02": {
+            "tp": 2,
+            "fp": 7,
+            "fn": 2
+          },
+          "Q03": {
+            "tp": 5,
+            "fp": 1,
+            "fn": 1
+          },
+          "Q04": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 2
+          }
+        }
+      },
+      "selected": {
+        "metrics": {
+          "night": {
+            "tp": 14,
+            "fp": 6,
+            "fn": 7,
+            "precision": 0.7,
+            "recall": 0.6666666666666666,
+            "f1": 0.6829268292682927
+          }
+        },
+        "frames": {
+          "Q01": {
+            "tp": 3,
+            "fp": 1,
+            "fn": 2
+          },
+          "Q02": {
+            "tp": 2,
+            "fp": 5,
+            "fn": 2
+          },
+          "Q03": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 1
+          },
+          "Q04": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 2
+          }
+        }
+      },
+      "selected_fusion": {
+        "metrics": {
+          "night": {
+            "tp": 14,
+            "fp": 10,
+            "fn": 7,
+            "precision": 0.5833333333333334,
+            "recall": 0.6666666666666666,
+            "f1": 0.6222222222222222
+          }
+        },
+        "frames": {
+          "Q01": {
+            "tp": 3,
+            "fp": 2,
+            "fn": 2
+          },
+          "Q02": {
+            "tp": 2,
+            "fp": 7,
+            "fn": 2
+          },
+          "Q03": {
+            "tp": 5,
+            "fp": 1,
+            "fn": 1
+          },
+          "Q04": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 2
+          }
+        }
+      }
+    },
+    "crosscamera": {
+      "focus": {
+        "metrics": {
+          "day": {
+            "tp": 8,
+            "fp": 16,
+            "fn": 26,
+            "precision": 0.3333333333333333,
+            "recall": 0.23529411764705882,
+            "f1": 0.27586206896551724
+          },
+          "night": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 6,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "frames": {
+          "X01": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "X02": {
+            "tp": 0,
+            "fp": 2,
+            "fn": 0
+          },
+          "X03": {
+            "tp": 0,
+            "fp": 2,
+            "fn": 0
+          },
+          "X04": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "X05": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 9
+          },
+          "X06": {
+            "tp": 0,
+            "fp": 5,
+            "fn": 11
+          },
+          "X09": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "X10": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1
+          },
+          "X13": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "X14": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 5
+          },
+          "X15": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 1
+          },
+          "X16": {
+            "tp": 2,
+            "fp": 3,
+            "fn": 2
+          },
+          "X17": {
+            "tp": 2,
+            "fp": 3,
+            "fn": 3
+          }
+        }
+      },
+      "full": {
+        "metrics": {
+          "day": {
+            "tp": 9,
+            "fp": 29,
+            "fn": 25,
+            "precision": 0.23684210526315788,
+            "recall": 0.2647058823529412,
+            "f1": 0.25
+          },
+          "night": {
+            "tp": 0,
+            "fp": 2,
+            "fn": 6,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "frames": {
+          "X01": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "X02": {
+            "tp": 0,
+            "fp": 3,
+            "fn": 0
+          },
+          "X03": {
+            "tp": 0,
+            "fp": 2,
+            "fn": 0
+          },
+          "X04": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 0
+          },
+          "X05": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 7
+          },
+          "X06": {
+            "tp": 0,
+            "fp": 10,
+            "fn": 11
+          },
+          "X09": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "X10": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1
+          },
+          "X13": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "X14": {
+            "tp": 0,
+            "fp": 2,
+            "fn": 5
+          },
+          "X15": {
+            "tp": 4,
+            "fp": 3,
+            "fn": 1
+          },
+          "X16": {
+            "tp": 1,
+            "fp": 6,
+            "fn": 3
+          },
+          "X17": {
+            "tp": 2,
+            "fp": 3,
+            "fn": 3
+          }
+        }
+      },
+      "previous_union": {
+        "metrics": {
+          "day": {
+            "tp": 10,
+            "fp": 29,
+            "fn": 24,
+            "precision": 0.2564102564102564,
+            "recall": 0.29411764705882354,
+            "f1": 0.273972602739726
+          },
+          "night": {
+            "tp": 0,
+            "fp": 2,
+            "fn": 6,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "frames": {
+          "X01": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "X02": {
+            "tp": 0,
+            "fp": 3,
+            "fn": 0
+          },
+          "X03": {
+            "tp": 0,
+            "fp": 3,
+            "fn": 0
+          },
+          "X04": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 0
+          },
+          "X05": {
+            "tp": 2,
+            "fp": 2,
+            "fn": 7
+          },
+          "X06": {
+            "tp": 0,
+            "fp": 9,
+            "fn": 11
+          },
+          "X09": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "X10": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1
+          },
+          "X13": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "X14": {
+            "tp": 0,
+            "fp": 2,
+            "fn": 5
+          },
+          "X15": {
+            "tp": 4,
+            "fp": 3,
+            "fn": 1
+          },
+          "X16": {
+            "tp": 2,
+            "fp": 5,
+            "fn": 2
+          },
+          "X17": {
+            "tp": 2,
+            "fp": 3,
+            "fn": 3
+          }
+        }
+      },
+      "selected": {
+        "metrics": {
+          "day": {
+            "tp": 8,
+            "fp": 16,
+            "fn": 26,
+            "precision": 0.3333333333333333,
+            "recall": 0.23529411764705882,
+            "f1": 0.27586206896551724
+          },
+          "night": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 6,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "frames": {
+          "X01": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "X02": {
+            "tp": 0,
+            "fp": 2,
+            "fn": 0
+          },
+          "X03": {
+            "tp": 0,
+            "fp": 2,
+            "fn": 0
+          },
+          "X04": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "X05": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 9
+          },
+          "X06": {
+            "tp": 0,
+            "fp": 5,
+            "fn": 11
+          },
+          "X09": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "X10": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1
+          },
+          "X13": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "X14": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 5
+          },
+          "X15": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 1
+          },
+          "X16": {
+            "tp": 2,
+            "fp": 3,
+            "fn": 2
+          },
+          "X17": {
+            "tp": 2,
+            "fp": 3,
+            "fn": 3
+          }
+        }
+      },
+      "selected_fusion": {
+        "metrics": {
+          "day": {
+            "tp": 10,
+            "fp": 29,
+            "fn": 24,
+            "precision": 0.2564102564102564,
+            "recall": 0.29411764705882354,
+            "f1": 0.273972602739726
+          },
+          "night": {
+            "tp": 0,
+            "fp": 2,
+            "fn": 6,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "frames": {
+          "X01": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "X02": {
+            "tp": 0,
+            "fp": 3,
+            "fn": 0
+          },
+          "X03": {
+            "tp": 0,
+            "fp": 3,
+            "fn": 0
+          },
+          "X04": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 0
+          },
+          "X05": {
+            "tp": 2,
+            "fp": 2,
+            "fn": 7
+          },
+          "X06": {
+            "tp": 0,
+            "fp": 9,
+            "fn": 11
+          },
+          "X09": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "X10": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1
+          },
+          "X13": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "X14": {
+            "tp": 0,
+            "fp": 2,
+            "fn": 5
+          },
+          "X15": {
+            "tp": 4,
+            "fp": 3,
+            "fn": 1
+          },
+          "X16": {
+            "tp": 2,
+            "fp": 5,
+            "fn": 2
+          },
+          "X17": {
+            "tp": 2,
+            "fp": 3,
+            "fn": 3
+          }
+        }
+      }
+    },
+    "stability": {
+      "focus": {
+        "metrics": {
+          "moving": {
+            "tp": 30,
+            "fp": 6,
+            "fn": 5,
+            "precision": 0.8333333333333334,
+            "recall": 0.8571428571428571,
+            "f1": 0.8450704225352113
+          },
+          "queue": {
+            "tp": 12,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "frames": {
+          "moving1": {
+            "tp": 8,
+            "fp": 1,
+            "fn": 1,
+            "matched_tracks": [
+              "moving-2",
+              "moving-3",
+              "moving-4",
+              "moving-5",
+              "moving-6",
+              "moving-7",
+              "moving-8",
+              "moving-9"
+            ]
+          },
+          "moving2": {
+            "tp": 9,
+            "fp": 0,
+            "fn": 0,
+            "matched_tracks": [
+              "moving-1",
+              "moving-2",
+              "moving-3",
+              "moving-4",
+              "moving-5",
+              "moving-6",
+              "moving-7",
+              "moving-8",
+              "moving-9"
+            ]
+          },
+          "moving3": {
+            "tp": 7,
+            "fp": 2,
+            "fn": 2,
+            "matched_tracks": [
+              "moving-1",
+              "moving-2",
+              "moving-3",
+              "moving-5",
+              "moving-6",
+              "moving-7",
+              "moving-8"
+            ]
+          },
+          "moving4": {
+            "tp": 6,
+            "fp": 3,
+            "fn": 2,
+            "matched_tracks": [
+              "moving-2",
+              "moving-3",
+              "moving-4",
+              "moving-5",
+              "moving-6",
+              "moving-8"
+            ]
+          },
+          "queue1": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "matched_tracks": [
+              "queue-1",
+              "queue-2",
+              "queue-3"
+            ]
+          },
+          "queue2": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "matched_tracks": [
+              "queue-1",
+              "queue-2",
+              "queue-3"
+            ]
+          },
+          "queue3": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "matched_tracks": [
+              "queue-1",
+              "queue-2",
+              "queue-3"
+            ]
+          },
+          "queue4": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "matched_tracks": [
+              "queue-1",
+              "queue-2",
+              "queue-3"
+            ]
+          }
+        }
+      },
+      "full": {
+        "metrics": {
+          "moving": {
+            "tp": 30,
+            "fp": 6,
+            "fn": 5,
+            "precision": 0.8333333333333334,
+            "recall": 0.8571428571428571,
+            "f1": 0.8450704225352113
+          },
+          "queue": {
+            "tp": 12,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "frames": {
+          "moving1": {
+            "tp": 8,
+            "fp": 1,
+            "fn": 1,
+            "matched_tracks": [
+              "moving-2",
+              "moving-3",
+              "moving-4",
+              "moving-5",
+              "moving-6",
+              "moving-7",
+              "moving-8",
+              "moving-9"
+            ]
+          },
+          "moving2": {
+            "tp": 9,
+            "fp": 1,
+            "fn": 0,
+            "matched_tracks": [
+              "moving-1",
+              "moving-2",
+              "moving-3",
+              "moving-4",
+              "moving-5",
+              "moving-6",
+              "moving-7",
+              "moving-8",
+              "moving-9"
+            ]
+          },
+          "moving3": {
+            "tp": 8,
+            "fp": 1,
+            "fn": 1,
+            "matched_tracks": [
+              "moving-1",
+              "moving-2",
+              "moving-3",
+              "moving-4",
+              "moving-5",
+              "moving-6",
+              "moving-7",
+              "moving-8"
+            ]
+          },
+          "moving4": {
+            "tp": 5,
+            "fp": 3,
+            "fn": 3,
+            "matched_tracks": [
+              "moving-2",
+              "moving-3",
+              "moving-5",
+              "moving-6",
+              "moving-8"
+            ]
+          },
+          "queue1": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "matched_tracks": [
+              "queue-1",
+              "queue-2",
+              "queue-3"
+            ]
+          },
+          "queue2": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "matched_tracks": [
+              "queue-1",
+              "queue-2",
+              "queue-3"
+            ]
+          },
+          "queue3": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "matched_tracks": [
+              "queue-1",
+              "queue-2",
+              "queue-3"
+            ]
+          },
+          "queue4": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "matched_tracks": [
+              "queue-1",
+              "queue-2",
+              "queue-3"
+            ]
+          }
+        }
+      },
+      "previous_union": {
+        "metrics": {
+          "moving": {
+            "tp": 30,
+            "fp": 7,
+            "fn": 5,
+            "precision": 0.8108108108108109,
+            "recall": 0.8571428571428571,
+            "f1": 0.8333333333333334
+          },
+          "queue": {
+            "tp": 12,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "frames": {
+          "moving1": {
+            "tp": 8,
+            "fp": 1,
+            "fn": 1,
+            "matched_tracks": [
+              "moving-2",
+              "moving-3",
+              "moving-4",
+              "moving-5",
+              "moving-6",
+              "moving-7",
+              "moving-8",
+              "moving-9"
+            ]
+          },
+          "moving2": {
+            "tp": 9,
+            "fp": 1,
+            "fn": 0,
+            "matched_tracks": [
+              "moving-1",
+              "moving-2",
+              "moving-3",
+              "moving-4",
+              "moving-5",
+              "moving-6",
+              "moving-7",
+              "moving-8",
+              "moving-9"
+            ]
+          },
+          "moving3": {
+            "tp": 7,
+            "fp": 2,
+            "fn": 2,
+            "matched_tracks": [
+              "moving-1",
+              "moving-2",
+              "moving-3",
+              "moving-5",
+              "moving-6",
+              "moving-7",
+              "moving-8"
+            ]
+          },
+          "moving4": {
+            "tp": 6,
+            "fp": 3,
+            "fn": 2,
+            "matched_tracks": [
+              "moving-2",
+              "moving-3",
+              "moving-4",
+              "moving-5",
+              "moving-6",
+              "moving-8"
+            ]
+          },
+          "queue1": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "matched_tracks": [
+              "queue-1",
+              "queue-2",
+              "queue-3"
+            ]
+          },
+          "queue2": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "matched_tracks": [
+              "queue-1",
+              "queue-2",
+              "queue-3"
+            ]
+          },
+          "queue3": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "matched_tracks": [
+              "queue-1",
+              "queue-2",
+              "queue-3"
+            ]
+          },
+          "queue4": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "matched_tracks": [
+              "queue-1",
+              "queue-2",
+              "queue-3"
+            ]
+          }
+        }
+      },
+      "selected": {
+        "metrics": {
+          "moving": {
+            "tp": 30,
+            "fp": 6,
+            "fn": 5,
+            "precision": 0.8333333333333334,
+            "recall": 0.8571428571428571,
+            "f1": 0.8450704225352113
+          },
+          "queue": {
+            "tp": 12,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "frames": {
+          "moving1": {
+            "tp": 8,
+            "fp": 1,
+            "fn": 1,
+            "matched_tracks": [
+              "moving-2",
+              "moving-3",
+              "moving-4",
+              "moving-5",
+              "moving-6",
+              "moving-7",
+              "moving-8",
+              "moving-9"
+            ]
+          },
+          "moving2": {
+            "tp": 9,
+            "fp": 0,
+            "fn": 0,
+            "matched_tracks": [
+              "moving-1",
+              "moving-2",
+              "moving-3",
+              "moving-4",
+              "moving-5",
+              "moving-6",
+              "moving-7",
+              "moving-8",
+              "moving-9"
+            ]
+          },
+          "moving3": {
+            "tp": 7,
+            "fp": 2,
+            "fn": 2,
+            "matched_tracks": [
+              "moving-1",
+              "moving-2",
+              "moving-3",
+              "moving-5",
+              "moving-6",
+              "moving-7",
+              "moving-8"
+            ]
+          },
+          "moving4": {
+            "tp": 6,
+            "fp": 3,
+            "fn": 2,
+            "matched_tracks": [
+              "moving-2",
+              "moving-3",
+              "moving-4",
+              "moving-5",
+              "moving-6",
+              "moving-8"
+            ]
+          },
+          "queue1": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "matched_tracks": [
+              "queue-1",
+              "queue-2",
+              "queue-3"
+            ]
+          },
+          "queue2": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "matched_tracks": [
+              "queue-1",
+              "queue-2",
+              "queue-3"
+            ]
+          },
+          "queue3": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "matched_tracks": [
+              "queue-1",
+              "queue-2",
+              "queue-3"
+            ]
+          },
+          "queue4": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "matched_tracks": [
+              "queue-1",
+              "queue-2",
+              "queue-3"
+            ]
+          }
+        }
+      },
+      "selected_fusion": {
+        "metrics": {
+          "moving": {
+            "tp": 30,
+            "fp": 7,
+            "fn": 5,
+            "precision": 0.8108108108108109,
+            "recall": 0.8571428571428571,
+            "f1": 0.8333333333333334
+          },
+          "queue": {
+            "tp": 12,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "frames": {
+          "moving1": {
+            "tp": 8,
+            "fp": 1,
+            "fn": 1,
+            "matched_tracks": [
+              "moving-2",
+              "moving-3",
+              "moving-4",
+              "moving-5",
+              "moving-6",
+              "moving-7",
+              "moving-8",
+              "moving-9"
+            ]
+          },
+          "moving2": {
+            "tp": 9,
+            "fp": 1,
+            "fn": 0,
+            "matched_tracks": [
+              "moving-1",
+              "moving-2",
+              "moving-3",
+              "moving-4",
+              "moving-5",
+              "moving-6",
+              "moving-7",
+              "moving-8",
+              "moving-9"
+            ]
+          },
+          "moving3": {
+            "tp": 7,
+            "fp": 2,
+            "fn": 2,
+            "matched_tracks": [
+              "moving-1",
+              "moving-2",
+              "moving-3",
+              "moving-5",
+              "moving-6",
+              "moving-7",
+              "moving-8"
+            ]
+          },
+          "moving4": {
+            "tp": 6,
+            "fp": 3,
+            "fn": 2,
+            "matched_tracks": [
+              "moving-2",
+              "moving-3",
+              "moving-4",
+              "moving-5",
+              "moving-6",
+              "moving-8"
+            ]
+          },
+          "queue1": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "matched_tracks": [
+              "queue-1",
+              "queue-2",
+              "queue-3"
+            ]
+          },
+          "queue2": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "matched_tracks": [
+              "queue-1",
+              "queue-2",
+              "queue-3"
+            ]
+          },
+          "queue3": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "matched_tracks": [
+              "queue-1",
+              "queue-2",
+              "queue-3"
+            ]
+          },
+          "queue4": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "matched_tracks": [
+              "queue-1",
+              "queue-2",
+              "queue-3"
+            ]
+          }
+        }
+      }
+    },
+    "day_transfer": {
+      "focus": {
+        "metrics": {
+          "day": {
+            "tp": 8,
+            "fp": 13,
+            "fn": 6,
+            "precision": 0.38095238095238093,
+            "recall": 0.5714285714285714,
+            "f1": 0.45714285714285713
+          }
+        },
+        "frames": {
+          "M01": {
+            "tp": 0,
+            "fp": 2,
+            "fn": 0
+          },
+          "M02": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "M03": {
+            "tp": 4,
+            "fp": 1,
+            "fn": 3
+          },
+          "M04": {
+            "tp": 1,
+            "fp": 4,
+            "fn": 1
+          },
+          "M05": {
+            "tp": 1,
+            "fp": 2,
+            "fn": 0
+          },
+          "M06": {
+            "tp": 1,
+            "fp": 2,
+            "fn": 0
+          },
+          "M07": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "M08": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 2
+          },
+          "M09": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 0
+          }
+        }
+      },
+      "full": {
+        "metrics": {
+          "day": {
+            "tp": 9,
+            "fp": 17,
+            "fn": 5,
+            "precision": 0.34615384615384615,
+            "recall": 0.6428571428571429,
+            "f1": 0.45
+          }
+        },
+        "frames": {
+          "M01": {
+            "tp": 0,
+            "fp": 2,
+            "fn": 0
+          },
+          "M02": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "M03": {
+            "tp": 5,
+            "fp": 2,
+            "fn": 2
+          },
+          "M04": {
+            "tp": 1,
+            "fp": 4,
+            "fn": 1
+          },
+          "M05": {
+            "tp": 1,
+            "fp": 3,
+            "fn": 0
+          },
+          "M06": {
+            "tp": 1,
+            "fp": 4,
+            "fn": 0
+          },
+          "M07": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "M08": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 2
+          },
+          "M09": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 0
+          }
+        }
+      },
+      "previous_union": {
+        "metrics": {
+          "day": {
+            "tp": 8,
+            "fp": 14,
+            "fn": 6,
+            "precision": 0.36363636363636365,
+            "recall": 0.5714285714285714,
+            "f1": 0.4444444444444444
+          }
+        },
+        "frames": {
+          "M01": {
+            "tp": 0,
+            "fp": 2,
+            "fn": 0
+          },
+          "M02": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "M03": {
+            "tp": 4,
+            "fp": 1,
+            "fn": 3
+          },
+          "M04": {
+            "tp": 1,
+            "fp": 4,
+            "fn": 1
+          },
+          "M05": {
+            "tp": 1,
+            "fp": 3,
+            "fn": 0
+          },
+          "M06": {
+            "tp": 1,
+            "fp": 2,
+            "fn": 0
+          },
+          "M07": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "M08": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 2
+          },
+          "M09": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 0
+          }
+        }
+      },
+      "selected": {
+        "metrics": {
+          "day": {
+            "tp": 8,
+            "fp": 13,
+            "fn": 6,
+            "precision": 0.38095238095238093,
+            "recall": 0.5714285714285714,
+            "f1": 0.45714285714285713
+          }
+        },
+        "frames": {
+          "M01": {
+            "tp": 0,
+            "fp": 2,
+            "fn": 0
+          },
+          "M02": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "M03": {
+            "tp": 4,
+            "fp": 1,
+            "fn": 3
+          },
+          "M04": {
+            "tp": 1,
+            "fp": 4,
+            "fn": 1
+          },
+          "M05": {
+            "tp": 1,
+            "fp": 2,
+            "fn": 0
+          },
+          "M06": {
+            "tp": 1,
+            "fp": 2,
+            "fn": 0
+          },
+          "M07": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "M08": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 2
+          },
+          "M09": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 0
+          }
+        }
+      },
+      "selected_fusion": {
+        "metrics": {
+          "day": {
+            "tp": 8,
+            "fp": 14,
+            "fn": 6,
+            "precision": 0.36363636363636365,
+            "recall": 0.5714285714285714,
+            "f1": 0.4444444444444444
+          }
+        },
+        "frames": {
+          "M01": {
+            "tp": 0,
+            "fp": 2,
+            "fn": 0
+          },
+          "M02": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "M03": {
+            "tp": 4,
+            "fp": 1,
+            "fn": 3
+          },
+          "M04": {
+            "tp": 1,
+            "fp": 4,
+            "fn": 1
+          },
+          "M05": {
+            "tp": 1,
+            "fp": 3,
+            "fn": 0
+          },
+          "M06": {
+            "tp": 1,
+            "fp": 2,
+            "fn": 0
+          },
+          "M07": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "M08": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 2
+          },
+          "M09": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 0
+          }
+        }
+      }
+    },
+    "night_transfer": {
+      "focus": {
+        "metrics": {
+          "night": {
+            "tp": 1,
+            "fp": 3,
+            "fn": 11,
+            "precision": 0.25,
+            "recall": 0.08333333333333333,
+            "f1": 0.125
+          }
+        },
+        "frames": {
+          "Y01": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "Y02": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 4
+          },
+          "Y03": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 4
+          },
+          "Y04": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "Y05": {
+            "tp": 1,
+            "fp": 3,
+            "fn": 3
+          }
+        }
+      },
+      "full": {
+        "metrics": {
+          "night": {
+            "tp": 1,
+            "fp": 3,
+            "fn": 11,
+            "precision": 0.25,
+            "recall": 0.08333333333333333,
+            "f1": 0.125
+          }
+        },
+        "frames": {
+          "Y01": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "Y02": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 4
+          },
+          "Y03": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 4
+          },
+          "Y04": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "Y05": {
+            "tp": 1,
+            "fp": 3,
+            "fn": 3
+          }
+        }
+      },
+      "previous_union": {
+        "metrics": {
+          "night": {
+            "tp": 1,
+            "fp": 3,
+            "fn": 11,
+            "precision": 0.25,
+            "recall": 0.08333333333333333,
+            "f1": 0.125
+          }
+        },
+        "frames": {
+          "Y01": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "Y02": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 4
+          },
+          "Y03": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 4
+          },
+          "Y04": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "Y05": {
+            "tp": 1,
+            "fp": 3,
+            "fn": 3
+          }
+        }
+      },
+      "selected": {
+        "metrics": {
+          "night": {
+            "tp": 1,
+            "fp": 3,
+            "fn": 11,
+            "precision": 0.25,
+            "recall": 0.08333333333333333,
+            "f1": 0.125
+          }
+        },
+        "frames": {
+          "Y01": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "Y02": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 4
+          },
+          "Y03": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 4
+          },
+          "Y04": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "Y05": {
+            "tp": 1,
+            "fp": 3,
+            "fn": 3
+          }
+        }
+      },
+      "selected_fusion": {
+        "metrics": {
+          "night": {
+            "tp": 1,
+            "fp": 3,
+            "fn": 11,
+            "precision": 0.25,
+            "recall": 0.08333333333333333,
+            "f1": 0.125
+          }
+        },
+        "frames": {
+          "Y01": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "Y02": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 4
+          },
+          "Y03": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 4
+          },
+          "Y04": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "Y05": {
+            "tp": 1,
+            "fp": 3,
+            "fn": 3
+          }
+        }
+      }
+    }
+  }
+}

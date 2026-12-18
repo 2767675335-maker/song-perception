@@ -1,0 +1,1664 @@
+{
+  "source_clip": "2026-11-26-11-25-26_part_000",
+  "frames": [
+    {
+      "frame": "0",
+      "image": "raw/image/Front_camera/1795663516300681216.jpeg",
+      "reference": {
+        "paint": [
+          [
+            [
+              282,
+              471
+            ],
+            [
+              408,
+              327
+            ]
+          ],
+          [
+            [
+              537,
+              329
+            ],
+            [
+              696,
+              452
+            ]
+          ]
+        ],
+        "negative": [
+          [
+            [
+              182,
+              385
+            ],
+            [
+              209,
+              401
+            ]
+          ],
+          [
+            [
+              220,
+              412
+            ],
+            [
+              205,
+              435
+            ]
+          ]
+        ]
+      },
+      "current": {
+        "lines": [
+          {
+            "points": [
+              [
+                435.82877236345325,
+                302
+              ],
+              [
+                280.0849530138635,
+                464
+              ]
+            ],
+            "vertical_span_pixels": 163.0,
+            "supported_rows": 162,
+            "support_ratio": 0.9938650306748467,
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 11.0,
+              "median_width_per_depth": 0.07712758187501827
+            },
+            "evidence_origin": "hough_segments",
+            "supporting_hough_segments": 5
+          },
+          {
+            "points": [
+              [
+                499.70402551870126,
+                302
+              ],
+              [
+                714.2938896085304,
+                464
+              ]
+            ],
+            "vertical_span_pixels": 163.0,
+            "supported_rows": 159,
+            "support_ratio": 0.9754601226993865,
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 10.0,
+              "median_width_per_depth": 0.07490891756614117
+            },
+            "evidence_origin": "hough_segments",
+            "supporting_hough_segments": 6
+          }
+        ],
+        "paint": {
+          "known_positive_pixels": 305,
+          "covered_known_positive_pixels": 305
+        },
+        "interference": {
+          "known_positive_pixels": 52,
+          "covered_known_positive_pixels": 0
+        }
+      },
+      "previous": {
+        "lines": [
+          {
+            "points": [
+              [
+                435.82877236345325,
+                302
+              ],
+              [
+                280.0849530138635,
+                464
+              ]
+            ],
+            "vertical_span_pixels": 163.0,
+            "supported_rows": 162,
+            "support_ratio": 0.9938650306748467,
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 11.0,
+              "median_width_per_depth": 0.07712758187501827
+            },
+            "evidence_origin": "hough_segments",
+            "supporting_hough_segments": 5
+          },
+          {
+            "points": [
+              [
+                499.70402551870126,
+                302
+              ],
+              [
+                714.2938896085304,
+                464
+              ]
+            ],
+            "vertical_span_pixels": 163.0,
+            "supported_rows": 159,
+            "support_ratio": 0.9754601226993865,
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 10.0,
+              "median_width_per_depth": 0.07490891756614117
+            },
+            "evidence_origin": "hough_segments",
+            "supporting_hough_segments": 6
+          }
+        ],
+        "paint": {
+          "known_positive_pixels": 305,
+          "covered_known_positive_pixels": 305
+        },
+        "interference": {
+          "known_positive_pixels": 52,
+          "covered_known_positive_pixels": 0
+        }
+      }
+    },
+    {
+      "frame": "109",
+      "image": "raw/image/Front_camera/1795663531000715008.jpeg",
+      "reference": {
+        "paint": [
+          [
+            [
+              423,
+              340
+            ],
+            [
+              438,
+              323
+            ]
+          ],
+          [
+            [
+              529,
+              320
+            ],
+            [
+              546,
+              337
+            ]
+          ],
+          [
+            [
+              295,
+              339
+            ],
+            [
+              402,
+              297
+            ]
+          ]
+        ],
+        "negative": [
+          [
+            [
+              444,
+              401
+            ],
+            [
+              431,
+              439
+            ]
+          ],
+          [
+            [
+              500,
+              410
+            ],
+            [
+              505,
+              445
+            ]
+          ]
+        ]
+      },
+      "current": {
+        "lines": [
+          {
+            "points": [
+              [
+                452.8564133831263,
+                299
+              ],
+              [
+                418.88440921677727,
+                339
+              ]
+            ],
+            "vertical_span_pixels": 40.0,
+            "supported_rows": 29,
+            "support_ratio": 0.7073170731707317,
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 5.0,
+              "median_width_per_depth": 0.09318874957641482
+            },
+            "evidence_origin": "white_dash_centres",
+            "supporting_hough_segments": 0
+          }
+        ],
+        "paint": {
+          "known_positive_pixels": 144,
+          "covered_known_positive_pixels": 18
+        },
+        "interference": {
+          "known_positive_pixels": 75,
+          "covered_known_positive_pixels": 0
+        }
+      },
+      "previous": {
+        "lines": [
+          {
+            "points": [
+              [
+                452.8564133831263,
+                299
+              ],
+              [
+                418.88440921677727,
+                339
+              ]
+            ],
+            "vertical_span_pixels": 40.0,
+            "supported_rows": 29,
+            "support_ratio": 0.7073170731707317,
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 5.0,
+              "median_width_per_depth": 0.09318874957641482
+            },
+            "evidence_origin": "white_dash_centres",
+            "supporting_hough_segments": 0
+          }
+        ],
+        "paint": {
+          "known_positive_pixels": 144,
+          "covered_known_positive_pixels": 18
+        },
+        "interference": {
+          "known_positive_pixels": 75,
+          "covered_known_positive_pixels": 0
+        }
+      }
+    },
+    {
+      "frame": "219",
+      "image": "raw/image/Front_camera/1795663542000706816.jpeg",
+      "reference": {
+        "paint": [
+          [
+            [
+              404,
+              365
+            ],
+            [
+              420,
+              331
+            ]
+          ],
+          [
+            [
+              550,
+              331
+            ],
+            [
+              590,
+              361
+            ]
+          ],
+          [
+            [
+              129,
+              410
+            ],
+            [
+              376,
+              311
+            ]
+          ]
+        ],
+        "negative": [
+          [
+            [
+              552,
+              312
+            ],
+            [
+              575,
+              320
+            ]
+          ],
+          [
+            [
+              477,
+              475
+            ],
+            [
+              530,
+              471
+            ]
+          ]
+        ]
+      },
+      "current": {
+        "lines": [
+          {
+            "points": [
+              [
+                232.00000223060795,
+                366
+              ],
+              [
+                151.99999776939205,
+                401
+              ]
+            ],
+            "vertical_span_pixels": 35.0,
+            "supported_rows": 36,
+            "support_ratio": 1.0,
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 4.0,
+              "median_width_per_depth": 0.03777796857559887
+            },
+            "evidence_origin": "hough_segments",
+            "supporting_hough_segments": 1
+          },
+          {
+            "points": [
+              [
+                491.2798269714151,
+                302
+              ],
+              [
+                593.5060776634264,
+                358
+              ]
+            ],
+            "vertical_span_pixels": 56.0,
+            "supported_rows": 40,
+            "support_ratio": 0.7017543859649122,
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 4.0,
+              "median_width_per_depth": 0.06664647076643443
+            },
+            "evidence_origin": "white_dash_centres",
+            "supporting_hough_segments": 0
+          }
+        ],
+        "paint": {
+          "known_positive_pixels": 324,
+          "covered_known_positive_pixels": 137
+        },
+        "interference": {
+          "known_positive_pixels": 78,
+          "covered_known_positive_pixels": 0
+        }
+      },
+      "previous": {
+        "lines": [
+          {
+            "points": [
+              [
+                491.2798269714151,
+                302
+              ],
+              [
+                593.5060776634264,
+                358
+              ]
+            ],
+            "vertical_span_pixels": 56.0,
+            "supported_rows": 40,
+            "support_ratio": 0.7017543859649122,
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 4.0,
+              "median_width_per_depth": 0.06664647076643443
+            },
+            "evidence_origin": "white_dash_centres",
+            "supporting_hough_segments": 0
+          }
+        ],
+        "paint": {
+          "known_positive_pixels": 324,
+          "covered_known_positive_pixels": 41
+        },
+        "interference": {
+          "known_positive_pixels": 78,
+          "covered_known_positive_pixels": 0
+        }
+      }
+    },
+    {
+      "frame": "328",
+      "image": "raw/image/Front_camera/1795663552900704000.jpeg",
+      "reference": {
+        "paint": [
+          [
+            [
+              516,
+              325
+            ],
+            [
+              532,
+              349
+            ]
+          ],
+          [
+            [
+              639,
+              330
+            ],
+            [
+              680,
+              343
+            ]
+          ],
+          [
+            [
+              173,
+              484
+            ],
+            [
+              438,
+              306
+            ]
+          ]
+        ],
+        "negative": [
+          [
+            [
+              755,
+              324
+            ],
+            [
+              776,
+              339
+            ]
+          ],
+          [
+            [
+              704,
+              465
+            ],
+            [
+              738,
+              461
+            ]
+          ]
+        ]
+      },
+      "current": {
+        "lines": [
+          {
+            "points": [
+              [
+                440.0289682584923,
+                302
+              ],
+              [
+                189.03592464374833,
+                464
+              ]
+            ],
+            "vertical_span_pixels": 162.0,
+            "supported_rows": 163,
+            "support_ratio": 1.0,
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 10.0,
+              "median_width_per_depth": 0.06750536974532066
+            },
+            "evidence_origin": "hough_segments",
+            "supporting_hough_segments": 8
+          }
+        ],
+        "paint": {
+          "known_positive_pixels": 333,
+          "covered_known_positive_pixels": 247
+        },
+        "interference": {
+          "known_positive_pixels": 57,
+          "covered_known_positive_pixels": 0
+        }
+      },
+      "previous": {
+        "lines": [
+          {
+            "points": [
+              [
+                440.0289682584923,
+                302
+              ],
+              [
+                189.03592464374833,
+                464
+              ]
+            ],
+            "vertical_span_pixels": 162.0,
+            "supported_rows": 163,
+            "support_ratio": 1.0,
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 10.0,
+              "median_width_per_depth": 0.06750536974532066
+            },
+            "evidence_origin": "hough_segments",
+            "supporting_hough_segments": 8
+          }
+        ],
+        "paint": {
+          "known_positive_pixels": 333,
+          "covered_known_positive_pixels": 247
+        },
+        "interference": {
+          "known_positive_pixels": 57,
+          "covered_known_positive_pixels": 0
+        }
+      }
+    },
+    {
+      "frame": "438",
+      "image": "raw/image/Front_camera/1795663563900716032.jpeg",
+      "reference": {
+        "paint": [
+          [
+            [
+              570,
+              343
+            ],
+            [
+              660,
+              398
+            ]
+          ],
+          [
+            [
+              344,
+              448
+            ],
+            [
+              438,
+              312
+            ]
+          ]
+        ],
+        "negative": [
+          [
+            [
+              796,
+              377
+            ],
+            [
+              814,
+              392
+            ]
+          ],
+          [
+            [
+              597,
+              464
+            ],
+            [
+              630,
+              464
+            ]
+          ]
+        ]
+      },
+      "current": {
+        "lines": [
+          {
+            "points": [
+              [
+                425.7799805032838,
+                341
+              ],
+              [
+                204.6446147829497,
+                432
+              ]
+            ],
+            "vertical_span_pixels": 91.0,
+            "supported_rows": 76,
+            "support_ratio": 0.8260869565217391,
+            "paint_width": {
+              "samples": 41,
+              "median_width_pixels": 9.0,
+              "median_width_per_depth": 0.06683769916284095
+            },
+            "evidence_origin": "hough_segments",
+            "supporting_hough_segments": 2
+          },
+          {
+            "points": [
+              [
+                565.1838710593905,
+                338
+              ],
+              [
+                664.1603035676633,
+                400
+              ]
+            ],
+            "vertical_span_pixels": 62.0,
+            "supported_rows": 62,
+            "support_ratio": 0.9841269841269841,
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 7.0,
+              "median_width_per_depth": 0.06659747448538314
+            },
+            "evidence_origin": "hough_segments",
+            "supporting_hough_segments": 5
+          }
+        ],
+        "paint": {
+          "known_positive_pixels": 228,
+          "covered_known_positive_pixels": 116
+        },
+        "interference": {
+          "known_positive_pixels": 53,
+          "covered_known_positive_pixels": 0
+        }
+      },
+      "previous": {
+        "lines": [
+          {
+            "points": [
+              [
+                425.7799805032838,
+                341
+              ],
+              [
+                204.6446147829497,
+                432
+              ]
+            ],
+            "vertical_span_pixels": 91.0,
+            "supported_rows": 76,
+            "support_ratio": 0.8260869565217391,
+            "paint_width": {
+              "samples": 41,
+              "median_width_pixels": 9.0,
+              "median_width_per_depth": 0.06683769916284095
+            },
+            "evidence_origin": "hough_segments",
+            "supporting_hough_segments": 2
+          },
+          {
+            "points": [
+              [
+                565.1838710593905,
+                338
+              ],
+              [
+                664.1603035676633,
+                400
+              ]
+            ],
+            "vertical_span_pixels": 62.0,
+            "supported_rows": 62,
+            "support_ratio": 0.9841269841269841,
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 7.0,
+              "median_width_per_depth": 0.06659747448538314
+            },
+            "evidence_origin": "hough_segments",
+            "supporting_hough_segments": 5
+          }
+        ],
+        "paint": {
+          "known_positive_pixels": 228,
+          "covered_known_positive_pixels": 116
+        },
+        "interference": {
+          "known_positive_pixels": 53,
+          "covered_known_positive_pixels": 0
+        }
+      }
+    },
+    {
+      "frame": "548",
+      "image": "raw/image/Front_camera/1795663574900652032.jpeg",
+      "reference": {
+        "paint": [
+          [
+            [
+              533,
+              321
+            ],
+            [
+              568,
+              346
+            ]
+          ],
+          [
+            [
+              312,
+              463
+            ],
+            [
+              424,
+              308
+            ]
+          ]
+        ],
+        "negative": [
+          [
+            [
+              608,
+              323
+            ],
+            [
+              649,
+              321
+            ]
+          ],
+          [
+            [
+              553,
+              465
+            ],
+            [
+              602,
+              465
+            ]
+          ]
+        ]
+      },
+      "current": {
+        "lines": [
+          {
+            "points": [
+              [
+                439.3671227905566,
+                302
+              ],
+              [
+                305.536071679322,
+                464
+              ]
+            ],
+            "vertical_span_pixels": 163.0,
+            "supported_rows": 163,
+            "support_ratio": 1.0,
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 11.0,
+              "median_width_per_depth": 0.07912634057023281
+            },
+            "evidence_origin": "hough_segments",
+            "supporting_hough_segments": 8
+          },
+          {
+            "points": [
+              [
+                499.6341564527758,
+                295
+              ],
+              [
+                566.9613374188896,
+                343
+              ]
+            ],
+            "vertical_span_pixels": 48.0,
+            "supported_rows": 33,
+            "support_ratio": 0.673469387755102,
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 4.0,
+              "median_width_per_depth": 0.07429085997298515
+            },
+            "evidence_origin": "white_dash_centres",
+            "supporting_hough_segments": 0
+          }
+        ],
+        "paint": {
+          "known_positive_pixels": 192,
+          "covered_known_positive_pixels": 192
+        },
+        "interference": {
+          "known_positive_pixels": 92,
+          "covered_known_positive_pixels": 0
+        }
+      },
+      "previous": {
+        "lines": [
+          {
+            "points": [
+              [
+                439.3671227905566,
+                302
+              ],
+              [
+                305.536071679322,
+                464
+              ]
+            ],
+            "vertical_span_pixels": 163.0,
+            "supported_rows": 163,
+            "support_ratio": 1.0,
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 11.0,
+              "median_width_per_depth": 0.07912634057023281
+            },
+            "evidence_origin": "hough_segments",
+            "supporting_hough_segments": 8
+          },
+          {
+            "points": [
+              [
+                499.6341564527758,
+                295
+              ],
+              [
+                566.9613374188896,
+                343
+              ]
+            ],
+            "vertical_span_pixels": 48.0,
+            "supported_rows": 33,
+            "support_ratio": 0.673469387755102,
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 4.0,
+              "median_width_per_depth": 0.07429085997298515
+            },
+            "evidence_origin": "white_dash_centres",
+            "supporting_hough_segments": 0
+          }
+        ],
+        "paint": {
+          "known_positive_pixels": 192,
+          "covered_known_positive_pixels": 192
+        },
+        "interference": {
+          "known_positive_pixels": 92,
+          "covered_known_positive_pixels": 0
+        }
+      }
+    }
+  ],
+  "totals": {
+    "previous": {
+      "paint": {
+        "known_positive_pixels": 1526,
+        "covered_known_positive_pixels": 919
+      },
+      "interference": {
+        "known_positive_pixels": 407,
+        "covered_known_positive_pixels": 0
+      }
+    },
+    "current": {
+      "paint": {
+        "known_positive_pixels": 1526,
+        "covered_known_positive_pixels": 1015
+      },
+      "interference": {
+        "known_positive_pixels": 407,
+        "covered_known_positive_pixels": 0
+      }
+    }
+  },
+  "topology_boundaries": 16,
+  "explicit_lane_line_objects": 0,
+  "manifest_sha256": "cc819e1b9f220b263d4c10bd09f220d609e75740c391d068b9c884938edb9165",
+  "review_sha256": "9519cdff421d6fa1cb541fe24c9b5024d94711ed6fc5e5e34d0a05395679e078",
+  "detector_sha256": "53a63eecb8ee3720f18fa1199bdf9344149532e6c0c4fd07ba5045ba7e477380",
+  "input_size": [
+    960,
+    540
+  ],
+  "tolerance_pixels": 8,
+  "configurations": {
+    "previous": {
+      "horizon_y": 0.52,
+      "road_start_y": 0.56,
+      "road_end_y": 0.86,
+      "vanishing_x": 0.5,
+      "vanishing_tolerance": 0.1,
+      "minimum_support_fraction": 0.065,
+      "minimum_vertical_span_fraction": 0.065,
+      "minimum_segment_fraction": 0.024,
+      "cluster_bottom_distance_fraction": 0.035,
+      "minimum_marking_aspect_ratio": 3.0,
+      "maximum_paint_width_per_depth": 0.085,
+      "recover_dashed_fragments": true,
+      "maximum_dashed_paint_width_per_depth": 0.11,
+      "maximum_dashed_width_fraction": 0.014,
+      "check_marking_color": true,
+      "recover_white_dash_centres": true,
+      "reject_non_lane_geometry": true,
+      "refine_lane_candidates": true,
+      "refine_outer_lane_geometry": true,
+      "check_short_fragment_profile": false
+    },
+    "current": {
+      "horizon_y": 0.52,
+      "road_start_y": 0.56,
+      "road_end_y": 0.86,
+      "vanishing_x": 0.5,
+      "vanishing_tolerance": 0.1,
+      "minimum_support_fraction": 0.05,
+      "minimum_vertical_span_fraction": 0.05,
+      "minimum_segment_fraction": 0.018,
+      "cluster_bottom_distance_fraction": 0.035,
+      "minimum_marking_aspect_ratio": 3.0,
+      "maximum_paint_width_per_depth": 0.085,
+      "recover_dashed_fragments": true,
+      "maximum_dashed_paint_width_per_depth": 0.11,
+      "maximum_dashed_width_fraction": 0.014,
+      "check_marking_color": true,
+      "recover_white_dash_centres": true,
+      "reject_non_lane_geometry": true,
+      "refine_lane_candidates": true,
+      "refine_outer_lane_geometry": true,
+      "check_short_fragment_profile": true
+    }
+  },
+  "scope": "Sparse paint and interference traces checked visually on one locally copied clip. BEV projection is a diagnostic only.",
+  "regression": {
+    "draft": {
+      "total": 27240,
+      "before": 20815,
+      "after": 20825
+    },
+    "fixed": {
+      "lane": {
+        "reference_pixels": 514,
+        "previous_covered_pixels": 488,
+        "current_covered_pixels": 488
+      },
+      "interference": {
+        "reference_pixels": 135,
+        "previous_covered_pixels": 14,
+        "current_covered_pixels": 14
+      }
+    },
+    "old_clip": {
+      "frames": 6,
+      "coverage": {
+        "default": 972,
+        "raw_short": 972,
+        "guarded_short": 972
+      },
+      "changed": {
+        "frame_002800": [
+          4,
+          5,
+          4
+        ]
+      }
+    },
+    "new_clip": {
+      "frames": 6,
+      "coverage": {
+        "default": 919,
+        "raw_short": 1015,
+        "guarded_short": 1015
+      },
+      "changed": {
+        "219": [
+          1,
+          2,
+          2
+        ]
+      }
+    },
+    "kitti": {
+      "frames": 20,
+      "coverage": null,
+      "changed": {
+        "000085": [
+          0,
+          1,
+          0
+        ],
+        "002531": [
+          3,
+          4,
+          4
+        ],
+        "000003": [
+          0,
+          1,
+          0
+        ],
+        "007333": [
+          0,
+          1,
+          0
+        ]
+      },
+      "reviewed_cases": [
+        {
+          "frame": "000085",
+          "image_sha256": "68da934abfabd6b2014afc9043fba651aae81988bf2b91a58fb0f6a809c72381",
+          "predictions": {
+            "default": {
+              "lines": [],
+              "covered": null
+            },
+            "raw_short": {
+              "lines": [
+                [
+                  [
+                    638.8809960496218,
+                    280
+                  ],
+                  [
+                    651.9945490457984,
+                    301
+                  ]
+                ]
+              ],
+              "covered": null
+            },
+            "guarded_short": {
+              "lines": [],
+              "covered": null
+            }
+          }
+        },
+        {
+          "frame": "007333",
+          "image_sha256": "d50314dbf1da25129ffebd2d01ab372d3686556a5718e9f9586869bf24eefaa7",
+          "predictions": {
+            "default": {
+              "lines": [],
+              "covered": null
+            },
+            "raw_short": {
+              "lines": [
+                [
+                  [
+                    484.8833715469916,
+                    291
+                  ],
+                  [
+                    476.0579019336743,
+                    311
+                  ]
+                ]
+              ],
+              "covered": null
+            },
+            "guarded_short": {
+              "lines": [],
+              "covered": null
+            }
+          }
+        },
+        {
+          "frame": "000003",
+          "image_sha256": "d22f4692c924e0ba7ff2ac00827547d4bd018d991fb9f1959025b183a949af19",
+          "predictions": {
+            "default": {
+              "lines": [],
+              "covered": null
+            },
+            "raw_short": {
+              "lines": [
+                [
+                  [
+                    817.9999994714469,
+                    295
+                  ],
+                  [
+                    863.0000005285531,
+                    316
+                  ]
+                ]
+              ],
+              "covered": null
+            },
+            "guarded_short": {
+              "lines": [],
+              "covered": null
+            }
+          }
+        },
+        {
+          "frame": "002531",
+          "image_sha256": "04977b1bf95b2c58510e16215cd18cce2c4b852dd5f3f3dae9dbae4ae7ce3efd",
+          "predictions": {
+            "default": {
+              "lines": [
+                [
+                  [
+                    452.6638914786923,
+                    216
+                  ],
+                  [
+                    237.88245972078835,
+                    318
+                  ]
+                ],
+                [
+                  [
+                    496.0784326447605,
+                    224
+                  ],
+                  [
+                    243.78499341018858,
+                    318
+                  ]
+                ],
+                [
+                  [
+                    344.5894457387352,
+                    281
+                  ],
+                  [
+                    284.53148922685773,
+                    318
+                  ]
+                ]
+              ],
+              "covered": null
+            },
+            "raw_short": {
+              "lines": [
+                [
+                  [
+                    452.6638914786923,
+                    216
+                  ],
+                  [
+                    237.88245972078835,
+                    318
+                  ]
+                ],
+                [
+                  [
+                    496.0784326447605,
+                    224
+                  ],
+                  [
+                    243.78499341018858,
+                    318
+                  ]
+                ],
+                [
+                  [
+                    344.5894457387352,
+                    281
+                  ],
+                  [
+                    284.53148922685773,
+                    318
+                  ]
+                ],
+                [
+                  [
+                    515.2515594235957,
+                    257
+                  ],
+                  [
+                    493.63270733067657,
+                    280
+                  ]
+                ]
+              ],
+              "covered": null
+            },
+            "guarded_short": {
+              "lines": [
+                [
+                  [
+                    452.6638914786923,
+                    216
+                  ],
+                  [
+                    237.88245972078835,
+                    318
+                  ]
+                ],
+                [
+                  [
+                    496.0784326447605,
+                    224
+                  ],
+                  [
+                    243.78499341018858,
+                    318
+                  ]
+                ],
+                [
+                  [
+                    344.5894457387352,
+                    281
+                  ],
+                  [
+                    284.53148922685773,
+                    318
+                  ]
+                ],
+                [
+                  [
+                    515.2515594235957,
+                    257
+                  ],
+                  [
+                    493.63270733067657,
+                    280
+                  ]
+                ]
+              ],
+              "covered": null
+            }
+          }
+        }
+      ],
+      "review_notes": {
+        "000085": "rails removed",
+        "007333": "rails removed",
+        "000003": "paving seam removed",
+        "002531": "one additional visible dashed marking retained"
+      }
+    },
+    "previous_development": {
+      "frames": 21,
+      "coverage": null,
+      "changed": {
+        "frame_002907": [
+          2,
+          3,
+          3
+        ]
+      },
+      "review_notes": {
+        "frame_002907": "one additional visible painted marking behind the taxi"
+      },
+      "input_hashes": {
+        "frame_000000": "9e70dd4d901b9dd39a13fd82da2dfd9c96f7122049cc5541092e8f4a9e08c790",
+        "frame_000428": "9941029e21608272d7400f8055da0e24c09f405a93575dc14e19eba0769b9659",
+        "frame_000856": "5fb95c6f0435c287c6b5431c475af917728fbc676b4b74bef44c58e2fafa7e54",
+        "frame_001284": "7af37d03dfac9936efece17ae7533405025b4c309b96b7061501abd9d0b3804b",
+        "frame_001713": "bbe1dee18d5efc29ad67d117fda5b0b973ecef9004417e0e3d2e82308312b066",
+        "frame_001779": "c9ab70f8b76de95e306bd2ca5c329ca6cc9362112483e70bf6487aa5154b0648",
+        "frame_002141": "d692a32d37c6748d810893ce1252bca4bf768ca30d2cada1f8f9afe3bc2c6a7c",
+        "frame_002549": "83f2eb2234d20f32209c4364ea3a2246931a050118281f34bea625876ed5b10b",
+        "frame_002550": "0993d8611e79631b134fea7e37bc190f2c4d9e6812e48c9b95e270c501ed478b",
+        "frame_002569": "7193f0c12ecb8f64d7fdff8dfb45f1c8d67d50e4842fd5e5b7f07854a86d36fb",
+        "frame_002689": "e30e871c03b038dae2b0734c40e88198d85312e55a579e302bcc26e66038b763",
+        "frame_002907": "c7cf9d366b852c6a8bb742e30a051e9a601000a077568cb279a0978bc7c2b29b",
+        "frame_002998": "9e9809da139c959c367fc9b33b5979a5effb6d8c78080890ddaaf5386b17d4a8",
+        "2026-08-26-16-44-44_frame_001595": "72d49f24d9bc36fe697ee6fa6cdb0a6337f4a96bf95ee55016496ea0ad0adb7d",
+        "2026-08-26-16-28-35_frame_002310": "f871f0326f9cae0bf3dc19cd176fec6bcfc25c9d9de1c0269cae6cfb3c90a050",
+        "2026-08-26-16-33-35_frame_000100": "fc4b5b21493eaa0ad0abdb5b03983724a65d4cf83a7397c10dc003219bca0537",
+        "2026-08-26-16-33-35_frame_000300": "a78e8968fb1b98f32967f0668f0bc63353ac1c6f815714faceb9724ce2ee31c8",
+        "2026-08-26-16-33-35_frame_000500": "372001897216c7a8b788825b6ed2cfdeb6b6e7bfd552bf6257ef9402cfbc51e1",
+        "2026-08-26-16-33-35_frame_000700": "f6b2e9cfec90a36a15e1196374f33a75cde379643a83839c564d5ef98564b17d",
+        "2026-08-26-16-33-35_frame_000900": "986bff8bbe977371766adab087335b3837e14a40be63668ff098b9d87fe76dc4",
+        "2026-08-26-16-33-35_frame_001100": "842f82e19814f1dab44bd54768caf086e8307351fd49912ef18ed06a198a0a40"
+      }
+    },
+    "comparison_order": [
+      "previous default",
+      "unfiltered short settings",
+      "published short settings with paint check"
+    ],
+    "previous_default_report": "../lane_geometry_outer_v7/report.json",
+    "unfiltered_short_configuration": {
+      "horizon_y": 0.52,
+      "road_start_y": 0.56,
+      "road_end_y": 0.86,
+      "vanishing_x": 0.5,
+      "vanishing_tolerance": 0.1,
+      "minimum_support_fraction": 0.05,
+      "minimum_vertical_span_fraction": 0.05,
+      "minimum_segment_fraction": 0.018,
+      "cluster_bottom_distance_fraction": 0.035,
+      "minimum_marking_aspect_ratio": 3.0,
+      "maximum_paint_width_per_depth": 0.085,
+      "recover_dashed_fragments": true,
+      "maximum_dashed_paint_width_per_depth": 0.11,
+      "maximum_dashed_width_fraction": 0.014,
+      "check_marking_color": true,
+      "recover_white_dash_centres": true,
+      "reject_non_lane_geometry": true,
+      "refine_lane_candidates": true,
+      "refine_outer_lane_geometry": true,
+      "check_short_fragment_profile": false
+    },
+    "unfiltered_short_survey_totals": {
+      "paint": {
+        "known_positive_pixels": 1526,
+        "covered_known_positive_pixels": 1015
+      },
+      "interference": {
+        "known_positive_pixels": 407,
+        "covered_known_positive_pixels": 0
+      }
+    },
+    "unfiltered_short_survey_frames": [
+      {
+        "frame": "0",
+        "unfiltered_short": {
+          "lines": [
+            {
+              "points": [
+                [
+                  435.82877236345325,
+                  302
+                ],
+                [
+                  280.0849530138635,
+                  464
+                ]
+              ],
+              "vertical_span_pixels": 163.0,
+              "supported_rows": 162,
+              "support_ratio": 0.9938650306748467,
+              "paint_width": {
+                "samples": 45,
+                "median_width_pixels": 11.0,
+                "median_width_per_depth": 0.07712758187501827
+              },
+              "evidence_origin": "hough_segments",
+              "supporting_hough_segments": 5
+            },
+            {
+              "points": [
+                [
+                  499.70402551870126,
+                  302
+                ],
+                [
+                  714.2938896085304,
+                  464
+                ]
+              ],
+              "vertical_span_pixels": 163.0,
+              "supported_rows": 159,
+              "support_ratio": 0.9754601226993865,
+              "paint_width": {
+                "samples": 45,
+                "median_width_pixels": 10.0,
+                "median_width_per_depth": 0.07490891756614117
+              },
+              "evidence_origin": "hough_segments",
+              "supporting_hough_segments": 6
+            }
+          ],
+          "paint": {
+            "known_positive_pixels": 305,
+            "covered_known_positive_pixels": 305
+          },
+          "interference": {
+            "known_positive_pixels": 52,
+            "covered_known_positive_pixels": 0
+          }
+        }
+      },
+      {
+        "frame": "109",
+        "unfiltered_short": {
+          "lines": [
+            {
+              "points": [
+                [
+                  452.8564133831263,
+                  299
+                ],
+                [
+                  418.88440921677727,
+                  339
+                ]
+              ],
+              "vertical_span_pixels": 40.0,
+              "supported_rows": 29,
+              "support_ratio": 0.7073170731707317,
+              "paint_width": {
+                "samples": 45,
+                "median_width_pixels": 5.0,
+                "median_width_per_depth": 0.09318874957641482
+              },
+              "evidence_origin": "white_dash_centres",
+              "supporting_hough_segments": 0
+            }
+          ],
+          "paint": {
+            "known_positive_pixels": 144,
+            "covered_known_positive_pixels": 18
+          },
+          "interference": {
+            "known_positive_pixels": 75,
+            "covered_known_positive_pixels": 0
+          }
+        }
+      },
+      {
+        "frame": "219",
+        "unfiltered_short": {
+          "lines": [
+            {
+              "points": [
+                [
+                  232.00000223060795,
+                  366
+                ],
+                [
+                  151.99999776939205,
+                  401
+                ]
+              ],
+              "vertical_span_pixels": 35.0,
+              "supported_rows": 36,
+              "support_ratio": 1.0,
+              "paint_width": {
+                "samples": 45,
+                "median_width_pixels": 4.0,
+                "median_width_per_depth": 0.03777796857559887
+              },
+              "evidence_origin": "hough_segments",
+              "supporting_hough_segments": 1
+            },
+            {
+              "points": [
+                [
+                  491.2798269714151,
+                  302
+                ],
+                [
+                  593.5060776634264,
+                  358
+                ]
+              ],
+              "vertical_span_pixels": 56.0,
+              "supported_rows": 40,
+              "support_ratio": 0.7017543859649122,
+              "paint_width": {
+                "samples": 45,
+                "median_width_pixels": 4.0,
+                "median_width_per_depth": 0.06664647076643443
+              },
+              "evidence_origin": "white_dash_centres",
+              "supporting_hough_segments": 0
+            }
+          ],
+          "paint": {
+            "known_positive_pixels": 324,
+            "covered_known_positive_pixels": 137
+          },
+          "interference": {
+            "known_positive_pixels": 78,
+            "covered_known_positive_pixels": 0
+          }
+        }
+      },
+      {
+        "frame": "328",
+        "unfiltered_short": {
+          "lines": [
+            {
+              "points": [
+                [
+                  440.0289682584923,
+                  302
+                ],
+                [
+                  189.03592464374833,
+                  464
+                ]
+              ],
+              "vertical_span_pixels": 162.0,
+              "supported_rows": 163,
+              "support_ratio": 1.0,
+              "paint_width": {
+                "samples": 45,
+                "median_width_pixels": 10.0,
+                "median_width_per_depth": 0.06750536974532066
+              },
+              "evidence_origin": "hough_segments",
+              "supporting_hough_segments": 8
+            }
+          ],
+          "paint": {
+            "known_positive_pixels": 333,
+            "covered_known_positive_pixels": 247
+          },
+          "interference": {
+            "known_positive_pixels": 57,
+            "covered_known_positive_pixels": 0
+          }
+        }
+      },
+      {
+        "frame": "438",
+        "unfiltered_short": {
+          "lines": [
+            {
+              "points": [
+                [
+                  425.7799805032838,
+                  341
+                ],
+                [
+                  204.6446147829497,
+                  432
+                ]
+              ],
+              "vertical_span_pixels": 91.0,
+              "supported_rows": 76,
+              "support_ratio": 0.8260869565217391,
+              "paint_width": {
+                "samples": 41,
+                "median_width_pixels": 9.0,
+                "median_width_per_depth": 0.06683769916284095
+              },
+              "evidence_origin": "hough_segments",
+              "supporting_hough_segments": 2
+            },
+            {
+              "points": [
+                [
+                  565.1838710593905,
+                  338
+                ],
+                [
+                  664.1603035676633,
+                  400
+                ]
+              ],
+              "vertical_span_pixels": 62.0,
+              "supported_rows": 62,
+              "support_ratio": 0.9841269841269841,
+              "paint_width": {
+                "samples": 45,
+                "median_width_pixels": 7.0,
+                "median_width_per_depth": 0.06659747448538314
+              },
+              "evidence_origin": "hough_segments",
+              "supporting_hough_segments": 5
+            }
+          ],
+          "paint": {
+            "known_positive_pixels": 228,
+            "covered_known_positive_pixels": 116
+          },
+          "interference": {
+            "known_positive_pixels": 53,
+            "covered_known_positive_pixels": 0
+          }
+        }
+      },
+      {
+        "frame": "548",
+        "unfiltered_short": {
+          "lines": [
+            {
+              "points": [
+                [
+                  439.3671227905566,
+                  302
+                ],
+                [
+                  305.536071679322,
+                  464
+                ]
+              ],
+              "vertical_span_pixels": 163.0,
+              "supported_rows": 163,
+              "support_ratio": 1.0,
+              "paint_width": {
+                "samples": 45,
+                "median_width_pixels": 11.0,
+                "median_width_per_depth": 0.07912634057023281
+              },
+              "evidence_origin": "hough_segments",
+              "supporting_hough_segments": 8
+            },
+            {
+              "points": [
+                [
+                  499.6341564527758,
+                  295
+                ],
+                [
+                  566.9613374188896,
+                  343
+                ]
+              ],
+              "vertical_span_pixels": 48.0,
+              "supported_rows": 33,
+              "support_ratio": 0.673469387755102,
+              "paint_width": {
+                "samples": 45,
+                "median_width_pixels": 4.0,
+                "median_width_per_depth": 0.07429085997298515
+              },
+              "evidence_origin": "white_dash_centres",
+              "supporting_hough_segments": 0
+            }
+          ],
+          "paint": {
+            "known_positive_pixels": 192,
+            "covered_known_positive_pixels": 192
+          },
+          "interference": {
+            "known_positive_pixels": 92,
+            "covered_known_positive_pixels": 0
+          }
+        }
+      }
+    ]
+  }
+}

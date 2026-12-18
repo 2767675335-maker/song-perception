@@ -1,0 +1,2291 @@
+{
+  "schema": "song_lane_geometry_baseline_report_v1",
+  "created_at": "2026-11-25T17:51:24.063848+08:00",
+  "task": "lane marking geometry",
+  "method": "classical image processing and perspective line grouping",
+  "trained_model": false,
+  "device": "CPU",
+  "image_count": 21,
+  "images_with_candidates": 20,
+  "candidate_line_count": 42,
+  "camera_configuration": {
+    "horizon_y": 0.52,
+    "road_start_y": 0.56,
+    "road_end_y": 0.86,
+    "vanishing_x": 0.5,
+    "vanishing_tolerance": 0.1,
+    "minimum_support_fraction": 0.065,
+    "minimum_vertical_span_fraction": 0.065,
+    "minimum_segment_fraction": 0.024,
+    "cluster_bottom_distance_fraction": 0.035,
+    "minimum_marking_aspect_ratio": 3.0,
+    "maximum_paint_width_per_depth": 0.085
+  },
+  "records": [
+    {
+      "frame": "frame_000000",
+      "path": "data/processed/company_lane_pilot_v7/frame_000000/image.jpg",
+      "sha256": "9e70dd4d901b9dd39a13fd82da2dfd9c96f7122049cc5541092e8f4a9e08c790",
+      "group": "原车道小样本",
+      "native_size": [
+        960,
+        540
+      ],
+      "result": {
+        "lines": [
+          {
+            "points": [
+              [
+                586.3194037118748,
+                349
+              ],
+              [
+                755.3673726728542,
+                460
+              ]
+            ],
+            "vertical_span_pixels": 111.0,
+            "supported_rows": 47,
+            "support_ratio": 0.41964285714285715,
+            "paint_width": {
+              "samples": 26,
+              "median_width_pixels": 9.5,
+              "median_width_per_depth": 0.05790806820553984
+            },
+            "supporting_hough_segments": 5
+          }
+        ],
+        "camera_roi": [
+          [
+            220,
+            302
+          ],
+          [
+            739,
+            302
+          ],
+          [
+            959,
+            464
+          ],
+          [
+            0,
+            464
+          ]
+        ],
+        "rejected_width_candidates": [],
+        "configuration": {
+          "horizon_y": 0.52,
+          "road_start_y": 0.56,
+          "road_end_y": 0.86,
+          "vanishing_x": 0.5,
+          "vanishing_tolerance": 0.1,
+          "minimum_support_fraction": 0.065,
+          "minimum_vertical_span_fraction": 0.065,
+          "minimum_segment_fraction": 0.024,
+          "cluster_bottom_distance_fraction": 0.035,
+          "minimum_marking_aspect_ratio": 3.0,
+          "maximum_paint_width_per_depth": 0.085
+        },
+        "raw_hough_segments": 108,
+        "perspective_consistent_segments": 13
+      },
+      "processing_ms": 40.336915757507086,
+      "prediction_image": "frame_000000.jpg",
+      "original_image": "frame_000000_original.jpg",
+      "ground_truth_used_in_forward": false
+    },
+    {
+      "frame": "frame_000428",
+      "path": "data/processed/company_lane_pilot_v7/frame_000428/image.jpg",
+      "sha256": "9941029e21608272d7400f8055da0e24c09f405a93575dc14e19eba0769b9659",
+      "group": "原车道小样本",
+      "native_size": [
+        960,
+        540
+      ],
+      "result": {
+        "lines": [
+          {
+            "points": [
+              [
+                419.99982617355374,
+                327
+              ],
+              [
+                305.08331749337947,
+                464
+              ]
+            ],
+            "vertical_span_pixels": 138.0,
+            "supported_rows": 137,
+            "support_ratio": 0.9927536231884058,
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 11.0,
+              "median_width_per_depth": 0.07088666920530771
+            },
+            "supporting_hough_segments": 8
+          },
+          {
+            "points": [
+              [
+                554.6605620537607,
+                330
+              ],
+              [
+                756.6147978148256,
+                461
+              ]
+            ],
+            "vertical_span_pixels": 131.0,
+            "supported_rows": 132,
+            "support_ratio": 1.0,
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 8.0,
+              "median_width_per_depth": 0.05775415107960885
+            },
+            "supporting_hough_segments": 5
+          }
+        ],
+        "camera_roi": [
+          [
+            220,
+            302
+          ],
+          [
+            739,
+            302
+          ],
+          [
+            959,
+            464
+          ],
+          [
+            0,
+            464
+          ]
+        ],
+        "rejected_width_candidates": [
+          {
+            "points": [
+              [
+                221.00000121324842,
+                393
+              ],
+              [
+                78.99999878675146,
+                463
+              ]
+            ],
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 15.0,
+              "median_width_per_depth": 0.09116741652853422
+            },
+            "reason": "paint_too_broad_for_lane_stripe"
+          },
+          {
+            "points": [
+              [
+                234.6487014311747,
+                397
+              ],
+              [
+                113.36156758009429,
+                464
+              ]
+            ],
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 14.0,
+              "median_width_per_depth": 0.08567693120810038
+            },
+            "reason": "paint_too_broad_for_lane_stripe"
+          }
+        ],
+        "configuration": {
+          "horizon_y": 0.52,
+          "road_start_y": 0.56,
+          "road_end_y": 0.86,
+          "vanishing_x": 0.5,
+          "vanishing_tolerance": 0.1,
+          "minimum_support_fraction": 0.065,
+          "minimum_vertical_span_fraction": 0.065,
+          "minimum_segment_fraction": 0.024,
+          "cluster_bottom_distance_fraction": 0.035,
+          "minimum_marking_aspect_ratio": 3.0,
+          "maximum_paint_width_per_depth": 0.085
+        },
+        "raw_hough_segments": 93,
+        "perspective_consistent_segments": 21
+      },
+      "processing_ms": 47.629169188439846,
+      "prediction_image": "frame_000428.jpg",
+      "original_image": "frame_000428_original.jpg",
+      "ground_truth_used_in_forward": false
+    },
+    {
+      "frame": "frame_000856",
+      "path": "data/processed/company_lane_pilot_v7/frame_000856/image.jpg",
+      "sha256": "5fb95c6f0435c287c6b5431c475af917728fbc676b4b74bef44c58e2fafa7e54",
+      "group": "原车道小样本",
+      "native_size": [
+        960,
+        540
+      ],
+      "result": {
+        "lines": [
+          {
+            "points": [
+              [
+                438.86792016867673,
+                302
+              ],
+              [
+                307.65250152154766,
+                464
+              ]
+            ],
+            "vertical_span_pixels": 162.0,
+            "supported_rows": 157,
+            "support_ratio": 0.9631901840490797,
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 10.0,
+              "median_width_per_depth": 0.07181035537965647
+            },
+            "supporting_hough_segments": 5
+          },
+          {
+            "points": [
+              [
+                552.5242054883213,
+                330
+              ],
+              [
+                751.4227475328831,
+                461
+              ]
+            ],
+            "vertical_span_pixels": 131.0,
+            "supported_rows": 128,
+            "support_ratio": 0.9696969696969697,
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 8.0,
+              "median_width_per_depth": 0.05866840498977748
+            },
+            "supporting_hough_segments": 10
+          }
+        ],
+        "camera_roi": [
+          [
+            220,
+            302
+          ],
+          [
+            739,
+            302
+          ],
+          [
+            959,
+            464
+          ],
+          [
+            0,
+            464
+          ]
+        ],
+        "rejected_width_candidates": [
+          {
+            "points": [
+              [
+                219.00000121324854,
+                394
+              ],
+              [
+                76.99999878675146,
+                464
+              ]
+            ],
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 15.0,
+              "median_width_per_depth": 0.09199796887601182
+            },
+            "reason": "paint_too_broad_for_lane_stripe"
+          },
+          {
+            "points": [
+              [
+                411.4700185453654,
+                302
+              ],
+              [
+                111.59409849566032,
+                464
+              ]
+            ],
+            "paint_width": {
+              "samples": 39,
+              "median_width_pixels": 13.0,
+              "median_width_per_depth": 0.08713101336008873
+            },
+            "reason": "paint_too_broad_for_lane_stripe"
+          }
+        ],
+        "configuration": {
+          "horizon_y": 0.52,
+          "road_start_y": 0.56,
+          "road_end_y": 0.86,
+          "vanishing_x": 0.5,
+          "vanishing_tolerance": 0.1,
+          "minimum_support_fraction": 0.065,
+          "minimum_vertical_span_fraction": 0.065,
+          "minimum_segment_fraction": 0.024,
+          "cluster_bottom_distance_fraction": 0.035,
+          "minimum_marking_aspect_ratio": 3.0,
+          "maximum_paint_width_per_depth": 0.085
+        },
+        "raw_hough_segments": 105,
+        "perspective_consistent_segments": 21
+      },
+      "processing_ms": 43.88039605692029,
+      "prediction_image": "frame_000856.jpg",
+      "original_image": "frame_000856_original.jpg",
+      "ground_truth_used_in_forward": false
+    },
+    {
+      "frame": "frame_001284",
+      "path": "data/processed/company_lane_pilot_v7/frame_001284/image.jpg",
+      "sha256": "7af37d03dfac9936efece17ae7533405025b4c309b96b7061501abd9d0b3804b",
+      "group": "原车道小样本",
+      "native_size": [
+        960,
+        540
+      ],
+      "result": {
+        "lines": [
+          {
+            "points": [
+              [
+                415.4420682802315,
+                327
+              ],
+              [
+                305.41141561676636,
+                464
+              ]
+            ],
+            "vertical_span_pixels": 137.0,
+            "supported_rows": 137,
+            "support_ratio": 0.9927536231884058,
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 10.0,
+              "median_width_per_depth": 0.06930989398736671
+            },
+            "supporting_hough_segments": 6
+          },
+          {
+            "points": [
+              [
+                553.7628224527909,
+                330
+              ],
+              [
+                744.5785032449027,
+                461
+              ]
+            ],
+            "vertical_span_pixels": 131.0,
+            "supported_rows": 118,
+            "support_ratio": 0.8939393939393939,
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 8.0,
+              "median_width_per_depth": 0.05595354160484932
+            },
+            "supporting_hough_segments": 14
+          }
+        ],
+        "camera_roi": [
+          [
+            220,
+            302
+          ],
+          [
+            739,
+            302
+          ],
+          [
+            959,
+            464
+          ],
+          [
+            0,
+            464
+          ]
+        ],
+        "rejected_width_candidates": [
+          {
+            "points": [
+              [
+                247.4502456508368,
+                390
+              ],
+              [
+                76.03864775526881,
+                464
+              ]
+            ],
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 15.0,
+              "median_width_per_depth": 0.08980966474460378
+            },
+            "reason": "paint_too_broad_for_lane_stripe"
+          }
+        ],
+        "configuration": {
+          "horizon_y": 0.52,
+          "road_start_y": 0.56,
+          "road_end_y": 0.86,
+          "vanishing_x": 0.5,
+          "vanishing_tolerance": 0.1,
+          "minimum_support_fraction": 0.065,
+          "minimum_vertical_span_fraction": 0.065,
+          "minimum_segment_fraction": 0.024,
+          "cluster_bottom_distance_fraction": 0.035,
+          "minimum_marking_aspect_ratio": 3.0,
+          "maximum_paint_width_per_depth": 0.085
+        },
+        "raw_hough_segments": 94,
+        "perspective_consistent_segments": 27
+      },
+      "processing_ms": 39.21271488070488,
+      "prediction_image": "frame_001284.jpg",
+      "original_image": "frame_001284_original.jpg",
+      "ground_truth_used_in_forward": false
+    },
+    {
+      "frame": "frame_001713",
+      "path": "data/processed/company_lane_pilot_v7/frame_001713/image.jpg",
+      "sha256": "bbe1dee18d5efc29ad67d117fda5b0b973ecef9004417e0e3d2e82308312b066",
+      "group": "原车道小样本",
+      "native_size": [
+        960,
+        540
+      ],
+      "result": {
+        "lines": [
+          {
+            "points": [
+              [
+                431.0855844264868,
+                309
+              ],
+              [
+                303.8318179146314,
+                464
+              ]
+            ],
+            "vertical_span_pixels": 156.0,
+            "supported_rows": 150,
+            "support_ratio": 0.9615384615384616,
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 10.0,
+              "median_width_per_depth": 0.07095629737139171
+            },
+            "supporting_hough_segments": 8
+          },
+          {
+            "points": [
+              [
+                552.0348915789394,
+                330
+              ],
+              [
+                738.122002942792,
+                449
+              ]
+            ],
+            "vertical_span_pixels": 119.0,
+            "supported_rows": 120,
+            "support_ratio": 1.0,
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 8.0,
+              "median_width_per_depth": 0.058698842328387416
+            },
+            "supporting_hough_segments": 6
+          }
+        ],
+        "camera_roi": [
+          [
+            220,
+            302
+          ],
+          [
+            739,
+            302
+          ],
+          [
+            959,
+            464
+          ],
+          [
+            0,
+            464
+          ]
+        ],
+        "rejected_width_candidates": [
+          {
+            "points": [
+              [
+                403.4918351890128,
+                308
+              ],
+              [
+                79.56808049284712,
+                464
+              ]
+            ],
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 14.0,
+              "median_width_per_depth": 0.0914652253964483
+            },
+            "reason": "paint_too_broad_for_lane_stripe"
+          }
+        ],
+        "configuration": {
+          "horizon_y": 0.52,
+          "road_start_y": 0.56,
+          "road_end_y": 0.86,
+          "vanishing_x": 0.5,
+          "vanishing_tolerance": 0.1,
+          "minimum_support_fraction": 0.065,
+          "minimum_vertical_span_fraction": 0.065,
+          "minimum_segment_fraction": 0.024,
+          "cluster_bottom_distance_fraction": 0.035,
+          "minimum_marking_aspect_ratio": 3.0,
+          "maximum_paint_width_per_depth": 0.085
+        },
+        "raw_hough_segments": 104,
+        "perspective_consistent_segments": 27
+      },
+      "processing_ms": 61.75379874184728,
+      "prediction_image": "frame_001713.jpg",
+      "original_image": "frame_001713_original.jpg",
+      "ground_truth_used_in_forward": false
+    },
+    {
+      "frame": "frame_001779",
+      "path": "data/processed/company_lane_pilot_v7/frame_001779/image.jpg",
+      "sha256": "c9ab70f8b76de95e306bd2ca5c329ca6cc9362112483e70bf6487aa5154b0648",
+      "group": "原车道小样本",
+      "native_size": [
+        960,
+        540
+      ],
+      "result": {
+        "lines": [
+          {
+            "points": [
+              [
+                430.9598120665074,
+                314
+              ],
+              [
+                300.8803708720209,
+                464
+              ]
+            ],
+            "vertical_span_pixels": 150.0,
+            "supported_rows": 135,
+            "support_ratio": 0.8940397350993378,
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 10.0,
+              "median_width_per_depth": 0.06944663657312415
+            },
+            "supporting_hough_segments": 11
+          },
+          {
+            "points": [
+              [
+                517.2353857733856,
+                306
+              ],
+              [
+                727.9954706658759,
+                450
+              ]
+            ],
+            "vertical_span_pixels": 144.0,
+            "supported_rows": 128,
+            "support_ratio": 0.8827586206896552,
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 7.0,
+              "median_width_per_depth": 0.056468172484599594
+            },
+            "supporting_hough_segments": 10
+          }
+        ],
+        "camera_roi": [
+          [
+            220,
+            302
+          ],
+          [
+            739,
+            302
+          ],
+          [
+            959,
+            464
+          ],
+          [
+            0,
+            464
+          ]
+        ],
+        "rejected_width_candidates": [
+          {
+            "points": [
+              [
+                243.80663839600913,
+                393
+              ],
+              [
+                165.85720403281005,
+                434
+              ]
+            ],
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 12.0,
+              "median_width_per_depth": 0.08697238778737382
+            },
+            "reason": "paint_too_broad_for_lane_stripe"
+          }
+        ],
+        "configuration": {
+          "horizon_y": 0.52,
+          "road_start_y": 0.56,
+          "road_end_y": 0.86,
+          "vanishing_x": 0.5,
+          "vanishing_tolerance": 0.1,
+          "minimum_support_fraction": 0.065,
+          "minimum_vertical_span_fraction": 0.065,
+          "minimum_segment_fraction": 0.024,
+          "cluster_bottom_distance_fraction": 0.035,
+          "minimum_marking_aspect_ratio": 3.0,
+          "maximum_paint_width_per_depth": 0.085
+        },
+        "raw_hough_segments": 113,
+        "perspective_consistent_segments": 28
+      },
+      "processing_ms": 46.26368125900626,
+      "prediction_image": "frame_001779.jpg",
+      "original_image": "frame_001779_original.jpg",
+      "ground_truth_used_in_forward": false
+    },
+    {
+      "frame": "frame_002141",
+      "path": "data/processed/company_lane_pilot_v7/frame_002141/image.jpg",
+      "sha256": "d692a32d37c6748d810893ce1252bca4bf768ca30d2cada1f8f9afe3bc2c6a7c",
+      "group": "原车道小样本",
+      "native_size": [
+        960,
+        540
+      ],
+      "result": {
+        "lines": [
+          {
+            "points": [
+              [
+                623.4452635284929,
+                341
+              ],
+              [
+                726.9672596005058,
+                385
+              ]
+            ],
+            "vertical_span_pixels": 44.0,
+            "supported_rows": 45,
+            "support_ratio": 1.0,
+            "paint_width": {
+              "samples": 44,
+              "median_width_pixels": 3.0,
+              "median_width_per_depth": 0.02971786427811643
+            },
+            "supporting_hough_segments": 2
+          },
+          {
+            "points": [
+              [
+                499.16133189984146,
+                302
+              ],
+              [
+                772.9645457563588,
+                454
+              ]
+            ],
+            "vertical_span_pixels": 153.0,
+            "supported_rows": 153,
+            "support_ratio": 1.0,
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 6.0,
+              "median_width_per_depth": 0.04495300367797304
+            },
+            "supporting_hough_segments": 12
+          }
+        ],
+        "camera_roi": [
+          [
+            220,
+            302
+          ],
+          [
+            739,
+            302
+          ],
+          [
+            959,
+            464
+          ],
+          [
+            0,
+            464
+          ]
+        ],
+        "rejected_width_candidates": [],
+        "configuration": {
+          "horizon_y": 0.52,
+          "road_start_y": 0.56,
+          "road_end_y": 0.86,
+          "vanishing_x": 0.5,
+          "vanishing_tolerance": 0.1,
+          "minimum_support_fraction": 0.065,
+          "minimum_vertical_span_fraction": 0.065,
+          "minimum_segment_fraction": 0.024,
+          "cluster_bottom_distance_fraction": 0.035,
+          "minimum_marking_aspect_ratio": 3.0,
+          "maximum_paint_width_per_depth": 0.085
+        },
+        "raw_hough_segments": 87,
+        "perspective_consistent_segments": 18
+      },
+      "processing_ms": 35.59496020898223,
+      "prediction_image": "frame_002141.jpg",
+      "original_image": "frame_002141_original.jpg",
+      "ground_truth_used_in_forward": false
+    },
+    {
+      "frame": "frame_002549",
+      "path": "data/processed/company_lane_pilot_v7/frame_002549/image.jpg",
+      "sha256": "83f2eb2234d20f32209c4364ea3a2246931a050118281f34bea625876ed5b10b",
+      "group": "原车道小样本",
+      "native_size": [
+        960,
+        540
+      ],
+      "result": {
+        "lines": [
+          {
+            "points": [
+              [
+                323.5601075497161,
+                345
+              ],
+              [
+                201.52099459145586,
+                414
+              ]
+            ],
+            "vertical_span_pixels": 69.0,
+            "supported_rows": 69,
+            "support_ratio": 0.9857142857142858,
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 6.0,
+              "median_width_per_depth": 0.04940766941777553
+            },
+            "supporting_hough_segments": 3
+          },
+          {
+            "points": [
+              [
+                363.0785862060652,
+                367
+              ],
+              [
+                320.01994628244944,
+                412
+              ]
+            ],
+            "vertical_span_pixels": 45.0,
+            "supported_rows": 45,
+            "support_ratio": 0.9782608695652174,
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 7.0,
+              "median_width_per_depth": 0.06015272542624455
+            },
+            "supporting_hough_segments": 5
+          }
+        ],
+        "camera_roi": [
+          [
+            220,
+            302
+          ],
+          [
+            739,
+            302
+          ],
+          [
+            959,
+            464
+          ],
+          [
+            0,
+            464
+          ]
+        ],
+        "rejected_width_candidates": [
+          {
+            "points": [
+              [
+                568.1713755922275,
+                358
+              ],
+              [
+                639.6417295583188,
+                409
+              ]
+            ],
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 40.0,
+              "median_width_per_depth": 0.31981279251170047
+            },
+            "reason": "paint_too_broad_for_lane_stripe"
+          }
+        ],
+        "configuration": {
+          "horizon_y": 0.52,
+          "road_start_y": 0.56,
+          "road_end_y": 0.86,
+          "vanishing_x": 0.5,
+          "vanishing_tolerance": 0.1,
+          "minimum_support_fraction": 0.065,
+          "minimum_vertical_span_fraction": 0.065,
+          "minimum_segment_fraction": 0.024,
+          "cluster_bottom_distance_fraction": 0.035,
+          "minimum_marking_aspect_ratio": 3.0,
+          "maximum_paint_width_per_depth": 0.085
+        },
+        "raw_hough_segments": 72,
+        "perspective_consistent_segments": 16
+      },
+      "processing_ms": 35.56472295895219,
+      "prediction_image": "frame_002549.jpg",
+      "original_image": "frame_002549_original.jpg",
+      "ground_truth_used_in_forward": false
+    },
+    {
+      "frame": "frame_002550",
+      "path": "data/processed/company_lane_pilot_v7/frame_002550/image.jpg",
+      "sha256": "0993d8611e79631b134fea7e37bc190f2c4d9e6812e48c9b95e270c501ed478b",
+      "group": "原车道小样本",
+      "native_size": [
+        960,
+        540
+      ],
+      "result": {
+        "lines": [
+          {
+            "points": [
+              [
+                387.9308771523614,
+                305
+              ],
+              [
+                121.13101091799365,
+                452
+              ]
+            ],
+            "vertical_span_pixels": 147.0,
+            "supported_rows": 107,
+            "support_ratio": 0.722972972972973,
+            "paint_width": {
+              "samples": 44,
+              "median_width_pixels": 6.0,
+              "median_width_per_depth": 0.04603681766070174
+            },
+            "supporting_hough_segments": 5
+          },
+          {
+            "points": [
+              [
+                339.1425324590028,
+                388
+              ],
+              [
+                274.11800787693727,
+                454
+              ]
+            ],
+            "vertical_span_pixels": 66.0,
+            "supported_rows": 66,
+            "support_ratio": 0.9850746268656716,
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 8.0,
+              "median_width_per_depth": 0.05129849310676499
+            },
+            "supporting_hough_segments": 8
+          }
+        ],
+        "camera_roi": [
+          [
+            220,
+            302
+          ],
+          [
+            739,
+            302
+          ],
+          [
+            959,
+            464
+          ],
+          [
+            0,
+            464
+          ]
+        ],
+        "rejected_width_candidates": [
+          {
+            "points": [
+              [
+                587.6726657405817,
+                375
+              ],
+              [
+                655.6120560677384,
+                423
+              ]
+            ],
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 14.0,
+              "median_width_per_depth": 0.11330861145447055
+            },
+            "reason": "paint_too_broad_for_lane_stripe"
+          }
+        ],
+        "configuration": {
+          "horizon_y": 0.52,
+          "road_start_y": 0.56,
+          "road_end_y": 0.86,
+          "vanishing_x": 0.5,
+          "vanishing_tolerance": 0.1,
+          "minimum_support_fraction": 0.065,
+          "minimum_vertical_span_fraction": 0.065,
+          "minimum_segment_fraction": 0.024,
+          "cluster_bottom_distance_fraction": 0.035,
+          "minimum_marking_aspect_ratio": 3.0,
+          "maximum_paint_width_per_depth": 0.085
+        },
+        "raw_hough_segments": 97,
+        "perspective_consistent_segments": 20
+      },
+      "processing_ms": 40.31970491632819,
+      "prediction_image": "frame_002550.jpg",
+      "original_image": "frame_002550_original.jpg",
+      "ground_truth_used_in_forward": false
+    },
+    {
+      "frame": "frame_002569",
+      "path": "data/processed/company_lane_pilot_v7/frame_002569/image.jpg",
+      "sha256": "7193f0c12ecb8f64d7fdff8dfb45f1c8d67d50e4842fd5e5b7f07854a86d36fb",
+      "group": "原车道小样本",
+      "native_size": [
+        960,
+        540
+      ],
+      "result": {
+        "lines": [
+          {
+            "points": [
+              [
+                579.8391273230327,
+                336
+              ],
+              [
+                825.7024416944016,
+                447
+              ]
+            ],
+            "vertical_span_pixels": 111.0,
+            "supported_rows": 107,
+            "support_ratio": 0.9553571428571429,
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 6.0,
+              "median_width_per_depth": 0.04557696291692563
+            },
+            "supporting_hough_segments": 9
+          }
+        ],
+        "camera_roi": [
+          [
+            220,
+            302
+          ],
+          [
+            739,
+            302
+          ],
+          [
+            959,
+            464
+          ],
+          [
+            0,
+            464
+          ]
+        ],
+        "rejected_width_candidates": [],
+        "configuration": {
+          "horizon_y": 0.52,
+          "road_start_y": 0.56,
+          "road_end_y": 0.86,
+          "vanishing_x": 0.5,
+          "vanishing_tolerance": 0.1,
+          "minimum_support_fraction": 0.065,
+          "minimum_vertical_span_fraction": 0.065,
+          "minimum_segment_fraction": 0.024,
+          "cluster_bottom_distance_fraction": 0.035,
+          "minimum_marking_aspect_ratio": 3.0,
+          "maximum_paint_width_per_depth": 0.085
+        },
+        "raw_hough_segments": 31,
+        "perspective_consistent_segments": 9
+      },
+      "processing_ms": 26.17806801572442,
+      "prediction_image": "frame_002569.jpg",
+      "original_image": "frame_002569_original.jpg",
+      "ground_truth_used_in_forward": false
+    },
+    {
+      "frame": "frame_002689",
+      "path": "data/processed/company_lane_pilot_v7/frame_002689/image.jpg",
+      "sha256": "e30e871c03b038dae2b0734c40e88198d85312e55a579e302bcc26e66038b763",
+      "group": "原车道小样本",
+      "native_size": [
+        960,
+        540
+      ],
+      "result": {
+        "lines": [
+          {
+            "points": [
+              [
+                248.53338767817274,
+                389
+              ],
+              [
+                87.64718263962743,
+                464
+              ]
+            ],
+            "vertical_span_pixels": 75.0,
+            "supported_rows": 76,
+            "support_ratio": 1.0,
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 14.0,
+              "median_width_per_depth": 0.0821519544430071
+            },
+            "supporting_hough_segments": 3
+          },
+          {
+            "points": [
+              [
+                440.54549875091243,
+                302
+              ],
+              [
+                298.59507539302604,
+                464
+              ]
+            ],
+            "vertical_span_pixels": 163.0,
+            "supported_rows": 163,
+            "support_ratio": 1.0,
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 11.0,
+              "median_width_per_depth": 0.07555593715119774
+            },
+            "supporting_hough_segments": 6
+          },
+          {
+            "points": [
+              [
+                558.4236402165777,
+                303
+              ],
+              [
+                704.1467173416479,
+                457
+              ]
+            ],
+            "vertical_span_pixels": 154.0,
+            "supported_rows": 85,
+            "support_ratio": 0.5483870967741935,
+            "paint_width": {
+              "samples": 38,
+              "median_width_pixels": 7.5,
+              "median_width_per_depth": 0.05151795497889992
+            },
+            "supporting_hough_segments": 3
+          },
+          {
+            "points": [
+              [
+                504.9291521650391,
+                302
+              ],
+              [
+                728.9902911211797,
+                464
+              ]
+            ],
+            "vertical_span_pixels": 163.0,
+            "supported_rows": 158,
+            "support_ratio": 0.9693251533742331,
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 7.0,
+              "median_width_per_depth": 0.05035312581742088
+            },
+            "supporting_hough_segments": 14
+          }
+        ],
+        "camera_roi": [
+          [
+            220,
+            302
+          ],
+          [
+            739,
+            302
+          ],
+          [
+            959,
+            464
+          ],
+          [
+            0,
+            464
+          ]
+        ],
+        "rejected_width_candidates": [],
+        "configuration": {
+          "horizon_y": 0.52,
+          "road_start_y": 0.56,
+          "road_end_y": 0.86,
+          "vanishing_x": 0.5,
+          "vanishing_tolerance": 0.1,
+          "minimum_support_fraction": 0.065,
+          "minimum_vertical_span_fraction": 0.065,
+          "minimum_segment_fraction": 0.024,
+          "cluster_bottom_distance_fraction": 0.035,
+          "minimum_marking_aspect_ratio": 3.0,
+          "maximum_paint_width_per_depth": 0.085
+        },
+        "raw_hough_segments": 95,
+        "perspective_consistent_segments": 32
+      },
+      "processing_ms": 46.78594274446368,
+      "prediction_image": "frame_002689.jpg",
+      "original_image": "frame_002689_original.jpg",
+      "ground_truth_used_in_forward": false
+    },
+    {
+      "frame": "frame_002907",
+      "path": "data/processed/company_lane_pilot_v7/frame_002907/image.jpg",
+      "sha256": "c7cf9d366b852c6a8bb742e30a051e9a601000a077568cb279a0978bc7c2b29b",
+      "group": "原车道小样本",
+      "native_size": [
+        960,
+        540
+      ],
+      "result": {
+        "lines": [
+          {
+            "points": [
+              [
+                403.037004472698,
+                355
+              ],
+              [
+                280.2339551681222,
+                463
+              ]
+            ],
+            "vertical_span_pixels": 108.0,
+            "supported_rows": 64,
+            "support_ratio": 0.5871559633027523,
+            "paint_width": {
+              "samples": 28,
+              "median_width_pixels": 10.0,
+              "median_width_per_depth": 0.061827534322803926
+            },
+            "supporting_hough_segments": 14
+          },
+          {
+            "points": [
+              [
+                595.3688075751696,
+                337
+              ],
+              [
+                706.7772372098511,
+                463
+              ]
+            ],
+            "vertical_span_pixels": 126.0,
+            "supported_rows": 116,
+            "support_ratio": 0.9133858267716536,
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 11.0,
+              "median_width_per_depth": 0.07440659205509778
+            },
+            "supporting_hough_segments": 7
+          }
+        ],
+        "camera_roi": [
+          [
+            220,
+            302
+          ],
+          [
+            739,
+            302
+          ],
+          [
+            959,
+            464
+          ],
+          [
+            0,
+            464
+          ]
+        ],
+        "rejected_width_candidates": [
+          {
+            "points": [
+              [
+                212.84988610422124,
+                427
+              ],
+              [
+                140.90605352490957,
+                464
+              ]
+            ],
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 15.0,
+              "median_width_per_depth": 0.0879417385981787
+            },
+            "reason": "paint_too_broad_for_lane_stripe"
+          }
+        ],
+        "configuration": {
+          "horizon_y": 0.52,
+          "road_start_y": 0.56,
+          "road_end_y": 0.86,
+          "vanishing_x": 0.5,
+          "vanishing_tolerance": 0.1,
+          "minimum_support_fraction": 0.065,
+          "minimum_vertical_span_fraction": 0.065,
+          "minimum_segment_fraction": 0.024,
+          "cluster_bottom_distance_fraction": 0.035,
+          "minimum_marking_aspect_ratio": 3.0,
+          "maximum_paint_width_per_depth": 0.085
+        },
+        "raw_hough_segments": 153,
+        "perspective_consistent_segments": 39
+      },
+      "processing_ms": 53.340571001172066,
+      "prediction_image": "frame_002907.jpg",
+      "original_image": "frame_002907_original.jpg",
+      "ground_truth_used_in_forward": false
+    },
+    {
+      "frame": "frame_002998",
+      "path": "data/processed/company_lane_pilot_v7/frame_002998/image.jpg",
+      "sha256": "9e9809da139c959c367fc9b33b5979a5effb6d8c78080890ddaaf5386b17d4a8",
+      "group": "原车道小样本",
+      "native_size": [
+        960,
+        540
+      ],
+      "result": {
+        "lines": [
+          {
+            "points": [
+              [
+                597.6975727890435,
+                332
+              ],
+              [
+                737.9837282470714,
+                461
+              ]
+            ],
+            "vertical_span_pixels": 129.0,
+            "supported_rows": 129,
+            "support_ratio": 0.9923076923076923,
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 11.0,
+              "median_width_per_depth": 0.06752148410858003
+            },
+            "supporting_hough_segments": 12
+          }
+        ],
+        "camera_roi": [
+          [
+            220,
+            302
+          ],
+          [
+            739,
+            302
+          ],
+          [
+            959,
+            464
+          ],
+          [
+            0,
+            464
+          ]
+        ],
+        "rejected_width_candidates": [],
+        "configuration": {
+          "horizon_y": 0.52,
+          "road_start_y": 0.56,
+          "road_end_y": 0.86,
+          "vanishing_x": 0.5,
+          "vanishing_tolerance": 0.1,
+          "minimum_support_fraction": 0.065,
+          "minimum_vertical_span_fraction": 0.065,
+          "minimum_segment_fraction": 0.024,
+          "cluster_bottom_distance_fraction": 0.035,
+          "minimum_marking_aspect_ratio": 3.0,
+          "maximum_paint_width_per_depth": 0.085
+        },
+        "raw_hough_segments": 90,
+        "perspective_consistent_segments": 15
+      },
+      "processing_ms": 42.410396970808506,
+      "prediction_image": "frame_002998.jpg",
+      "original_image": "frame_002998_original.jpg",
+      "ground_truth_used_in_forward": false
+    },
+    {
+      "frame": "2026-08-26-16-44-44_frame_001595",
+      "path": "data/processed/company_lane_pilot_v7/2026-08-26-16-44-44_frame_001595/image.jpg",
+      "sha256": "72d49f24d9bc36fe697ee6fa6cdb0a6337f4a96bf95ee55016496ea0ad0adb7d",
+      "group": "原车道小样本",
+      "native_size": [
+        960,
+        540
+      ],
+      "result": {
+        "lines": [
+          {
+            "points": [
+              [
+                427.38621788755853,
+                310
+              ],
+              [
+                242.97820160928802,
+                464
+              ]
+            ],
+            "vertical_span_pixels": 154.0,
+            "supported_rows": 73,
+            "support_ratio": 0.47096774193548385,
+            "paint_width": {
+              "samples": 41,
+              "median_width_pixels": 3.0,
+              "median_width_per_depth": 0.02151308712800287
+            },
+            "supporting_hough_segments": 12
+          },
+          {
+            "points": [
+              [
+                425.20019513834757,
+                312
+              ],
+              [
+                327.73286280862106,
+                464
+              ]
+            ],
+            "vertical_span_pixels": 152.0,
+            "supported_rows": 153,
+            "support_ratio": 1.0,
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 9.0,
+              "median_width_per_depth": 0.06125479519861403
+            },
+            "supporting_hough_segments": 11
+          },
+          {
+            "points": [
+              [
+                557.5005755695244,
+                345
+              ],
+              [
+                733.7531196050326,
+                462
+              ]
+            ],
+            "vertical_span_pixels": 117.0,
+            "supported_rows": 59,
+            "support_ratio": 0.5,
+            "paint_width": {
+              "samples": 35,
+              "median_width_pixels": 6.0,
+              "median_width_per_depth": 0.035734589458296113
+            },
+            "supporting_hough_segments": 7
+          }
+        ],
+        "camera_roi": [
+          [
+            220,
+            302
+          ],
+          [
+            739,
+            302
+          ],
+          [
+            959,
+            464
+          ],
+          [
+            0,
+            464
+          ]
+        ],
+        "rejected_width_candidates": [],
+        "configuration": {
+          "horizon_y": 0.52,
+          "road_start_y": 0.56,
+          "road_end_y": 0.86,
+          "vanishing_x": 0.5,
+          "vanishing_tolerance": 0.1,
+          "minimum_support_fraction": 0.065,
+          "minimum_vertical_span_fraction": 0.065,
+          "minimum_segment_fraction": 0.024,
+          "cluster_bottom_distance_fraction": 0.035,
+          "minimum_marking_aspect_ratio": 3.0,
+          "maximum_paint_width_per_depth": 0.085
+        },
+        "raw_hough_segments": 106,
+        "perspective_consistent_segments": 34
+      },
+      "processing_ms": 37.86430275067687,
+      "prediction_image": "2026-08-26-16-44-44_frame_001595.jpg",
+      "original_image": "2026-08-26-16-44-44_frame_001595_original.jpg",
+      "ground_truth_used_in_forward": false
+    },
+    {
+      "frame": "2026-08-26-16-28-35_frame_002310",
+      "path": "data/processed/company_lane_pilot_v7/2026-08-26-16-28-35_frame_002310/image.jpg",
+      "sha256": "f871f0326f9cae0bf3dc19cd176fec6bcfc25c9d9de1c0269cae6cfb3c90a050",
+      "group": "原车道小样本",
+      "native_size": [
+        960,
+        540
+      ],
+      "result": {
+        "lines": [
+          {
+            "points": [
+              [
+                360.2070702091661,
+                315
+              ],
+              [
+                42.44285379744247,
+                464
+              ]
+            ],
+            "vertical_span_pixels": 149.0,
+            "supported_rows": 107,
+            "support_ratio": 0.7133333333333334,
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 6.0,
+              "median_width_per_depth": 0.041475783798050635
+            },
+            "supporting_hough_segments": 6
+          }
+        ],
+        "camera_roi": [
+          [
+            220,
+            302
+          ],
+          [
+            739,
+            302
+          ],
+          [
+            959,
+            464
+          ],
+          [
+            0,
+            464
+          ]
+        ],
+        "rejected_width_candidates": [
+          {
+            "points": [
+              [
+                445.66232995800937,
+                372
+              ],
+              [
+                449.33524308936074,
+                425
+              ]
+            ],
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 12.0,
+              "median_width_per_depth": 0.0937949656262768
+            },
+            "reason": "paint_too_broad_for_lane_stripe"
+          }
+        ],
+        "configuration": {
+          "horizon_y": 0.52,
+          "road_start_y": 0.56,
+          "road_end_y": 0.86,
+          "vanishing_x": 0.5,
+          "vanishing_tolerance": 0.1,
+          "minimum_support_fraction": 0.065,
+          "minimum_vertical_span_fraction": 0.065,
+          "minimum_segment_fraction": 0.024,
+          "cluster_bottom_distance_fraction": 0.035,
+          "minimum_marking_aspect_ratio": 3.0,
+          "maximum_paint_width_per_depth": 0.085
+        },
+        "raw_hough_segments": 119,
+        "perspective_consistent_segments": 9
+      },
+      "processing_ms": 40.74395215138793,
+      "prediction_image": "2026-08-26-16-28-35_frame_002310.jpg",
+      "original_image": "2026-08-26-16-28-35_frame_002310_original.jpg",
+      "ground_truth_used_in_forward": false
+    },
+    {
+      "frame": "2026-08-26-16-33-35_frame_000100",
+      "path": "data/processed/lane_geometry_development/2026-08-26-16-33-35_frame_000100.jpg",
+      "sha256": "fc4b5b21493eaa0ad0abdb5b03983724a65d4cf83a7397c10dc003219bca0537",
+      "group": "已有开发片段",
+      "native_size": [
+        960,
+        540
+      ],
+      "result": {
+        "lines": [
+          {
+            "points": [
+              [
+                441.18366510602164,
+                302
+              ],
+              [
+                317.2172789979383,
+                464
+              ]
+            ],
+            "vertical_span_pixels": 163.0,
+            "supported_rows": 160,
+            "support_ratio": 0.9815950920245399,
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 11.0,
+              "median_width_per_depth": 0.07555593715119774
+            },
+            "supporting_hough_segments": 5
+          },
+          {
+            "points": [
+              [
+                538.1996671821515,
+                330
+              ],
+              [
+                590.5273949483321,
+                370
+              ]
+            ],
+            "vertical_span_pixels": 40.0,
+            "supported_rows": 40,
+            "support_ratio": 0.975609756097561,
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 6.0,
+              "median_width_per_depth": 0.07892848600813204
+            },
+            "supporting_hough_segments": 5
+          }
+        ],
+        "camera_roi": [
+          [
+            220,
+            302
+          ],
+          [
+            739,
+            302
+          ],
+          [
+            959,
+            464
+          ],
+          [
+            0,
+            464
+          ]
+        ],
+        "rejected_width_candidates": [],
+        "configuration": {
+          "horizon_y": 0.52,
+          "road_start_y": 0.56,
+          "road_end_y": 0.86,
+          "vanishing_x": 0.5,
+          "vanishing_tolerance": 0.1,
+          "minimum_support_fraction": 0.065,
+          "minimum_vertical_span_fraction": 0.065,
+          "minimum_segment_fraction": 0.024,
+          "cluster_bottom_distance_fraction": 0.035,
+          "minimum_marking_aspect_ratio": 3.0,
+          "maximum_paint_width_per_depth": 0.085
+        },
+        "raw_hough_segments": 166,
+        "perspective_consistent_segments": 10
+      },
+      "processing_ms": 46.28773592412472,
+      "prediction_image": "2026-08-26-16-33-35_frame_000100.jpg",
+      "original_image": "2026-08-26-16-33-35_frame_000100_original.jpg",
+      "ground_truth_used_in_forward": false
+    },
+    {
+      "frame": "2026-08-26-16-33-35_frame_000300",
+      "path": "data/processed/lane_geometry_development/2026-08-26-16-33-35_frame_000300.jpg",
+      "sha256": "a78e8968fb1b98f32967f0668f0bc63353ac1c6f815714faceb9724ce2ee31c8",
+      "group": "已有开发片段",
+      "native_size": [
+        960,
+        540
+      ],
+      "result": {
+        "lines": [
+          {
+            "points": [
+              [
+                359.8462579213097,
+                372
+              ],
+              [
+                268.2793478625681,
+                464
+              ]
+            ],
+            "vertical_span_pixels": 92.0,
+            "supported_rows": 93,
+            "support_ratio": 1.0,
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 8.0,
+              "median_width_per_depth": 0.05372551147772291
+            },
+            "supporting_hough_segments": 5
+          }
+        ],
+        "camera_roi": [
+          [
+            220,
+            302
+          ],
+          [
+            739,
+            302
+          ],
+          [
+            959,
+            464
+          ],
+          [
+            0,
+            464
+          ]
+        ],
+        "rejected_width_candidates": [],
+        "configuration": {
+          "horizon_y": 0.52,
+          "road_start_y": 0.56,
+          "road_end_y": 0.86,
+          "vanishing_x": 0.5,
+          "vanishing_tolerance": 0.1,
+          "minimum_support_fraction": 0.065,
+          "minimum_vertical_span_fraction": 0.065,
+          "minimum_segment_fraction": 0.024,
+          "cluster_bottom_distance_fraction": 0.035,
+          "minimum_marking_aspect_ratio": 3.0,
+          "maximum_paint_width_per_depth": 0.085
+        },
+        "raw_hough_segments": 29,
+        "perspective_consistent_segments": 5
+      },
+      "processing_ms": 29.076061211526394,
+      "prediction_image": "2026-08-26-16-33-35_frame_000300.jpg",
+      "original_image": "2026-08-26-16-33-35_frame_000300_original.jpg",
+      "ground_truth_used_in_forward": false
+    },
+    {
+      "frame": "2026-08-26-16-33-35_frame_000500",
+      "path": "data/processed/lane_geometry_development/2026-08-26-16-33-35_frame_000500.jpg",
+      "sha256": "372001897216c7a8b788825b6ed2cfdeb6b6e7bfd552bf6257ef9402cfbc51e1",
+      "group": "已有开发片段",
+      "native_size": [
+        960,
+        540
+      ],
+      "result": {
+        "lines": [
+          {
+            "points": [
+              [
+                447.24376401986177,
+                307
+              ],
+              [
+                334.91878582875603,
+                458
+              ]
+            ],
+            "vertical_span_pixels": 151.0,
+            "supported_rows": 78,
+            "support_ratio": 0.5131578947368421,
+            "paint_width": {
+              "samples": 36,
+              "median_width_pixels": 3.0,
+              "median_width_per_depth": 0.018942871544234737
+            },
+            "supporting_hough_segments": 11
+          },
+          {
+            "points": [
+              [
+                544.7556319311652,
+                326
+              ],
+              [
+                726.8719947454881,
+                463
+              ]
+            ],
+            "vertical_span_pixels": 137.0,
+            "supported_rows": 136,
+            "support_ratio": 0.9855072463768116,
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 6.0,
+              "median_width_per_depth": 0.041876179750329146
+            },
+            "supporting_hough_segments": 11
+          }
+        ],
+        "camera_roi": [
+          [
+            220,
+            302
+          ],
+          [
+            739,
+            302
+          ],
+          [
+            959,
+            464
+          ],
+          [
+            0,
+            464
+          ]
+        ],
+        "rejected_width_candidates": [],
+        "configuration": {
+          "horizon_y": 0.52,
+          "road_start_y": 0.56,
+          "road_end_y": 0.86,
+          "vanishing_x": 0.5,
+          "vanishing_tolerance": 0.1,
+          "minimum_support_fraction": 0.065,
+          "minimum_vertical_span_fraction": 0.065,
+          "minimum_segment_fraction": 0.024,
+          "cluster_bottom_distance_fraction": 0.035,
+          "minimum_marking_aspect_ratio": 3.0,
+          "maximum_paint_width_per_depth": 0.085
+        },
+        "raw_hough_segments": 52,
+        "perspective_consistent_segments": 26
+      },
+      "processing_ms": 33.865146804600954,
+      "prediction_image": "2026-08-26-16-33-35_frame_000500.jpg",
+      "original_image": "2026-08-26-16-33-35_frame_000500_original.jpg",
+      "ground_truth_used_in_forward": false
+    },
+    {
+      "frame": "2026-08-26-16-33-35_frame_000700",
+      "path": "data/processed/lane_geometry_development/2026-08-26-16-33-35_frame_000700.jpg",
+      "sha256": "f6b2e9cfec90a36a15e1196374f33a75cde379643a83839c564d5ef98564b17d",
+      "group": "已有开发片段",
+      "native_size": [
+        960,
+        540
+      ],
+      "result": {
+        "lines": [
+          {
+            "points": [
+              [
+                401.6912219026567,
+                302
+              ],
+              [
+                59.21303746652643,
+                464
+              ]
+            ],
+            "vertical_span_pixels": 163.0,
+            "supported_rows": 101,
+            "support_ratio": 0.6196319018404908,
+            "paint_width": {
+              "samples": 32,
+              "median_width_pixels": 8.0,
+              "median_width_per_depth": 0.048074952474611875
+            },
+            "supporting_hough_segments": 10
+          },
+          {
+            "points": [
+              [
+                341.6704530554432,
+                320
+              ],
+              [
+                202.37010907162198,
+                385
+              ]
+            ],
+            "vertical_span_pixels": 65.0,
+            "supported_rows": 66,
+            "support_ratio": 1.0,
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 4.0,
+              "median_width_per_depth": 0.047984644913627646
+            },
+            "supporting_hough_segments": 3
+          },
+          {
+            "points": [
+              [
+                317.5680215906874,
+                423
+              ],
+              [
+                269.0466483175919,
+                464
+              ]
+            ],
+            "vertical_span_pixels": 41.0,
+            "supported_rows": 41,
+            "support_ratio": 0.9761904761904762,
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 14.0,
+              "median_width_per_depth": 0.0790321132109362
+            },
+            "supporting_hough_segments": 6
+          },
+          {
+            "points": [
+              [
+                589.9837653486834,
+                350
+              ],
+              [
+                674.0563968043715,
+                412
+              ]
+            ],
+            "vertical_span_pixels": 62.0,
+            "supported_rows": 45,
+            "support_ratio": 0.7142857142857143,
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 3.0,
+              "median_width_per_depth": 0.023758954605997338
+            },
+            "supporting_hough_segments": 11
+          },
+          {
+            "points": [
+              [
+                615.6620063879204,
+                371
+              ],
+              [
+                712.0427971253379,
+                418
+              ]
+            ],
+            "vertical_span_pixels": 47.0,
+            "supported_rows": 42,
+            "support_ratio": 0.875,
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 6.0,
+              "median_width_per_depth": 0.04908157953446865
+            },
+            "supporting_hough_segments": 4
+          }
+        ],
+        "camera_roi": [
+          [
+            220,
+            302
+          ],
+          [
+            739,
+            302
+          ],
+          [
+            959,
+            464
+          ],
+          [
+            0,
+            464
+          ]
+        ],
+        "rejected_width_candidates": [
+          {
+            "points": [
+              [
+                440.2090552222468,
+                319
+              ],
+              [
+                414.02174377396057,
+                450
+              ]
+            ],
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 12.0,
+              "median_width_per_depth": 0.09072432177678282
+            },
+            "reason": "paint_too_broad_for_lane_stripe"
+          }
+        ],
+        "configuration": {
+          "horizon_y": 0.52,
+          "road_start_y": 0.56,
+          "road_end_y": 0.86,
+          "vanishing_x": 0.5,
+          "vanishing_tolerance": 0.1,
+          "minimum_support_fraction": 0.065,
+          "minimum_vertical_span_fraction": 0.065,
+          "minimum_segment_fraction": 0.024,
+          "cluster_bottom_distance_fraction": 0.035,
+          "minimum_marking_aspect_ratio": 3.0,
+          "maximum_paint_width_per_depth": 0.085
+        },
+        "raw_hough_segments": 141,
+        "perspective_consistent_segments": 50
+      },
+      "processing_ms": 68.1342058815062,
+      "prediction_image": "2026-08-26-16-33-35_frame_000700.jpg",
+      "original_image": "2026-08-26-16-33-35_frame_000700_original.jpg",
+      "ground_truth_used_in_forward": false
+    },
+    {
+      "frame": "2026-08-26-16-33-35_frame_000900",
+      "path": "data/processed/lane_geometry_development/2026-08-26-16-33-35_frame_000900.jpg",
+      "sha256": "986bff8bbe977371766adab087335b3837e14a40be63668ff098b9d87fe76dc4",
+      "group": "已有开发片段",
+      "native_size": [
+        960,
+        540
+      ],
+      "result": {
+        "lines": [],
+        "camera_roi": [
+          [
+            220,
+            302
+          ],
+          [
+            739,
+            302
+          ],
+          [
+            959,
+            464
+          ],
+          [
+            0,
+            464
+          ]
+        ],
+        "rejected_width_candidates": [],
+        "configuration": {
+          "horizon_y": 0.52,
+          "road_start_y": 0.56,
+          "road_end_y": 0.86,
+          "vanishing_x": 0.5,
+          "vanishing_tolerance": 0.1,
+          "minimum_support_fraction": 0.065,
+          "minimum_vertical_span_fraction": 0.065,
+          "minimum_segment_fraction": 0.024,
+          "cluster_bottom_distance_fraction": 0.035,
+          "minimum_marking_aspect_ratio": 3.0,
+          "maximum_paint_width_per_depth": 0.085
+        },
+        "raw_hough_segments": 160,
+        "perspective_consistent_segments": 0
+      },
+      "processing_ms": 50.52463477477431,
+      "prediction_image": "2026-08-26-16-33-35_frame_000900.jpg",
+      "original_image": "2026-08-26-16-33-35_frame_000900_original.jpg",
+      "ground_truth_used_in_forward": false
+    },
+    {
+      "frame": "2026-08-26-16-33-35_frame_001100",
+      "path": "data/processed/lane_geometry_development/2026-08-26-16-33-35_frame_001100.jpg",
+      "sha256": "842f82e19814f1dab44bd54768caf086e8307351fd49912ef18ed06a198a0a40",
+      "group": "已有开发片段",
+      "native_size": [
+        960,
+        540
+      ],
+      "result": {
+        "lines": [
+          {
+            "points": [
+              [
+                387.50827087416053,
+                341
+              ],
+              [
+                312.34816890629384,
+                446
+              ]
+            ],
+            "vertical_span_pixels": 105.0,
+            "supported_rows": 56,
+            "support_ratio": 0.5283018867924528,
+            "paint_width": {
+              "samples": 38,
+              "median_width_pixels": 11.5,
+              "median_width_per_depth": 0.07903680033259475
+            },
+            "supporting_hough_segments": 9
+          },
+          {
+            "points": [
+              [
+                477.59982129466664,
+                302
+              ],
+              [
+                685.6152210220263,
+                419
+              ]
+            ],
+            "vertical_span_pixels": 118.0,
+            "supported_rows": 111,
+            "support_ratio": 0.940677966101695,
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 6.0,
+              "median_width_per_depth": 0.05131394806406468
+            },
+            "supporting_hough_segments": 9
+          },
+          {
+            "points": [
+              [
+                476.91007392611334,
+                307
+              ],
+              [
+                686.7998602529196,
+                464
+              ]
+            ],
+            "vertical_span_pixels": 158.0,
+            "supported_rows": 157,
+            "support_ratio": 0.9936708860759493,
+            "paint_width": {
+              "samples": 45,
+              "median_width_pixels": 7.0,
+              "median_width_per_depth": 0.050505878687503086
+            },
+            "supporting_hough_segments": 11
+          }
+        ],
+        "camera_roi": [
+          [
+            220,
+            302
+          ],
+          [
+            739,
+            302
+          ],
+          [
+            959,
+            464
+          ],
+          [
+            0,
+            464
+          ]
+        ],
+        "rejected_width_candidates": [],
+        "configuration": {
+          "horizon_y": 0.52,
+          "road_start_y": 0.56,
+          "road_end_y": 0.86,
+          "vanishing_x": 0.5,
+          "vanishing_tolerance": 0.1,
+          "minimum_support_fraction": 0.065,
+          "minimum_vertical_span_fraction": 0.065,
+          "minimum_segment_fraction": 0.024,
+          "cluster_bottom_distance_fraction": 0.035,
+          "minimum_marking_aspect_ratio": 3.0,
+          "maximum_paint_width_per_depth": 0.085
+        },
+        "raw_hough_segments": 85,
+        "perspective_consistent_segments": 35
+      },
+      "processing_ms": 45.14498682692647,
+      "prediction_image": "2026-08-26-16-33-35_frame_001100.jpg",
+      "original_image": "2026-08-26-16-33-35_frame_001100_original.jpg",
+      "ground_truth_used_in_forward": false
+    }
+  ],
+  "code_sha256": "efc3acf096e2ccf77479a36e453d0eeb779bdfa485497b2868cbf8760e195447",
+  "pilot_manifest_sha256": "6c0662f2bdc2532aa47622fdf44f7769f90cd6897c4d9c99b30b5477b0088791",
+  "diagnostic_manifest_sha256": "83f19f9d160edf6a26e30b3b532563ce272abf14ebba07a6f1e9ad72b84b8d38",
+  "image_inputs_unchanged": true,
+  "annotations_used_in_forward": false,
+  "independent_accuracy": null,
+  "acceptance": "development baseline; misses and non-lane road-marking interference remain",
+  "limits": [
+    "Camera-specific road ROI and vanishing-point assumptions are explicit in each prediction.",
+    "Straight supported geometry only; curves and occlusions need further work.",
+    "Road arrows, vehicle edges and kerbs may still produce false line candidates.",
+    "The camera-specific paint-width limit can also reject broad true lane markings.",
+    "Some faint/dashed markings are missed. Line counts do not measure accuracy.",
+    "These existing images have been inspected during development and are not an independent test."
+  ],
+  "company_original_access": "none; Song copies only",
+  "user_reported_shaft_error": {
+    "frame": "frame_000428",
+    "image_sha256": "9941029e21608272d7400f8055da0e24c09f405a93575dc14e19eba0769b9659",
+    "review_region_xyxy": [
+      60,
+      375,
+      260,
+      475
+    ],
+    "reviewed_object": "visible road arrow shaft, reported as a false lane line by the user",
+    "before_false_candidate_lines": [
+      {
+        "points": [
+          [
+            221.00000121324842,
+            393
+          ],
+          [
+            78.99999878675146,
+            463
+          ]
+        ],
+        "vertical_span_pixels": 70.0,
+        "supported_rows": 70,
+        "support_ratio": 0.9859154929577465,
+        "supporting_hough_segments": 1
+      },
+      {
+        "points": [
+          [
+            234.6487014311747,
+            397
+          ],
+          [
+            113.36156758009429,
+            464
+          ]
+        ],
+        "vertical_span_pixels": 67.0,
+        "supported_rows": 68,
+        "support_ratio": 1.0,
+        "supporting_hough_segments": 2
+      }
+    ],
+    "after_false_candidate_lines": [],
+    "review_region_used_in_forward": false,
+    "before_report_sha256": "242ce8b690ff12de153808aeec1a9d6ecf7459e154975b8abe585fd20805768f",
+    "camera_specific_width_threshold": 0.085,
+    "limitations": "A development regression check for this screenshot; not an independent accuracy metric."
+  }
+}

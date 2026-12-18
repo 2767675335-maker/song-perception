@@ -1,0 +1,106 @@
+{
+  "scope": "Post-evaluation matching audit of the five evaluated outputs. False positives set to zero for the bound.",
+  "annotations_sha256": "c50e58523011d5c8a10c35864cc2b05e0c74a505840ec36c1a74f5fca7b7848c",
+  "evaluated_report_sha256": "4694591ce4c4f2df7167fccad310ebf627a542c7ee0e45c7aa32d193d2f0894b",
+  "evaluated_methods": [
+    "geometry",
+    "clrernet",
+    "clrernet_road_focus",
+    "segmentation_head",
+    "segmentation_reference"
+  ],
+  "frames": {
+    "B01": {
+      "matched_by_any_candidate": 4,
+      "matched_reference_indices": [
+        1,
+        2,
+        4,
+        5
+      ],
+      "false_positives_by_model": {
+        "geometry": 9,
+        "clrernet": 2,
+        "clrernet_road_focus": 1,
+        "segmentation_head": 2,
+        "segmentation_reference": 3
+      },
+      "reference_lines": 5
+    },
+    "B02": {
+      "matched_by_any_candidate": 2,
+      "matched_reference_indices": [
+        4,
+        6
+      ],
+      "false_positives_by_model": {
+        "geometry": 7,
+        "clrernet": 1,
+        "clrernet_road_focus": 3,
+        "segmentation_head": 9,
+        "segmentation_reference": 7
+      },
+      "reference_lines": 6
+    },
+    "B03": {
+      "matched_by_any_candidate": 0,
+      "matched_reference_indices": [],
+      "false_positives_by_model": {
+        "geometry": 5,
+        "clrernet": 3,
+        "clrernet_road_focus": 2,
+        "segmentation_head": 7,
+        "segmentation_reference": 7
+      },
+      "reference_lines": 0
+    },
+    "B04": {
+      "matched_by_any_candidate": 0,
+      "matched_reference_indices": [],
+      "false_positives_by_model": {
+        "geometry": 0,
+        "clrernet": 3,
+        "clrernet_road_focus": 4,
+        "segmentation_head": 6,
+        "segmentation_reference": 3
+      },
+      "reference_lines": 0
+    },
+    "B05": {
+      "matched_by_any_candidate": 0,
+      "matched_reference_indices": [],
+      "false_positives_by_model": {
+        "geometry": 2,
+        "clrernet": 0,
+        "clrernet_road_focus": 2,
+        "segmentation_head": 3,
+        "segmentation_reference": 0
+      },
+      "reference_lines": 0
+    },
+    "B06": {
+      "matched_by_any_candidate": 3,
+      "matched_reference_indices": [
+        1,
+        2,
+        3
+      ],
+      "false_positives_by_model": {
+        "geometry": 4,
+        "clrernet": 3,
+        "clrernet_road_focus": 2,
+        "segmentation_head": 2,
+        "segmentation_reference": 3
+      },
+      "reference_lines": 3
+    }
+  },
+  "zero_false_positive_ceiling": {
+    "tp": 9,
+    "fp": 0,
+    "fn": 5,
+    "precision": 1.0,
+    "recall": 0.6428571428571429,
+    "f1": 0.782608695652174
+  }
+}

@@ -1,0 +1,152 @@
+{
+  "image_size": [
+    960,
+    540
+  ],
+  "selection": "Fixed time percentiles. Source clips differ from the 53-frame training and old validation splits. Night clips share one collection. Frames manually reviewed before inference.",
+  "frames": [
+    {
+      "frame": "S01",
+      "clip": "2026-01-23-16-30-33",
+      "collection": "em4_test",
+      "camera": "Front_camera",
+      "lighting": "day",
+      "source_file": "1769157020350679040.jpeg",
+      "source_sha256": "de43132a551bdc277fe1629b5b1d4317fbd046badff4a78145bae25e53e62150",
+      "image": "images/S01.png",
+      "image_sha256": "2cea7e07d0aa2d61c476824c309d4776e150f696beda9dcc0747a03996cfbe8a"
+    },
+    {
+      "frame": "S02",
+      "clip": "2026-01-23-16-30-33",
+      "collection": "em4_test",
+      "camera": "Front_camera",
+      "lighting": "day",
+      "source_file": "1769157048400655104.jpeg",
+      "source_sha256": "bf35ca0159ba085de7a725a01e01b6c65bb3bec222ab71ce681e3576def4d58a",
+      "image": "images/S02.png",
+      "image_sha256": "c4d873cda3a75298da498046cc478b1f1860eb65d2eb81635d03d1cdea727477"
+    },
+    {
+      "frame": "S03",
+      "clip": "2026-08-26-16-28-35",
+      "collection": "0826_EM4_EMX",
+      "camera": "Front_camera",
+      "lighting": "day",
+      "source_file": "1787733066550684928.jpeg",
+      "source_sha256": "2db66218d4dc18be662d29ac77f39b0fec174441c940308e9ab97f601e52fa5d",
+      "image": "images/S03.png",
+      "image_sha256": "bff1a3d8074068028a5c2b95cb61b9c33167679b9c5d52fd3246bd4243bd86a6"
+    },
+    {
+      "frame": "S04",
+      "clip": "2026-08-26-16-33-35",
+      "collection": "0826_EM4_EMX",
+      "camera": "Front_camera",
+      "lighting": "day",
+      "source_file": "1787733314500679936.jpeg",
+      "source_sha256": "7ee2a31d556a835e12238bdf6e9f585133fb2c4dcb4b901dc432b4fdb99caf57",
+      "image": "images/S04.png",
+      "image_sha256": "dce5aa13ae405ba4e4bf8a1bf4678bf7c3ddc1189c9ad8ca839960f1d20f987c"
+    },
+    {
+      "frame": "S05",
+      "clip": "2026-08-26-17-24-44",
+      "collection": "0826_EM4_EMX",
+      "camera": "Front_camera",
+      "lighting": "day",
+      "source_file": "1787736498950704128.jpeg",
+      "source_sha256": "7b46f5b7b32e2abb4afb135f339e5b8acb81344d3b311c7987391b3fc45cb05a",
+      "image": "images/S05.png",
+      "image_sha256": "be0c43ef11a90a66dd112502e35c4ece765a7cef645d96f52c8a88f4a00e5c69"
+    },
+    {
+      "frame": "S06",
+      "clip": "2023-11-22-05-36-28",
+      "collection": "0907_EM4_EMX_night",
+      "camera": "Front_camera",
+      "lighting": "night",
+      "source_file": "1788783852300697088.jpeg",
+      "source_sha256": "d7406a2258bf2d25c218f2cb0f5e9cc8fe1192cb1ba75beb0fec4c84a2ffc347",
+      "image": "images/S06.png",
+      "image_sha256": "25f1bfd50c9db9a98dc52e50a982426be8fc180906b8d5fe556ab1817b4719db"
+    },
+    {
+      "frame": "S07",
+      "clip": "2023-11-22-05-40-28",
+      "collection": "0907_EM4_EMX_night",
+      "camera": "Front_camera",
+      "lighting": "night",
+      "source_file": "1788784111700645888.jpeg",
+      "source_sha256": "665dec0f0ab0104e285acd62456382a1db133e4b372a555df7e6d8032e5a71fc",
+      "image": "images/S07.png",
+      "image_sha256": "84adf32991bce68e73a491a3657881821bbe0e6c8335945fe8e15e4d4a594cd2"
+    },
+    {
+      "frame": "S08",
+      "clip": "2023-11-22-05-46-28",
+      "collection": "0907_EM4_EMX_night",
+      "camera": "Front_camera",
+      "lighting": "night",
+      "source_file": "1788784457250694144.jpeg",
+      "source_sha256": "e706dface8337176fc90c0e4e5a6b5728861debf2541baae72ddc75cdeb04a21",
+      "image": "images/S08.png",
+      "image_sha256": "ba34f200d66791a046dcb9afbf0591c18cf3c0eacf8ec10c30b41ec56e48bb84"
+    },
+    {
+      "frame": "S09",
+      "clip": "2023-11-22-05-48-28",
+      "collection": "0907_EM4_EMX_night",
+      "camera": "Front_camera",
+      "lighting": "night",
+      "source_file": "1788784603850710016.jpeg",
+      "source_sha256": "9ebf6f17f480180ae415197cde0e6fe2b9acd6f48743c9b21337428910810d76",
+      "image": "images/S09.png",
+      "image_sha256": "126fb6d425ac7c6f8eaecf51da055d21d667eb1e9c7ef56b9ab293c5071f31ca"
+    },
+    {
+      "frame": "S10",
+      "clip": "2023-11-22-05-54-28",
+      "collection": "0907_EM4_EMX_night",
+      "camera": "Front_camera",
+      "lighting": "night",
+      "source_file": "1788784939700648192.jpeg",
+      "source_sha256": "f252b670db835be7f49290cf5ef05a5c20e14f3c4e7d650c17cd6a5dde32ac1b",
+      "image": "images/S10.png",
+      "image_sha256": "f2c55e73fbd384104a63989614c4f4ae6a0121f4ea3982663d9a03f35f47e93d"
+    },
+    {
+      "frame": "S11",
+      "clip": "2023-11-22-05-58-28",
+      "collection": "0907_EM4_EMX_night",
+      "camera": "Front_camera",
+      "lighting": "night",
+      "source_file": "1788785196650675968.jpeg",
+      "source_sha256": "7556accf9f77b41c14922f27b70b0e3ef226623b1ee82d2c5714730dddf80592",
+      "image": "images/S11.png",
+      "image_sha256": "b1eb4fdd1b729202a28c7fb84aeb5bd266bddf2592b3ecd59d0c9851d67460a4"
+    },
+    {
+      "frame": "S12",
+      "clip": "2023-11-22-06-00-28",
+      "collection": "0907_EM4_EMX_night",
+      "camera": "Front_camera",
+      "lighting": "night",
+      "source_file": "1788785290050711040.jpeg",
+      "source_sha256": "36234d4492b16a992147198e6c2fd59dd653988619c54f086ce17c3e0c274b35",
+      "image": "images/S12.png",
+      "image_sha256": "c90c734f40c658febb8d87570a56b0a2378c9f29b1f6e5da73f0d10e45db9e33"
+    },
+    {
+      "frame": "S13",
+      "clip": "2023-11-22-06-24-28",
+      "collection": "0907_EM4_EMX_night",
+      "camera": "Front_camera",
+      "lighting": "night",
+      "source_file": "1788786767700683008.jpeg",
+      "source_sha256": "a7bbcc0cc6d27d7c9682932c52d4dfab00d74207a5eae52713ca9f99956c3533",
+      "image": "images/S13.png",
+      "image_sha256": "b694cb95d14e77c9bb05311cf63e8e2e06c61aef4d94e95c27af4276f3372046"
+    }
+  ]
+}

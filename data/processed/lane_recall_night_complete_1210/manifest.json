@@ -1,0 +1,119 @@
+{
+  "image_size": [
+    960,
+    540
+  ],
+  "frames": [
+    {
+      "frame": "TN02",
+      "collection": "0907_EM4_EMX_night",
+      "clip": "2023-11-22-05-22-28",
+      "lighting": "night",
+      "image": "images/TN02.png",
+      "source_file": "1788783049800695808.jpeg",
+      "source_sha256": "1f2d096f9db68d110b26b8148ff98665893f64dc96253580b4f0ddde1a8da98c",
+      "image_sha256": "3dde417cf7597fccba4b496d85d349e8d4073aa8756999e67bd284b75e35f71e",
+      "sampling_fraction": 0.68
+    },
+    {
+      "frame": "TN03",
+      "collection": "0907_EM4_EMX_night",
+      "clip": "2023-11-22-05-26-28",
+      "lighting": "night",
+      "image": "images/TN03.png",
+      "source_file": "1788783251100705024.jpeg",
+      "source_sha256": "cf7ec869501baba6cc2c2c126cd5cecf566e75bc2c4228ecbae71ba6444bc14d",
+      "image_sha256": "2bf119cb564a3e55fc1a476338486086f14e3bf5e9f3b64fc3a698a6bebac1ce",
+      "sampling_fraction": 0.36
+    },
+    {
+      "frame": "TN07",
+      "collection": "0907_EM4_EMX_night",
+      "clip": "2023-11-22-06-04-28",
+      "lighting": "night",
+      "image": "images/TN07.png",
+      "source_file": "1788785531250706944.jpeg",
+      "source_sha256": "32a5839a2685e116f0324a5b9715bcd9b688fa5f8309b22eaca5af7b8c7a2362",
+      "image_sha256": "5c697d1aa8134d4367b6cd904f6191a420ce61d021a9e99f3df09d2c4bc9c935",
+      "sampling_fraction": 0.36
+    },
+    {
+      "frame": "TN10",
+      "collection": "0907_EM4_EMX_night",
+      "clip": "2023-11-22-06-08-28",
+      "lighting": "night",
+      "image": "images/TN10.png",
+      "source_file": "1788785810000683008.jpeg",
+      "source_sha256": "744267404976c1964fbfb8a1dbb6cce34d43e0e8eb3ce2edfc11cc3edf4b09f5",
+      "image_sha256": "907babb30fa34381210fbedc65facdeeebfdb68b6e5f371aabe52e126b5fda5b",
+      "sampling_fraction": 0.68
+    },
+    {
+      "frame": "TN11",
+      "collection": "0907_EM4_EMX_night",
+      "clip": "2023-11-22-06-10-28",
+      "lighting": "night",
+      "image": "images/TN11.png",
+      "source_file": "1788785891300689920.jpeg",
+      "source_sha256": "69c371fd2b7eeb22488fcca20ba182c29859b1614e781a05d9833519e1436316",
+      "image_sha256": "6d779549815abcdf96946cdcea1d1dba021b465131972934d9885e28237a93e2",
+      "sampling_fraction": 0.36
+    },
+    {
+      "frame": "TN13",
+      "collection": "0907_EM4_EMX_night",
+      "clip": "2023-11-22-06-12-28",
+      "lighting": "night",
+      "image": "images/TN13.png",
+      "source_file": "1788786011300689920.jpeg",
+      "source_sha256": "17a562abf4c697d02d6f0f543ca6766fc915b5027318e804818f9227c4ffbbf8",
+      "image_sha256": "67f4a66f9edeb60192204304ee6132b0098c0c559216fb1de19614bb7767c03c",
+      "sampling_fraction": 0.36
+    },
+    {
+      "frame": "TN16",
+      "collection": "0907_EM4_EMX_night",
+      "clip": "2023-11-22-06-18-28",
+      "lighting": "night",
+      "image": "images/TN16.png",
+      "source_file": "1788786410050686976.jpeg",
+      "source_sha256": "24094180c8c93da9875cb05b5f118d71cfd46ab0d3ecdb879486158a0ddfaa81",
+      "image_sha256": "60a5287bd67b05c3675109a94855b060726dbe9f124bd2daedff8f6fc8c537ef",
+      "sampling_fraction": 0.68
+    },
+    {
+      "frame": "TN18",
+      "collection": "0907_EM4_EMX_night",
+      "clip": "2023-11-22-06-20-28",
+      "lighting": "night",
+      "image": "images/TN18.png",
+      "source_file": "1788786530050714880.jpeg",
+      "source_sha256": "90bcdc30307b855e2bd83b847ebd492f836726503121b29ec567e8236cff340a",
+      "image_sha256": "ef79fc1ce3f989b26bfdb99ae0d55cf73d8569cbe57bd348319bee163e9d6804",
+      "sampling_fraction": 0.68
+    },
+    {
+      "frame": "TN19",
+      "collection": "0907_EM4_EMX_night",
+      "clip": "2023-11-22-06-28-28",
+      "lighting": "night",
+      "image": "images/TN19.png",
+      "source_file": "1788786966600698112.jpeg",
+      "source_sha256": "622e45e965f390fdcdab526da683e8e57b82c0b140434e2a56c76d1bc739ee84",
+      "image_sha256": "35c34f87334b9d1545ed0675e875f9d309d8edfeb2ddd0a4ac35ed117bdbd24c",
+      "sampling_fraction": 0.36
+    },
+    {
+      "frame": "TN20",
+      "collection": "0907_EM4_EMX_night",
+      "clip": "2023-11-22-06-28-28",
+      "lighting": "night",
+      "image": "images/TN20.png",
+      "source_file": "1788787001050673920.jpeg",
+      "source_sha256": "2f45b37ff1263f6112ac4d5abbbdc5d5dfb10b3820f2afad43456c87e72f5056",
+      "image_sha256": "2765315c85b560ea1e01622b3e669bc8fb36fe802f1d084e16a5ecb1dd4ab27f",
+      "sampling_fraction": 0.68
+    }
+  ],
+  "scope": "Training only. Nine night clips picked by scene before model inference. Single reviewer traces visibly painted lane lines and leaves crossings and arrows unlabelled."
+}

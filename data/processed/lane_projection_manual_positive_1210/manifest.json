@@ -1,0 +1,108 @@
+{
+  "image_size": [
+    960,
+    540
+  ],
+  "frames": [
+    {
+      "frame": "V002",
+      "clip": "2026-08-26-16-13-35",
+      "collection": "0826_EM4_EMX",
+      "camera": "Front_camera",
+      "lighting": "day",
+      "supervision": "positive_only",
+      "source_file": "1787732119500713984.jpeg",
+      "source_sha256": "044d7cb16d4cc8166b1b80ca478f056d08d3669697a42037920b0f756105a382",
+      "image": "../lane_projected_training_1210/images/V002.png",
+      "image_sha256": "35de6efecc5bdc2df175d68d8f81cc20397ed711d20ef6505e17300381e26658",
+      "source_annotation": "frame_000718.json",
+      "source_annotation_sha256": "b3fef25210702a253ac6991c3ef241b0d65243cfbb5ab291f4f2c98da6d4af22"
+    },
+    {
+      "frame": "V019",
+      "clip": "2026-08-26-16-23-35",
+      "collection": "0826_EM4_EMX",
+      "camera": "Front_camera",
+      "lighting": "day",
+      "supervision": "positive_only",
+      "source_file": "1787732899100698112.jpeg",
+      "source_sha256": "b0959aff4551c8a2e1ea7838e4e7f60ba9b0dd44ee77aaee586d42f5612ec03d",
+      "image": "../lane_projected_training_1210/images/V019.png",
+      "image_sha256": "38d59794b105f896a38d884121f7fccc41f8e37ef92d8ce50e293a5c19068ddc",
+      "source_annotation": "frame_002514.json",
+      "source_annotation_sha256": "c0630bc6a333180a869b31f054c3c59784143b766a318ac3daebf125c0021fa3"
+    },
+    {
+      "frame": "V024",
+      "clip": "2026-08-26-16-44-44",
+      "collection": "0826_EM4_EMX",
+      "camera": "Front_camera",
+      "lighting": "day",
+      "supervision": "positive_only",
+      "source_file": "1787734059900721920.jpeg",
+      "source_sha256": "7cdf44a4f1dd662d6ec22755e0d03415339c47e93175542760f6d53e5d57cfef",
+      "image": "../lane_projected_training_1210/images/V024.png",
+      "image_sha256": "4d9910ed2c78c4fdb5adbb6b0946e788c51242e60989160a247a9a1cfb59edf6",
+      "source_annotation": "frame_001441.json",
+      "source_annotation_sha256": "b86a2b0679e09ca285abb88395c7c4ab4fc70b673ee6e6bae27b3dee803a1984"
+    },
+    {
+      "frame": "V036",
+      "clip": "2026-08-26-16-54-44",
+      "collection": "0826_EM4_EMX",
+      "camera": "Front_camera",
+      "lighting": "day",
+      "supervision": "positive_only",
+      "source_file": "1787734789100698112.jpeg",
+      "source_sha256": "cba39dc27ef75846823fc0eb1cff45ccdf5b5db5d42ece9aad2ec9dd17c8ced7",
+      "image": "../lane_projected_training_1210/images/V036.png",
+      "image_sha256": "10da034d15daef328ead97aebb53b38dfc9a11256d6cd8cbb3d927a7cfde552a",
+      "source_annotation": "frame_002729.json",
+      "source_annotation_sha256": "b911066aaad743802bf75d3a721925d859cf4302347480152643b189432ccfab"
+    },
+    {
+      "frame": "V107",
+      "clip": "2023-11-22-05-50-28",
+      "collection": "0907_EM4_EMX_night",
+      "camera": "Front_camera",
+      "lighting": "night",
+      "supervision": "positive_only",
+      "source_file": "1788784692300668928.jpeg",
+      "source_sha256": "e0df3a8d5c07e7fab1e4e1d96c8e43074d79b0eb978c68812a64c5b30831109d",
+      "image": "../lane_projected_training_1210/images/V107.png",
+      "image_sha256": "aa9c48e0a100b4b41248be65b01d23b059d16bcf91feed1f76452aba5244241a",
+      "source_annotation": "frame_000428.json",
+      "source_annotation_sha256": "cd78e78ccff633de3fcc109c0d2fa6ccac7c89280ccc27970f66f334004d1d59"
+    },
+    {
+      "frame": "V123",
+      "clip": "2023-11-22-06-02-28",
+      "collection": "0907_EM4_EMX_night",
+      "camera": "Front_camera",
+      "lighting": "night",
+      "supervision": "positive_only",
+      "source_file": "1788785469500685056.jpeg",
+      "source_sha256": "12516b021491bbc6870d91e6158b2bd39649f854433d5615729c251cdc448882",
+      "image": "../lane_projected_training_1210/images/V123.png",
+      "image_sha256": "d64eaad41620502200f185ff6f071775d0fc807ac49c8b4f6e2ba664d080869a",
+      "source_annotation": "frame_001000.json",
+      "source_annotation_sha256": "73b1c67b3a45f13a7c16617abcdb8633f0c1f6cc4a15b4e295a1945248560b98"
+    },
+    {
+      "frame": "V139",
+      "clip": "2023-11-22-06-16-28",
+      "collection": "0907_EM4_EMX_night",
+      "camera": "Front_camera",
+      "lighting": "night",
+      "supervision": "positive_only",
+      "source_file": "1788786266700710144.jpeg",
+      "source_sha256": "e7f86b0dba673296ab5aa377261f22902eee9ec4b6d4aac69a9f43a2064181e4",
+      "image": "../lane_projected_training_1210/images/V139.png",
+      "image_sha256": "e46add4c2cee9fcd335e7ce93df0dd548e3a31a61a13dafcff7627e6efb600f8",
+      "source_annotation": "frame_000572.json",
+      "source_annotation_sha256": "aa36bdbf34d0416021689263a3f3c3e3e48961eb809d2bca8d70c9c6da6eedb0"
+    }
+  ],
+  "source_manifest_sha256": "4f9e0c3e4c8e7e3d3b33731a407b891484de00a7c78862ab044e6e6dae52316a",
+  "selection": "Seven earlier development images with hand-traced selected paint positives. Unlabeled pixels are unknown."
+}

@@ -1,0 +1,101 @@
+{
+  "scope": "Previously scored no-target frames reused as training negatives. Their clips are excluded from evaluation of this run.",
+  "inputs": {
+    "lane_style_blind_1210": {
+      "manifest_sha256": "1b6b79cf679656fe1efd82d368f27989c94324880cbb3b1a340055d524cca37e",
+      "annotations_sha256": "769b2b0a0edddef46895e8d9c822badd2fc2ae647cd75ce4ddf8ce7242ff4ea8"
+    },
+    "lane_mcap_day_reserve_1210": {
+      "manifest_sha256": "7f0faefa863d2e2c221a1df6dd3e99bced9b090edd10e32991aa56de73c75c47",
+      "annotations_sha256": "bd1f625d412cc5cdf30ae18ce412b4dee9f1b748fbd2c5e55737cff7d594cd8f"
+    },
+    "lane_night_new_clip_sample_1210": {
+      "manifest_sha256": "f77790cf5ec23beabcec28d02db31d63fd435bf2e3d884217abc9fe07bd8eccd",
+      "annotations_sha256": "8a02764d8da02ed874cebef6a14bdb8e597dac260265b934ebbcdd48efc81b15"
+    }
+  },
+  "frames": [
+    {
+      "frame": "BG01",
+      "clip": "2026-08-26-17-24-44",
+      "collection": "0826_EM4_EMX",
+      "camera": "Front_camera",
+      "lighting": "day",
+      "source_file": "1787736498950704128.jpeg",
+      "source_sha256": "7b46f5b7b32e2abb4afb135f339e5b8acb81344d3b311c7987391b3fc45cb05a",
+      "image": "images/BG01.png",
+      "image_sha256": "be0c43ef11a90a66dd112502e35c4ece765a7cef645d96f52c8a88f4a00e5c69",
+      "original_frame": "S05"
+    },
+    {
+      "frame": "BG02",
+      "clip": "rosbag2_2026_12_03-15_32_02",
+      "source_file": "rosbag2_2026_12_03-15_32_02_0.mcap",
+      "timestamp_ns": 1796283155242949871,
+      "topic": "/front_120/image_processed",
+      "source_sha256": "8d649a61343fa18a1342b4e4b6a1014d823f7f92c265464fc684219cae356d66",
+      "image": "images/BG02.png",
+      "image_sha256": "ceaf80530f30bde0e4fe86f4edd229977ef54b8e266e361eb4156a37af18ef28",
+      "source_dimensions": [
+        1920,
+        1080
+      ],
+      "lighting": "day",
+      "original_frame": "M01"
+    },
+    {
+      "frame": "BG03",
+      "clip": "rosbag2_2026_12_03-15_32_02",
+      "source_file": "rosbag2_2026_12_03-15_32_02_0.mcap",
+      "timestamp_ns": 1796283210443777968,
+      "topic": "/front_120/image_processed",
+      "source_sha256": "a7e8a48a2bf0d7d4fa43c85bc3b294f32649e6a44d6c14c2acc2db95bf1427ac",
+      "image": "images/BG03.png",
+      "image_sha256": "7204f4523e1ab5bdcb60deda3a87052115eae924254680a1d72ee936f4c97b7b",
+      "source_dimensions": [
+        1920,
+        1080
+      ],
+      "lighting": "day",
+      "original_frame": "M02"
+    },
+    {
+      "frame": "BG04",
+      "clip": "rosbag2_2026_12_03-15_32_02",
+      "source_file": "rosbag2_2026_12_03-15_32_02_6.mcap",
+      "timestamp_ns": 1796283875258433846,
+      "topic": "/front_120/image_processed",
+      "source_sha256": "5c97eee2c1b9069c99353b82cab3561307ef3abac2996b0f8ff6f4c73013dec1",
+      "image": "images/BG04.png",
+      "image_sha256": "154baa060cfc1e0b68d205673807fe58c07a286ff3ce16a828eaea1a94329bed",
+      "source_dimensions": [
+        1920,
+        1080
+      ],
+      "lighting": "day",
+      "original_frame": "M07"
+    },
+    {
+      "frame": "BG05",
+      "collection": "0907_EM4_EMX_night",
+      "clip": "2023-11-22-05-16-28-err",
+      "lighting": "night",
+      "image": "images/BG05.png",
+      "source_file": "1788782621950664960.jpeg",
+      "source_sha256": "b08d2b6216bbbcfbaba8480836bc13c4aaeb5ddd2081657ac1614087afaf689c",
+      "image_sha256": "ff2cc25af0bea6b86e3ab87608a6699a06f13a574de0e90ff73e994f62734747",
+      "original_frame": "Y01"
+    },
+    {
+      "frame": "BG06",
+      "collection": "0907_EM4_EMX_night",
+      "clip": "2023-11-22-05-16-28-err",
+      "lighting": "night",
+      "image": "images/BG06.png",
+      "source_file": "1788782688500685056.jpeg",
+      "source_sha256": "aea18e251f230e6d19ca69ab8c31dce230041234e2a7dd8161ca274a5469475a",
+      "image_sha256": "e165e099455376115a6a74219bb2770332152e8534c4960eb61cc7c769abaa7e",
+      "original_frame": "Y04"
+    }
+  ]
+}

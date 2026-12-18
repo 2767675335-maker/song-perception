@@ -1,0 +1,109 @@
+{
+  "scope": "Two short windows from a single reviewed acquisition clip. Sample every second image.",
+  "frames": [
+    {
+      "frame": "moving1",
+      "image": "images/moving1.png",
+      "clip": "2023-11-22-05-32-28",
+      "lighting": "night",
+      "sequence": "moving",
+      "timestamp_ns": 1788783582050692096,
+      "source_sha256": "e80b63c2287d91a765fa59dafe873a3d5366c2da533556d25c6c690a7ec2be04",
+      "image_sha256": "40e2186316ae5c0c1fde230dcc88fc89ccdc9bba42ce1f7eada1fff08002ae5f",
+      "source_file": "1788783582050692096.jpeg",
+      "camera": "Front_camera",
+      "collection": "0907_EM4_EMX_night"
+    },
+    {
+      "frame": "moving2",
+      "image": "images/moving2.png",
+      "clip": "2023-11-22-05-32-28",
+      "lighting": "night",
+      "sequence": "moving",
+      "timestamp_ns": 1788783582150685184,
+      "source_sha256": "af8ac0b9fda87e31a65430a56f814bbe8233eaac2f0b4ff890344a5fa94a197c",
+      "image_sha256": "decd6b91df59e4d3bc395af92ff59f578f4698289e1593a80cfa56d598fe9efe",
+      "source_file": "1788783582150685184.jpeg",
+      "camera": "Front_camera",
+      "collection": "0907_EM4_EMX_night"
+    },
+    {
+      "frame": "moving3",
+      "image": "images/moving3.png",
+      "clip": "2023-11-22-05-32-28",
+      "lighting": "night",
+      "sequence": "moving",
+      "timestamp_ns": 1788783582250679040,
+      "source_sha256": "4399aa5badf1db44692701ecc6808ebaef16ba13aaacdb7ab52255bf21bb9289",
+      "image_sha256": "04b7a652effd961303cde5f0e98e9e102de59bd7a20ebfe72b0d039794167147",
+      "source_file": "1788783582250679040.jpeg",
+      "camera": "Front_camera",
+      "collection": "0907_EM4_EMX_night"
+    },
+    {
+      "frame": "moving4",
+      "image": "images/moving4.png",
+      "clip": "2023-11-22-05-32-28",
+      "lighting": "night",
+      "sequence": "moving",
+      "timestamp_ns": 1788783582350699008,
+      "source_sha256": "5f12e1b3dd265967840bee0ed1cf6cceeb73c6a3ef42a9fc248149d9f378f9fb",
+      "image_sha256": "4d8c2568169ba411a2ee0d7a7ddf0382e1c24dbb421ec3a0bf1bb8ff4093b18a",
+      "source_file": "1788783582350699008.jpeg",
+      "camera": "Front_camera",
+      "collection": "0907_EM4_EMX_night"
+    },
+    {
+      "frame": "queue1",
+      "image": "images/queue1.png",
+      "clip": "2023-11-22-05-32-28",
+      "lighting": "night",
+      "sequence": "queue",
+      "timestamp_ns": 1788783640100670976,
+      "source_sha256": "71b35d7ffbf014856503cdfe0a7428338ee58818bc7d37c85ffcb7e21bc923e0",
+      "image_sha256": "1dcc9a9ab4edc7337a116b5b85fc133d2f4c6249d7c0d21c3e4cea8762c2045d",
+      "source_file": "1788783640100670976.jpeg",
+      "camera": "Front_camera",
+      "collection": "0907_EM4_EMX_night"
+    },
+    {
+      "frame": "queue2",
+      "image": "images/queue2.png",
+      "clip": "2023-11-22-05-32-28",
+      "lighting": "night",
+      "sequence": "queue",
+      "timestamp_ns": 1788783640200665088,
+      "source_sha256": "b15f1fc1cf818323354e4d8a709a969caa8536c65a43af93ba7b5e08aa4ce075",
+      "image_sha256": "83ecdfae68d7422340aeea0388bd726aa9a114d7567a335e075f25d7161d6019",
+      "source_file": "1788783640200665088.jpeg",
+      "camera": "Front_camera",
+      "collection": "0907_EM4_EMX_night"
+    },
+    {
+      "frame": "queue3",
+      "image": "images/queue3.png",
+      "clip": "2023-11-22-05-32-28",
+      "lighting": "night",
+      "sequence": "queue",
+      "timestamp_ns": 1788783640300685056,
+      "source_sha256": "ea2f3cca45e17d37db745b27303163696df4196e35e3167fe5157141c4cbfeb3",
+      "image_sha256": "e6cbff9b53d297c36423db8a3b3ae42f4d1b2be2c23d3242094580e289e87290",
+      "source_file": "1788783640300685056.jpeg",
+      "camera": "Front_camera",
+      "collection": "0907_EM4_EMX_night"
+    },
+    {
+      "frame": "queue4",
+      "image": "images/queue4.png",
+      "clip": "2023-11-22-05-32-28",
+      "lighting": "night",
+      "sequence": "queue",
+      "timestamp_ns": 1788783640400679168,
+      "source_sha256": "76c81b9bf2e141173face61d4fe11539a083bd27199f70b0b49875229944cb3e",
+      "image_sha256": "9bca59590d731a342a89c9011d5d06b2e9eb0ecdcb1a83773c189c92aa6218ac",
+      "source_file": "1788783640400679168.jpeg",
+      "camera": "Front_camera",
+      "collection": "0907_EM4_EMX_night"
+    }
+  ]
+}

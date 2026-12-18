@@ -1,0 +1,108 @@
+{
+  "image_size": [
+    960,
+    540
+  ],
+  "scope": "Training only. Source clips disjoint from model evaluation.",
+  "frames": [
+    {
+      "frame": "DT01",
+      "clip": "2026-08-26-17-34-44-err",
+      "lighting": "day",
+      "image": "images/DT01.png",
+      "source_file": "1787736981550711040.jpeg",
+      "source_sha256": "63193faa2200bcab8d529541fd07dd38ec254c0e79682cbe416b0d692850a9e2",
+      "image_sha256": "ef2f6b20d543e9af5b879b47591d5302fa61ca00536b1310658ac2eaa983ab60"
+    },
+    {
+      "frame": "DT02",
+      "clip": "2026-08-26-17-34-44-err",
+      "lighting": "day",
+      "image": "images/DT02.png",
+      "source_file": "1787737059800698112.jpeg",
+      "source_sha256": "04eeba333e45f0bdd1278d11a3efd63998fa5b71ee7a7706b2406e8e6c8f564b",
+      "image_sha256": "064fa39b27e0387f57d5ef5ee93542c54752dc9be9ea075521be767d6c7e29d2"
+    },
+    {
+      "frame": "DT03",
+      "clip": "2026-08-26-17-34-44-err",
+      "lighting": "day",
+      "image": "images/DT03.png",
+      "source_file": "1787737135050693888.jpeg",
+      "source_sha256": "61ed6bd008c7935283d36d117e2d8b3c99283cb365f128867eb673685f701347",
+      "image_sha256": "901d695bff36c4f215e005bfcaf8d49227e5eb6ed15cf4b9922af1de16f9fcd0"
+    },
+    {
+      "frame": "DT04",
+      "clip": "2026-08-26-17-34-44-err",
+      "lighting": "day",
+      "image": "images/DT04.png",
+      "source_file": "1787737189200676864.jpeg",
+      "source_sha256": "4c9aeaa30c234f89bee62dc158bb6f1a75695a0a0fff5160035cd8b7ba785c25",
+      "image_sha256": "e7e8d86ecb2ad14ddbff3788c0f7b75a37902a533cf4d3addcba933e3e2ff159"
+    },
+    {
+      "frame": "DT05",
+      "clip": "2026-08-26-17-49-44-err",
+      "lighting": "day",
+      "image": "images/DT05.png",
+      "source_file": "1787737825300726016.jpeg",
+      "source_sha256": "791f81c17d92ee1ab79e4b39e940ebfe32b7ac8b6e96188b9840d69674baabfe",
+      "image_sha256": "14146a1874d4da0e420343cc8b3f4fecdcffea228e6b8d9f8fb990e31a0538ea"
+    },
+    {
+      "frame": "DT06",
+      "clip": "2026-08-26-17-49-44-err",
+      "lighting": "day",
+      "image": "images/DT06.png",
+      "source_file": "1787737837000791040.jpeg",
+      "source_sha256": "d90843bb519313fb5924d0c61d780e0db77872794824902191f48becb5fcaec7",
+      "image_sha256": "09d041c42f599019b4bc9fe68b4d89dd7f8bfb46ed4189ecd3c48f832986af7b"
+    },
+    {
+      "frame": "DT08",
+      "clip": "2026-08-26-17-49-44-err",
+      "lighting": "day",
+      "image": "images/DT08.png",
+      "source_file": "1787737856400727040.jpeg",
+      "source_sha256": "7e716d852afcc5dbc75b9779e82186cf58ecf915a1a0416793f4d2c43a789f0b",
+      "image_sha256": "009ba21fc2eff270b79d8ee0462ee5875b439a5c58470cecafac4c1ace2530bc"
+    },
+    {
+      "frame": "DT09",
+      "clip": "2011_09_26_drive_0022_sync",
+      "lighting": "day",
+      "image": "images/DT09.png",
+      "source_file": "002942.png",
+      "source_sha256": "7c137dc1ee57afa64ff20d52cb331a0049a3662573564ff52861985031db6b89",
+      "image_sha256": "1dec6bb7ebd355f8b9d525d4aa9a40a006f93f9cf338878a9e73fbcaf00d70b5"
+    },
+    {
+      "frame": "DT10",
+      "clip": "2011_09_26_drive_0023_sync",
+      "lighting": "day",
+      "image": "images/DT10.png",
+      "source_file": "005280.png",
+      "source_sha256": "d5cd563ba07689c1271d572dcd77b36e6099226110b16fe0ac0eed7661c25631",
+      "image_sha256": "54dd0007788d6b23337d198f4a87e10ed562b05fa0296048c30fd9ea828403a2"
+    },
+    {
+      "frame": "DT11",
+      "clip": "2011_09_26_drive_0061_sync",
+      "lighting": "day",
+      "image": "images/DT11.png",
+      "source_file": "005710.png",
+      "source_sha256": "3d4a5402a2232dad850c4752ea3d0f1ed2d4ce5563088d9181e5bd80f74d922b",
+      "image_sha256": "1304630ea0779d70d03e63b208881656a25629a907622f3a075fec3c45672ef3"
+    },
+    {
+      "frame": "DT13",
+      "clip": "2011_09_26_drive_0014_sync",
+      "lighting": "day",
+      "image": "images/DT13.png",
+      "source_file": "002919.png",
+      "source_sha256": "5b8f8300cc816c9f1f5d1cd9634dda7e36d6e3d1587b2acd740e8741a0fa89a4",
+      "image_sha256": "08a862751231ed268dc6fbf270c721bc42b903399b0754fea7ad3d3fd2f80a54"
+    }
+  ]
+}

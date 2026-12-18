@@ -1,0 +1,1223 @@
+{
+  "scope": "Partial label correction on a reused diagnostic set after detection results existed. Same archived predictions, unchanged scoring. Treat refreshed numbers as annotation sensitivity only.",
+  "old_sha256": "5230e7996c53766eb27a5b5691e8f8df5d142a1b22274b1f16ade13de3ceedd2",
+  "audit_sha256": "6a414d93aaeca1ef8b37ce665e3816c4f339ba7f310bca1f94bfcdba055b4355",
+  "frames": {
+    "X01": {
+      "old_segments": 0,
+      "audit_segments": 0,
+      "results": {
+        "fixed_CLRerNet": {
+          "prior": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "audit": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "local_appearance": {
+          "prior": {
+            "tp": 0,
+            "fp": 10,
+            "fn": 0
+          },
+          "audit": {
+            "tp": 0,
+            "fp": 10,
+            "fn": 0
+          }
+        },
+        "geometry_ranker": {
+          "prior": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "audit": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "fusion_ranker": {
+          "prior": {
+            "tp": 0,
+            "fp": 6,
+            "fn": 0
+          },
+          "audit": {
+            "tp": 0,
+            "fp": 6,
+            "fn": 0
+          }
+        }
+      }
+    },
+    "X02": {
+      "old_segments": 0,
+      "audit_segments": 0,
+      "results": {
+        "fixed_CLRerNet": {
+          "prior": {
+            "tp": 0,
+            "fp": 3,
+            "fn": 0
+          },
+          "audit": {
+            "tp": 0,
+            "fp": 3,
+            "fn": 0
+          }
+        },
+        "local_appearance": {
+          "prior": {
+            "tp": 0,
+            "fp": 8,
+            "fn": 0
+          },
+          "audit": {
+            "tp": 0,
+            "fp": 8,
+            "fn": 0
+          }
+        },
+        "geometry_ranker": {
+          "prior": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "audit": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "fusion_ranker": {
+          "prior": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 0
+          },
+          "audit": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 0
+          }
+        }
+      }
+    },
+    "X03": {
+      "old_segments": 0,
+      "audit_segments": 0,
+      "results": {
+        "fixed_CLRerNet": {
+          "prior": {
+            "tp": 0,
+            "fp": 2,
+            "fn": 0
+          },
+          "audit": {
+            "tp": 0,
+            "fp": 2,
+            "fn": 0
+          }
+        },
+        "local_appearance": {
+          "prior": {
+            "tp": 0,
+            "fp": 9,
+            "fn": 0
+          },
+          "audit": {
+            "tp": 0,
+            "fp": 9,
+            "fn": 0
+          }
+        },
+        "geometry_ranker": {
+          "prior": {
+            "tp": 0,
+            "fp": 2,
+            "fn": 0
+          },
+          "audit": {
+            "tp": 0,
+            "fp": 2,
+            "fn": 0
+          }
+        },
+        "fusion_ranker": {
+          "prior": {
+            "tp": 0,
+            "fp": 5,
+            "fn": 0
+          },
+          "audit": {
+            "tp": 0,
+            "fp": 5,
+            "fn": 0
+          }
+        }
+      }
+    },
+    "X04": {
+      "old_segments": 0,
+      "audit_segments": 0,
+      "results": {
+        "fixed_CLRerNet": {
+          "prior": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 0
+          },
+          "audit": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 0
+          }
+        },
+        "local_appearance": {
+          "prior": {
+            "tp": 0,
+            "fp": 5,
+            "fn": 0
+          },
+          "audit": {
+            "tp": 0,
+            "fp": 5,
+            "fn": 0
+          }
+        },
+        "geometry_ranker": {
+          "prior": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "audit": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "fusion_ranker": {
+          "prior": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 0
+          },
+          "audit": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 0
+          }
+        }
+      }
+    },
+    "X05": {
+      "old_segments": 9,
+      "audit_segments": 16,
+      "results": {
+        "fixed_CLRerNet": {
+          "prior": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 7
+          },
+          "audit": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 14
+          }
+        },
+        "local_appearance": {
+          "prior": {
+            "tp": 1,
+            "fp": 4,
+            "fn": 8
+          },
+          "audit": {
+            "tp": 1,
+            "fp": 4,
+            "fn": 15
+          }
+        },
+        "geometry_ranker": {
+          "prior": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 7
+          },
+          "audit": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 14
+          }
+        },
+        "fusion_ranker": {
+          "prior": {
+            "tp": 3,
+            "fp": 3,
+            "fn": 6
+          },
+          "audit": {
+            "tp": 3,
+            "fp": 3,
+            "fn": 13
+          }
+        }
+      }
+    },
+    "X06": {
+      "old_segments": 11,
+      "audit_segments": 15,
+      "results": {
+        "fixed_CLRerNet": {
+          "prior": {
+            "tp": 0,
+            "fp": 10,
+            "fn": 11
+          },
+          "audit": {
+            "tp": 5,
+            "fp": 5,
+            "fn": 10
+          }
+        },
+        "local_appearance": {
+          "prior": {
+            "tp": 0,
+            "fp": 9,
+            "fn": 11
+          },
+          "audit": {
+            "tp": 2,
+            "fp": 7,
+            "fn": 13
+          }
+        },
+        "geometry_ranker": {
+          "prior": {
+            "tp": 0,
+            "fp": 6,
+            "fn": 11
+          },
+          "audit": {
+            "tp": 5,
+            "fp": 1,
+            "fn": 10
+          }
+        },
+        "fusion_ranker": {
+          "prior": {
+            "tp": 0,
+            "fp": 15,
+            "fn": 11
+          },
+          "audit": {
+            "tp": 5,
+            "fp": 10,
+            "fn": 10
+          }
+        }
+      }
+    },
+    "X07": {
+      "old_segments": 0,
+      "audit_segments": 0,
+      "results": {
+        "fixed_CLRerNet": {
+          "prior": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "audit": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "local_appearance": {
+          "prior": {
+            "tp": 0,
+            "fp": 2,
+            "fn": 0
+          },
+          "audit": {
+            "tp": 0,
+            "fp": 2,
+            "fn": 0
+          }
+        },
+        "geometry_ranker": {
+          "prior": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "audit": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "fusion_ranker": {
+          "prior": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "audit": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      }
+    },
+    "X08": {
+      "old_segments": 0,
+      "audit_segments": 0,
+      "results": {
+        "fixed_CLRerNet": {
+          "prior": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "audit": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "local_appearance": {
+          "prior": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "audit": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "geometry_ranker": {
+          "prior": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "audit": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "fusion_ranker": {
+          "prior": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "audit": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      }
+    },
+    "X09": {
+      "old_segments": 0,
+      "audit_segments": 0,
+      "results": {
+        "fixed_CLRerNet": {
+          "prior": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "audit": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "local_appearance": {
+          "prior": {
+            "tp": 0,
+            "fp": 3,
+            "fn": 0
+          },
+          "audit": {
+            "tp": 0,
+            "fp": 3,
+            "fn": 0
+          }
+        },
+        "geometry_ranker": {
+          "prior": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "audit": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "fusion_ranker": {
+          "prior": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 0
+          },
+          "audit": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 0
+          }
+        }
+      }
+    },
+    "X10": {
+      "old_segments": 1,
+      "audit_segments": 1,
+      "results": {
+        "fixed_CLRerNet": {
+          "prior": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1
+          },
+          "audit": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1
+          }
+        },
+        "local_appearance": {
+          "prior": {
+            "tp": 1,
+            "fp": 6,
+            "fn": 0
+          },
+          "audit": {
+            "tp": 1,
+            "fp": 6,
+            "fn": 0
+          }
+        },
+        "geometry_ranker": {
+          "prior": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1
+          },
+          "audit": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1
+          }
+        },
+        "fusion_ranker": {
+          "prior": {
+            "tp": 1,
+            "fp": 2,
+            "fn": 0
+          },
+          "audit": {
+            "tp": 1,
+            "fp": 2,
+            "fn": 0
+          }
+        }
+      }
+    },
+    "X11": {
+      "old_segments": 7,
+      "audit_segments": 7,
+      "results": {
+        "fixed_CLRerNet": {
+          "prior": {
+            "tp": 5,
+            "fp": 4,
+            "fn": 2
+          },
+          "audit": {
+            "tp": 5,
+            "fp": 4,
+            "fn": 2
+          }
+        },
+        "local_appearance": {
+          "prior": {
+            "tp": 2,
+            "fp": 8,
+            "fn": 5
+          },
+          "audit": {
+            "tp": 2,
+            "fp": 8,
+            "fn": 5
+          }
+        },
+        "geometry_ranker": {
+          "prior": {
+            "tp": 4,
+            "fp": 4,
+            "fn": 3
+          },
+          "audit": {
+            "tp": 4,
+            "fp": 4,
+            "fn": 3
+          }
+        },
+        "fusion_ranker": {
+          "prior": {
+            "tp": 5,
+            "fp": 9,
+            "fn": 2
+          },
+          "audit": {
+            "tp": 5,
+            "fp": 9,
+            "fn": 2
+          }
+        }
+      }
+    },
+    "X12": {
+      "old_segments": 4,
+      "audit_segments": 4,
+      "results": {
+        "fixed_CLRerNet": {
+          "prior": {
+            "tp": 2,
+            "fp": 2,
+            "fn": 2
+          },
+          "audit": {
+            "tp": 2,
+            "fp": 2,
+            "fn": 2
+          }
+        },
+        "local_appearance": {
+          "prior": {
+            "tp": 2,
+            "fp": 5,
+            "fn": 2
+          },
+          "audit": {
+            "tp": 2,
+            "fp": 5,
+            "fn": 2
+          }
+        },
+        "geometry_ranker": {
+          "prior": {
+            "tp": 2,
+            "fp": 2,
+            "fn": 2
+          },
+          "audit": {
+            "tp": 2,
+            "fp": 2,
+            "fn": 2
+          }
+        },
+        "fusion_ranker": {
+          "prior": {
+            "tp": 2,
+            "fp": 2,
+            "fn": 2
+          },
+          "audit": {
+            "tp": 2,
+            "fp": 2,
+            "fn": 2
+          }
+        }
+      }
+    },
+    "X13": {
+      "old_segments": 0,
+      "audit_segments": 0,
+      "results": {
+        "fixed_CLRerNet": {
+          "prior": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "audit": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "local_appearance": {
+          "prior": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 0
+          },
+          "audit": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 0
+          }
+        },
+        "geometry_ranker": {
+          "prior": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "audit": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "fusion_ranker": {
+          "prior": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "audit": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      }
+    },
+    "X14": {
+      "old_segments": 5,
+      "audit_segments": 7,
+      "results": {
+        "fixed_CLRerNet": {
+          "prior": {
+            "tp": 0,
+            "fp": 2,
+            "fn": 5
+          },
+          "audit": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 5
+          }
+        },
+        "local_appearance": {
+          "prior": {
+            "tp": 1,
+            "fp": 5,
+            "fn": 4
+          },
+          "audit": {
+            "tp": 2,
+            "fp": 4,
+            "fn": 5
+          }
+        },
+        "geometry_ranker": {
+          "prior": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 5
+          },
+          "audit": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 6
+          }
+        },
+        "fusion_ranker": {
+          "prior": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 4
+          },
+          "audit": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 5
+          }
+        }
+      }
+    },
+    "X15": {
+      "old_segments": 5,
+      "audit_segments": 5,
+      "results": {
+        "fixed_CLRerNet": {
+          "prior": {
+            "tp": 4,
+            "fp": 3,
+            "fn": 1
+          },
+          "audit": {
+            "tp": 3,
+            "fp": 4,
+            "fn": 2
+          }
+        },
+        "local_appearance": {
+          "prior": {
+            "tp": 4,
+            "fp": 5,
+            "fn": 1
+          },
+          "audit": {
+            "tp": 4,
+            "fp": 5,
+            "fn": 1
+          }
+        },
+        "geometry_ranker": {
+          "prior": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 2
+          },
+          "audit": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 2
+          }
+        },
+        "fusion_ranker": {
+          "prior": {
+            "tp": 4,
+            "fp": 3,
+            "fn": 1
+          },
+          "audit": {
+            "tp": 4,
+            "fp": 3,
+            "fn": 1
+          }
+        }
+      }
+    },
+    "X16": {
+      "old_segments": 4,
+      "audit_segments": 4,
+      "results": {
+        "fixed_CLRerNet": {
+          "prior": {
+            "tp": 1,
+            "fp": 6,
+            "fn": 3
+          },
+          "audit": {
+            "tp": 3,
+            "fp": 4,
+            "fn": 1
+          }
+        },
+        "local_appearance": {
+          "prior": {
+            "tp": 2,
+            "fp": 9,
+            "fn": 2
+          },
+          "audit": {
+            "tp": 4,
+            "fp": 7,
+            "fn": 0
+          }
+        },
+        "geometry_ranker": {
+          "prior": {
+            "tp": 2,
+            "fp": 7,
+            "fn": 2
+          },
+          "audit": {
+            "tp": 4,
+            "fp": 5,
+            "fn": 0
+          }
+        },
+        "fusion_ranker": {
+          "prior": {
+            "tp": 2,
+            "fp": 6,
+            "fn": 2
+          },
+          "audit": {
+            "tp": 3,
+            "fp": 5,
+            "fn": 1
+          }
+        }
+      }
+    },
+    "X17": {
+      "old_segments": 5,
+      "audit_segments": 7,
+      "results": {
+        "fixed_CLRerNet": {
+          "prior": {
+            "tp": 2,
+            "fp": 3,
+            "fn": 3
+          },
+          "audit": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 2
+          }
+        },
+        "local_appearance": {
+          "prior": {
+            "tp": 1,
+            "fp": 10,
+            "fn": 4
+          },
+          "audit": {
+            "tp": 4,
+            "fp": 7,
+            "fn": 3
+          }
+        },
+        "geometry_ranker": {
+          "prior": {
+            "tp": 2,
+            "fp": 4,
+            "fn": 3
+          },
+          "audit": {
+            "tp": 5,
+            "fp": 1,
+            "fn": 2
+          }
+        },
+        "fusion_ranker": {
+          "prior": {
+            "tp": 2,
+            "fp": 4,
+            "fn": 3
+          },
+          "audit": {
+            "tp": 5,
+            "fp": 1,
+            "fn": 2
+          }
+        }
+      }
+    }
+  },
+  "summary": {
+    "day": {
+      "fixed_CLRerNet": {
+        "prior": {
+          "tp": 9,
+          "fp": 29,
+          "fn": 25,
+          "precision": 0.23684210526315788,
+          "recall": 0.2647058823529412,
+          "f1": 0.25
+        },
+        "audit": {
+          "tp": 18,
+          "fp": 20,
+          "fn": 29,
+          "precision": 0.47368421052631576,
+          "recall": 0.3829787234042553,
+          "f1": 0.4235294117647059
+        }
+      },
+      "local_appearance": {
+        "prior": {
+          "tp": 8,
+          "fp": 69,
+          "fn": 26,
+          "precision": 0.1038961038961039,
+          "recall": 0.23529411764705882,
+          "f1": 0.14414414414414414
+        },
+        "audit": {
+          "tp": 15,
+          "fp": 62,
+          "fn": 32,
+          "precision": 0.19480519480519481,
+          "recall": 0.3191489361702128,
+          "f1": 0.24193548387096775
+        }
+      },
+      "geometry_ranker": {
+        "prior": {
+          "tp": 9,
+          "fp": 20,
+          "fn": 25,
+          "precision": 0.3103448275862069,
+          "recall": 0.2647058823529412,
+          "f1": 0.2857142857142857
+        },
+        "audit": {
+          "tp": 19,
+          "fp": 10,
+          "fn": 28,
+          "precision": 0.6551724137931034,
+          "recall": 0.40425531914893614,
+          "f1": 0.5
+        }
+      },
+      "fusion_ranker": {
+        "prior": {
+          "tp": 11,
+          "fp": 44,
+          "fn": 23,
+          "precision": 0.2,
+          "recall": 0.3235294117647059,
+          "f1": 0.24719101123595505
+        },
+        "audit": {
+          "tp": 20,
+          "fp": 35,
+          "fn": 27,
+          "precision": 0.36363636363636365,
+          "recall": 0.425531914893617,
+          "f1": 0.39215686274509803
+        }
+      }
+    },
+    "indoor": {
+      "fixed_CLRerNet": {
+        "prior": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null
+        },
+        "audit": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null
+        }
+      },
+      "local_appearance": {
+        "prior": {
+          "tp": 0,
+          "fp": 2,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": null,
+          "f1": 0.0
+        },
+        "audit": {
+          "tp": 0,
+          "fp": 2,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": null,
+          "f1": 0.0
+        }
+      },
+      "geometry_ranker": {
+        "prior": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null
+        },
+        "audit": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null
+        }
+      },
+      "fusion_ranker": {
+        "prior": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null
+        },
+        "audit": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null
+        }
+      }
+    },
+    "night": {
+      "fixed_CLRerNet": {
+        "prior": {
+          "tp": 0,
+          "fp": 2,
+          "fn": 6,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "audit": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 6,
+          "precision": 1.0,
+          "recall": 0.25,
+          "f1": 0.4
+        }
+      },
+      "local_appearance": {
+        "prior": {
+          "tp": 2,
+          "fp": 15,
+          "fn": 4,
+          "precision": 0.11764705882352941,
+          "recall": 0.3333333333333333,
+          "f1": 0.17391304347826086
+        },
+        "audit": {
+          "tp": 3,
+          "fp": 14,
+          "fn": 5,
+          "precision": 0.17647058823529413,
+          "recall": 0.375,
+          "f1": 0.24
+        }
+      },
+      "geometry_ranker": {
+        "prior": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 6,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "audit": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 7,
+          "precision": 1.0,
+          "recall": 0.125,
+          "f1": 0.2222222222222222
+        }
+      },
+      "fusion_ranker": {
+        "prior": {
+          "tp": 2,
+          "fp": 4,
+          "fn": 4,
+          "precision": 0.3333333333333333,
+          "recall": 0.3333333333333333,
+          "f1": 0.3333333333333333
+        },
+        "audit": {
+          "tp": 3,
+          "fp": 3,
+          "fn": 5,
+          "precision": 0.5,
+          "recall": 0.375,
+          "f1": 0.42857142857142855
+        }
+      }
+    },
+    "dusk": {
+      "fixed_CLRerNet": {
+        "prior": {
+          "tp": 7,
+          "fp": 6,
+          "fn": 4,
+          "precision": 0.5384615384615384,
+          "recall": 0.6363636363636364,
+          "f1": 0.5833333333333334
+        },
+        "audit": {
+          "tp": 7,
+          "fp": 6,
+          "fn": 4,
+          "precision": 0.5384615384615384,
+          "recall": 0.6363636363636364,
+          "f1": 0.5833333333333334
+        }
+      },
+      "local_appearance": {
+        "prior": {
+          "tp": 4,
+          "fp": 13,
+          "fn": 7,
+          "precision": 0.23529411764705882,
+          "recall": 0.36363636363636365,
+          "f1": 0.2857142857142857
+        },
+        "audit": {
+          "tp": 4,
+          "fp": 13,
+          "fn": 7,
+          "precision": 0.23529411764705882,
+          "recall": 0.36363636363636365,
+          "f1": 0.2857142857142857
+        }
+      },
+      "geometry_ranker": {
+        "prior": {
+          "tp": 6,
+          "fp": 6,
+          "fn": 5,
+          "precision": 0.5,
+          "recall": 0.5454545454545454,
+          "f1": 0.5217391304347826
+        },
+        "audit": {
+          "tp": 6,
+          "fp": 6,
+          "fn": 5,
+          "precision": 0.5,
+          "recall": 0.5454545454545454,
+          "f1": 0.5217391304347826
+        }
+      },
+      "fusion_ranker": {
+        "prior": {
+          "tp": 7,
+          "fp": 11,
+          "fn": 4,
+          "precision": 0.3888888888888889,
+          "recall": 0.6363636363636364,
+          "f1": 0.4827586206896552
+        },
+        "audit": {
+          "tp": 7,
+          "fp": 11,
+          "fn": 4,
+          "precision": 0.3888888888888889,
+          "recall": 0.6363636363636364,
+          "f1": 0.4827586206896552
+        }
+      }
+    }
+  }
+}
