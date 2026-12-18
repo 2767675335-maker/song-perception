@@ -1,0 +1,90 @@
+{
+  "manifest_sha256": "34fff2ec655a71f80e3e7499b084c742caa046f8c7d90665d48414bf6cf3a019",
+  "scope": "unmarked_curb_negatives_train_only",
+  "frames": {
+    "006431": {
+      "reviewed": true,
+      "lines": []
+    },
+    "004261": {
+      "reviewed": true,
+      "lines": []
+    },
+    "005969": {
+      "reviewed": true,
+      "lines": []
+    },
+    "001599": {
+      "reviewed": true,
+      "lines": []
+    },
+    "002355": {
+      "reviewed": true,
+      "lines": []
+    },
+    "005480": {
+      "reviewed": true,
+      "lines": []
+    },
+    "005499": {
+      "reviewed": true,
+      "lines": []
+    },
+    "002063": {
+      "reviewed": true,
+      "lines": []
+    },
+    "001919": {
+      "reviewed": true,
+      "lines": []
+    },
+    "006155": {
+      "reviewed": true,
+      "lines": []
+    },
+    "001271": {
+      "reviewed": true,
+      "lines": []
+    },
+    "005269": {
+      "reviewed": true,
+      "lines": []
+    },
+    "004251": {
+      "reviewed": true,
+      "lines": []
+    },
+    "004423": {
+      "reviewed": true,
+      "lines": []
+    },
+    "002633": {
+      "reviewed": true,
+      "lines": []
+    },
+    "000196": {
+      "reviewed": true,
+      "lines": []
+    },
+    "007175": {
+      "reviewed": true,
+      "lines": []
+    },
+    "000770": {
+      "reviewed": true,
+      "lines": []
+    },
+    "005639": {
+      "reviewed": true,
+      "lines": []
+    },
+    "003766": {
+      "reviewed": true,
+      "lines": []
+    },
+    "006025": {
+      "reviewed": true,
+      "lines": []
+    }
+  }
+}
