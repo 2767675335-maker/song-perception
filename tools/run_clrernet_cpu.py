@@ -83,7 +83,8 @@ def load_source(path):
     return result
 
 
-def load_model():
+def load_model(weights=None):
+    weights_path = Path(weights) if weights is not None else WEIGHTS
     models, tasks = Registry(), Registry()
     module('mmcv.cnn', ConvModule=ConvModule)
     module('mmcv.cnn.bricks.transformer', build_attention=models.build)
@@ -111,7 +112,7 @@ def load_model():
     model.backbone = models.build(config['backbone'])
     model.neck = models.build(config['neck'])
     model.bbox_head = models.build(head)
-    state = torch.load(WEIGHTS, map_location='cpu', weights_only=True)['state_dict']
+    state = torch.load(weights_path, map_location='cpu', weights_only=True)['state_dict']
     model.load_state_dict(state, strict=True)
     return model.eval(), len(state)
 

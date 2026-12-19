@@ -75,7 +75,13 @@ def rescale_lines(lines: list[dict], src_size: tuple[int, int], dst_size: tuple[
 class ClrernetLaneDetector:
     """CLRerNet DLA-34 road_focus + YOLOv8s-seg vehicle occlusion mask + paint-support trim."""
 
-    def __init__(self, contrast: int = 8, min_support: float = 0.60, max_gap: int = 8):
+    def __init__(
+        self,
+        contrast: int = 8,
+        min_support: float = 0.60,
+        max_gap: int = 8,
+        weights: str | Path | None = None,
+    ):
         tools_dir = str(ROOT / 'tools')
         if tools_dir not in sys.path:
             sys.path.insert(0, tools_dir)
@@ -87,15 +93,16 @@ class ClrernetLaneDetector:
         from prepare_pointpainting_labels import DEFAULT_SEG_WEIGHTS
         from run_clrernet_cpu import WEIGHTS as CLR_WEIGHTS, load_model, predict
 
+        weights_path = Path(weights) if weights is not None else CLR_WEIGHTS
         self.contrast = int(contrast)
         self.min_support = float(min_support)
         self.max_gap = int(max_gap)
-        self.clrernet_weights = CLR_WEIGHTS
+        self.clrernet_weights = weights_path
         self.vehicle_weights = DEFAULT_SEG_WEIGHTS
-        self.clrernet_weights_sha256 = _sha256(CLR_WEIGHTS)
+        self.clrernet_weights_sha256 = _sha256(weights_path)
         self.vehicle_weights_sha256 = _sha256(DEFAULT_SEG_WEIGHTS)
 
-        self.lane_model, _ = load_model()
+        self.lane_model, _ = load_model(weights=weights_path)
         self.vehicle_model = YOLO(str(DEFAULT_SEG_WEIGHTS))
         self.vehicle_classes = [i for i, name in self.vehicle_model.names.items() if name in VEHICLES]
         self._mask_vehicles = mask_vehicles
