@@ -154,16 +154,29 @@ def run_stage_export(args: argparse.Namespace, *, pure_val_only: bool = False):
                 with torch.amp.autocast('cuda', enabled=True):
                     for m in model.module_list:
                         batch = m(batch)
-                boxes = batch['batch_box_preds'][0].detach().float().cpu().contiguous()
-                scores, labels = batch['batch_cls_preds'][0].detach().float().cpu().sigmoid().max(dim=1)
-                sel = select_boxes(boxes, scores, labels, post_cfg, {BASELINE: None, 'per_class_ped_0.20': 0.20})
-                if not ped_only_alt:
-                    k0 = sel[BASELINE]
-                    base_rows.append(ds.generate_prediction_dicts(batch, [{'pred_boxes': boxes[k0], 'pred_scores': scores[k0], 'pred_labels': labels[k0] + 1}], CLASSES)[0])
-                k1 = sel['per_class_ped_0.20']
-                if ped_only_alt:
-                    k1 = k1[labels[k1] == PED_ID]
-                alt_rows.append(ds.generate_prediction_dicts(batch, [{'pred_boxes': boxes[k1], 'pred_scores': scores[k1], 'pred_labels': labels[k1] + 1}], CLASSES)[0])
+                if 'batch_box_preds' in batch:
+                    boxes = batch['batch_box_preds'][0].detach().float().cpu().contiguous()
+                    scores, labels = batch['batch_cls_preds'][0].detach().float().cpu().sigmoid().max(dim=1)
+                    sel = select_boxes(boxes, scores, labels, post_cfg, {BASELINE: None, 'per_class_ped_0.20': 0.20})
+                    if not ped_only_alt:
+                        k0 = sel[BASELINE]
+                        base_rows.append(ds.generate_prediction_dicts(batch, [{'pred_boxes': boxes[k0], 'pred_scores': scores[k0], 'pred_labels': labels[k0] + 1}], CLASSES)[0])
+                    k1 = sel['per_class_ped_0.20']
+                    if ped_only_alt:
+                        k1 = k1[labels[k1] == PED_ID]
+                    alt_rows.append(ds.generate_prediction_dicts(batch, [{'pred_boxes': boxes[k1], 'pred_scores': scores[k1], 'pred_labels': labels[k1] + 1}], CLASSES)[0])
+                else:
+                    pred_dicts, _ = model.post_processing(batch)
+                    boxes = pred_dicts[0]['pred_boxes'].detach().float().cpu().contiguous()
+                    scores = pred_dicts[0]['pred_scores'].detach().float().cpu().contiguous()
+                    labels = (pred_dicts[0]['pred_labels'].detach().long().cpu() - 1).contiguous()
+                    if not ped_only_alt:
+                        row = ds.generate_prediction_dicts(batch, [{'pred_boxes': boxes, 'pred_scores': scores, 'pred_labels': labels + 1}], CLASSES)[0]
+                        base_rows.append(row)
+                        alt_rows.append(row)
+                    else:
+                        keep = labels == PED_ID
+                        alt_rows.append(ds.generate_prediction_dicts(batch, [{'pred_boxes': boxes[keep], 'pred_scores': scores[keep], 'pred_labels': labels[keep] + 1}], CLASSES)[0])
                 if step % 100 == 0 or step == len(idxs):
                     split = 'train' if subset_ids is not None else 'val'
                     print(f'[u1-{split}] {step}/{len(idxs)}', flush=True)
@@ -251,9 +264,12 @@ def run_stage_train_refiner(args: argparse.Namespace):
     torch.set_num_threads(4)
     cv2.setNumThreads(1)
     t0 = time.monotonic()
+    is_cam_ens = bool(getattr(args, 'camera_ensemble', False))
     tensors = ref_mod.prepare_training(
         args.out_dir / 'train_proposals.pkl', args.train_cam, score_adjusted_boxes=True,
-        camera_weights=args.yolo_weights, camera_imgsz=1024, size_prior_hwl=ref_mod.LENGTH_ONLY_PRIOR,
+        camera_weights=None if is_cam_ens else args.yolo_weights,
+        camera_imgsz='ensemble' if is_cam_ens else getattr(args, 'camera_imgsz', 1024),
+        size_prior_hwl=ref_mod.LENGTH_ONLY_PRIOR,
     )
     features, _, ious, positives = tensors
     (mean, scale, coeffs), center_count = robust_fit_mod.fit(tensors)

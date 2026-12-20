@@ -157,8 +157,10 @@ def prepare_training(cache_path, camera_path=None, score_adjusted_boxes=False, *
     if camera_path:
         packet = json.loads(camera_path.read_text())
         camera = packet['frames']
-        if (packet['imgsz'] != camera_imgsz or packet['weights_sha256'] != sha256(camera_weights)
-                or list(camera) != ids_from_cache):
+        if list(camera) != ids_from_cache or (
+            camera_weights is not None
+            and (packet['imgsz'] != camera_imgsz or packet['weights_sha256'] != sha256(camera_weights))
+        ):
             raise ValueError('Training camera predictions must match the collected proposals')
     designs, offsets, qualities, positives = [], [], [], []
     dimensions = training_dimensions([]) if score_adjusted_boxes else None
