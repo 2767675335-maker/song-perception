@@ -1,0 +1,114 @@
+# 4-Architecture 12-Way 3D WBF + Per-Class 2D Routing Final Lock
+# Frozen before ANY independent external blind test (KITTI Tracking zero-drive-overlap sequences).
+# Do NOT access the previously opened 986-frame KITTI Object holdout for selection.
+
+schema: song_4arch_12way_final_lock_v1
+frozen_at: '2026-12-20'
+status: frozen_on_validation_pending_independent_data
+selection_basis: KITTI drive-disjoint Val 1,218 frames (Moderate 3D AP_R40, Val FP <= 244)
+
+split:
+  train_frames: 5277
+  val_frames: 1218
+  old_holdout_frames_untouched: 986
+  seed: 666
+  scheme: kitti_three_class_seed666
+
+models_3d_12way:
+  - name: Painted Voxel R-CNN ep80 (orig, flip_x, scale095, scale105)
+    checkpoint: outputs/three_class/upgrade_v2/painted_voxel_rcnn_u1_seed666/ckpt/checkpoint_epoch_80.pth
+    tta: [orig, flip_x, scale_0.95, scale_1.05]
+  - name: Painted PV-RCNN ep80 (orig, flip_x, scale095, scale105)
+    checkpoint: outputs/three_class/upgrade_v2/painted_pv_rcnn_u1_seed666/ckpt/checkpoint_epoch_80.pth
+    tta: [orig, flip_x, scale_0.95, scale_1.05]
+  - name: Painted PointPillars 0.12m ep80 (orig, flip_x)
+    checkpoint: outputs/three_class/upgrade_v2/u1_pointpainting_pp012_bs2_amp_seed666/ckpt/checkpoint_epoch_80.pth
+    tta: [orig, flip_x]
+  - name: Painted CenterPoint ep70 best_val (orig)
+    checkpoint: outputs/three_class/upgrade_v2/painted_centerpoint_u1_seed666/ckpt/best_val.pth
+    tta: [orig]
+  - name: Painted CenterPoint ep60 (orig)
+    checkpoint: outputs/three_class/upgrade_v2/painted_centerpoint_u1_seed666/ckpt/checkpoint_epoch_60.pth
+    tta: [orig]
+
+camera_2d_perclass_routing:
+  Car: outputs/three_class/yolo/yolo11m_3class_1280_amp_seed666/weights/best.pt
+  Pedestrian: outputs/three_class/yolo/yolo11m_3class_1280_amp_seed666/weights/best.pt
+  Cyclist: outputs/three_class/yolo/yolov8s_3class_1024_amp_seed666/weights/best.pt
+
+wbf_config:
+  class_weights:
+    Car: [0.1472, 0.1472, 0.1012, 0.1012, 0.1288, 0.1288, 0.0828, 0.0828, 0.0, 0.0, 0.05, 0.03]
+    Pedestrian: [0.084, 0.084, 0.0588, 0.0588, 0.0924, 0.0924, 0.0588, 0.0588, 0.126, 0.126, 0.06, 0.1]
+    Cyclist: [0.135, 0.135, 0.09, 0.09, 0.09, 0.09, 0.063, 0.063, 0.072, 0.072, 0.06, 0.04]
+  class_iou_thresh:
+    Car: 0.55
+    Pedestrian: 0.3
+    Cyclist: 0.4
+
+fusion:
+  stage1_fixed_weights:
+    Car: 0.5
+    Cyclist: 1.0
+  stage1_tuned_weights:
+    Car: 0.25
+    Cyclist: 0.75
+  pedestrian_ranking:
+    geometry_strength: 0.0
+    camera_weight: 0.0
+    quality_weight: 0.35
+    other_camera_weight: 0.0
+    new_box_penalty: 0.0
+    depth_quality_shift: -0.3
+  pedestrian_geometry:
+    box_fit: center
+    blend: 1.0
+    L: 1.0
+    W: 0.5
+  pedestrian_score_threshold: 0.95
+
+validation:
+  frames: 1218
+  pure_3d_ap_r40_percent:
+    Car_3d: 90.72
+    Ped_3d: 64.26
+    Cyc_3d: 83.74
+    mAP_3d: 79.57
+  fixed_cc_ap_r40_percent:
+    Car_3d: 90.95
+    Ped_3d: 78.29
+    Cyc_3d: 88.89
+    mAP_3d: 86.04
+  tuned_cc_ap_r40_percent:
+    Car_3d: 91.14
+    Ped_3d: 78.29
+    Cyc_3d: 88.91
+    mAP_3d: 86.11
+  pedestrian_working_point:
+    tp: 928
+    fp: 216
+    fn: 294
+    precision: 0.8112
+    recall: 0.7594
+    f1: 0.7844
+
+baseline:
+  name: Windows Plan B PointPillars 0.12m ep80 + YOLOv8s@1024
+  val_mAP_3d: 75.91
+  delta_vs_planb_pp: +10.20
+
+sha256:
+  outputs/three_class/upgrade_v2/painted_voxel_rcnn_u1_seed666/ckpt/checkpoint_epoch_80.pth: a71c787e55fa2797f844cad59c30c9fcc44654d5aad1d26cd584bfc6181498f6
+  outputs/three_class/upgrade_v2/painted_pv_rcnn_u1_seed666/ckpt/checkpoint_epoch_80.pth: 6d425c1d5bd39df05f4b72b4be3190a41aeb3f5baa1d034fdd5f412f01c26ee7
+  outputs/three_class/upgrade_v2/u1_pointpainting_pp012_bs2_amp_seed666/ckpt/checkpoint_epoch_80.pth: f61c9cbaad23d8afa1f0e0c5a9a1118893989b2cf6ab4c4762d14f496329dc6c
+  outputs/three_class/upgrade_v2/painted_centerpoint_u1_seed666/ckpt/best_val.pth: 7dbaf96c64f4157b76c3e017ca6718c0587b6cf15066e69284313f039f89b230
+  outputs/three_class/upgrade_v2/painted_centerpoint_u1_seed666/ckpt/checkpoint_epoch_60.pth: 2fc340749c93a5705e4e0523c4fb8a42bf9317a7e47187f1063daf2e6af6308a
+  outputs/three_class/yolo/yolo11m_3class_1280_amp_seed666/weights/best.pt: 230afb9b9856a4b79e60738f4efac084e688f63a98edec4f4e2e3ba25f2b994e
+  outputs/three_class/yolo/yolov8s_3class_1024_amp_seed666/weights/best.pt: 49bf6bcc1a8560cc4a27ca59f42cf36e6c54a9206bf2a0dd77db6c018781e729
+  outputs/three_class/upgrade_v2/ensemble_4arch_12way_cp70_cp60_perclass_route/refiner.pt: 9560be3c0e8f8681a3c1688306773cdcf512a83c9a31fa1030fe6cbb6e6a87e2
+  outputs/three_class/upgrade_v2/ensemble_4arch_12way_cp70_cp60_perclass_route/robust_box_fit.json: bb94ce1c5d95e16bcc95efa1c3a72a704a536b06efe556e99dd62f21f7e2c5ad
+  outputs/three_class/upgrade_v2/ensemble_4arch_12way_cp70_cp60_perclass_route/wbf_config.json: a8d19cace38a85ddece330b25cd4f03f87823830f25cb2ad5ca482db65820550
+  outputs/three_class/upgrade_v2/ensemble_4arch_12way_cp70_cp60_perclass_route/u1_val_fusion_summary.json: 2d12422bb8cdcf349422f814ccfed0ea86eb71a252c7a39268f8d4bacdeb4bf9
+  data/processed/kitti_three_class_seed666/ImageSets/train.txt: 1aac8d5c02d6fed5b823e946006156c87834c2588911d86dd2699b9b96c2f17b
+  data/processed/kitti_three_class_seed666/ImageSets/val.txt: b441e0b7c6a285151c3eea97d1b2fd36dfeaa13ee64ea29235ea88c9ff8dd340
+  data/processed/kitti_three_class_seed666/ImageSets/holdout.txt: 90ed393a2033b77f00d4e8c1c6492d36d8468a4a9274f79f11f6dbe9f0aec6a4
