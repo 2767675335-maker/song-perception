@@ -120,27 +120,57 @@ def run_stage_export(args: argparse.Namespace, *, pure_val_only: bool = False):
                 # VoxelRCNN was trained in FP32 (pointnet2_stack_cuda safety); keep inference in FP32.
                 for m in model.module_list:
                     batch = m(batch)
-                boxes, scores, labels = extract_voxel_rcnn_preds(batch, flip_x=args.flip_x, scale=args.scale)
-                sel = select_boxes(boxes, scores, labels, post_cfg, {BASELINE: None, 'per_class_ped_0.20': 0.20})
-                if not ped_only_alt:
-                    k0 = sel[BASELINE]
-                    base_rows.append(
+                if 'batch_box_preds' in batch:
+                    boxes, scores, labels = extract_voxel_rcnn_preds(batch, flip_x=args.flip_x, scale=args.scale)
+                    sel = select_boxes(boxes, scores, labels, post_cfg, {BASELINE: None, 'per_class_ped_0.20': 0.20})
+                    if not ped_only_alt:
+                        k0 = sel[BASELINE]
+                        base_rows.append(
+                            ds.generate_prediction_dicts(
+                                batch,
+                                [{'pred_boxes': boxes[k0], 'pred_scores': scores[k0], 'pred_labels': labels[k0] + 1}],
+                                CLASSES,
+                            )[0]
+                        )
+                    k1 = sel['per_class_ped_0.20']
+                    if ped_only_alt:
+                        k1 = k1[labels[k1] == PED_ID]
+                    alt_rows.append(
                         ds.generate_prediction_dicts(
                             batch,
-                            [{'pred_boxes': boxes[k0], 'pred_scores': scores[k0], 'pred_labels': labels[k0] + 1}],
+                            [{'pred_boxes': boxes[k1], 'pred_scores': scores[k1], 'pred_labels': labels[k1] + 1}],
                             CLASSES,
                         )[0]
                     )
-                k1 = sel['per_class_ped_0.20']
-                if ped_only_alt:
-                    k1 = k1[labels[k1] == PED_ID]
-                alt_rows.append(
-                    ds.generate_prediction_dicts(
-                        batch,
-                        [{'pred_boxes': boxes[k1], 'pred_scores': scores[k1], 'pred_labels': labels[k1] + 1}],
-                        CLASSES,
-                    )[0]
-                )
+                else:
+                    pred_dicts, _ = model.post_processing(batch)
+                    boxes = pred_dicts[0]['pred_boxes'].detach().float().cpu().contiguous()
+                    scores = pred_dicts[0]['pred_scores'].detach().float().cpu().contiguous()
+                    labels = (pred_dicts[0]['pred_labels'].detach().long().cpu() - 1).contiguous()
+                    if (args.flip_x or args.scale != 1.0) and len(boxes):
+                        boxes = boxes.clone()
+                        if args.scale != 1.0:
+                            boxes[:, :6] = boxes[:, :6] / float(args.scale)
+                        if args.flip_x:
+                            boxes[:, 1] = -boxes[:, 1]
+                            boxes[:, 6] = -boxes[:, 6]
+                    if not ped_only_alt:
+                        row = ds.generate_prediction_dicts(
+                            batch,
+                            [{'pred_boxes': boxes, 'pred_scores': scores, 'pred_labels': labels + 1}],
+                            CLASSES,
+                        )[0]
+                        base_rows.append(row)
+                        alt_rows.append(row)
+                    else:
+                        keep = labels == PED_ID
+                        alt_rows.append(
+                            ds.generate_prediction_dicts(
+                                batch,
+                                [{'pred_boxes': boxes[keep], 'pred_scores': scores[keep], 'pred_labels': labels[keep] + 1}],
+                                CLASSES,
+                            )[0]
+                        )
                 if step % 100 == 0 or step == len(idxs):
                     split = 'train' if subset_ids is not None else 'val'
                     print(f'[vrcnn-{split}] {step}/{len(idxs)}', flush=True)
