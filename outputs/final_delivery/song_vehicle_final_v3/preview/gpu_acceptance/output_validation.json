@@ -1,8 +1,0 @@
-{
-  "passed": true,
-  "sample": "000003",
-  "detections": {
-    "pointpillars": 1,
-    "yolo": 2
-  }
-}
