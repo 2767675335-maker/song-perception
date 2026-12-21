@@ -58,7 +58,12 @@ def annotate(source, output, progress, device='cpu', lane_method='clrernet'):
     from ultralytics import YOLO
 
     sys.path.insert(0, str(ROOT))
-    if lane_method == 'clrernet':
+    if lane_method == 'mapillary':
+        from src.models.lane_mapillary import MapillaryLaneDetector
+        lane_detector = MapillaryLaneDetector()
+        detect_lanes = lambda img: [ln['points'] for ln in lane_detector.detect(img)['lines']]
+        lane_label = 'Mask2Former-Swin-Large (Mapillary Vistas ID 24 + semantic anti-curb/rail guard)'
+    elif lane_method == 'clrernet':
         from src.models.lane_clrernet import ClrernetLaneDetector
         lane_detector = ClrernetLaneDetector()
         detect_lanes = lambda img: lane_detector.detect(img)['lines']
