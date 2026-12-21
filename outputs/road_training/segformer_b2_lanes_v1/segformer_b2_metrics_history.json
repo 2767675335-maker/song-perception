@@ -1,0 +1,122 @@
+[
+  {
+    "epoch": 1,
+    "elapsed_s": 494.0,
+    "lr_head": 9.9e-05,
+    "loss": 0.99046,
+    "neg_frames": 21,
+    "mean_fp_frac": 0.001987
+  },
+  {
+    "epoch": 2,
+    "elapsed_s": 486.5,
+    "lr_head": 9.59e-05,
+    "loss": 0.71065,
+    "neg_frames": 21,
+    "mean_fp_frac": 0.00165
+  },
+  {
+    "epoch": 3,
+    "elapsed_s": 486.1,
+    "lr_head": 9.09e-05,
+    "loss": 0.65922,
+    "neg_frames": 21,
+    "mean_fp_frac": 0.001128
+  },
+  {
+    "epoch": 4,
+    "elapsed_s": 486.6,
+    "lr_head": 8.43e-05,
+    "loss": 0.63029,
+    "neg_frames": 21,
+    "mean_fp_frac": 0.000777
+  },
+  {
+    "epoch": 5,
+    "elapsed_s": 487.6,
+    "lr_head": 7.63e-05,
+    "loss": 0.61009,
+    "neg_frames": 21,
+    "mean_fp_frac": 0.000901
+  },
+  {
+    "epoch": 6,
+    "elapsed_s": 488.4,
+    "lr_head": 6.72e-05,
+    "loss": 0.59109,
+    "neg_frames": 21,
+    "mean_fp_frac": 0.000815
+  },
+  {
+    "epoch": 7,
+    "elapsed_s": 488.9,
+    "lr_head": 5.75e-05,
+    "loss": 0.57504,
+    "neg_frames": 21,
+    "mean_fp_frac": 0.000658
+  },
+  {
+    "epoch": 8,
+    "elapsed_s": 489.0,
+    "lr_head": 4.75e-05,
+    "loss": 0.56302,
+    "neg_frames": 21,
+    "mean_fp_frac": 0.00095
+  },
+  {
+    "epoch": 9,
+    "elapsed_s": 489.2,
+    "lr_head": 3.78e-05,
+    "loss": 0.55043,
+    "neg_frames": 21,
+    "mean_fp_frac": 0.000551
+  },
+  {
+    "epoch": 10,
+    "elapsed_s": 488.6,
+    "lr_head": 2.88e-05,
+    "loss": 0.54249,
+    "neg_frames": 21,
+    "mean_fp_frac": 0.000689
+  },
+  {
+    "epoch": 11,
+    "elapsed_s": 487.8,
+    "lr_head": 2.07e-05,
+    "loss": 0.53129,
+    "neg_frames": 21,
+    "mean_fp_frac": 0.000537
+  },
+  {
+    "epoch": 12,
+    "elapsed_s": 486.4,
+    "lr_head": 1.41e-05,
+    "loss": 0.52676,
+    "neg_frames": 21,
+    "mean_fp_frac": 0.000533
+  },
+  {
+    "epoch": 13,
+    "elapsed_s": 486.2,
+    "lr_head": 9.1e-06,
+    "loss": 0.51982,
+    "neg_frames": 21,
+    "mean_fp_frac": 0.000474
+  },
+  {
+    "epoch": 14,
+    "elapsed_s": 486.6,
+    "lr_head": 6e-06,
+    "loss": 0.51413,
+    "neg_frames": 21,
+    "mean_fp_frac": 0.000437
+  },
+  {
+    "epoch": 15,
+    "elapsed_s": 487.1,
+    "lr_head": 5e-06,
+    "loss": 0.51042,
+    "neg_frames": 21,
+    "mean_fp_frac": 0.000457
+  }
+]

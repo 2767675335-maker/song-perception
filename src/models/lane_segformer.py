@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import re
 from pathlib import Path
 
 import cv2
@@ -49,6 +50,49 @@ def resolve_default_weights_path(weights_path: str | Path | None = None) -> Path
     return DEFAULT_WEIGHTS_CANDIDATES[0]
 
 
+def _remap_segformer_v5_to_v4(state_dict: dict) -> dict:
+    """Remap transformers 5.x SegFormer keys to transformers 4.46.x keys."""
+    if not any(k.startswith('segformer.stages.') for k in state_dict):
+        return state_dict
+    replacements = (
+        ('layernorm_before.', 'layer_norm_1.'),
+        ('layernorm_after.', 'layer_norm_2.'),
+        ('attention.q_proj.', 'attention.self.query.'),
+        ('attention.k_proj.', 'attention.self.key.'),
+        ('attention.v_proj.', 'attention.self.value.'),
+        ('attention.o_proj.', 'attention.output.dense.'),
+        ('attention.sequence_reduction.sequence_reduction.', 'attention.self.sr.'),
+        ('attention.sequence_reduction.layer_norm.', 'attention.self.layer_norm.'),
+        ('mlp.fc1.', 'mlp.dense1.'),
+        ('mlp.fc2.', 'mlp.dense2.'),
+    )
+    out = {}
+    for k, v in state_dict.items():
+        m = re.match(r'^segformer\.stages\.(\d+)\.patch_embeddings\.(.+)$', k)
+        if m:
+            out[f'segformer.encoder.patch_embeddings.{m.group(1)}.{m.group(2)}'] = v
+            continue
+        m = re.match(r'^segformer\.stages\.(\d+)\.layer_norm\.(.+)$', k)
+        if m:
+            out[f'segformer.encoder.layer_norm.{m.group(1)}.{m.group(2)}'] = v
+            continue
+        m = re.match(r'^segformer\.stages\.(\d+)\.blocks\.(\d+)\.(.+)$', k)
+        if m:
+            rest = m.group(3)
+            for old, new in replacements:
+                if rest.startswith(old):
+                    rest = new + rest[len(old):]
+                    break
+            out[f'segformer.encoder.block.{m.group(1)}.{m.group(2)}.{rest}'] = v
+            continue
+        m = re.match(r'^decode_head\.linear_projections\.(\d+)\.(.+)$', k)
+        if m:
+            out[f'decode_head.linear_c.{m.group(1)}.{m.group(2)}'] = v
+            continue
+        out[k] = v
+    return out
+
+
 class SegFormerLaneDetector:
     """Offline SegFormer-B2 binary lane segmentation detector trained at native 512x960."""
 
@@ -84,6 +128,7 @@ class SegFormerLaneDetector:
         self.model = SegformerForSemanticSegmentation(cfg)
         ckpt = torch.load(str(self.weights_path), map_location='cpu', weights_only=False)
         state_dict = ckpt['state_dict'] if isinstance(ckpt, dict) and 'state_dict' in ckpt else ckpt
+        state_dict = _remap_segformer_v5_to_v4(state_dict)
         self.model.load_state_dict(state_dict, strict=True)
         self.model.to(self.device)
         self.model.eval()
