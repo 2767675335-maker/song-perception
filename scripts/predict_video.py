@@ -47,7 +47,7 @@ def draw_annotations(cv2, np, frame, detections, lanes, layers):
     return overlay
 
 
-def annotate(source, output, progress, device='cpu', lane_method='clrernet'):
+def annotate(source, output, progress, device='cpu', lane_method='auto'):
     import cv2
     import numpy as np
     import torch
@@ -58,11 +58,18 @@ def annotate(source, output, progress, device='cpu', lane_method='clrernet'):
     from ultralytics import YOLO
 
     sys.path.insert(0, str(ROOT))
+    if lane_method == 'auto':
+        from src.models.lane_mapillary import resolve_default_model_dir
+        lane_method = 'mapillary' if resolve_default_model_dir().is_dir() else 'clrernet'
     if lane_method == 'mapillary':
-        from src.models.lane_mapillary import MapillaryLaneDetector
-        lane_detector = MapillaryLaneDetector()
+        from src.models.lane_mapillary import MapillaryEnsembleLaneDetector, resolve_default_panoptic_dir
+        lane_detector = MapillaryEnsembleLaneDetector(device=device if device != 'cpu' else None)
         detect_lanes = lambda img: [ln['points'] for ln in lane_detector.detect(img)['lines']]
-        lane_label = 'Mask2Former-Swin-Large (Mapillary Vistas ID 24 + semantic anti-curb/rail guard)'
+        lane_label = (
+            'Mask2Former-Swin-Large Semantic+Panoptic (Mapillary Vistas ID 24)'
+            if resolve_default_panoptic_dir() is not None
+            else 'Mask2Former-Swin-Large (Mapillary Vistas ID 24 + semantic anti-curb/rail guard)'
+        )
     elif lane_method == 'clrernet':
         from src.models.lane_clrernet import ClrernetLaneDetector
         lane_detector = ClrernetLaneDetector()

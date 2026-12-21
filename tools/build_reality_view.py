@@ -15,7 +15,8 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 DATA = ROOT / 'data/processed/kitti_three_class_seed666'
-PREDICTIONS = ROOT / 'outputs/three_class/upgrade_v2/reeval_ped_gap/onehot_ep40_amp.dets.pkl'
+PREDICTIONS_4ARCH = ROOT / 'outputs/three_class/upgrade_v2/ensemble_4arch_12way_cp70_cp60_perclass_route/val_joint_0.01.pkl'
+PREDICTIONS = PREDICTIONS_4ARCH if PREDICTIONS_4ARCH.is_file() else ROOT / 'outputs/three_class/upgrade_v2/reeval_ped_gap/onehot_ep40_amp.dets.pkl'
 MAPPING = ROOT / 'outputs/sequence_audit/current_split/frame_mapping.csv'
 DRIVE = '2011_09_26_drive_0009_sync'
 GROUND_Z = -1.73
@@ -23,27 +24,16 @@ CLASSES = ('Car', 'Pedestrian', 'Cyclist')
 
 
 def load_lane_detector():
-    os.environ.setdefault('YOLO_CONFIG_DIR', str(ROOT / 'outputs/video_perception/.ultralytics'))
-    import torch
-    from ultralytics import YOLO
-    from audit_lane_ceiling import additional_camera_views
-    from evaluate_clrernet_vehicle_mask import VEHICLES, mask_vehicles
-    from evaluate_lane_ground_motion import lightness, trim
-    from prepare_pointpainting_labels import DEFAULT_SEG_WEIGHTS
-    from run_clrernet_cpu import load_model
+    from src.models.lane_mapillary import MapillaryEnsembleLaneDetector, resolve_default_model_dir
 
-    cv2.setNumThreads(2)
-    torch.set_num_threads(4)
-    lane_model, _ = load_model()
-    vehicle_model = YOLO(str(DEFAULT_SEG_WEIGHTS))
-    classes = [index for index, name in vehicle_model.names.items() if name in VEHICLES]
+    if resolve_default_model_dir().is_dir():
+        detector = MapillaryEnsembleLaneDetector()
+        return lambda image: detector.detect(image)['lines']
 
-    def detect(image):
-        mask, _ = mask_vehicles(vehicle_model, image, classes)
-        lanes = additional_camera_views(lane_model, image)['road_focus']
-        return trim(lanes, lightness(image), mask, 8, .60, 8)
+    from src.models.lane_clrernet import ClrernetLaneDetector
 
-    return detect
+    detector = ClrernetLaneDetector()
+    return lambda image: [{'points': pts} for pts in detector.detect(image)['lines']]
 
 
 def project_lanes(lines, calibration, scale):
@@ -74,12 +64,13 @@ def project_lanes(lines, calibration, scale):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, default=ROOT / 'outputs/video_perception/reality_view/index.html')
+    parser.add_argument('--predictions', type=Path, default=PREDICTIONS)
     args = parser.parse_args()
 
     with MAPPING.open() as stream:
         mapping = [(int(row['raw_frame']), row['object_id']) for row in csv.DictReader(stream)
                    if row['drive'] == DRIVE]
-    predictions = pickle.loads(PREDICTIONS.read_bytes())
+    predictions = pickle.loads(args.predictions.read_bytes())
     infos = pickle.loads((DATA / 'kitti_infos_val.pkl').read_bytes())
     ids = (DATA / 'ImageSets/val.txt').read_text().split()
     if ids != [row['frame_id'] for row in predictions] or ids != [row['point_cloud']['lidar_idx'] for row in infos]:

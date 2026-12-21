@@ -32,6 +32,24 @@ DEFAULT_MODEL_CANDIDATES = (
     Path('/mnt/c/Users/27676/AI/hf_cache/mask2former-swin-large-mapillary-vistas-semantic'),
     Path(r'C:\Users\27676\AI\hf_cache\mask2former-swin-large-mapillary-vistas-semantic'),
 )
+DEFAULT_PANOPTIC_CANDIDATES = (
+    Path('/mnt/c/Users/27676/AI/hf_cache/mask2former-swin-large-mapillary-vistas-panoptic'),
+    Path(r'C:\Users\27676\AI\hf_cache\mask2former-swin-large-mapillary-vistas-panoptic'),
+)
+
+
+def resolve_default_panoptic_dir(model_dir: str | Path | None = None) -> Path | None:
+    if model_dir is not None:
+        p = Path(model_dir)
+        return p if p.is_dir() else None
+    env = os.environ.get('MAPILLARY_PANOPTIC_DIR')
+    if env:
+        p = Path(env)
+        return p if p.is_dir() else None
+    for cand in DEFAULT_PANOPTIC_CANDIDATES:
+        if cand.is_dir():
+            return cand
+    return None
 
 
 def resolve_default_model_dir(model_dir: str | Path | None = None) -> Path:
@@ -374,6 +392,39 @@ class MapillaryLaneDetector:
         self.model.eval()
         assert self.model.config.id2label[CLASS_LANE_GENERAL] == 'Lane Marking - General'
 
+    def infer_sem_tensor(self, bgr_img: np.ndarray) -> 'torch.Tensor':
+        """Return multi-scale 65-class semantic probability tensor [C, H, W] float16 on CPU."""
+        import torch
+        import torch.nn.functional as F
+
+        def _single(crop_bgr: np.ndarray) -> torch.Tensor:
+            rgb = cv2.cvtColor(crop_bgr, cv2.COLOR_BGR2RGB)
+            ch, cw = crop_bgr.shape[:2]
+            inputs = self.processor(images=rgb, return_tensors='pt')
+            pv = inputs['pixel_values'].to(device=self.device, dtype=self.dtype)
+            pm = inputs.get('pixel_mask')
+            if pm is not None:
+                pm = pm.to(device=self.device)
+            with torch.no_grad():
+                outputs = self.model(pixel_values=pv, pixel_mask=pm)
+                mask_cls = F.softmax(outputs.class_queries_logits.float(), dim=-1)[..., :-1]
+                mask_pred = outputs.masks_queries_logits.float().sigmoid()
+                sem = torch.einsum('bqc,bqhw->bchw', mask_cls, mask_pred)
+                sem = F.interpolate(sem, size=(ch, cw), mode='bilinear', align_corners=False)[0]
+            return sem
+
+        full_sem = _single(bgr_img)
+        if not self.multiscale:
+            return full_sem.half().cpu()
+        h = bgr_img.shape[0]
+        y0 = int(round(h * self.road_top_frac))
+        crop_sem = _single(bgr_img[y0:, :, :])
+        full_sem[:, y0:, :] = 0.5 * (full_sem[:, y0:, :] + crop_sem)
+        full_sem[CLASS_LANE_GENERAL, y0:, :] = torch.maximum(
+            full_sem[CLASS_LANE_GENERAL, y0:, :], crop_sem[CLASS_LANE_GENERAL]
+        )
+        return full_sem.half().cpu()
+
     def infer_maps(self, bgr_img: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         import torch
         import torch.nn.functional as F
@@ -451,4 +502,84 @@ class MapillaryLaneDetector:
             'method': 'Mask2Former-Swin-Large (Mapillary Vistas ID 24 + semantic anti-curb/rail guard)',
             'working_size': list(self.WORKING_SIZE),
             'model_dir': str(self.model_dir),
+        }
+
+
+class MapillaryEnsembleLaneDetector:
+    """Dual-model Mask2Former-Swin-Large (Semantic + Panoptic) lane detector."""
+
+    WORKING_SIZE = (960, 540)
+    DEFAULT_DECODE_KWARGS = {
+        'semantic_guard': True,
+        'max_side_edge_thr': 0.15,
+        'max_rail_near_thr': 0.12,
+        'max_crosswalk_near_thr': 0.45,
+        'min_mean_prob': 0.65,
+        'high_conf_edge_override': 0.0,
+        'valley_split_prob': 0.0,
+        'paint_trim_contrast': 0.0,
+        'paint_trim_max_gap': 16,
+    }
+
+    def __init__(
+        self,
+        semantic_dir: str | Path | None = None,
+        panoptic_dir: str | Path | None = None,
+        device: str | None = None,
+        road_top_frac: float = 0.36,
+        multiscale: bool = True,
+    ):
+        self.semantic = MapillaryLaneDetector(
+            model_dir=semantic_dir, device=device, road_top_frac=road_top_frac, multiscale=multiscale
+        )
+        pan_dir = resolve_default_panoptic_dir(panoptic_dir)
+        self.panoptic = (
+            MapillaryLaneDetector(
+                model_dir=pan_dir, device=device, road_top_frac=road_top_frac, multiscale=multiscale
+            )
+            if pan_dir is not None
+            else None
+        )
+
+    def detect(self, bgr_img: np.ndarray, **decode_kwargs) -> dict:
+        orig_h, orig_w = bgr_img.shape[:2]
+        if (orig_w, orig_h) != self.WORKING_SIZE:
+            work_img = cv2.resize(bgr_img, self.WORKING_SIZE, interpolation=cv2.INTER_AREA)
+            sx = orig_w / float(self.WORKING_SIZE[0])
+            sy = orig_h / float(self.WORKING_SIZE[1])
+        else:
+            work_img = bgr_img
+            sx, sy = 1.0, 1.0
+
+        sem = self.semantic.infer_sem_tensor(work_img).float()
+        if self.panoptic is not None:
+            pan = self.panoptic.infer_sem_tensor(work_img).float()
+            merged = 0.5 * (sem + pan)
+        else:
+            merged = sem
+        lp = merged[CLASS_LANE_GENERAL].clamp(0.0, 1.0).numpy()
+        am = merged.argmax(dim=0).numpy().astype(np.int32)
+
+        kwargs = {**self.DEFAULT_DECODE_KWARGS, **decode_kwargs}
+        lines = decode_lane_segments(
+            am == CLASS_LANE_GENERAL,
+            lane_prob=lp,
+            argmax_map=am,
+            image_bgr=work_img,
+            return_meta=True,
+            **kwargs,
+        )
+        if sx != 1.0 or sy != 1.0:
+            for item in lines:
+                item['points'] = [[round(x * sx, 2), round(y * sy, 2)] for x, y in item['points']]
+        used_pan = self.panoptic is not None
+        return {
+            'lines': lines,
+            'backend': 'mapillary_mask2former_ensemble' if used_pan else 'mapillary_mask2former',
+            'method': (
+                'Mask2Former-Swin-Large Semantic+Panoptic Ensemble (Mapillary Vistas ID 24)'
+                if used_pan
+                else 'Mask2Former-Swin-Large (Mapillary Vistas ID 24 + semantic anti-curb/rail guard)'
+            ),
+            'working_size': list(self.WORKING_SIZE),
         }
