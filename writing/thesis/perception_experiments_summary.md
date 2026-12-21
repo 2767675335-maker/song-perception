@@ -64,6 +64,7 @@
 | **★ `Mask2Former Sem+Pan`（`v4_trim_c8_g16`）** | `0.6420` | `68.4% / 60.5%` | `26 / 12 / 17` | **`0.7368`** | **`16`（`-64.4%`）** |
 
 - **负结果留档（`CLRerNet V5`）**：纯负样本 `8×` 重复（`168` 负/轮 vs `0` KITTI 正/轮）学会了“看到 KITTI 画面就压低整体置信度”，同 Recall 下路牙误检降 `62.5%`，但 `TRIM8_14` 峰值 F1（`0.2667`）低于基线（`0.3396`），未替换默认权重。
+- **负结果留档（`Mask2Former` 高分辨率输入消融）**：尝试绕过 `preprocessor_config.json` 的 `384×384` 缩放直接输入 `544×960 / 640×1152 / 736×1280`，`AGG_22FR` F1 反而由 `0.6494` 暴跌至 `0.4000 / 0.3333 / 0.3556`（Swin-Large 固定 `384` 窗口/位置偏置尺度失配导致虚线碎裂、误检暴增），确认维持 **`384×384` 双视图（`full + road_crop`）** 为最优配置（详见 `outputs/road_training/lane_mask2former_zero_shot/highres_v6_eval.json`）。
 
 ### 2.2 夜间与困难场景诊断（CULane `160` 帧官方测试集）
 确定性抽样 `night 60 / hlight 30 / shadow 30 / noline 20 / normal 20`：
