@@ -117,11 +117,12 @@ def masked_bce_dice_loss(logits: torch.Tensor, target: torch.Tensor, pos_weight:
 
 
 class VisibleLaneSegDataset(Dataset):
-    def __init__(self, samples: list[dict], train: bool = True, seed: int = 666, thickness: int = 5):
+    def __init__(self, samples: list[dict], train: bool = True, seed: int = 666, thickness: int = 5, overexposure_aug: bool = False):
         self.samples = samples
         self.train = train
         self.rng = random.Random(seed)
         self.thickness = int(thickness)
+        self.overexposure_aug = bool(overexposure_aug)
 
     def __len__(self) -> int:
         return len(self.samples)
@@ -153,6 +154,15 @@ class VisibleLaneSegDataset(Dataset):
                 alpha = self.rng.uniform(0.70, 1.30)
                 beta = self.rng.uniform(-25.0, 25.0)
                 img = np.clip(img.astype(np.float32) * alpha + beta, 0, 255).astype(np.uint8)
+            if self.overexposure_aug and self.rng.random() < 0.30:
+                if self.rng.random() < 0.5:
+                    gamma = self.rng.uniform(0.45, 1.65)
+                    lut = np.clip(((np.arange(256, dtype=np.float32) / 255.0) ** gamma) * 255.0, 0, 255).astype(np.uint8)
+                    img = cv2.LUT(img, lut)
+                else:
+                    alpha = self.rng.uniform(1.15, 1.55)
+                    beta = self.rng.uniform(25.0, 70.0)
+                    img = np.clip(img.astype(np.float32) * alpha + beta, 0, 255).astype(np.uint8)
 
         rgb = cv2.cvtColor(img, cv2.COLOR_BGR2RGB).astype(np.float32) / 255.0
         rgb = (rgb - IMAGENET_MEAN) / IMAGENET_STD
@@ -243,6 +253,7 @@ def main():
     ap.add_argument('--culane-max-samples', type=int, default=4000)
     ap.add_argument('--backbone', type=str, default=DEFAULT_BACKBONE)
     ap.add_argument('--thickness', type=int, default=5, help='Lane polyline mask thickness in pixels (use 3 for thin centerlines)')
+    ap.add_argument('--overexposure-aug', action='store_true', help='Add strong gamma/glare overexposure aug for bright highways')
     ap.add_argument('--epochs', type=int, default=15)
     ap.add_argument('--batch-size', type=int, default=8)
     ap.add_argument('--lr', type=float, default=1e-4)
@@ -274,7 +285,7 @@ def main():
     print(f'[data] total={len(samples)} (neg_eval_unique={len(neg_eval)})', flush=True)
 
     loader = DataLoader(
-        VisibleLaneSegDataset(samples, train=True, seed=args.seed, thickness=args.thickness),
+        VisibleLaneSegDataset(samples, train=True, seed=args.seed, thickness=args.thickness, overexposure_aug=args.overexposure_aug),
         batch_size=args.batch_size, shuffle=True, num_workers=args.workers,
         pin_memory=(device.type == 'cuda'), drop_last=False,
     )

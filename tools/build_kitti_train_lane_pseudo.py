@@ -121,12 +121,14 @@ def main():
     print(f'Selected {len(chosen)} strictly train-only KITTI frames across {len(chosen_drives)} drives (val_ov=0, hold_ov=0, blind_drive_ov=0)', flush=True)
 
     veto_det = None
+    rescue_det = None
     if args.use_adaptive:
         from src.models.lane_adaptive import AdaptiveLaneDetector
 
         det = AdaptiveLaneDetector()
         veto_det = det._get_veto_detector()
-        teacher_name = 'AdaptiveLaneDetector (M2F Sem+Pan + SegFormer-B2 valley-split/veto 0.7013)'
+        rescue_det = det._get_rescue_detector()
+        teacher_name = 'AdaptiveLaneDetector (M2F Sem+Pan + B2 valley-split/veto + B4 rescue 0.7407)'
     else:
         det = MapillaryEnsembleLaneDetector()
         teacher_name = 'Mask2Former-Swin-Large Semantic+Panoptic (Mapillary Vistas ID 24)'
@@ -163,6 +165,9 @@ def main():
             if veto_det is not None:
                 seg_p = veto_det.infer_prob(work, out_size=SIZE)
                 keep_neg = float(seg_p.max()) < 0.35
+            if keep_neg and rescue_det is not None:
+                b4_p = rescue_det.infer_prob(work, out_size=SIZE)
+                keep_neg = float(b4_p.max()) < 0.35
             if keep_neg:
                 neg_frames += 1
                 neg_manifest_frames.append({

@@ -118,6 +118,7 @@
     - `rescue|B4_ms_max_s0.85`：`0.7470`（`31/9/12`, `ind12 0.816`），但 `codex` 跌至 `0.6829`、`curb21` 升至 `13`，未过门禁故未替换 `0.7407` 正式版；
     - `T3_dualveto|bv0.05..0.15+B4o_s0.85`：`0.7342`（`P 80.6%`, `29/7/14`, `codex 0.7179`, `curb21 11`）；
     - `T4`（叠加 `B2` 补召回）：`0.6977–0.7294`（引入额外误检），验证了 **`B2` 仅做谷底切分/否决、`B4+` 负责高置信补召回** 的分工最优。
+- **Stage 9 进行中（`SegFormer-B5` + `0.7407` 自蒸馏 + 强过曝增强）**：用 `0.7407` 四模型冠军扫描 `3,000` 帧严格隔离的 KITTI `train`（`76` 条序列，`val_ov=0, hold_ov=0, blind_drive_ov=0`），产出 **`1,299` 帧正伪标签（`6,192` 条车道线，`16.4×` 于 Stage 7）+ `400` 帧三重共识（`M2F+B2+B4`）零车道线难负样本**（`data/processed/lane_kitti_train_adaptive_pseudo_3000/`），准备在 Kaggle `GPU T4 x2` 上训练 `nvidia/segformer-b5-finetuned-cityscapes-1024-1024`（`thickness=3`, `--overexposure-aug`, `12` 轮，`colab/train_segformer_b5_lanes_kaggle.ipynb`）。
 
 ---
 
