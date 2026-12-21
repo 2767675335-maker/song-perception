@@ -60,8 +60,13 @@ def annotate(source, output, progress, device='cpu', lane_method='auto'):
     sys.path.insert(0, str(ROOT))
     if lane_method == 'auto':
         from src.models.lane_mapillary import resolve_default_model_dir
-        lane_method = 'mapillary' if resolve_default_model_dir().is_dir() else 'clrernet'
-    if lane_method == 'mapillary':
+        lane_method = 'adaptive' if resolve_default_model_dir().is_dir() else 'clrernet'
+    if lane_method == 'adaptive':
+        from src.models.lane_adaptive import AdaptiveLaneDetector
+        lane_detector = AdaptiveLaneDetector(device=device if device != 'cpu' else None)
+        detect_lanes = lambda img: [ln['points'] for ln in lane_detector.detect(img)['lines']]
+        lane_label = 'AdaptiveLaneDetector (Mapillary Sem+Pan by day, CLRerNet DLA-34 by night)'
+    elif lane_method == 'mapillary':
         from src.models.lane_mapillary import MapillaryEnsembleLaneDetector, resolve_default_panoptic_dir
         lane_detector = MapillaryEnsembleLaneDetector(device=device if device != 'cpu' else None)
         detect_lanes = lambda img: [ln['points'] for ln in lane_detector.detect(img)['lines']]
