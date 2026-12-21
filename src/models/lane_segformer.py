@@ -238,3 +238,69 @@ def veto_lines_with_prob_map(
             else:
                 kept.append(item)
     return kept
+
+
+def split_and_veto_lines_with_prob_map(
+    lines: list[dict],
+    seg_prob: np.ndarray,
+    *,
+    split_thr: float = 0.25,
+    max_gap: int = 16,
+    veto_thr: float = 0.20,
+    min_length: float = 16.0,
+    ksize: int = 7,
+    img_size: tuple[int, int] | None = None,
+) -> list[dict]:
+    """Split candidate polylines at SegFormer-B2 probability valleys and veto unsupported segments."""
+    if not lines:
+        return []
+    prob_h, prob_w = seg_prob.shape[:2]
+    kernel = np.ones((int(ksize), int(ksize)), np.uint8)
+    dilated = cv2.dilate(seg_prob.astype(np.float32), kernel)
+    sx, sy = 1.0, 1.0
+    if img_size is not None:
+        img_w, img_h = float(img_size[0]), float(img_size[1])
+        if img_w > 0 and img_h > 0:
+            sx = prob_w / img_w
+            sy = prob_h / img_h
+
+    kept = []
+    for item in lines:
+        pts_raw = item['points'] if isinstance(item, dict) else item
+        arr_in = np.asarray(pts_raw, dtype=np.float64)
+        if len(arr_in) < 2:
+            continue
+        pts_p = np.column_stack([arr_in[:, 0] * sx, arr_in[:, 1] * sy])
+        points = _resample_polyline(pts_p, step=2.0)
+        if len(points) < 2:
+            continue
+        total_len = float(np.linalg.norm(np.diff(points, axis=0), axis=1).sum())
+        if total_len < float(min_length):
+            continue
+
+        px = np.clip(np.rint(points[:, 0]).astype(np.int32), 0, prob_w - 1)
+        py = np.clip(np.rint(points[:, 1]).astype(np.int32), 0, prob_h - 1)
+        vals = dilated[py, px]
+        hits = np.flatnonzero(vals >= float(split_thr))
+        if len(hits) == 0:
+            continue
+        runs = np.split(hits, np.flatnonzero(np.diff(hits) > int(max_gap)) + 1)
+        for run in runs:
+            if len(run) < 5 or (run[-1] - run[0]) < 8:
+                continue
+            seg_pts = points[run[0]:run[-1] + 1]
+            seg_len = float(np.linalg.norm(np.diff(seg_pts, axis=0), axis=1).sum())
+            if seg_len < float(min_length):
+                continue
+            support = float(vals[run[0]:run[-1] + 1].mean())
+            if support < float(veto_thr):
+                continue
+            out_pts = [[round(float(x / sx), 2), round(float(y / sy), 2)] for x, y in seg_pts]
+            if isinstance(item, dict):
+                out_item = dict(item)
+                out_item['points'] = out_pts
+                out_item['seg_support'] = round(support, 4)
+                kept.append(out_item)
+            else:
+                kept.append(out_pts)
+    return kept

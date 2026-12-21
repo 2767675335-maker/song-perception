@@ -117,10 +117,11 @@ def masked_bce_dice_loss(logits: torch.Tensor, target: torch.Tensor, pos_weight:
 
 
 class VisibleLaneSegDataset(Dataset):
-    def __init__(self, samples: list[dict], train: bool = True, seed: int = 666):
+    def __init__(self, samples: list[dict], train: bool = True, seed: int = 666, thickness: int = 5):
         self.samples = samples
         self.train = train
         self.rng = random.Random(seed)
+        self.thickness = int(thickness)
 
     def __len__(self) -> int:
         return len(self.samples)
@@ -142,7 +143,7 @@ class VisibleLaneSegDataset(Dataset):
         sx, sy = IMG_W / src_w, IMG_H / src_h
         polys = [[[float(x) * sx, float(y) * sy] for x, y in ln] for ln in polys_raw]
 
-        mask = build_three_state_mask(img, polys, is_culane=item.get('is_culane', False))
+        mask = build_three_state_mask(img, polys, is_culane=item.get('is_culane', False), thickness=self.thickness)
 
         if self.train:
             if self.rng.random() < 0.5:
@@ -241,6 +242,7 @@ def main():
     ap.add_argument('--culane-list', type=Path, default=None)
     ap.add_argument('--culane-max-samples', type=int, default=4000)
     ap.add_argument('--backbone', type=str, default=DEFAULT_BACKBONE)
+    ap.add_argument('--thickness', type=int, default=5, help='Lane polyline mask thickness in pixels (use 3 for thin centerlines)')
     ap.add_argument('--epochs', type=int, default=15)
     ap.add_argument('--batch-size', type=int, default=8)
     ap.add_argument('--lr', type=float, default=1e-4)
@@ -272,7 +274,7 @@ def main():
     print(f'[data] total={len(samples)} (neg_eval_unique={len(neg_eval)})', flush=True)
 
     loader = DataLoader(
-        VisibleLaneSegDataset(samples, train=True, seed=args.seed),
+        VisibleLaneSegDataset(samples, train=True, seed=args.seed, thickness=args.thickness),
         batch_size=args.batch_size, shuffle=True, num_workers=args.workers,
         pin_memory=(device.type == 'cuda'), drop_last=False,
     )

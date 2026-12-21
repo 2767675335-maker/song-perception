@@ -64,7 +64,8 @@
 | `Mask2Former Sem+Pan`（`v4_trim_c8_g16`） | `0.6420` | `68.4% / 60.5%` | `26 / 12 / 17` | `0.7368` | `16`（`-64.4%`） |
 | `SegFormer-B2`（`512×960` 单跑, `t=0.60`） | `0.5625` | `50.9% / 62.8%` | `27 / 26 / 16` | `0.6087` | `10` |
 | `S1: M2F v3 + SegFormer 实例否决`（`t=0.05..0.25`） | `0.6667` | `78.1% / 58.1%` | `25 / 7 / 18` | `0.6667` | `12–15` |
-| **★★ `S2: M2F v4 + SegFormer 实例否决`（`t=0.20`，新锁定冠军）** | **`0.6753`** *(全精度端到端)* / `0.6667` *(uint8 扫描)* | **`76.5% / 60.5%`** | **`26 / 8 / 17`** | **`0.7568`** *(全精度)* / `0.7368` *(uint8)* | **`11`（`-75.6%`）** |
+| `S2: M2F v4 + SegFormer 实例否决`（`t=0.20`，全精度） | `0.6753` | `76.5% / 60.5%` | `26 / 8 / 17` | **`0.7568`** | **`11`** |
+| **★★ `A1a: M2F v3 + SegFormer 谷底切分/否决`（`s=0.25, g=16, t=0.20`，现役冠军）** | **`0.7013`** (**`+39.02 pp`**) | **`79.4% / 62.8%`** | **`27 / 7 / 16`** | `0.6842` | **`12`（`-73.3%`）** |
 
 - **负结果留档（`CLRerNet V5`）**：纯负样本 `8×` 重复（`168` 负/轮 vs `0` KITTI 正/轮）学会了“看到 KITTI 画面就压低整体置信度”，同 Recall 下路牙误检降 `62.5%`，但 `TRIM8_14` 峰值 F1（`0.2667`）低于基线（`0.3396`），未替换默认权重。
 - **负结果留档（`Mask2Former` 高分辨率输入消融）**：尝试绕过 `preprocessor_config.json` 的 `384×384` 缩放直接输入 `544×960 / 640×1152 / 736×1280`，`AGG_22FR` F1 反而由 `0.6494` 暴跌至 `0.4000 / 0.3333 / 0.3556`（Swin-Large 固定 `384` 窗口/位置偏置尺度失配导致虚线碎裂、误检暴增），确认维持 **`384×384` 双视图（`full + road_crop`）** 为最优配置（详见 `outputs/road_training/lane_mask2former_zero_shot/highres_v6_eval.json`）。
@@ -96,9 +97,16 @@
 - **核心发现**：`Mask2Former (Mapillary Vistas)` 在白天复杂城市道路抗路牙/轨道极强（F1 `+33.83 pp`，FP `-72.7%`），但在极暗夜间（如 `night_002 / 004 / 005 / 006`）会出现严重漏检；而 `CLRerNet` 在极暗夜间依然稳定。*(注：CULane 真值为整条连续曲线，与 Song 白天可见涂装段口径存在差异，但肉眼对照确认极暗夜间失明为真实能力边界。)*
 
 ### 2.3 昼夜自适应双模路由（`AdaptiveLaneDetector`）
-- **模块**：`src/models/lane_adaptive.py`（基于 `YCrCb` 亮度分区的物理路由：`road_luma < 52.0` 或 `(sky_luma < 72.0 and road_luma < 72.0)` → `CLRerNet`；其余 → **`Mask2Former Semantic+Panoptic (v4_trim_c8_g16) + SegFormer-B2 实例级否决 (t=0.20)`**，无 `SegFormer` 权重时自动回退至 `M2F v3_semantic`）。
+- **模块**：`src/models/lane_adaptive.py`（基于 `YCrCb` 亮度分区的物理路由：`road_luma < 52.0` 或 `(sky_luma < 72.0 and road_luma < 72.0)` → `CLRerNet`；其余 → **`Mask2Former Semantic+Panoptic (v3_semantic) + SegFormer-B2 概率谷底切分/实例否决 (s=0.25, g=16, t=0.20)`**，无 `SegFormer` 权重时自动回退至 `M2F v3_semantic`）。
 - **分离度验证**：在全部 `43` 帧 KITTI 白天图像（`road_luma` 最小 `55.7`）与 `60` 帧 CULane 夜间图像（`sky_luma` 最大 `69.0`，`road_luma` 最大 `67.0`）上实现 **`100.0%`（`103/103`）精确路由**。
-- **统一入口验收（`outputs/road_training/lane_adaptive_unified/report.json`）**：白天 `22fr` **`0.6753`**（`26/8/17`, `P 76.5%`）、`ind12_codex` **`0.7568`**、`curb21_FP` **`11`**（稳态 `~730 ms/fr`）；夜间 `CULane 60fr` **`0.7532`**（`158.0 ms/fr`）。
+- **统一入口验收（`outputs/road_training/lane_adaptive_unified/report.json`）**：白天 `22fr` **`0.7013`**（`27/7/16`, `P 79.4% / R 62.8%`, `six6` 从 `0.560` 跃升至 **`0.667`**）、`ind12_codex` **`0.6842`**、`curb21_FP` **`12`**（稳态 `~757–792 ms/fr`）；夜间 `CULane 60fr` **`0.7532`**（`172.2 ms/fr`）。
+- **解码器 v2 对照消融（`outputs/road_training/segformer_b2_lanes_v1/decoder_v2_ablation.json`）**：
+  - `A1a_valley_t025_g16`（及 `t035_g16` 完全一致）：**`0.7013`**（`27/7/16`，修复 `B06` 树荫实线被 HLS 断口裁剪切碎的缺陷，从 `2/2/1` 恢复满分 `3/0/0`）；
+  - `A1b` 树荫保护裁剪：`0.6579`（`25/8/18`）；
+  - `A2` 双模型共识路边放行：`0.6500`（`26/11/17`，误检 `+3`）；
+  - `A3` 逐行多连通段追踪：`0.6585`（`27/12/16`，`+1 TP` 但误检 `+4`）；
+  - `A1a+A2(075)+A3` 达最高召回 `TP=28 / FN=15 (R=65.1%)`，F1 `0.6747`。
+- **Stage 8 进行中（`SegFormer-B4` + `7.7×` 扩展 KITTI 伪标签 + `3px` 细中心线）**：用 `0.7013` 冠军作为教师扫描 `1,500` 帧严格隔离的 KITTI `train`（`76` 条序列，`val_ov=0, hold_ov=0, blind_drive_ov=0`），产出 **`612` 帧正伪标签（`3,020` 条车道线）+ `250` 帧共识零车道线难负样本**（`data/processed/lane_kitti_train_adaptive_pseudo_1500/`），准备在 Kaggle `GPU T4 x2` 上训练 `nvidia/segformer-b4-finetuned-cityscapes-1024-1024`（`thickness=3`，`48.8%` KITTI 域占比，`colab/train_segformer_b4_lanes_kaggle.ipynb`）。
 
 ---
 

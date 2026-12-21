@@ -108,6 +108,23 @@ def test_veto_lines_with_prob_map_filters_and_scales():
     assert kept[0]['points'][0][0] < 500.0
 
 
+def test_split_and_veto_lines_with_prob_map_splits_valley_and_vetoes():
+    import cv2
+    from src.models.lane_segformer import split_and_veto_lines_with_prob_map
+
+    prob = np.zeros((540, 960), dtype=np.float32)
+    # Two dashes separated by a wide valley (> 16 samples * 2px = 32px)
+    cv2.line(prob, (300, 520), (300, 440), 0.90, thickness=4)
+    cv2.line(prob, (300, 360), (300, 280), 0.90, thickness=4)
+    lines = [
+        {'points': [[300.0, 520.0], [300.0, 280.0]], 'score': 0.85, 'source': 'm2f'},
+        {'points': [[750.0, 520.0], [750.0, 280.0]], 'score': 0.80, 'source': 'm2f'},
+    ]
+    kept = split_and_veto_lines_with_prob_map(lines, prob, split_thr=0.25, max_gap=16, veto_thr=0.20, ksize=7, img_size=(960, 540))
+    assert len(kept) == 2, f'Expected 2 split dashes and 0 FP line, got {len(kept)}'
+    assert all(k['seg_support'] >= 0.20 for k in kept)
+
+
 if __name__ == '__main__':
     import tempfile
 
@@ -140,7 +157,8 @@ if __name__ == '__main__':
             test_detector_save_load_and_detect_schema(Path(td), mp)
             test_decode_integration_with_synthetic_prob(Path(td), mp)
             test_veto_lines_with_prob_map_filters_and_scales()
+            test_split_and_veto_lines_with_prob_map_splits_valley_and_vetoes()
         finally:
             mp.undo()
-    print('ALL 4 test_lane_segformer tests PASSED')
+    print('ALL 5 test_lane_segformer tests PASSED')
 

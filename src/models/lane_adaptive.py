@@ -43,6 +43,8 @@ class AdaptiveLaneDetector:
         segformer_config_dir=None,
         use_segformer_veto: bool = True,
         veto_thr: float = 0.20,
+        split_thr: float = 0.25,
+        split_max_gap: int = 16,
         device: str | None = None,
         dark_road_thr: float = 52.0,
         dim_sky_thr: float = 72.0,
@@ -58,6 +60,8 @@ class AdaptiveLaneDetector:
         self.segformer_config_dir = segformer_config_dir
         self.use_segformer_veto = bool(use_segformer_veto)
         self.veto_thr = float(veto_thr)
+        self.split_thr = float(split_thr)
+        self.split_max_gap = int(split_max_gap)
         self.device = device
         self.dark_road_thr = float(dark_road_thr)
         self.dim_sky_thr = float(dim_sky_thr)
@@ -152,22 +156,24 @@ class AdaptiveLaneDetector:
 
         veto_det = self._get_veto_detector()
         day_det = self._get_day_detector()
-        if veto_det is not None and not self._custom_day_detector:
-            day_res = day_det.detect(bgr_img, paint_trim_contrast=8.0, paint_trim_max_gap=16)
-        else:
-            day_res = day_det.detect(bgr_img)
+        day_res = day_det.detect(bgr_img)
         if veto_det is not None:
-            from src.models.lane_segformer import veto_lines_with_prob_map
+            from src.models.lane_segformer import split_and_veto_lines_with_prob_map
 
             seg_prob = veto_det.infer_prob(bgr_img, out_size=(960, 540))
-            lines = veto_lines_with_prob_map(
+            lines = split_and_veto_lines_with_prob_map(
                 day_res['lines'],
                 seg_prob,
+                split_thr=self.split_thr,
+                max_gap=self.split_max_gap,
                 veto_thr=self.veto_thr,
                 ksize=7,
                 img_size=(bgr_img.shape[1], bgr_img.shape[0]),
             )
-            method = f"AdaptiveLaneDetector -> {day_res.get('method', 'Mapillary Semantic+Panoptic')} + SegFormer-B2 instance veto (t={self.veto_thr:.2f})"
+            method = (
+                f"AdaptiveLaneDetector -> {day_res.get('method', 'Mapillary Semantic+Panoptic')} "
+                f"+ SegFormer-B2 valley-split/veto (s={self.split_thr:.2f}, g={self.split_max_gap}, t={self.veto_thr:.2f})"
+            )
         else:
             lines = day_res['lines']
             method = f"AdaptiveLaneDetector -> {day_res.get('method', 'Mapillary Semantic+Panoptic')}"

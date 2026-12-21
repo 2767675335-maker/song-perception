@@ -63,7 +63,7 @@ def test_day_image_applies_segformer_instance_veto():
     assert res['route'] == 'mapillary'
     assert len(res['lines']) == 1
     assert res['lines'][0]['points'][0][0] == 200.0
-    assert 'SegFormer-B2 instance veto' in res['method']
+    assert 'SegFormer-B2 valley-split/veto' in res['method']
 
     night = np.full((540, 960, 3), 25, dtype=np.uint8)
     nres = det.detect(night)
