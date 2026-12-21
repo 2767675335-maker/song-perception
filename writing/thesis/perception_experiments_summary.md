@@ -65,6 +65,15 @@
 
 - **负结果留档（`CLRerNet V5`）**：纯负样本 `8×` 重复（`168` 负/轮 vs `0` KITTI 正/轮）学会了“看到 KITTI 画面就压低整体置信度”，同 Recall 下路牙误检降 `62.5%`，但 `TRIM8_14` 峰值 F1（`0.2667`）低于基线（`0.3396`），未替换默认权重。
 - **负结果留档（`Mask2Former` 高分辨率输入消融）**：尝试绕过 `preprocessor_config.json` 的 `384×384` 缩放直接输入 `544×960 / 640×1152 / 736×1280`，`AGG_22FR` F1 反而由 `0.6494` 暴跌至 `0.4000 / 0.3333 / 0.3556`（Swin-Large 固定 `384` 窗口/位置偏置尺度失配导致虚线碎裂、误检暴增），确认维持 **`384×384` 双视图（`full + road_crop`）** 为最优配置（详见 `outputs/road_training/lane_mask2former_zero_shot/highres_v6_eval.json`）。
+- **负结果留档（`Mask2Former` 原生 `384` 双分块水平道路放大消融，V7）**：在保持 Swin 原生 `384×384` 的前提下，将路面裁剪区 `y≥0.36H` 横向切为左/右重叠两块（`0..540` 与 `420..960`，线性羽化融合）并验证 5 组融合策略与置信度阈值（`outputs/road_training/lane_mask2former_zero_shot/tiling_v7_eval.json`，基线严格复现 `0.6494 / 0.6667 / 19`）：
+  - `base_full_crop|v3_semantic`（`p=0.65`，现役冠军）：**`0.6494`**（`P 73.5% / R 58.1%`, `25/9/18`）| `codex 0.6667` | `curb21 19`
+  - `base_full_crop|v3_p060` / `v3_p070`：`0.6329`（`25/11/18`）/ `0.6486`（`P 77.4% / R 55.8%`, `24/7/19`）——`p=0.65` 仍为最优 F1 平衡点
+  - `full_tiles2|v3_semantic`：`0.5366`（`-11.28 pp`, `22/17/21`）| `codex 0.5263` | `curb21 19`
+  - `full_crop_tiles2_max|v3_semantic`：`0.5500`（`-9.94 pp`, `22/15/21`）| `codex 0.5556` | `curb21 18`
+  - `full_crop_tiles2_avg|v3_semantic`：`0.5823`（`-6.71 pp`, `23/13/20`）| `codex 0.5556` | `curb21 17`
+  - `base_plus_tiles2_roadguard|v3_semantic`：`0.5479`（`-10.15 pp`, `20/10/23`）| `codex 0.5714` | `curb21 16`
+  - **机制验证**：横向切块破坏了画面中央消失点与全局车道几何上下文，导致 F1 下降 `6.71–11.28 pp`，未晋升默认配置。同时，对照排查意外证实了现役 `infer_sem_tensor` 中先做 `avg = 0.5*(full+crop)` 再取 `max(avg, crop)` 的重要性：若改成纯 `max(full, crop)`，未获局部裁剪确认的全图误检会涌入，`AGG_22FR` 会从 `0.6494` 跌至 `0.6000`（`FP 9→13`, `curb21 19→21`）。
+- **Stage 7 进行中（`SegFormer-B2` 原生 `512×960` 可见涂装车道线微调）**：因 `Mask2Former Swin-384` 受限于固定 `384×384` 窗口尺度，改在 Kaggle `GPU T4 x2`（`notebookf022becd57?scriptVersionId=385769568`）训练原生高分辨率任意尺寸的 `nvidia/segformer-b2-finetuned-cityscapes-1024-1024`（`4,000` CULane 三态可见涂装掩码 + `79×3=237` KITTI `train` 正伪标签 + `21×4=84` 路牙负样本/轮，15 轮）。截至 `2026-12-21 12:44` 已完成 `6/15` 轮、`0` 错误/NaN：`loss` `0.99046 → 0.59109`，路牙负样本平均误检像素比 `mean_fp_frac` `0.001987 → 0.000815`。本地离线推理模块（`src/models/lane_segformer.py`）、双架构融合评估脚本（`tools/eval_segformer_lanes.py`）与离线单元测试（`tests/test_lane_segformer.py`）已就绪并通过（14/14 离线单测通过）。
 
 ### 2.2 夜间与困难场景诊断（CULane `160` 帧官方测试集）
 确定性抽样 `night 60 / hlight 30 / shadow 30 / noline 20 / normal 20`：
