@@ -30,7 +30,7 @@ def test_day_image_routes_to_mapillary():
     info = classify_lighting(img)
     assert info['is_night'] is False and info['route'] == 'mapillary', info
 
-    det = AdaptiveLaneDetector(day_detector=_StubDay(), night_detector=_stub_night, use_segformer_veto=False)
+    det = AdaptiveLaneDetector(day_detector=_StubDay(), night_detector=_stub_night, use_segformer_veto=False, use_b4_rescue=False)
     res = det.detect(img)
     assert res['backend'] == 'adaptive_lane' and res['route'] == 'mapillary'
     assert res['lines'][0]['source'] == 'stub_day'
@@ -58,7 +58,7 @@ def test_day_image_applies_segformer_instance_veto():
 
     img = np.full((540, 960, 3), 120, dtype=np.uint8)
     img[:190, :, :] = 180
-    det = AdaptiveLaneDetector(day_detector=_StubDayTwo(), night_detector=_stub_night, veto_detector=_StubVeto(), veto_thr=0.20)
+    det = AdaptiveLaneDetector(day_detector=_StubDayTwo(), night_detector=_stub_night, veto_detector=_StubVeto(), veto_thr=0.20, use_b4_rescue=False)
     res = det.detect(img)
     assert res['route'] == 'mapillary'
     assert len(res['lines']) == 1

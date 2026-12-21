@@ -474,7 +474,7 @@ class MapillaryLaneDetector:
         'paint_trim_max_gap': 16,
     }
 
-    def detect(self, bgr_img: np.ndarray, **decode_kwargs) -> dict:
+    def detect(self, bgr_img: np.ndarray, return_argmax: bool = False, **decode_kwargs) -> dict:
         orig_h, orig_w = bgr_img.shape[:2]
         if (orig_w, orig_h) != self.WORKING_SIZE:
             work_img = cv2.resize(bgr_img, self.WORKING_SIZE, interpolation=cv2.INTER_AREA)
@@ -541,7 +541,7 @@ class MapillaryEnsembleLaneDetector:
             else None
         )
 
-    def detect(self, bgr_img: np.ndarray, **decode_kwargs) -> dict:
+    def detect(self, bgr_img: np.ndarray, return_argmax: bool = False, **decode_kwargs) -> dict:
         orig_h, orig_w = bgr_img.shape[:2]
         if (orig_w, orig_h) != self.WORKING_SIZE:
             work_img = cv2.resize(bgr_img, self.WORKING_SIZE, interpolation=cv2.INTER_AREA)
@@ -573,7 +573,7 @@ class MapillaryEnsembleLaneDetector:
             for item in lines:
                 item['points'] = [[round(x * sx, 2), round(y * sy, 2)] for x, y in item['points']]
         used_pan = self.panoptic is not None
-        return {
+        out = {
             'lines': lines,
             'backend': 'mapillary_mask2former_ensemble' if used_pan else 'mapillary_mask2former',
             'method': (
@@ -583,3 +583,6 @@ class MapillaryEnsembleLaneDetector:
             ),
             'working_size': list(self.WORKING_SIZE),
         }
+        if return_argmax:
+            out['argmax_map'] = am
+        return out

@@ -45,6 +45,11 @@ class AdaptiveLaneDetector:
         veto_thr: float = 0.20,
         split_thr: float = 0.25,
         split_max_gap: int = 16,
+        segformer_b4_weights=None,
+        segformer_b4_config_dir=None,
+        use_b4_rescue: bool = True,
+        b4_mask_thr: float = 0.55,
+        b4_rescue_score: float = 0.85,
         device: str | None = None,
         dark_road_thr: float = 52.0,
         dim_sky_thr: float = 72.0,
@@ -52,6 +57,7 @@ class AdaptiveLaneDetector:
         day_detector=None,
         night_detector=None,
         veto_detector=None,
+        rescue_detector=None,
     ):
         self.semantic_dir = semantic_dir
         self.panoptic_dir = panoptic_dir
@@ -62,6 +68,11 @@ class AdaptiveLaneDetector:
         self.veto_thr = float(veto_thr)
         self.split_thr = float(split_thr)
         self.split_max_gap = int(split_max_gap)
+        self.segformer_b4_weights = segformer_b4_weights
+        self.segformer_b4_config_dir = segformer_b4_config_dir
+        self.use_b4_rescue = bool(use_b4_rescue)
+        self.b4_mask_thr = float(b4_mask_thr)
+        self.b4_rescue_score = float(b4_rescue_score)
         self.device = device
         self.dark_road_thr = float(dark_road_thr)
         self.dim_sky_thr = float(dim_sky_thr)
@@ -71,6 +82,33 @@ class AdaptiveLaneDetector:
         self._night_detector = night_detector
         self._veto_detector = veto_detector
         self._veto_checked = veto_detector is not None
+        self._rescue_detector = rescue_detector
+        self._rescue_checked = rescue_detector is not None
+
+    def _get_rescue_detector(self):
+        if not self.use_b4_rescue:
+            return None
+        if self._rescue_detector is not None:
+            return self._rescue_detector
+        if self._rescue_checked:
+            return None
+        self._rescue_checked = True
+        from src.models.lane_segformer import (
+            SegFormerLaneDetector,
+            resolve_default_b4_config_dir,
+            resolve_default_b4_weights_path,
+        )
+
+        cfg_dir = resolve_default_b4_config_dir(self.segformer_b4_config_dir)
+        w_path = resolve_default_b4_weights_path(self.segformer_b4_weights)
+        if (cfg_dir / 'config.json').is_file() and w_path.is_file():
+            self._rescue_detector = SegFormerLaneDetector(
+                weights_path=w_path,
+                config_dir=cfg_dir,
+                device=self.device,
+            )
+            return self._rescue_detector
+        return None
 
     def _get_veto_detector(self):
         if not self.use_segformer_veto:
@@ -155,8 +193,13 @@ class AdaptiveLaneDetector:
             }
 
         veto_det = self._get_veto_detector()
+        rescue_det = self._get_rescue_detector()
         day_det = self._get_day_detector()
-        day_res = day_det.detect(bgr_img)
+        if rescue_det is not None and not self._custom_day_detector:
+            day_res = day_det.detect(bgr_img, return_argmax=True)
+        else:
+            day_res = day_det.detect(bgr_img)
+        argmax_map = day_res.get('argmax_map')
         if veto_det is not None:
             from src.models.lane_segformer import split_and_veto_lines_with_prob_map
 
@@ -177,6 +220,49 @@ class AdaptiveLaneDetector:
         else:
             lines = day_res['lines']
             method = f"AdaptiveLaneDetector -> {day_res.get('method', 'Mapillary Semantic+Panoptic')}"
+
+        if rescue_det is not None and argmax_map is not None:
+            from src.models.lane_mapillary import decode_lane_segments
+            from src.models.lane_segformer import merge_non_overlapping_rescue_lines
+
+            orig_h, orig_w = bgr_img.shape[:2]
+            work_size = (960, 540)
+            if (orig_w, orig_h) != work_size:
+                work_img = cv2.resize(bgr_img, work_size, interpolation=cv2.INTER_AREA)
+                sx, sy = orig_w / float(work_size[0]), orig_h / float(work_size[1])
+            else:
+                work_img = bgr_img
+                sx, sy = 1.0, 1.0
+            b4_prob = rescue_det.infer_prob(work_img, out_size=work_size)
+            b4_lines = decode_lane_segments(
+                b4_prob >= self.b4_mask_thr,
+                b4_prob,
+                argmax_map,
+                work_img,
+                semantic_guard=True,
+                max_side_edge_thr=0.15,
+                return_meta=True,
+            )
+            if sx != 1.0 or sy != 1.0:
+                base_work = [
+                    {**it, 'points': [[p[0] / sx, p[1] / sy] for p in it['points']]}
+                    for it in lines
+                ]
+                merged_work = merge_non_overlapping_rescue_lines(
+                    base_work, b4_lines,
+                    min_score=self.b4_rescue_score, max_overlap=0.30, tol_px=10.0, img_size=work_size,
+                )
+                lines = [
+                    {**it, 'points': [[round(p[0] * sx, 2), round(p[1] * sy, 2)] for p in it['points']]}
+                    for it in merged_work
+                ]
+            else:
+                lines = merge_non_overlapping_rescue_lines(
+                    lines, b4_lines,
+                    min_score=self.b4_rescue_score, max_overlap=0.30, tol_px=10.0, img_size=work_size,
+                )
+            method += f' + SegFormer-B4 rescue (m={self.b4_mask_thr:.2f}, s={self.b4_rescue_score:.2f})'
+
         return {
             'lines': lines,
             'backend': 'adaptive_lane',

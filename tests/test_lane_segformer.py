@@ -125,6 +125,24 @@ def test_split_and_veto_lines_with_prob_map_splits_valley_and_vetoes():
     assert all(k['seg_support'] >= 0.20 for k in kept)
 
 
+def test_merge_non_overlapping_rescue_lines():
+    from src.models.lane_segformer import merge_non_overlapping_rescue_lines
+
+    base = [{'points': [[200.0, 500.0], [220.0, 350.0]], 'score': 0.85, 'source': 'm2f'}]
+    rescue = [
+        # Overlaps base -> skip
+        {'points': [[204.0, 500.0], [224.0, 350.0]], 'score': 0.95, 'source': 'b4'},
+        # Non-overlapping, high score -> keep
+        {'points': [[680.0, 500.0], [640.0, 350.0]], 'score': 0.90, 'source': 'b4'},
+        # Non-overlapping, below threshold -> skip
+        {'points': [[820.0, 500.0], [800.0, 350.0]], 'score': 0.70, 'source': 'b4'},
+    ]
+    merged = merge_non_overlapping_rescue_lines(base, rescue, min_score=0.85, max_overlap=0.30, tol_px=10.0)
+    assert len(merged) == 2
+    assert merged[1]['source'] == 'segformer_b4_rescue'
+    assert merged[1]['points'][0][0] == 680.0
+
+
 if __name__ == '__main__':
     import tempfile
 
@@ -158,7 +176,8 @@ if __name__ == '__main__':
             test_decode_integration_with_synthetic_prob(Path(td), mp)
             test_veto_lines_with_prob_map_filters_and_scales()
             test_split_and_veto_lines_with_prob_map_splits_valley_and_vetoes()
+            test_merge_non_overlapping_rescue_lines()
         finally:
             mp.undo()
-    print('ALL 5 test_lane_segformer tests PASSED')
+    print('ALL 6 test_lane_segformer tests PASSED')
 

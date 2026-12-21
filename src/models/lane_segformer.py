@@ -24,6 +24,14 @@ DEFAULT_WEIGHTS_CANDIDATES = (
     _REPO_ROOT / 'outputs/road_training/segformer_b2_lanes_v1/segformer_b2_lanes_best.pth',
     _REPO_ROOT / 'outputs/road_training/segformer_b2_lanes_v1/best.pth',
 )
+DEFAULT_B4_CONFIG_CANDIDATES = (
+    Path('/mnt/c/Users/27676/AI/hf_cache/segformer-b4-config'),
+    Path(r'C:\Users\27676\AI\hf_cache\segformer-b4-config'),
+)
+DEFAULT_B4_WEIGHTS_CANDIDATES = (
+    _REPO_ROOT / 'outputs/road_training/segformer_b4_lanes_v1/segformer_b4_lanes_best.pth',
+    _REPO_ROOT / 'outputs/road_training/segformer_b4_lanes_v1/best.pth',
+)
 
 
 def resolve_default_config_dir(config_dir: str | Path | None = None) -> Path:
@@ -48,6 +56,30 @@ def resolve_default_weights_path(weights_path: str | Path | None = None) -> Path
         if cand.is_file():
             return cand
     return DEFAULT_WEIGHTS_CANDIDATES[0]
+
+
+def resolve_default_b4_config_dir(config_dir: str | Path | None = None) -> Path:
+    if config_dir is not None:
+        return Path(config_dir)
+    env = os.environ.get('SEGFORMER_B4_CONFIG_DIR')
+    if env:
+        return Path(env)
+    for cand in DEFAULT_B4_CONFIG_CANDIDATES:
+        if (cand / 'config.json').is_file():
+            return cand
+    return DEFAULT_B4_CONFIG_CANDIDATES[0]
+
+
+def resolve_default_b4_weights_path(weights_path: str | Path | None = None) -> Path:
+    if weights_path is not None:
+        return Path(weights_path)
+    env = os.environ.get('SEGFORMER_B4_WEIGHTS')
+    if env:
+        return Path(env)
+    for cand in DEFAULT_B4_WEIGHTS_CANDIDATES:
+        if cand.is_file():
+            return cand
+    return DEFAULT_B4_WEIGHTS_CANDIDATES[0]
 
 
 def _remap_segformer_v5_to_v4(state_dict: dict) -> dict:
@@ -304,3 +336,45 @@ def split_and_veto_lines_with_prob_map(
             else:
                 kept.append(out_pts)
     return kept
+
+
+def merge_non_overlapping_rescue_lines(
+    base_lines: list[dict],
+    rescue_lines: list[dict],
+    *,
+    min_score: float = 0.85,
+    max_overlap: float = 0.30,
+    tol_px: float = 10.0,
+    img_size: tuple[int, int] = WORKING_SIZE,
+) -> list[dict]:
+    """Append high-confidence rescue lines that do not overlap existing base lines."""
+    if not rescue_lines:
+        return list(base_lines)
+    w, h = int(img_size[0]), int(img_size[1])
+    ov_mask = np.zeros((h, w), dtype=np.uint8)
+    thickness = max(1, int(round(2.0 * float(tol_px) + 1.0)))
+    for item in base_lines:
+        pts = item['points'] if isinstance(item, dict) else item
+        arr = np.rint(np.asarray(pts, dtype=np.float64)).astype(np.int32)
+        if len(arr) >= 2:
+            cv2.polylines(ov_mask, [arr], False, 1, thickness)
+
+    merged = list(base_lines)
+    for item in rescue_lines:
+        score = float(item.get('score', 0.0)) if isinstance(item, dict) else 1.0
+        if score < float(min_score):
+            continue
+        pts = item['points'] if isinstance(item, dict) else item
+        arr = _resample_polyline(pts, step=2.0)
+        if len(arr) == 0:
+            continue
+        xs = np.clip(np.rint(arr[:, 0]).astype(np.int32), 0, w - 1)
+        ys = np.clip(np.rint(arr[:, 1]).astype(np.int32), 0, h - 1)
+        if float(ov_mask[ys, xs].mean()) < float(max_overlap):
+            if isinstance(item, dict):
+                out_item = dict(item)
+                out_item['source'] = 'segformer_b4_rescue'
+                merged.append(out_item)
+            else:
+                merged.append(item)
+    return merged
