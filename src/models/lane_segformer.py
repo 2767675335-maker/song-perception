@@ -187,3 +187,54 @@ class SegFormerLaneDetector:
             'working_size': list(self.WORKING_SIZE),
             'weights_path': str(self.weights_path),
         }
+
+
+def _resample_polyline(pts: list[list[float]] | np.ndarray, step: float = 2.0) -> np.ndarray:
+    arr = np.asarray(pts, dtype=np.float64)
+    if len(arr) < 2:
+        return arr
+    dists = np.r_[0.0, np.linalg.norm(np.diff(arr, axis=0), axis=1).cumsum()]
+    if dists[-1] < step:
+        return arr
+    offs = np.arange(0.0, dists[-1] + 0.01, step)
+    return np.column_stack([np.interp(offs, dists, arr[:, 0]), np.interp(offs, dists, arr[:, 1])])
+
+
+def veto_lines_with_prob_map(
+    lines: list[dict],
+    seg_prob: np.ndarray,
+    *,
+    veto_thr: float = 0.20,
+    ksize: int = 7,
+    img_size: tuple[int, int] | None = None,
+) -> list[dict]:
+    """Filter candidate lane polylines using dilated SegFormer-B2 probability support."""
+    if not lines:
+        return []
+    prob_h, prob_w = seg_prob.shape[:2]
+    kernel = np.ones((int(ksize), int(ksize)), np.uint8)
+    dilated = cv2.dilate(seg_prob.astype(np.float32), kernel)
+    sx, sy = 1.0, 1.0
+    if img_size is not None:
+        img_w, img_h = float(img_size[0]), float(img_size[1])
+        if img_w > 0 and img_h > 0:
+            sx = prob_w / img_w
+            sy = prob_h / img_h
+
+    kept = []
+    for item in lines:
+        pts = item['points'] if isinstance(item, dict) else item
+        arr = _resample_polyline(pts, step=2.0)
+        if len(arr) == 0:
+            continue
+        xs = np.clip(np.rint(arr[:, 0] * sx).astype(np.int32), 0, prob_w - 1)
+        ys = np.clip(np.rint(arr[:, 1] * sy).astype(np.int32), 0, prob_h - 1)
+        support = float(dilated[ys, xs].mean())
+        if support >= float(veto_thr):
+            if isinstance(item, dict):
+                out_item = dict(item)
+                out_item['seg_support'] = round(support, 4)
+                kept.append(out_item)
+            else:
+                kept.append(item)
+    return kept

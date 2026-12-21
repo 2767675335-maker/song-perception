@@ -39,22 +39,59 @@ class AdaptiveLaneDetector:
         semantic_dir=None,
         panoptic_dir=None,
         clrernet_weights=None,
+        segformer_weights=None,
+        segformer_config_dir=None,
+        use_segformer_veto: bool = True,
+        veto_thr: float = 0.20,
         device: str | None = None,
         dark_road_thr: float = 52.0,
         dim_sky_thr: float = 72.0,
         dim_road_thr: float = 72.0,
         day_detector=None,
         night_detector=None,
+        veto_detector=None,
     ):
         self.semantic_dir = semantic_dir
         self.panoptic_dir = panoptic_dir
         self.clrernet_weights = clrernet_weights
+        self.segformer_weights = segformer_weights
+        self.segformer_config_dir = segformer_config_dir
+        self.use_segformer_veto = bool(use_segformer_veto)
+        self.veto_thr = float(veto_thr)
         self.device = device
         self.dark_road_thr = float(dark_road_thr)
         self.dim_sky_thr = float(dim_sky_thr)
         self.dim_road_thr = float(dim_road_thr)
         self._day_detector = day_detector
+        self._custom_day_detector = day_detector is not None
         self._night_detector = night_detector
+        self._veto_detector = veto_detector
+        self._veto_checked = veto_detector is not None
+
+    def _get_veto_detector(self):
+        if not self.use_segformer_veto:
+            return None
+        if self._veto_detector is not None:
+            return self._veto_detector
+        if self._veto_checked:
+            return None
+        self._veto_checked = True
+        from src.models.lane_segformer import (
+            SegFormerLaneDetector,
+            resolve_default_config_dir,
+            resolve_default_weights_path,
+        )
+
+        cfg_dir = resolve_default_config_dir(self.segformer_config_dir)
+        w_path = resolve_default_weights_path(self.segformer_weights)
+        if (cfg_dir / 'config.json').is_file() and w_path.is_file():
+            self._veto_detector = SegFormerLaneDetector(
+                weights_path=w_path,
+                config_dir=cfg_dir,
+                device=self.device,
+            )
+            return self._veto_detector
+        return None
 
     def _get_day_detector(self):
         if self._day_detector is None:
@@ -113,12 +150,32 @@ class AdaptiveLaneDetector:
                 'working_size': [960, 540],
             }
 
-        day_res = self._get_day_detector().detect(bgr_img)
+        veto_det = self._get_veto_detector()
+        day_det = self._get_day_detector()
+        if veto_det is not None and not self._custom_day_detector:
+            day_res = day_det.detect(bgr_img, paint_trim_contrast=8.0, paint_trim_max_gap=16)
+        else:
+            day_res = day_det.detect(bgr_img)
+        if veto_det is not None:
+            from src.models.lane_segformer import veto_lines_with_prob_map
+
+            seg_prob = veto_det.infer_prob(bgr_img, out_size=(960, 540))
+            lines = veto_lines_with_prob_map(
+                day_res['lines'],
+                seg_prob,
+                veto_thr=self.veto_thr,
+                ksize=7,
+                img_size=(bgr_img.shape[1], bgr_img.shape[0]),
+            )
+            method = f"AdaptiveLaneDetector -> {day_res.get('method', 'Mapillary Semantic+Panoptic')} + SegFormer-B2 instance veto (t={self.veto_thr:.2f})"
+        else:
+            lines = day_res['lines']
+            method = f"AdaptiveLaneDetector -> {day_res.get('method', 'Mapillary Semantic+Panoptic')}"
         return {
-            'lines': day_res['lines'],
+            'lines': lines,
             'backend': 'adaptive_lane',
             'route': 'mapillary',
             'lighting': lighting,
-            'method': f"AdaptiveLaneDetector -> {day_res.get('method', 'Mapillary Semantic+Panoptic')}",
+            'method': method,
             'working_size': day_res.get('working_size', [960, 540]),
         }

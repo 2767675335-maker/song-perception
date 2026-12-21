@@ -1,0 +1,72 @@
+{
+  "schema": "song_adaptive_lane_unified_v1",
+  "thresholds": {
+    "dark_road_thr": 52.0,
+    "dim_sky_thr": 72.0,
+    "dim_road_thr": 72.0
+  },
+  "kitti_day_22fr_audit_v2": {
+    "frames": 22,
+    "routes": {
+      "mapillary": 22
+    },
+    "route_accuracy": 1.0,
+    "avg_ms": 1459.0,
+    "metrics": {
+      "tp": 26,
+      "fp": 8,
+      "fn": 17,
+      "precision": 0.7647058823529411,
+      "recall": 0.6046511627906976,
+      "f1": 0.6753246753246753
+    }
+  },
+  "kitti_day_ind12_codex": {
+    "frames": 12,
+    "routes": {
+      "mapillary": 12
+    },
+    "route_accuracy": 1.0,
+    "avg_ms": 730.1,
+    "metrics": {
+      "tp": 14,
+      "fp": 6,
+      "fn": 3,
+      "precision": 0.7,
+      "recall": 0.8235294117647058,
+      "f1": 0.7567567567567568
+    }
+  },
+  "kitti_curb_neg_21fr": {
+    "frames": 21,
+    "routes": {
+      "mapillary": 21
+    },
+    "route_accuracy": 1.0,
+    "avg_ms": 764.5,
+    "metrics": {
+      "tp": 0,
+      "fp": 11,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": null,
+      "f1": 0.0
+    }
+  },
+  "culane_night_60fr": {
+    "frames": 60,
+    "routes": {
+      "clrernet": 60
+    },
+    "route_accuracy": 1.0,
+    "avg_ms": 158.0,
+    "metrics": {
+      "tp": 119,
+      "fp": 22,
+      "fn": 56,
+      "precision": 0.8439716312056738,
+      "recall": 0.68,
+      "f1": 0.7531645569620253
+    }
+  }
+}

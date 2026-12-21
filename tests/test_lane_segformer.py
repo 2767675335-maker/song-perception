@@ -90,6 +90,24 @@ def test_decode_integration_with_synthetic_prob(tmp_path: Path, monkeypatch):
         assert max(ys) <= 375.0 and min(ys) >= 0.0
 
 
+def test_veto_lines_with_prob_map_filters_and_scales():
+    import cv2
+    from src.models.lane_segformer import veto_lines_with_prob_map
+
+    prob = np.zeros((540, 960), dtype=np.float32)
+    cv2.line(prob, (300, 520), (420, 300), 0.85, thickness=4)
+    # Two lines expressed in KITTI 1242x375 coordinates: one aligned, one far off
+    sx, sy = 1242.0 / 960.0, 375.0 / 540.0
+    lines = [
+        {'points': [[300.0 * sx, 520.0 * sy], [420.0 * sx, 300.0 * sy]], 'score': 0.8, 'source': 'm2f'},
+        {'points': [[800.0 * sx, 520.0 * sy], [820.0 * sx, 300.0 * sy]], 'score': 0.8, 'source': 'm2f'},
+    ]
+    kept = veto_lines_with_prob_map(lines, prob, veto_thr=0.20, ksize=7, img_size=(1242, 375))
+    assert len(kept) == 1
+    assert kept[0]['seg_support'] >= 0.20
+    assert kept[0]['points'][0][0] < 500.0
+
+
 if __name__ == '__main__':
     import tempfile
 
@@ -121,7 +139,8 @@ if __name__ == '__main__':
             test_offline_config_and_shape(mp)
             test_detector_save_load_and_detect_schema(Path(td), mp)
             test_decode_integration_with_synthetic_prob(Path(td), mp)
+            test_veto_lines_with_prob_map_filters_and_scales()
         finally:
             mp.undo()
-    print('ALL 3 test_lane_segformer tests PASSED')
+    print('ALL 4 test_lane_segformer tests PASSED')
 
