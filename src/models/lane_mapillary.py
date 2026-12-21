@@ -163,6 +163,36 @@ def _paint_crest_ratio(pts: np.ndarray, lightness: np.ndarray, contrast_thr: flo
     return float(np.mean(contrast >= contrast_thr))
 
 
+def _supported_paint_fragments(pts: np.ndarray, lightness: np.ndarray, threshold: float, maximum_gap: int) -> list[np.ndarray]:
+    """Split/trim a predicted polyline by local bright-ridge paint contrast (matches evaluate_clrernet_paint_trim)."""
+    distance = np.r_[0.0, np.linalg.norm(np.diff(pts, axis=0), axis=1).cumsum()]
+    if distance[-1] < 16.0:
+        return []
+    offsets = np.arange(0.0, distance[-1] + 0.01, 2.0)
+    points = np.column_stack([np.interp(offsets, distance, axis) for axis in pts.T])
+    direction = np.gradient(points, axis=0)
+    normal = direction[:, ::-1] * np.array([-1.0, 1.0])
+    normal /= np.maximum(np.linalg.norm(normal, axis=1, keepdims=True), 0.01)
+    coordinates = points[:, None] + normal[:, None] * np.arange(-12, 13)[None, :, None]
+    x, y = coordinates.transpose(2, 0, 1).astype(np.float32)
+    profile = cv2.remap(lightness, x, y, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    contrasts = []
+    for centre in (9, 12, 15):
+        ridge = profile[:, centre - 1:centre + 2].max(axis=1)
+        left = np.median(profile[:, centre - 8:centre - 4], axis=1)
+        right = np.median(profile[:, centre + 5:centre + 9], axis=1)
+        contrasts.append(ridge - np.maximum(left, right))
+    hits = np.flatnonzero(np.max(contrasts, axis=0) >= threshold)
+    if len(hits) == 0:
+        return []
+    runs = np.split(hits, np.flatnonzero(np.diff(hits) > maximum_gap) + 1)
+    return [
+        points[run[0]:run[-1] + 1]
+        for run in runs
+        if len(run) >= 5 and run[-1] - run[0] >= 8 and len(run) / (run[-1] - run[0] + 1) >= 0.33
+    ]
+
+
 def decode_lane_segments(
     mask: np.ndarray,
     lane_prob: np.ndarray | None = None,
@@ -182,6 +212,8 @@ def decode_lane_segments(
     max_crosswalk_near_thr: float = 0.45,
     high_conf_edge_override: float = 0.0,
     valley_split_prob: float = 0.0,
+    paint_trim_contrast: float = 0.0,
+    paint_trim_max_gap: int = 16,
     min_paint_crest_ratio: float = 0.0,
     paint_contrast_thr: float = 6.0,
     return_meta: bool = False,
@@ -194,7 +226,7 @@ def decode_lane_segments(
         work = cv2.morphologyEx(work, cv2.MORPH_OPEN, k)
 
     lightness = None
-    if min_paint_crest_ratio > 0.0 and image_bgr is not None:
+    if (min_paint_crest_ratio > 0.0 or paint_trim_contrast > 0.0) and image_bgr is not None:
         lightness = cv2.cvtColor(image_bgr, cv2.COLOR_BGR2HLS)[:, :, 1].astype(np.float32)
 
     num_labels, labels, stats, _ = cv2.connectedComponentsWithStats(work, connectivity=8)
@@ -297,10 +329,18 @@ def decode_lane_segments(
                 if _paint_crest_ratio(arr, lightness, paint_contrast_thr) < min_paint_crest_ratio:
                     continue
 
-            if return_meta:
-                results.append({'points': arr.tolist(), 'score': round(comp_mean_prob, 4), 'source': 'mapillary_mask2former'})
-            else:
-                results.append(arr.tolist())
+            pieces_out = (
+                _supported_paint_fragments(arr, lightness, paint_trim_contrast, paint_trim_max_gap)
+                if (lightness is not None and paint_trim_contrast > 0.0)
+                else [arr]
+            )
+            for final_arr in pieces_out:
+                if _polyline_length(final_arr) < min_length:
+                    continue
+                if return_meta:
+                    results.append({'points': final_arr.tolist(), 'score': round(comp_mean_prob, 4), 'source': 'mapillary_mask2former'})
+                else:
+                    results.append(final_arr.tolist())
     return results
 
 
@@ -379,6 +419,8 @@ class MapillaryLaneDetector:
         'min_mean_prob': 0.65,
         'high_conf_edge_override': 0.0,
         'valley_split_prob': 0.0,
+        'paint_trim_contrast': 8.0,
+        'paint_trim_max_gap': 16,
     }
 
     def detect(self, bgr_img: np.ndarray, **decode_kwargs) -> dict:
