@@ -6,6 +6,7 @@ from collections import Counter
 import json
 import os
 from pathlib import Path
+import sys
 import time
 
 import cv2
@@ -59,6 +60,80 @@ def render_reality_view_html(packet: dict) -> str:
     return html.replace('__REPLAY_DATA__', packet_json, 1)
 
 
+def _rect_overlap_area(a: tuple[int, int, int, int], b: tuple[int, int, int, int], pad: int = 0) -> int:
+    ix1 = max(a[0] - pad, b[0])
+    iy1 = max(a[1] - pad, b[1])
+    ix2 = min(a[2] + pad, b[2])
+    iy2 = min(a[3] + pad, b[3])
+    if ix2 <= ix1 or iy2 <= iy1:
+        return 0
+    return (ix2 - ix1) * (iy2 - iy1)
+
+
+def place_label_box(
+    anchor_x1: int,
+    anchor_y1: int,
+    anchor_y2: int,
+    box_w: int,
+    box_h: int,
+    canvas_w: int,
+    canvas_h: int,
+    occupied: list[tuple[int, int, int, int]],
+    *,
+    gap: int = 2,
+    margin: int = 2,
+) -> tuple[int, int, int, int]:
+    """Place a label rectangle with vertical dodging and canvas-boundary clipping."""
+    max_w = max(1, int(canvas_w) - 2 * margin)
+    max_h = max(1, int(canvas_h) - 2 * margin)
+    bw = min(int(box_w), max_w)
+    bh = min(int(box_h), max_h)
+    x1 = max(margin, min(int(anchor_x1), max(margin, int(canvas_w) - margin - bw)))
+    x2 = x1 + bw
+    y_max = max(margin, int(canvas_h) - margin - bh)
+
+    def _is_free(y_top: int) -> bool:
+        cand = (x1, y_top, x2, y_top + bh)
+        return all(_rect_overlap_area(cand, occ, pad=1) == 0 for occ in occupied)
+
+    step = bh + gap
+    candidates: list[int] = []
+    # Prefer stacked upward from just above the bounding box top
+    y_up = int(anchor_y1) - bh
+    if y_up >= margin:
+        y = y_up
+        while y >= margin:
+            if _is_free(y):
+                return (x1, y, x2, y + bh)
+            candidates.append(y)
+            y -= step
+    # Next try downward inside/below box top and then below box bottom
+    for start_y in (max(margin, int(anchor_y1) + gap), max(margin, int(anchor_y2) + gap)):
+        y = min(start_y, y_max)
+        while y <= y_max:
+            if _is_free(y):
+                return (x1, y, x2, y + bh)
+            candidates.append(y)
+            if y == y_max:
+                break
+            y += step
+    # Also allow clamped preferred position if nothing above/below was free
+    preferred = max(margin, min(y_up, y_max))
+    candidates.append(preferred)
+    # Include fine vertical sweep across canvas as fallback in ultra-dense scenes
+    for y in range(margin, y_max + 1, max(4, bh)):
+        candidates.append(y)
+
+    best_y = min(
+        dict.fromkeys(candidates),
+        key=lambda yt: (
+            sum(_rect_overlap_area((x1, yt, x2, yt + bh), occ, pad=1) for occ in occupied),
+            abs(yt - preferred),
+        ),
+    )
+    return (x1, best_y, x2, best_y + bh)
+
+
 def draw_annotated_frame(
     frame_bgr: np.ndarray,
     objects: list[dict],
@@ -72,6 +147,7 @@ def draw_annotated_frame(
 ) -> np.ndarray:
     overlay = frame_bgr.copy()
     glow = frame_bgr.copy()
+    canvas_h, canvas_w = overlay.shape[:2]
 
     for line in lanes:
         pts_raw = line['points'] if isinstance(line, dict) else line
@@ -82,28 +158,45 @@ def draw_annotated_frame(
         cv2.polylines(overlay, [arr], False, (255, 245, 195), 2, cv2.LINE_AA)
     cv2.addWeighted(glow, 0.35, overlay, 0.65, 0.0, overlay)
 
-    for obj in objects:
-        if obj.get('track_id') is None and float(obj.get('confidence', 0.0)) < 0.25:
-            continue
-        cls_name = obj['class']
-        x1, y1, x2, y2 = (int(round(v)) for v in obj['bbox_xyxy'])
-        color = BOX_COLORS.get(cls_name, (230, 230, 230))
-        cv2.rectangle(overlay, (x1, y1), (x2, y2), color, 2, cv2.LINE_AA)
-        tid = obj.get('track_id')
-        tag = f"{cls_name} {obj['confidence']:.2f}" + (f" #{tid}" if tid is not None else '')
-        (tw, th), _ = cv2.getTextSize(tag, cv2.FONT_HERSHEY_SIMPLEX, 0.46, 1)
-        ty = max(th + 6, y1)
-        cv2.rectangle(overlay, (x1, ty - th - 6), (x1 + tw + 8, ty + 2), color, -1)
-        cv2.putText(overlay, tag, (x1 + 4, ty - 2), cv2.FONT_HERSHEY_SIMPLEX, 0.46, (18, 22, 26), 1, cv2.LINE_AA)
-
     mode_txt = 'REALTIME' if mode == 'realtime' else 'HQ-0.7500'
     light_txt = 'NIGHT' if lighting.get('is_night') else 'DAY'
     depth_txt = 'DEPTH-M' if depth_active else 'IPM'
     det_txt = f' | {detector_label}' if detector_label else ''
     hud = f"SONG | {mode_txt}{det_txt} | {depth_txt} | {light_txt} | {fps_val:.1f} FPS"
     (hw, hh), _ = cv2.getTextSize(hud, cv2.FONT_HERSHEY_SIMPLEX, 0.48, 1)
-    cv2.rectangle(overlay, (10, 10), (22 + hw, 22 + hh), (14, 22, 28), -1)
-    cv2.rectangle(overlay, (10, 10), (22 + hw, 22 + hh), (88, 208, 240), 1)
+    hud_rect = (10, 10, min(canvas_w - 1, 22 + hw), min(canvas_h - 1, 22 + hh))
+
+    # First pass: draw all bounding boxes so box borders never cover label text
+    visible_items: list[tuple[int, int, int, int, tuple[int, int, int], str]] = []
+    for obj in objects:
+        if obj.get('track_id') is None and float(obj.get('confidence', 0.0)) < 0.25:
+            continue
+        cls_name = obj['class']
+        x1, y1, x2, y2 = (int(round(v)) for v in obj['bbox_xyxy'])
+        cx1 = max(0, min(canvas_w - 1, x1))
+        cy1 = max(0, min(canvas_h - 1, y1))
+        cx2 = max(0, min(canvas_w - 1, x2))
+        cy2 = max(0, min(canvas_h - 1, y2))
+        color = BOX_COLORS.get(cls_name, (230, 230, 230))
+        cv2.rectangle(overlay, (cx1, cy1), (cx2, cy2), color, 2, cv2.LINE_AA)
+        tid = obj.get('track_id')
+        tag = f"{cls_name} {obj['confidence']:.2f}" + (f" #{tid}" if tid is not None else '')
+        visible_items.append((cx1, cy1, cx2, cy2, color, tag))
+
+    # Second pass: place and draw label pills with vertical dodging + canvas clipping
+    occupied: list[tuple[int, int, int, int]] = [hud_rect]
+    visible_items.sort(key=lambda it: (it[1], it[0]))
+    for x1, y1, _x2, y2, color, tag in visible_items:
+        (tw, th), _ = cv2.getTextSize(tag, cv2.FONT_HERSHEY_SIMPLEX, 0.46, 1)
+        pill_w = tw + 8
+        pill_h = th + 8
+        lx1, ly1, lx2, ly2 = place_label_box(x1, y1, y2, pill_w, pill_h, canvas_w, canvas_h, occupied)
+        occupied.append((lx1, ly1, lx2, ly2))
+        cv2.rectangle(overlay, (lx1, ly1), (lx2, ly2), color, -1)
+        cv2.putText(overlay, tag, (lx1 + 4, ly2 - 3), cv2.FONT_HERSHEY_SIMPLEX, 0.46, (18, 22, 26), 1, cv2.LINE_AA)
+
+    cv2.rectangle(overlay, (hud_rect[0], hud_rect[1]), (hud_rect[2], hud_rect[3]), (14, 22, 28), -1)
+    cv2.rectangle(overlay, (hud_rect[0], hud_rect[1]), (hud_rect[2], hud_rect[3]), (88, 208, 240), 1)
     cv2.putText(overlay, hud, (16, 16 + hh), cv2.FONT_HERSHEY_SIMPLEX, 0.48, (226, 244, 248), 1, cv2.LINE_AA)
     return overlay
 
@@ -118,17 +211,26 @@ class DualModeVideoPerception:
         conf: float = 0.18,
         detector_profile: str = 'china_general',
         use_metric_depth: bool = True,
+        realtime_lane_model: str = 'segformer_b4',
+        depth_interval: int | None = None,
     ):
         if mode not in ('realtime', 'high_quality'):
             raise ValueError(f'Unsupported mode: {mode}')
         if detector_profile not in ('china_general', 'kitti_locked'):
             raise ValueError(f'Unsupported detector_profile: {detector_profile}')
+        if realtime_lane_model not in ('segformer_b4', 'segformer_b2'):
+            raise ValueError(f'Unsupported realtime_lane_model: {realtime_lane_model}')
         import torch
 
         self.mode = mode
         self.conf = float(conf)
         self.detector_profile = detector_profile
         self.use_metric_depth = bool(use_metric_depth)
+        self.realtime_lane_model = realtime_lane_model
+        if depth_interval is None:
+            self.depth_interval = 3 if mode == 'realtime' else 1
+        else:
+            self.depth_interval = max(1, int(depth_interval))
         if device is None or device == 'auto':
             self.device = 'cuda' if torch.cuda.is_available() else 'cpu'
         else:
@@ -138,9 +240,13 @@ class DualModeVideoPerception:
         self._active_profile = None
         self._active_obj_label = ''
         self._lane_rt_day = None
+        self._lane_rt_day_fp16 = False
         self._lane_rt_night = None
         self._lane_hq = None
         self._depth_estimator: MetricDepthEstimator | None = None
+        self._depth_cache: np.ndarray | None = None
+        self._depth_cache_meta: tuple[tuple[int, int], float] | None = None
+        self._depth_frame_idx = 0
         self._loaded = False
 
     def _ensure_loaded(self) -> None:
@@ -189,12 +295,21 @@ class DualModeVideoPerception:
 
             b4_w, b4_c = resolve_default_b4_weights_path(), resolve_default_b4_config_dir()
             b2_w, b2_c = resolve_default_weights_path(), resolve_default_config_dir()
-            if b4_w.is_file() and (b4_c / 'config.json').is_file():
-                self._lane_rt_day = ('segformer_b4', SegFormerLaneDetector(weights_path=b4_w, config_dir=b4_c, device=self.device, use_fp16=use_half))
-            elif b2_w.is_file() and (b2_c / 'config.json').is_file():
-                self._lane_rt_day = ('segformer_b2', SegFormerLaneDetector(weights_path=b2_w, config_dir=b2_c, device=self.device, use_fp16=use_half))
-            else:
-                self._lane_rt_day = ('none', None)
+            choices = (
+                [('segformer_b2', b2_w, b2_c), ('segformer_b4', b4_w, b4_c)]
+                if self.realtime_lane_model == 'segformer_b2'
+                else [('segformer_b4', b4_w, b4_c), ('segformer_b2', b2_w, b2_c)]
+            )
+            self._lane_rt_day = ('none', None)
+            for name, w_path, c_dir in choices:
+                if w_path.is_file() and (c_dir / 'config.json').is_file():
+                    det = SegFormerLaneDetector(weights_path=w_path, config_dir=c_dir, device=self.device, use_fp16=use_half)
+                    if use_half:
+                        # Convert realtime-only SegFormer instance weights to true FP16 for ~22% lower latency
+                        det.model.half()
+                        self._lane_rt_day_fp16 = True
+                    self._lane_rt_day = (name, det)
+                    break
         else:
             self._lane_hq = AdaptiveLaneDetector(device=self.device)
 
@@ -212,12 +327,90 @@ class DualModeVideoPerception:
 
     def _get_rt_night_lane(self):
         if self._lane_rt_night is None:
-            from tools.run_clrernet_cpu import WEIGHTS, load_model, predict as predict_clrernet
+            import torch
+            import tools.run_clrernet_cpu as rc
 
-            model, _ = load_model(WEIGHTS)
+            model, _ = rc.load_model(rc.WEIGHTS)
             model.eval()
-            self._lane_rt_night = (model, predict_clrernet)
+            use_cuda = self.device == 'cuda' and torch.cuda.is_available()
+            if use_cuda:
+                try:
+                    def _lane_nms_any_device(boxes, scores, overlap, top_k):
+                        dev = boxes.device
+                        keep, num, _ = rc.lane_nms(boxes.cpu(), scores.cpu(), overlap, top_k)
+                        return keep.to(dev), num, None
+
+                    if 'nms' in sys.modules:
+                        sys.modules['nms'].nms = _lane_nms_any_device
+                    for mname, mod in list(sys.modules.items()):
+                        if mname.endswith('clrernet_head') and hasattr(mod, 'nms'):
+                            mod.nms = _lane_nms_any_device
+
+                    model.to('cuda').eval()
+                    self._lane_rt_night = (model, rc, 'cuda')
+                    return self._lane_rt_night
+                except RuntimeError:
+                    model.to('cpu').eval()
+                    torch.cuda.empty_cache()
+            self._lane_rt_night = (model, rc, 'cpu')
         return self._lane_rt_night
+
+    def _predict_rt_night(self, work_img: np.ndarray) -> list:
+        import torch
+
+        model, rc, backend = self._get_rt_night_lane()
+        if backend == 'cuda':
+            try:
+                test = model.bbox_head.test_cfg
+                crop = round(work_img.shape[0] * test.cut_height / test.ori_img_h)
+                resized = cv2.resize(work_img[crop:], (model.bbox_head.img_w, model.bbox_head.img_h))
+                inp = torch.from_numpy(resized).permute(2, 0, 1).unsqueeze(0).to('cuda').float().div_(255)
+                with torch.inference_mode(), torch.amp.autocast('cuda', enabled=True):
+                    raw = model.bbox_head(model.neck(model.backbone(inp)))[-1]
+                if isinstance(raw, dict):
+                    raw = {k: (v.float() if torch.is_tensor(v) else v) for k, v in raw.items()}
+                elif isinstance(raw, (list, tuple)):
+                    raw = [v.float() if torch.is_tensor(v) else v for v in raw]
+                return rc.decoded_lines(model, raw, crop, work_img.shape)
+            except RuntimeError:
+                model.to('cpu').eval()
+                if torch.cuda.is_available():
+                    torch.cuda.empty_cache()
+                self._lane_rt_night = (model, rc, 'cpu')
+        return rc.predict(model, work_img)
+
+    def _infer_segformer_rt_fast(self, det, frame_bgr: np.ndarray, prob_thr: float = 0.55) -> list[dict]:
+        """Run realtime SegFormer with true FP16 weights and torch.inference_mode."""
+        import torch
+        import torch.nn.functional as F
+        from src.models.lane_mapillary import decode_lane_segments
+
+        orig_h, orig_w = frame_bgr.shape[:2]
+        work_w, work_h = det.WORKING_SIZE
+        if (orig_w, orig_h) != (work_w, work_h):
+            work_img = cv2.resize(frame_bgr, (work_w, work_h), interpolation=cv2.INTER_AREA)
+            sx, sy = orig_w / float(work_w), orig_h / float(work_h)
+        else:
+            work_img = frame_bgr
+            sx, sy = 1.0, 1.0
+
+        x = det.preprocess(work_img).to(device=det.device, dtype=torch.float16, non_blocking=False)
+        with torch.inference_mode():
+            logits = det.model(pixel_values=x).logits
+            logits = F.interpolate(logits.float(), size=(work_h, work_w), mode='bilinear', align_corners=False)
+            prob = torch.sigmoid(logits)[0, 0].cpu().numpy().astype(np.float32)
+
+        lines = decode_lane_segments(
+            prob >= float(prob_thr),
+            lane_prob=prob,
+            image_bgr=work_img,
+            return_meta=True,
+        )
+        for item in lines:
+            item['source'] = 'segformer_rt_512x960'
+            if sx != 1.0 or sy != 1.0:
+                item['points'] = [[round(p[0] * sx, 2), round(p[1] * sy, 2)] for p in item['points']]
+        return lines
 
     def model_info(self) -> dict:
         depth_desc = (
@@ -226,7 +419,7 @@ class DualModeVideoPerception:
             else 'IPM flat-ground fallback'
         )
         lane_desc = (
-            f"{self._lane_rt_day[0] if self._lane_rt_day else 'segformer_b4'} (day) / CLRerNet (night)"
+            f"{self._lane_rt_day[0] if self._lane_rt_day else self.realtime_lane_model} (day) / CLRerNet (night)"
             if self.mode == 'realtime'
             else 'Stage 9 AdaptiveLaneDetector 5-model (0.7500 day / 0.7532 night)'
         )
@@ -239,14 +432,34 @@ class DualModeVideoPerception:
             'device': self.device,
         }
 
-    def infer_depth(self, frame_bgr: np.ndarray) -> np.ndarray | None:
+    def reset_depth_cache(self) -> None:
+        self._depth_cache = None
+        self._depth_cache_meta = None
+        self._depth_frame_idx = 0
+
+    def infer_depth(self, frame_bgr: np.ndarray, *, frame_index: int | None = None) -> np.ndarray | None:
         if self._depth_estimator is None:
             return None
+        idx = self._depth_frame_idx if frame_index is None else int(frame_index)
+        self._depth_frame_idx = idx + 1
+        shape_key = (int(frame_bgr.shape[0]), int(frame_bgr.shape[1]))
+        mean_luma = float(frame_bgr[::8, ::8].mean())
+        scene_cut = (
+            self._depth_cache_meta is None
+            or self._depth_cache_meta[0] != shape_key
+            or abs(mean_luma - self._depth_cache_meta[1]) > 25.0
+        )
+        need_refresh = self._depth_cache is None or scene_cut or (idx % self.depth_interval == 0)
+        if not need_refresh:
+            return self._depth_cache
         try:
-            return self._depth_estimator.infer_depth_meters(frame_bgr)
+            dmap = self._depth_estimator.infer_depth_meters(frame_bgr)
         except RuntimeError:
             self._depth_estimator.to_cpu_fallback()
-            return self._depth_estimator.infer_depth_meters(frame_bgr)
+            dmap = self._depth_estimator.infer_depth_meters(frame_bgr)
+        self._depth_cache = dmap
+        self._depth_cache_meta = (shape_key, mean_luma)
+        return dmap
 
     def detect_objects(self, frame_bgr: np.ndarray) -> list[dict]:
         self._ensure_loaded()
@@ -307,12 +520,11 @@ class DualModeVideoPerception:
 
         lighting = classify_lighting(frame_bgr)
         if lighting['is_night']:
-            model, predict_fn = self._get_rt_night_lane()
             oh, ow = frame_bgr.shape[:2]
             work_w, work_h = 960, 540
             work_img = cv2.resize(frame_bgr, (work_w, work_h), interpolation=cv2.INTER_AREA) if (ow, oh) != (work_w, work_h) else frame_bgr
             sx, sy = ow / float(work_w), oh / float(work_h)
-            raw_pts = predict_fn(model, work_img)
+            raw_pts = self._predict_rt_night(work_img)
             lines = [
                 {'points': [[round(float(x) * sx, 2), round(float(y) * sy, 2)] for x, y in pts], 'score': 1.0, 'source': 'clrernet_night'}
                 for pts in raw_pts
@@ -322,11 +534,14 @@ class DualModeVideoPerception:
         rt_name, rt_det = self._lane_rt_day
         if rt_det is None:
             return {'lines': [], 'route': 'none', 'lighting': lighting}
+        if self._lane_rt_day_fp16:
+            return {'lines': self._infer_segformer_rt_fast(rt_det, frame_bgr, prob_thr=0.55), 'route': rt_name, 'lighting': lighting}
         res = rt_det.detect(frame_bgr, prob_thr=0.55)
         return {'lines': res.get('lines', []), 'route': rt_name, 'lighting': lighting}
 
     def iter_process_video(self, source_path: Path | str, max_frames: int | None = None):
         self._ensure_loaded()
+        self.reset_depth_cache()
         cap = cv2.VideoCapture(str(source_path))
         if not cap.isOpened():
             raise ValueError(f'无法读取视频：{source_path}')
@@ -351,7 +566,7 @@ class DualModeVideoPerception:
                 t0 = time.perf_counter()
                 objects_2d = self.detect_objects(frame)
                 lane_res = self.detect_lanes(frame)
-                depth_map = self.infer_depth(frame)
+                depth_map = self.infer_depth(frame, frame_index=idx)
                 lanes_2d = [ln['points'] if isinstance(ln, dict) else ln for ln in lane_res['lines']]
                 objects_3d = tracker.update(objects_2d, projector, depth_map=depth_map)
                 lanes_3d = []
