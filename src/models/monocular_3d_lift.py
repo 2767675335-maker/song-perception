@@ -73,18 +73,44 @@ class MonocularGroundProjector:
 
     def project_lane(self, points, *, depth_map: np.ndarray | None = None) -> list[list[list[float]]]:
         segments: list[list[list[float]]] = []
-        current: list[list[float]] = []
+        current: list[tuple[float, float]] = []
         for pt in points:
             proj = self.project_point(float(pt[0]), float(pt[1]), depth_map=depth_map)
             if proj is not None:
-                current.append([round(proj[0], 3), round(proj[1], 3)])
+                current.append((float(proj[0]), float(proj[1])))
             else:
                 if len(current) >= 2:
-                    segments.append(current)
+                    segments.append(self._smooth_lane_segment(current))
                 current = []
         if len(current) >= 2:
-            segments.append(current)
+            segments.append(self._smooth_lane_segment(current))
         return segments
+
+    @staticmethod
+    def _smooth_lane_segment(raw_pts: list[tuple[float, float]]) -> list[list[float]]:
+        """Sort monotonically in z and fit a smooth quadratic/linear curve to suppress depth jitter."""
+        ordered = sorted(raw_pts, key=lambda p: p[1])
+        dedup: list[tuple[float, float]] = []
+        for x, z in ordered:
+            if not dedup or (z - dedup[-1][1]) >= 0.25:
+                dedup.append((x, z))
+        if len(dedup) < 3:
+            return [[round(max(-20.0, min(20.0, x)), 3), round(z, 3)] for x, z in dedup]
+        xs = np.array([p[0] for p in dedup], dtype=np.float64)
+        zs = np.array([p[1] for p in dedup], dtype=np.float64)
+        z_min, z_max = float(zs[0]), float(zs[-1])
+        z_span = z_max - z_min
+        if z_span < 0.5:
+            return [[round(max(-20.0, min(20.0, x)), 3), round(z, 3)] for x, z in dedup]
+        deg = 2 if (len(dedup) >= 4 and z_span >= 6.0) else 1
+        try:
+            coeffs = np.polyfit(zs, xs, deg=deg)
+        except Exception:
+            coeffs = np.polyfit(zs, xs, deg=1)
+        n_out = min(14, max(4, int(z_span / 3.0) + 1))
+        z_grid = np.linspace(z_min, z_max, n_out)
+        x_grid = np.clip(np.polyval(coeffs, z_grid), -20.0, 20.0)
+        return [[round(float(x), 3), round(float(z), 3)] for x, z in zip(x_grid, z_grid)]
 
     def lift_box_2d(
         self,
@@ -172,9 +198,10 @@ class SimpleBEVTracker:
         tr = self._tracks[tid]
         dx, dz = d['x'] - tr['x'], d['z'] - tr['z']
         disp = math.hypot(dx, dz)
-        if disp >= 0.35:
-            yaw_obs = math.atan2(dx, dz)
-            tr['yaw'] = (1.0 - self.alpha) * tr['yaw'] + self.alpha * yaw_obs
+        tr['hits'] = tr.get('hits', 1) + 1
+        if tr['hits'] >= 3 and 0.35 <= disp <= 3.0:
+            yaw_obs = max(-0.45, min(0.45, math.atan2(dx, dz)))
+            tr['yaw'] = max(-0.45, min(0.45, (1.0 - self.alpha) * tr['yaw'] + self.alpha * yaw_obs))
         else:
             tr['yaw'] *= 0.85
         tr['x'] = (1.0 - self.alpha) * tr['x'] + self.alpha * d['x']
@@ -254,6 +281,7 @@ class SimpleBEVTracker:
                 'height': d['height'],
                 'bbox': d['bbox'],
                 'yaw': 0.0,
+                'hits': 1,
                 'conf': d['conf'],
                 'age': 0,
             }

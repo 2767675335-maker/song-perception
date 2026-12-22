@@ -78,7 +78,7 @@ h1 { margin: 2px 0 0; font-size: clamp(18px, 2.2vw, 23px); }
       <span id="fileLabel">选择行车视频…</span>
     </label>
     <button id="startBtn" class="btn" type="button" disabled>上传识别</button>
-    <button id="demoBeijingBtn" class="btn alt" type="button">一键测北京实景</button>
+    <button id="demoHighwayBtn" class="btn alt" type="button">一键测连续实景视频 (12s)</button>
     <button id="demoKittiBtn" class="btn alt" type="button">一键测 KITTI</button>
     <span id="statusTxt">就绪</span>
   </section>
@@ -97,7 +97,7 @@ h1 { margin: 2px 0 0; font-size: clamp(18px, 2.2vw, 23px); }
       <div class="panel-hdr"><span>前视实景叠加（车/人/骑行者框 + 真实车道线）</span><span id="fpsPill">0.0 FPS</span></div>
       <div class="cam-box">
         <img id="liveImg" alt="" hidden>
-        <div id="camEmpty" class="cam-empty">上传任意国内行车视频 MP4，或点击「一键测北京实景」<br>左侧 Three.js 3D 视图与右侧实景叠加将实时同步刷新</div>
+        <div id="camEmpty" class="cam-empty">点击「选择行车视频…」上传任意完整 MP4 行车视频，或点「一键测连续实景视频 (12s)」<br>左侧 Three.js 3D 视图与右侧实景叠加将实时同步刷新</div>
       </div>
     </div>
   </section>
@@ -131,11 +131,11 @@ const liveImg = document.getElementById("liveImg"), camEmpty = document.getEleme
 const statusTxt = document.getElementById("statusTxt"), seek = document.getElementById("seek");
 const playBtn = document.getElementById("playBtn"), fileInput = document.getElementById("fileInput");
 const startBtn = document.getElementById("startBtn"), depthChk = document.getElementById("depthChk");
-const demoBeijingBtn = document.getElementById("demoBeijingBtn"), demoKittiBtn = document.getElementById("demoKittiBtn");
+const demoHighwayBtn = document.getElementById("demoHighwayBtn"), demoKittiBtn = document.getElementById("demoKittiBtn");
 
 fetch("/status").then(r => r.json()).then(info => {
   document.getElementById("devPill").textContent = "DEVICE · " + (info.device || "auto").toUpperCase();
-  if (!info.demo_beijing) demoBeijingBtn.disabled = true;
+  if (!info.demo_highway) demoHighwayBtn.disabled = true;
   if (!info.demo_kitti) demoKittiBtn.disabled = true;
 }).catch(() => {});
 
@@ -290,11 +290,11 @@ startBtn.onclick = async () => {
   const j = await r.json(); if (!r.ok) { statusTxt.textContent = j.message || "上传失败"; return; } attachStream(j.job);
 };
 async function launchDemo(key) {
-  statusTxt.textContent = `启动 ${key === "beijing" ? "北京实景" : "KITTI"} 示例…`;
+  statusTxt.textContent = `启动 ${key === "highway" ? "连续实景视频 (12s)" : "KITTI"} 示例…`;
   const r = await fetch(`/jobs/demo?demo=${key}&${queryParams()}`, { method: "POST" });
   const j = await r.json(); if (!r.ok) { statusTxt.textContent = j.message || "启动失败"; return; } attachStream(j.job);
 }
-demoBeijingBtn.onclick = () => launchDemo("beijing"); demoKittiBtn.onclick = () => launchDemo("kitti");
+demoHighwayBtn.onclick = () => launchDemo("highway"); demoKittiBtn.onclick = () => launchDemo("kitti");
 seek.oninput = () => { if (timer) { clearInterval(timer); timer = null; playBtn.textContent = "播放"; } frameIdx = Number(seek.value); if (frames[frameIdx]) { drawFrame(frames[frameIdx]); counter.textContent = `${frameIdx+1} / ${frames.length}`; } };
 playBtn.onclick = () => {
   if (timer) { clearInterval(timer); timer = null; playBtn.textContent = "播放"; return; }

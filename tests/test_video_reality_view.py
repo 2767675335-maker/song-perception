@@ -25,7 +25,7 @@ def test_monocular_ground_projector_box_and_lanes():
     assert pt is not None and abs(pt[0]) < 0.01 and 2.0 <= pt[1] <= 30.0, pt
 
     segs = proj.project_lane([[500, 700], [560, 550], [600, 440], [640, 200]])
-    assert len(segs) == 1 and len(segs[0]) == 3, segs
+    assert len(segs) == 1 and len(segs[0]) >= 3, segs
 
     lifted = proj.lift_box_2d('Car', [560, 380, 720, 520])
     assert lifted is not None
@@ -123,6 +123,27 @@ def test_threejs_offline_asset_and_templates():
     assert '/assets/three.min.js' in st and 'china_general' in st
 
 
+def test_lane_smoothing_and_yaw_clamp():
+    proj = MonocularGroundProjector(1280, 720)
+    # Build noisy depth map that causes raw per-point zigzag along a lane polyline
+    rng = np.random.default_rng(42)
+    noisy_depth = (20.0 + rng.normal(0.0, 2.5, size=(720, 1280))).astype(np.float32)
+    noisy_depth = np.clip(noisy_depth, 8.0, 40.0)
+    pts = [[450 + i * 10, 700 - i * 25] for i in range(10)]
+    segs = proj.project_lane(pts, depth_map=noisy_depth)
+    assert len(segs) == 1
+    zs = [p[1] for p in segs[0]]
+    assert all(zs[i] < zs[i + 1] for i in range(len(zs) - 1)), f'Lane z must be strictly monotonic: {zs}'
+
+    tr = SimpleBEVTracker(max_dist_m=6.0, high_conf_thr=0.40, low_conf_thr=0.15)
+    for k in range(5):
+        # Sudden large lateral shift across frames
+        x_off = k * 85
+        out = tr.update([{'class': 'Car', 'confidence': 0.90, 'bbox_xyxy': [520 + x_off, 400, 680 + x_off, 520]}], proj)
+        if out:
+            assert abs(out[0][6]) <= 0.45 + 1e-6, f'Vehicle yaw spun out of bounds: {out[0][6]}'
+
+
 if __name__ == '__main__':
     test_monocular_ground_projector_box_and_lanes()
     test_simple_bev_tracker_persistence_and_smoothing()
@@ -132,4 +153,5 @@ if __name__ == '__main__':
     test_coco_road_adapter_merges_rider_and_maps_vehicles()
     test_metric_depth_lifting_and_bytetrack_two_stage_rescue()
     test_threejs_offline_asset_and_templates()
-    print('ALL 8 test_video_reality_view tests PASSED')
+    test_lane_smoothing_and_yaw_clamp()
+    print('ALL 9 test_video_reality_view tests PASSED')

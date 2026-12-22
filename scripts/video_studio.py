@@ -27,9 +27,9 @@ REPLAY_VIDEO = REPLAY.with_name('song-kitti-reality-view.webm')
 FORMATS = {'.mp4', '.mov', '.mkv', '.avi', '.webm', '.m4v'}
 DOWNLOADS = {'annotated.mp4', 'reality_view.html', 'summary.json', 'frames.jsonl'}
 DEMO_VIDEOS = {
-    'beijing': (
-        Path('/mnt/c/Users/27676/AI/beijing_culane_demo_clip.mp4'),
-        Path(r'C:\Users\27676\AI\beijing_culane_demo_clip.mp4'),
+    'highway': (
+        Path('/mnt/c/Users/27676/AI/highway_continuous_demo_12s.mp4'),
+        Path(r'C:\Users\27676\AI\highway_continuous_demo_12s.mp4'),
     ),
     'kitti': (
         Path('/mnt/c/Users/27676/AI/song_kitti_val_clip30.mp4'),
@@ -42,11 +42,11 @@ JOBS: dict[str, dict] = {}
 QUEUES: dict[str, list[queue.Queue]] = {}
 
 
-def resolve_demo_video(name: str = 'beijing') -> Path | None:
+def resolve_demo_video(name: str = 'highway') -> Path | None:
     for cand in DEMO_VIDEOS.get(name, DEMO_VIDEOS['kitti']):
         if cand.is_file():
             return cand
-    for key in ('beijing', 'kitti'):
+    for key in ('highway', 'kitti'):
         for cand in DEMO_VIDEOS[key]:
             if cand.is_file():
                 return cand
@@ -167,7 +167,7 @@ class Handler(BaseHTTPRequestHandler):
             return
 
         if request.path == '/jobs/demo':
-            demo_key = qs.get('demo', ['beijing'])[0]
+            demo_key = qs.get('demo', ['highway'])[0]
             demo_p = resolve_demo_video(demo_key)
             if demo_p is None:
                 self.reply_json({'message': '未找到本地示例视频。'}, HTTPStatus.NOT_FOUND)
@@ -243,7 +243,7 @@ class Handler(BaseHTTPRequestHandler):
         if request.path == '/status':
             self.reply_json({
                 'device': self.server.device,
-                'demo_beijing': any(p.is_file() for p in DEMO_VIDEOS['beijing']),
+                'demo_highway': any(p.is_file() for p in DEMO_VIDEOS['highway']),
                 'demo_kitti': any(p.is_file() for p in DEMO_VIDEOS['kitti']),
                 'threejs': THREE_JS.is_file(),
             })
