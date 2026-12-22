@@ -144,6 +144,85 @@ def test_lane_smoothing_and_yaw_clamp():
             assert abs(out[0][6]) <= 0.45 + 1e-6, f'Vehicle yaw spun out of bounds: {out[0][6]}'
 
 
+def test_label_box_anti_overlap_and_clipping():
+    from src.models.video_perception_engine import _rect_overlap_area, draw_annotated_frame, place_label_box
+
+    hud = (10, 10, 320, 36)
+    occupied = [hud]
+    rects = []
+    # 5 dense targets packed at nearly identical coordinates
+    for i in range(5):
+        r = place_label_box(100 + i * 3, 120, 220, 120, 22, 640, 360, occupied)
+        # Strictly inside canvas bounds
+        assert 0 <= r[0] < r[2] <= 640 and 0 <= r[1] < r[3] <= 360, r
+        # Must not overlap any prior placed label or HUD
+        for prev in occupied:
+            assert _rect_overlap_area(r, prev, pad=0) == 0, (r, prev)
+        occupied.append(r)
+        rects.append(r)
+    assert len(rects) == 5
+
+    # Edge clipping near right/top/bottom corners
+    r_right = place_label_box(610, 5, 50, 140, 22, 640, 360, [hud])
+    assert r_right[2] <= 638 and r_right[1] >= 2, r_right
+    r_bot = place_label_box(0, 355, 359, 120, 22, 640, 360, [hud])
+    assert r_bot[0] >= 2 and r_bot[3] <= 358, r_bot
+
+    # Smoke-check full draw_annotated_frame on dense overlapping detections
+    canvas = np.zeros((360, 640, 3), dtype=np.uint8)
+    objs = [
+        {'class': 'Car', 'confidence': 0.9, 'bbox_xyxy': [100 + i * 4, 140, 220 + i * 4, 240], 'track_id': i + 1}
+        for i in range(4)
+    ] + [{'class': 'Pedestrian', 'confidence': 0.8, 'bbox_xyxy': [610, 8, 639, 90], 'track_id': 9}]
+    out = draw_annotated_frame(canvas, objs, [], {'is_night': False}, 5.0, 'realtime', detector_label='YOLO26s', depth_active=True)
+    assert out.shape == canvas.shape
+
+
+def test_depth_interval_cache_and_scene_cut_invalidation():
+    from src.models.video_perception_engine import DualModeVideoPerception
+
+    class _StubDepth:
+        def __init__(self):
+            self.calls = 0
+            self.device = type('D', (), {'type': 'cpu'})()
+
+        def infer_depth_meters(self, frame_bgr):
+            self.calls += 1
+            return np.full(frame_bgr.shape[:2], float(self.calls), dtype=np.float32)
+
+        def to_cpu_fallback(self):
+            pass
+
+    eng = DualModeVideoPerception(mode='realtime', device='cpu', use_metric_depth=True, depth_interval=3)
+    assert eng.depth_interval == 3
+    eng_hq = DualModeVideoPerception(mode='high_quality', device='cpu', use_metric_depth=True)
+    assert eng_hq.depth_interval == 1
+    eng_b2 = DualModeVideoPerception(mode='realtime', device='cpu', realtime_lane_model='segformer_b2')
+    assert eng_b2.realtime_lane_model == 'segformer_b2'
+
+    stub = _StubDepth()
+    eng._depth_estimator = stub
+    f_day = np.full((64, 64, 3), 120, dtype=np.uint8)
+    f_night = np.full((64, 64, 3), 20, dtype=np.uint8)
+
+    d0 = eng.infer_depth(f_day, frame_index=0)
+    d1 = eng.infer_depth(f_day, frame_index=1)
+    d2 = eng.infer_depth(f_day, frame_index=2)
+    assert stub.calls == 1 and float(d0[0, 0]) == float(d1[0, 0]) == float(d2[0, 0]) == 1.0
+    d3 = eng.infer_depth(f_day, frame_index=3)
+    assert stub.calls == 2 and float(d3[0, 0]) == 2.0
+    # Scene cut triggers immediate refresh even on skipped frame index 4
+    d4 = eng.infer_depth(f_night, frame_index=4)
+    assert stub.calls == 3 and float(d4[0, 0]) == 3.0
+
+
+def test_reality_view_uses_object_pool_and_lerp():
+    rv = (ROOT / 'tools/reality_view.html').read_text(encoding='utf-8')
+    assert 'clearDynamic' not in rv, 'clearDynamic() should be replaced by object pool'
+    assert 'entityPool' in rv and 'freePools' in rv and 'laneRibbonPool' in rv
+    assert 'lerpAngle' in rv and 'rowTrackKey' in rv and 'requestAnimationFrame' in rv
+
+
 if __name__ == '__main__':
     test_monocular_ground_projector_box_and_lanes()
     test_simple_bev_tracker_persistence_and_smoothing()
@@ -154,4 +233,7 @@ if __name__ == '__main__':
     test_metric_depth_lifting_and_bytetrack_two_stage_rescue()
     test_threejs_offline_asset_and_templates()
     test_lane_smoothing_and_yaw_clamp()
-    print('ALL 9 test_video_reality_view tests PASSED')
+    test_label_box_anti_overlap_and_clipping()
+    test_depth_interval_cache_and_scene_cut_invalidation()
+    test_reality_view_uses_object_pool_and_lerp()
+    print('ALL 12 test_video_reality_view tests PASSED')

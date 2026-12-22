@@ -154,8 +154,125 @@ glWrap.addEventListener("wheel", e => {
 
 // Coordinate mapping: Song (x_right, z_forward, y_up) -> Three.js (x, y_up, -z_forward)
 let useWebGL = false;
-let renderer, scene, camera, fog, hemi, sunLight, roadMat, groundMat, egoGroup, headCones, dynamicGroup;
+let renderer, scene, camera, fog, hemi, sunLight, roadMat, groundMat, egoGroup, headCones;
+let entityGroup, laneGroup, pathOuterMesh, pathCoreMesh;
 let c2d, ctx2d;
+
+// Object pool keyed by track_id + reusable free lists (eliminates per-frame dispose/recreate)
+const BASE_SEDAN = { b: 1.85, l: 4.45, t: 1.55 };
+const BASE_HEAVY = { b: 2.50, l: 9.00, t: 3.00 };
+const BASE_PED = { t: 1.70 };
+const BASE_CYC = { t: 1.65 };
+const entityPool = new Map();
+const freePools = { sedan: [], heavy: [], ped: [], cyc: [] };
+const laneRibbonPool = [];
+let laneGlowMat, laneCoreMat, pathOuterMat, pathCoreMat;
+let isPlaying = false, playCursor = 0, lastAnimMs = 0;
+
+function poolBucketFor(cat, isHeavy) {
+  if (cat === 0) return isHeavy ? "heavy" : "sedan";
+  return cat === 1 ? "ped" : "cyc";
+}
+
+function acquireMesh(bucket) {
+  const list = freePools[bucket];
+  if (list.length > 0) {
+    const m = list.pop();
+    m.visible = true;
+    return m;
+  }
+  let m;
+  if (bucket === "sedan") m = makeVehicleMesh(BASE_SEDAN.b, BASE_SEDAN.l, BASE_SEDAN.t, false, false);
+  else if (bucket === "heavy") m = makeVehicleMesh(BASE_HEAVY.b, BASE_HEAVY.l, BASE_HEAVY.t, false, true);
+  else if (bucket === "ped") m = makePersonMesh(BASE_PED.t, false);
+  else m = makePersonMesh(BASE_CYC.t, true);
+  entityGroup.add(m);
+  return m;
+}
+
+function releaseEntity(entry) {
+  entry.mesh.visible = false;
+  freePools[entry.bucket].push(entry.mesh);
+}
+
+function applyEntityScale(entry, b, l, t) {
+  if (entry.bucket === "sedan") {
+    entry.mesh.scale.set(b / BASE_SEDAN.b, t / BASE_SEDAN.t, l / BASE_SEDAN.l);
+  } else if (entry.bucket === "heavy") {
+    entry.mesh.scale.set(b / BASE_HEAVY.b, t / BASE_HEAVY.t, l / BASE_HEAVY.l);
+  } else if (entry.bucket === "ped") {
+    const s = Math.max(0.5, t / BASE_PED.t);
+    entry.mesh.scale.set(s, s, s);
+  } else {
+    const s = Math.max(0.5, t / BASE_CYC.t);
+    entry.mesh.scale.set(s, s, s);
+  }
+}
+
+function lerp(a, b, k) {
+  return a + (b - a) * k;
+}
+
+function lerpAngle(a, b, k) {
+  let d = b - a;
+  while (d > Math.PI) d -= Math.PI * 2;
+  while (d < -Math.PI) d += Math.PI * 2;
+  return a + d * k;
+}
+
+function rowTrackKey(row, fallbackIdx) {
+  if (row.length >= 8 && row[7] !== null && row[7] !== undefined) return "tid_" + row[7];
+  return `anon_${row[0]}_${fallbackIdx}`;
+}
+
+function updateRibbonGeometry(mesh, pts2d, halfWBase, yPos) {
+  if (!pts2d || pts2d.length < 2) {
+    mesh.visible = false;
+    return;
+  }
+  const nVerts = pts2d.length * 2;
+  const nIdx = (pts2d.length - 1) * 6;
+  const geo = mesh.geometry;
+  let posAttr = geo.getAttribute("position");
+  if (!posAttr || posAttr.count < nVerts) {
+    const capVerts = Math.max(nVerts, 32);
+    geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(capVerts * 3), 3));
+    posAttr = geo.getAttribute("position");
+  }
+  const posArr = posAttr.array;
+  for (let i = 0; i < pts2d.length; i++) {
+    const x = pts2d[i][0], z = pts2d[i][1];
+    const hw = typeof halfWBase === "function" ? halfWBase(z) : halfWBase;
+    const base = i * 6;
+    posArr[base] = x - hw; posArr[base + 1] = yPos; posArr[base + 2] = -z;
+    posArr[base + 3] = x + hw; posArr[base + 4] = yPos; posArr[base + 5] = -z;
+  }
+  posAttr.needsUpdate = true;
+
+  let idxAttr = geo.getIndex();
+  if (!idxAttr || idxAttr.count < nIdx) {
+    const capIdx = Math.max(nIdx, 96);
+    const idxArr = new Uint16Array(capIdx);
+    for (let i = 1; i * 6 <= capIdx; i++) {
+      const a = (i - 1) * 2, b = a + 1, c = a + 2, d = a + 3;
+      const o = (i - 1) * 6;
+      idxArr[o] = a; idxArr[o + 1] = b; idxArr[o + 2] = d;
+      idxArr[o + 3] = a; idxArr[o + 4] = d; idxArr[o + 5] = c;
+    }
+    geo.setIndex(new THREE.BufferAttribute(idxArr, 1));
+  }
+  geo.setDrawRange(0, nIdx);
+  geo.computeBoundingSphere();
+  mesh.visible = true;
+}
+
+function makePooledRibbon(material) {
+  const geo = new THREE.BufferGeometry();
+  const mesh = new THREE.Mesh(geo, material);
+  mesh.visible = false;
+  mesh.frustumCulled = false;
+  return mesh;
+}
 
 function makeVehicleMesh(b, l, t, isEgo, isHeavy) {
   const g = new THREE.Group();
@@ -240,26 +357,6 @@ function makePersonMesh(tall, isCyclist) {
   return g;
 }
 
-function buildRibbonMesh(pts2d, halfWBase, colorHex, opacity, yPos) {
-  if (!pts2d || pts2d.length < 2) return null;
-  const verts = [], indices = [];
-  for (let i = 0; i < pts2d.length; i++) {
-    const [x, z] = pts2d[i];
-    const hw = typeof halfWBase === "function" ? halfWBase(z) : halfWBase;
-    verts.push(x - hw, yPos, -z, x + hw, yPos, -z);
-    if (i > 0) {
-      const a = (i - 1) * 2, b = a + 1, c = a + 2, d = a + 3;
-      indices.push(a, b, d, a, d, c);
-    }
-  }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute("position", new THREE.Float32BufferAttribute(verts, 3));
-  geo.setIndex(indices);
-  return new THREE.Mesh(geo, new THREE.MeshBasicMaterial({
-    color: colorHex, transparent: true, opacity: opacity, side: THREE.DoubleSide, depthWrite: false
-  }));
-}
-
 function initWebGL() {
   if (typeof THREE === "undefined") return false;
   try {
@@ -309,19 +406,63 @@ function initWebGL() {
   headCones.position.set(0, 0.28, -14.2);
   scene.add(headCones);
 
-  dynamicGroup = new THREE.Group();
-  scene.add(dynamicGroup);
+  entityGroup = new THREE.Group();
+  laneGroup = new THREE.Group();
+  scene.add(laneGroup);
+  scene.add(entityGroup);
+
+  laneGlowMat = new THREE.MeshBasicMaterial({ color: 0xf2d372, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false });
+  laneCoreMat = new THREE.MeshBasicMaterial({ color: 0xf7e7ac, transparent: true, opacity: 0.94, side: THREE.DoubleSide, depthWrite: false });
+  pathOuterMat = new THREE.MeshBasicMaterial({ color: 0x2aa8ff, transparent: true, opacity: 0.34, side: THREE.DoubleSide, depthWrite: false });
+  pathCoreMat = new THREE.MeshBasicMaterial({ color: 0x9be2ff, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false });
+  pathOuterMesh = makePooledRibbon(pathOuterMat);
+  pathCoreMesh = makePooledRibbon(pathCoreMat);
+  laneGroup.add(pathOuterMesh);
+  laneGroup.add(pathCoreMesh);
 
   window.addEventListener("resize", () => {
     const w = glWrap.clientWidth || 1280, h = glWrap.clientHeight || 720;
     camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h);
   });
 
-  function animate() {
+  lastAnimMs = performance.now();
+  function animate(now) {
     requestAnimationFrame(animate);
-    camCur.yaw += (camTarget.yaw - camCur.yaw) * 0.16;
-    camCur.pitch += (camTarget.pitch - camCur.pitch) * 0.16;
-    camCur.dist += (camTarget.dist - camCur.dist) * 0.16;
+    const dt = Math.min(0.1, Math.max(0.001, (now - lastAnimMs) / 1000));
+    lastAnimMs = now;
+
+    // 60 FPS playback progression between adjacent perception frames
+    if (isPlaying && replay.frames && replay.frames.length > 1) {
+      playCursor += dt * (replay.fps || 10);
+      const maxIdx = replay.frames.length - 1;
+      if (playCursor >= maxIdx) {
+        playCursor = maxIdx;
+        pause();
+        renderFrame(maxIdx, false);
+      } else {
+        const baseIdx = Math.floor(playCursor);
+        const frac = playCursor - baseIdx;
+        updateTargetsInterpolated(baseIdx, baseIdx + 1, frac, false);
+        if (baseIdx !== frameIndex) {
+          syncHud(baseIdx);
+        }
+      }
+    }
+
+    // Smooth per-entity lerp toward target position & heading at 60 FPS
+    const entLerp = 1.0 - Math.exp(-dt * 14.0);
+    entityPool.forEach(entry => {
+      entry.curX = lerp(entry.curX, entry.targetX, entLerp);
+      entry.curZ = lerp(entry.curZ, entry.targetZ, entLerp);
+      entry.curYaw = lerpAngle(entry.curYaw, entry.targetYaw, entLerp);
+      entry.mesh.position.set(entry.curX, 0, -entry.curZ);
+      entry.mesh.rotation.y = entry.cat === 0 ? -entry.curYaw : 0;
+    });
+
+    const camLerp = 1.0 - Math.exp(-dt * 10.0);
+    camCur.yaw += (camTarget.yaw - camCur.yaw) * camLerp;
+    camCur.pitch += (camTarget.pitch - camCur.pitch) * camLerp;
+    camCur.dist += (camTarget.dist - camCur.dist) * camLerp;
     const lookZ = -8.0;
     const horiz = Math.cos(camCur.pitch) * camCur.dist;
     const cy = Math.max(1.8, Math.sin(camCur.pitch) * camCur.dist + 1.2);
@@ -329,7 +470,7 @@ function initWebGL() {
     camera.lookAt(0, 0.8, lookZ);
     renderer.render(scene, camera);
   }
-  animate();
+  requestAnimationFrame(animate);
   return true;
 }
 
@@ -341,21 +482,110 @@ function initFallback2D() {
   ctx2d = c2d.getContext("2d");
 }
 
-function clearDynamic() {
-  while (dynamicGroup.children.length) {
-    const ch = dynamicGroup.children.pop();
-    ch.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && !Array.isArray(o.material)) o.material.dispose(); });
+function updateTargetsInterpolated(idxA, idxB, frac, snap) {
+  if (!useWebGL || !replay.frames || !replay.frames.length) return;
+  const frA = replay.frames[idxA];
+  const frB = replay.frames[Math.min(replay.frames.length - 1, idxB)];
+  const objsA = frA.objects || [];
+  const objsB = frB.objects || [];
+
+  const mapB = new Map();
+  for (let i = 0; i < objsB.length; i++) {
+    mapB.set(rowTrackKey(objsB[i], i), objsB[i]);
+  }
+
+  const seenKeys = new Set();
+  for (let i = 0; i < objsA.length; i++) {
+    const rowA = objsA[i];
+    const key = rowTrackKey(rowA, i);
+    const rowB = (frac > 0 && idxB !== idxA) ? mapB.get(key) : null;
+    const cat = rowA[0];
+    const x = rowB ? lerp(rowA[1], rowB[1], frac) : rowA[1];
+    const z = rowB ? lerp(rowA[2], rowB[2], frac) : rowA[2];
+    const b = rowB ? lerp(rowA[3], rowB[3], frac) : rowA[3];
+    const l = rowB ? lerp(rowA[4], rowB[4], frac) : rowA[4];
+    const t = rowB ? lerp(rowA[5], rowB[5], frac) : rowA[5];
+    const yaw = rowB ? lerpAngle(rowA[6] || 0, rowB[6] || 0, frac) : (rowA[6] || 0);
+    const isHeavy = (cat === 0 && l >= 6.5);
+    const bucket = poolBucketFor(cat, isHeavy);
+
+    seenKeys.add(key);
+    let entry = entityPool.get(key);
+    if (!entry || entry.bucket !== bucket) {
+      if (entry) releaseEntity(entry);
+      const mesh = acquireMesh(bucket);
+      entry = {
+        key, cat, bucket, mesh,
+        curX: x, curZ: z, curYaw: yaw,
+        targetX: x, targetZ: z, targetYaw: yaw,
+      };
+      entityPool.set(key, entry);
+      mesh.position.set(x, 0, -z);
+      mesh.rotation.y = cat === 0 ? -yaw : 0;
+    } else if (snap) {
+      entry.curX = x; entry.curZ = z; entry.curYaw = yaw;
+      entry.targetX = x; entry.targetZ = z; entry.targetYaw = yaw;
+      entry.mesh.position.set(x, 0, -z);
+      entry.mesh.rotation.y = cat === 0 ? -yaw : 0;
+    } else {
+      entry.targetX = x; entry.targetZ = z; entry.targetYaw = yaw;
+    }
+    entry.mesh.visible = true;
+    applyEntityScale(entry, b, l, t);
+  }
+
+  // Hide and recycle disappeared track_id meshes without calling dispose()
+  for (const [key, entry] of entityPool.entries()) {
+    if (!seenKeys.has(key)) {
+      releaseEntity(entry);
+      entityPool.delete(key);
+    }
+  }
+
+  // Smoothly interpolate ego driving path ribbon when lengths match
+  const epA = (frA.ego_path && frA.ego_path.length >= 2) ? frA.ego_path : [[0, 3], [0, 12], [0, 24], [0, 36]];
+  const epB = (frB.ego_path && frB.ego_path.length === epA.length) ? frB.ego_path : null;
+  const epCur = (epB && frac > 0)
+    ? epA.map((p, i) => [lerp(p[0], epB[i][0], frac), lerp(p[1], epB[i][1], frac)])
+    : epA;
+  updateRibbonGeometry(pathOuterMesh, epCur, z => Math.max(0.55, 1.0 - z * 0.009), 0.045);
+  updateRibbonGeometry(pathCoreMesh, epCur, 0.09, 0.052);
+}
+
+function updateLanePool(lanes, isNight) {
+  laneGlowMat.color.setHex(isNight ? 0x7cb8ff : 0xf2d372);
+  laneCoreMat.color.setHex(isNight ? 0xeaf4ff : 0xf7e7ac);
+  const segList = lanes || [];
+  while (laneRibbonPool.length < segList.length) {
+    const glowMesh = makePooledRibbon(laneGlowMat);
+    const coreMesh = makePooledRibbon(laneCoreMat);
+    laneGroup.add(glowMesh);
+    laneGroup.add(coreMesh);
+    laneRibbonPool.push({ glowMesh, coreMesh });
+  }
+  for (let i = 0; i < laneRibbonPool.length; i++) {
+    const pair = laneRibbonPool[i];
+    if (i < segList.length) {
+      updateRibbonGeometry(pair.glowMesh, segList[i], 0.22, 0.025);
+      updateRibbonGeometry(pair.coreMesh, segList[i], 0.075, 0.032);
+    } else {
+      pair.glowMesh.visible = false;
+      pair.coreMesh.visible = false;
+    }
   }
 }
 
-function renderFrame(idx) {
-  if (!replay.frames || !replay.frames.length) return;
+function syncHud(idx) {
   frameIndex = Math.max(0, Math.min(replay.frames.length - 1, idx));
   const fr = replay.frames[frameIndex];
   const isNight = Boolean(fr.lighting && fr.lighting.is_night);
   const objs = fr.objects || [];
   let nCar = 0, nPed = 0, nCyc = 0;
-
+  for (const row of objs) {
+    if (row[0] === 0) nCar++;
+    else if (row[0] === 1) nPed++;
+    else nCyc++;
+  }
   if (useWebGL) {
     scene.background.setHex(isNight ? 0x060a14 : 0x102232);
     fog.color.setHex(isNight ? 0x090f1d : 0x172b3b);
@@ -364,56 +594,8 @@ function renderFrame(idx) {
     hemi.intensity = isNight ? 0.55 : 1.05;
     sunLight.intensity = isNight ? 0.6 : 1.2;
     headCones.material.opacity = isNight ? 0.14 : 0.05;
-
-    clearDynamic();
-
-    // Glowing lane lines
-    const laneCol = isNight ? 0xeaf4ff : 0xf7e7ac;
-    const glowCol = isNight ? 0x7cb8ff : 0xf2d372;
-    for (const seg of (fr.lanes || [])) {
-      const mGlow = buildRibbonMesh(seg, 0.22, glowCol, 0.28, 0.025);
-      const mCore = buildRibbonMesh(seg, 0.075, laneCol, 0.94, 0.032);
-      if (mGlow) dynamicGroup.add(mGlow);
-      if (mCore) dynamicGroup.add(mCore);
-    }
-
-    // Tesla FSD electric-blue driving path ribbon
-    const ep = (fr.ego_path && fr.ego_path.length >= 2) ? fr.ego_path : [[0, 3], [0, 12], [0, 24], [0, 36]];
-    const pathOuter = buildRibbonMesh(ep, z => Math.max(0.55, 1.0 - z * 0.009), 0x2aa8ff, 0.34, 0.045);
-    const pathCore = buildRibbonMesh(ep, 0.09, 0x9be2ff, 0.85, 0.052);
-    if (pathOuter) dynamicGroup.add(pathOuter);
-    if (pathCore) dynamicGroup.add(pathCore);
-
-    // Surrounding 3D objects
-    for (const row of objs) {
-      const [cat, x, z, b, l, t, yaw] = row;
-      if (cat === 0) {
-        nCar++;
-        const mesh = makeVehicleMesh(b, l, t, false, l >= 6.5);
-        mesh.position.set(x, 0, -z);
-        mesh.rotation.y = -(yaw || 0);
-        dynamicGroup.add(mesh);
-      } else if (cat === 1) {
-        nPed++;
-        const mesh = makePersonMesh(t, false);
-        mesh.position.set(x, 0, -z);
-        dynamicGroup.add(mesh);
-      } else {
-        nCyc++;
-        const mesh = makePersonMesh(t, true);
-        mesh.position.set(x, 0, -z);
-        dynamicGroup.add(mesh);
-      }
-    }
-  } else if (ctx2d) {
-    ctx2d.fillStyle = isNight ? "#080d18" : "#152534";
-    ctx2d.fillRect(0, 0, 1280, 720);
-    ctx2d.fillStyle = "#cde5f2";
-    ctx2d.font = "600 18px sans-serif";
-    ctx2d.fillText("WebGL unavailable — showing 2D summary fallback", 40, 60);
-    for (const row of objs) { if (row[0] === 0) nCar++; else if (row[0] === 1) nPed++; else nCyc++; }
+    updateLanePool(fr.lanes, isNight);
   }
-
   if (fr.image) front.src = "data:image/jpeg;base64," + fr.image;
   lightPill.textContent = isNight ? "NIGHT" : "DAY";
   lightPill.className = "pill " + (isNight ? "night" : "day");
@@ -427,23 +609,52 @@ function renderFrame(idx) {
   counter.textContent = `${frameIndex + 1} / ${replay.frames.length} · ${(frameIndex / (replay.fps || 10)).toFixed(1)} s`;
 }
 
+function renderFrame(idx, snapOverride = null) {
+  if (!replay.frames || !replay.frames.length) return;
+  const clamped = Math.max(0, Math.min(replay.frames.length - 1, idx));
+  const shouldSnap = snapOverride !== null ? snapOverride : Math.abs(clamped - frameIndex) > 2;
+  playCursor = clamped;
+  if (useWebGL) {
+    updateTargetsInterpolated(clamped, Math.min(clamped + 1, replay.frames.length - 1), 0.0, shouldSnap);
+  } else if (ctx2d) {
+    const fr = replay.frames[clamped];
+    const isNight = Boolean(fr.lighting && fr.lighting.is_night);
+    ctx2d.fillStyle = isNight ? "#080d18" : "#152534";
+    ctx2d.fillRect(0, 0, 1280, 720);
+    ctx2d.fillStyle = "#cde5f2";
+    ctx2d.font = "600 18px sans-serif";
+    ctx2d.fillText("WebGL unavailable — showing 2D summary fallback", 40, 60);
+  }
+  syncHud(clamped);
+}
+
 useWebGL = initWebGL();
 if (!useWebGL) initFallback2D();
 
-function pause() { if (timer !== null) { clearInterval(timer); timer = null; } playBtn.textContent = "播放"; }
+function pause() {
+  isPlaying = false;
+  if (timer !== null) { clearInterval(timer); timer = null; }
+  playBtn.textContent = "播放";
+}
 seek.max = Math.max(0, (replay.frames || []).length - 1);
 seek.addEventListener("input", () => { pause(); renderFrame(Number(seek.value)); });
 playBtn.addEventListener("click", () => {
-  if (timer !== null) { pause(); return; }
-  if (frameIndex >= replay.frames.length - 1) renderFrame(0);
+  if (isPlaying || timer !== null) { pause(); return; }
+  if (frameIndex >= replay.frames.length - 1) renderFrame(0, true);
   playBtn.textContent = "暂停";
-  timer = setInterval(() => {
-    renderFrame(frameIndex + 1);
-    if (frameIndex >= replay.frames.length - 1) pause();
-  }, 1000 / (replay.fps || 10));
+  if (useWebGL) {
+    isPlaying = true;
+    playCursor = frameIndex;
+    lastAnimMs = performance.now();
+  } else {
+    timer = setInterval(() => {
+      renderFrame(frameIndex + 1, true);
+      if (frameIndex >= replay.frames.length - 1) pause();
+    }, 1000 / (replay.fps || 10));
+  }
 });
 const firstRich = (replay.frames || []).findIndex(f => (f.lanes || []).length && (f.objects || []).length);
-renderFrame(Math.max(0, firstRich));
+renderFrame(Math.max(0, firstRich), true);
 </script>
 </body>
 </html>
