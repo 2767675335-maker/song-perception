@@ -128,7 +128,7 @@ def annotate(source, output, progress, device='cpu', lane_method='auto'):
                            for box, confidence, category in zip(result.boxes.xyxy.cpu().tolist(),
                                                                result.boxes.conf.cpu().tolist(),
                                                                result.boxes.cls.cpu().tolist(), strict=True)]
-                lines = [line['points'] for line in detect_lanes(frame)]
+                lines = [line['points'] if isinstance(line, dict) else line for line in detect_lanes(frame)]
                 frame_counts = Counter(item['class'] for item in objects)
                 seen.update(frame_counts)
                 lane_total += len(lines)
@@ -170,8 +170,8 @@ def annotate(source, output, progress, device='cpu', lane_method='auto'):
                'class_counts': dict(seen), 'lane_segments': lane_total, 'object_confidence_threshold': CONFIDENCE,
                'weights_sha256': fingerprint(WEIGHTS), 'input_sha256': fingerprint(source),
                'object_model': 'YOLOv8s@1024', 'lane_method': lane_label,
-               'clrernet_weights_sha256': lane_detector.clrernet_weights_sha256 if lane_detector else None,
-               'vehicle_weights_sha256': lane_detector.vehicle_weights_sha256 if lane_detector else None,
+               'clrernet_weights_sha256': getattr(lane_detector, 'clrernet_weights_sha256', None) if lane_detector else None,
+               'vehicle_weights_sha256': getattr(lane_detector, 'vehicle_weights_sha256', None) if lane_detector else None,
                'device': device, 'audio': 'omitted', 'timestamp_basis': 'decoded frame index / nominal input FPS',
                'views': {view: f'{view}.webm' for view in writers}}
     (output / 'summary.json').write_text(json.dumps(summary, indent=2) + '\n', encoding='utf-8')

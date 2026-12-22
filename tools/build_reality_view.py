@@ -24,10 +24,12 @@ CLASSES = ('Car', 'Pedestrian', 'Cyclist')
 
 
 def load_lane_detector():
-    from src.models.lane_mapillary import MapillaryEnsembleLaneDetector, resolve_default_model_dir
+    from src.models.lane_mapillary import resolve_default_model_dir
 
     if resolve_default_model_dir().is_dir():
-        detector = MapillaryEnsembleLaneDetector()
+        from src.models.lane_adaptive import AdaptiveLaneDetector
+
+        detector = AdaptiveLaneDetector()
         return lambda image: detector.detect(image)['lines']
 
     from src.models.lane_clrernet import ClrernetLaneDetector

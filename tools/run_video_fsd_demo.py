@@ -1,0 +1,42 @@
+#!/usr/bin/env python3
+"""CLI wrapper to export Dual-Mode Video Perception + Tesla FSD Reality View bundle."""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from src.models.video_perception_engine import DualModeVideoPerception
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('input', type=Path)
+    ap.add_argument('--output', type=Path, required=True)
+    ap.add_argument('--mode', choices=('realtime', 'high_quality'), default='realtime')
+    ap.add_argument('--device', default='auto')
+    ap.add_argument('--max-frames', type=int, default=None)
+    args = ap.parse_args()
+
+    engine = DualModeVideoPerception(mode=args.mode, device=args.device)
+
+    def log_cb(item, seen, lane_total):
+        if item['frame_index'] % 5 == 0 or (item['total_frames'] and item['frame_index'] + 1 == item['total_frames']):
+            print(
+                f"[{args.mode}] {item['frame_index']+1}/{item['total_frames'] or '?'} "
+                f"| {item['processing_fps']:.2f} FPS ({item['frame_ms']:.1f} ms) "
+                f"| route={item['route']} | counts={seen} lanes={lane_total}",
+                flush=True,
+            )
+
+    summary = engine.export_video_bundle(args.input, args.output, max_frames=args.max_frames, progress_cb=log_cb)
+    print(json.dumps(summary, ensure_ascii=False, indent=2), flush=True)
+
+
+if __name__ == '__main__':
+    main()

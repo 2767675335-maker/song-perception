@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Song · 双模实时感知工作台</title>
+<style>
+:root { color-scheme: dark; font-family: Inter, -apple-system, BlinkMacSystemFont, "Noto Sans CJK SC", system-ui, sans-serif; color: #eef5f8; background: #070b0f; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #070b0f; }
+.wrap { max-width: 1460px; margin: 0 auto; padding: 16px clamp(12px, 2vw, 24px) 28px; }
+header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.brand { color: #38bdf8; font: 750 13px ui-monospace, monospace; letter-spacing: .16em; }
+h1 { margin: 2px 0 0; font-size: clamp(18px, 2.2vw, 24px); }
+.hdr-links { display: flex; gap: 12px; align-items: center; font-size: 12px; }
+.hdr-links a { color: #7dd3fc; text-decoration: none; }
+
+.controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 12px 14px; border-radius: 16px; background: #0f1720; border: 1px solid #203140; margin-bottom: 12px; }
+.mode-grp { display: inline-flex; padding: 3px; border-radius: 10px; background: #080d12; border: 1px solid #1e2f3d; }
+.mbtn { border: 0; background: transparent; color: #9ab3c2; font-size: 12px; font-weight: 600; padding: 7px 12px; border-radius: 8px; cursor: pointer; }
+.mbtn.active { background: #164e63; color: #ecfeff; }
+.file-lbl { display: inline-flex; align-items: center; gap: 6px; padding: 8px 13px; border-radius: 10px; border: 1px dashed #355269; background: #101d28; color: #d6eaf5; font-size: 12px; cursor: pointer; }
+.file-lbl input { display: none; }
+.btn { border: 1px solid #256386; background: #0e4a6b; color: #e0f2fe; font-size: 12px; font-weight: 650; padding: 8px 15px; border-radius: 10px; cursor: pointer; }
+.btn:hover:not(:disabled) { background: #166590; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.alt { background: #192b38; border-color: #2e485b; }
+#statusTxt { margin-left: auto; font: 600 12px ui-monospace, monospace; color: #7dd3fc; }
+
+.grid { display: grid; grid-template-columns: 1.45fr 1fr; gap: 12px; }
+@media (max-width: 980px) { .grid { grid-template-columns: 1fr; } }
+.panel { position: relative; border-radius: 18px; overflow: hidden; border: 1px solid #1f303e; background: #0b1218; box-shadow: 0 18px 46px rgba(0,0,0,.45); }
+.panel-hdr { display: flex; justify-content: space-between; align-items: center; padding: 7px 12px; font: 600 11px ui-monospace, monospace; color: #bdd3e0; background: #0d161e; border-bottom: 1px solid #1c2c38; }
+canvas#scene { display: block; width: 100%; height: auto; aspect-ratio: 16/9; cursor: grab; touch-action: none; }
+.cam-box { position: relative; aspect-ratio: 16/9; background: #070b0f; display: flex; align-items: center; justify-content: center; }
+.cam-box img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.cam-empty { position: absolute; color: #678091; font-size: 13px; text-align: center; padding: 20px; }
+
+.dock { margin-top: 12px; display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 14px; background: #0f1720; border: 1px solid #203140; flex-wrap: wrap; }
+#seek { flex: 1; min-width: 140px; accent-color: #38bdf8; }
+#counter { font: 600 12px ui-monospace, monospace; color: #d0e3ee; }
+.stats { display: flex; gap: 12px; font: 600 12px ui-monospace, monospace; color: #c8dce7; }
+.dl-row { display: flex; gap: 10px; align-items: center; }
+.dl-row a { padding: 6px 11px; border-radius: 8px; background: #142a37; border: 1px solid #284b60; color: #bae6fd; font-size: 12px; text-decoration: none; }
+.dl-row a[hidden] { display: none; }
+.view-tools { position: absolute; left: 10px; top: 38px; display: flex; gap: 6px; }
+.vbtn { padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(148,197,220,.3); background: rgba(12,20,28,.75); color: #dcecf5; font-size: 11px; cursor: pointer; }
+.vbtn.active { border-color: #38bdf8; background: rgba(30,110,160,.6); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="brand">SONG PERCEPTION STUDIO</div>
+      <h1>双模实时行车感知 · 特斯拉 FSD Reality View</h1>
+    </div>
+    <div class="hdr-links">
+      <span id="devPill" class="brand" style="color:#6ee7b7">GPU AUTO</span>
+      <a href="/replay">查看 KITTI 4架构 3D 回放 →</a>
+    </div>
+  </header>
+
+  <section class="controls">
+    <div class="mode-grp" role="group" aria-label="运行模式">
+      <button id="mRealtime" class="mbtn active" type="button">轻量实时模式 (YOLOv8s + B4)</button>
+      <button id="mHQ" class="mbtn" type="button">高质量精算 (冠军路由 + 0.7500 五模型)</button>
+    </div>
+    <label class="file-lbl">
+      <input id="fileInput" type="file" accept=".mp4,.mov,.mkv,.avi,.webm,.m4v">
+      <span id="fileLabel">选择任意行车视频 MP4…</span>
+    </label>
+    <button id="startBtn" class="btn" type="button" disabled>上传并开始识别</button>
+    <button id="demoBtn" class="btn alt" type="button">一键测试本地示例视频</button>
+    <span id="statusTxt">等待视频</span>
+  </section>
+
+  <section class="grid">
+    <div class="panel">
+      <div class="panel-hdr"><span>FSD 3D REALITY VIEW · 可拖拽旋转/滚轮缩放</span><span id="routePill">--</span></div>
+      <canvas id="scene" width="1024" height="576"></canvas>
+      <div class="view-tools">
+        <button id="btnChase" class="vbtn active" type="button">Chase</button>
+        <button id="btnBev" class="vbtn" type="button">BEV</button>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-hdr"><span>前视实景叠加（真实车辆/行人/骑行者框 + 贴合车道线）</span><span id="fpsPill">0.0 FPS</span></div>
+      <div class="cam-box">
+        <img id="liveImg" alt="" hidden>
+        <div id="camEmpty" class="cam-empty">选择视频或点击「一键测试本地示例视频」<br>左侧 3D Reality View 与右侧实景画面将同步实时刷新</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="dock">
+    <button id="playBtn" class="btn alt" type="button" disabled>播放</button>
+    <input id="seek" type="range" min="0" value="0" disabled>
+    <output id="counter">0 / 0</output>
+    <div class="stats">
+      <span>车 <b id="sCar">0</b></span>
+      <span>人 <b id="sPed">0</b></span>
+      <span>骑 <b id="sCyc">0</b></span>
+      <span>线 <b id="sLane">0</b></span>
+    </div>
+    <div class="dl-row">
+      <a id="open3D" href="#" target="_blank" hidden>打开独立 3D 网页</a>
+      <a id="dlMp4" href="#" download hidden>下载标注视频 MP4</a>
+    </div>
+  </section>
+</div>
+<script>
+"use strict";
+let mode = "realtime";
+let frames = [];
+let frameIdx = 0;
+let timer = null;
+let es = null;
+let cam = { yaw: 0.0, pitch: 0.34, back: 12.8, height: 6.4, fov: 720 };
+let drag = false, lx = 0, ly = 0;
+
+const canvas = document.getElementById("scene"), ctx = canvas.getContext("2d");
+const W = canvas.width, H = canvas.height;
+const liveImg = document.getElementById("liveImg"), camEmpty = document.getElementById("camEmpty");
+const statusTxt = document.getElementById("statusTxt"), seek = document.getElementById("seek");
+const playBtn = document.getElementById("playBtn"), fileInput = document.getElementById("fileInput");
+const startBtn = document.getElementById("startBtn"), demoBtn = document.getElementById("demoBtn");
+
+fetch("/status").then(r => r.json()).then(info => {
+  document.getElementById("devPill").textContent = "DEVICE · " + (info.device || "auto").toUpperCase();
+  if (!info.demo_available) demoBtn.disabled = true;
+}).catch(() => {});
+
+document.getElementById("mRealtime").onclick = () => {
+  mode = "realtime";
+  document.getElementById("mRealtime").classList.add("active");
+  document.getElementById("mHQ").classList.remove("active");
+};
+document.getElementById("mHQ").onclick = () => {
+  mode = "high_quality";
+  document.getElementById("mHQ").classList.add("active");
+  document.getElementById("mRealtime").classList.remove("active");
+};
+fileInput.onchange = () => {
+  const f = fileInput.files[0];
+  document.getElementById("fileLabel").textContent = f ? f.name : "选择任意行车视频 MP4…";
+  startBtn.disabled = !f;
+};
+document.getElementById("btnChase").onclick = () => {
+  cam = { yaw: 0, pitch: 0.34, back: 12.8, height: 6.4, fov: 720 };
+  document.getElementById("btnChase").classList.add("active"); document.getElementById("btnBev").classList.remove("active");
+  if (frames[frameIdx]) drawFrame(frames[frameIdx]);
+};
+document.getElementById("btnBev").onclick = () => {
+  cam = { yaw: 0, pitch: 1.24, back: 5.0, height: 34.0, fov: 580 };
+  document.getElementById("btnBev").classList.add("active"); document.getElementById("btnChase").classList.remove("active");
+  if (frames[frameIdx]) drawFrame(frames[frameIdx]);
+};
+canvas.addEventListener("pointerdown", e => { drag = true; lx = e.clientX; ly = e.clientY; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener("pointermove", e => {
+  if (!drag) return;
+  cam.yaw = Math.max(-1.1, Math.min(1.1, cam.yaw + (e.clientX - lx) * 0.005));
+  cam.pitch = Math.max(0.14, Math.min(1.42, cam.pitch + (e.clientY - ly) * 0.004));
+  lx = e.clientX; ly = e.clientY;
+  if (frames[frameIdx]) drawFrame(frames[frameIdx]);
+});
+canvas.addEventListener("pointerup", () => { drag = false; });
+canvas.addEventListener("wheel", e => {
+  e.preventDefault();
+  cam.back = Math.max(5, Math.min(36, cam.back + e.deltaY * 0.015));
+  cam.height = Math.max(3.5, Math.min(42, cam.height + e.deltaY * 0.01));
+  if (frames[frameIdx]) drawFrame(frames[frameIdx]);
+}, { passive: false });
+
+function project(x, fwd, z = 0) {
+  const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
+  const rx = x * cy - (fwd - 4) * sy, rf = x * sy + (fwd - 4) * cy + 4;
+  const lon = rf + cam.back, ver = z - cam.height;
+  const sp = Math.sin(cam.pitch), cp = Math.cos(cam.pitch);
+  const d = lon * cp - ver * sp;
+  if (d < 0.8) return null;
+  const r = ver * cp + lon * sp;
+  return [W * 0.5 + cam.fov * rx / d, H * 0.54 - cam.fov * r / d, d];
+}
+function poly(pts, fill) {
+  if (pts.some(p => !p)) return;
+  ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
+}
+function line3d(pts3, col, lw, glow, gw) {
+  const s = pts3.map(([x,f,z]) => project(x,f,z)).filter(Boolean);
+  if (s.length < 2) return;
+  ctx.lineJoin = "round"; ctx.lineCap = "round";
+  if (glow) { ctx.beginPath(); s.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])); ctx.strokeStyle=glow; ctx.lineWidth=gw; ctx.stroke(); }
+  ctx.beginPath(); s.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])); ctx.strokeStyle=col; ctx.lineWidth=lw; ctx.stroke();
+}
+function drawVehicle(x, y, b, l, t, yaw, ego) {
+  const pal = ego ? ["#dce7ee","#9fb4c2","#f5fbff","#1c2d3a"] : ["#5c88ab","#33536d","#87b4d6","#1a2a36"];
+  const c = Math.cos(yaw || 0), s = Math.sin(yaw || 0);
+  const loc = (r,f,z) => project(x + r*c + f*s, y + f*c - r*s, z);
+  poly([loc(-b*.6,-l*.55,.01),loc(b*.6,-l*.55,.01),loc(b*.6,l*.55,.01),loc(-b*.6,l*.55,.01)], "rgba(0,0,0,.45)");
+  const box = (hw, r0, f0, z0, z1, cs) => {
+    const lr=loc(-hw,r0,z0),rr=loc(hw,r0,z0),lf=loc(-hw,f0,z0),rf=loc(hw,f0,z0);
+    const tlr=loc(-hw,r0,z1),trr=loc(hw,r0,z1),tlf=loc(-hw,f0,z1),trf=loc(hw,f0,z1);
+    const fs = [[[lr,rr,trr,tlr],cs[0]],[[rr,rf,trf,trr],cs[1]],[[rf,lf,tlf,trf],cs[0]],[[lf,lr,tlr,tlf],cs[1]]].filter(a=>a[0].every(Boolean));
+    fs.sort((a,b)=>b[0].reduce((u,p)=>u+p[2],0)-a[0].reduce((u,p)=>u+p[2],0));
+    fs.forEach(([p,col])=>poly(p,col)); poly([tlr,trr,trf,tlf],cs[2]);
+  };
+  box(b*.5,-l*.5,l*.5,.18,t*.58,pal); box(b*.4,-l*.28,l*.22,t*.58,t*.96,[pal[3],"#111b24",pal[2]]);
+}
+function drawPerson(x, y, t, cyc) {
+  const col = cyc ? "#d2a8ff" : "#ffb85c";
+  const foot = project(x,y,0), head = project(x,y,t);
+  if (!foot || !head) return;
+  const u = Math.max(1.2, (foot[1]-head[1])/9);
+  ctx.fillStyle = col; ctx.fillRect(head[0]-u*0.7, head[1]+u*1.8, u*1.4, Math.max(2, foot[1]-head[1]-u*2));
+  ctx.beginPath(); ctx.arc(head[0], head[1]+u, u, 0, Math.PI*2); ctx.fill();
+}
+function drawFrame(fr) {
+  const isNight = Boolean(fr.lighting && fr.lighting.is_night);
+  const sky = ctx.createLinearGradient(0,0,0,H);
+  sky.addColorStop(0, isNight ? "#05070e" : "#102334"); sky.addColorStop(1, isNight ? "#0b111b" : "#18232c");
+  ctx.fillStyle = sky; ctx.fillRect(0,0,W,H);
+  poly([project(-60,-8,-.02),project(-60,130,-.02),project(60,130,-.02),project(60,-8,-.02)], isNight ? "#0d131d" : "#1a252e");
+  poly([project(-10.5,-8,0),project(-10.5,120,0),project(10.5,120,0),project(10.5,-8,0)], isNight ? "#17202e" : "#27353f");
+  for (const seg of (fr.lanes || [])) {
+    if (seg.length >= 2) line3d(seg.map(([x,z])=>[x,z,.03]), isNight ? "#e8f2ff" : "#f7e8b2", 2.6, "rgba(244,218,125,.28)", 7);
+  }
+  const ep = (fr.ego_path && fr.ego_path.length >= 2) ? fr.ego_path : [[0,4],[0,18],[0,36]];
+  const le=[], re=[];
+  for (const [x,z] of ep) { const hw=Math.max(.45,.92-z*.008); const pl=project(x-hw,z,.045),pr=project(x+hw,z,.045); if(pl&&pr){le.push(pl);re.push(pr);} }
+  if (le.length>=2) { poly(le.concat(re.reverse()), "rgba(42,168,255,0.34)"); line3d(ep.map(([x,z])=>[x,z,.055]),"#7dd3fc",2,"rgba(56,189,248,.4)",6); }
+  const objs = [...(fr.objects || [])].sort((a,b)=>b[2]-a[2]);
+  for (const [cat,x,y,b,l,t,yaw] of objs) {
+    if (cat===0) drawVehicle(x,y,b,l,t,yaw,false); else drawPerson(x,y,t,cat===2);
+  }
+  drawVehicle(0,0,1.85,4.45,1.52,0,true);
+  if (fr.annotated_jpeg_b64) { liveImg.src = "data:image/jpeg;base64," + fr.annotated_jpeg_b64; liveImg.hidden = false; camEmpty.hidden = true; }
+  document.getElementById("routePill").textContent = (fr.route || "--") + (isNight ? " · NIGHT" : " · DAY");
+  document.getElementById("fpsPill").textContent = `${(fr.processing_fps || 0).toFixed(1)} FPS`;
+  const c = fr.counts || {};
+  document.getElementById("sCar").textContent = c.Car || 0;
+  document.getElementById("sPed").textContent = c.Pedestrian || 0;
+  document.getElementById("sCyc").textContent = c.Cyclist || 0;
+  document.getElementById("sLane").textContent = (fr.lanes || []).length;
+}
+drawFrame({ objects: [], lanes: [], ego_path: [[0,4],[0,18],[0,36]] });
+
+function attachStream(jobId) {
+  if (es) { es.close(); es = null; }
+  if (timer) { clearInterval(timer); timer = null; }
+  frames = []; frameIdx = 0;
+  document.getElementById("open3D").hidden = true;
+  document.getElementById("dlMp4").hidden = true;
+  playBtn.disabled = true; seek.disabled = true;
+  es = new EventSource(`/jobs/${jobId}/stream`);
+  es.addEventListener("frame", ev => {
+    const fr = JSON.parse(ev.data);
+    frames.push(fr); frameIdx = frames.length - 1;
+    drawFrame(fr);
+    document.getElementById("counter").textContent = `${frames.length} / ${fr.total_frames || "?"}`;
+    statusTxt.textContent = `处理中 · ${(fr.processing_fps || 0).toFixed(1)} FPS`;
+  });
+  es.addEventListener("complete", ev => {
+    es.close(); es = null;
+    const sum = JSON.parse(ev.data);
+    statusTxt.textContent = `完成 · ${sum.frames} 帧 (${sum.processing_fps} FPS)`;
+    const open3D = document.getElementById("open3D"), dlMp4 = document.getElementById("dlMp4");
+    open3D.href = `/jobs/${jobId}/reality_view.html`; open3D.hidden = false;
+    dlMp4.href = `/jobs/${jobId}/annotated.mp4`; dlMp4.hidden = false;
+    seek.max = Math.max(0, frames.length - 1); seek.value = 0;
+    seek.disabled = frames.length < 2; playBtn.disabled = frames.length < 2;
+  });
+  es.addEventListener("error", ev => {
+    if (ev.data) { statusTxt.textContent = "错误：" + JSON.parse(ev.data).message; es.close(); es = null; }
+  });
+}
+
+startBtn.onclick = async () => {
+  const f = fileInput.files[0]; if (!f) return;
+  statusTxt.textContent = "正在上传…";
+  const r = await fetch(`/jobs?name=${encodeURIComponent(f.name)}&mode=${mode}`, { method: "POST", body: f });
+  const j = await r.json();
+  if (!r.ok) { statusTxt.textContent = j.message || "上传失败"; return; }
+  attachStream(j.job);
+};
+demoBtn.onclick = async () => {
+  statusTxt.textContent = "启动本地示例视频…";
+  const r = await fetch(`/jobs/demo?mode=${mode}`, { method: "POST" });
+  const j = await r.json();
+  if (!r.ok) { statusTxt.textContent = j.message || "启动失败"; return; }
+  attachStream(j.job);
+};
+seek.oninput = () => {
+  if (timer) { clearInterval(timer); timer = null; playBtn.textContent = "播放"; }
+  frameIdx = Number(seek.value);
+  if (frames[frameIdx]) { drawFrame(frames[frameIdx]); document.getElementById("counter").textContent = `${frameIdx+1} / ${frames.length}`; }
+};
+playBtn.onclick = () => {
+  if (timer) { clearInterval(timer); timer = null; playBtn.textContent = "播放"; return; }
+  if (frameIdx >= frames.length - 1) frameIdx = 0;
+  playBtn.textContent = "暂停";
+  timer = setInterval(() => {
+    frameIdx++;
+    if (frameIdx >= frames.length) { clearInterval(timer); timer = null; playBtn.textContent = "播放"; return; }
+    seek.value = frameIdx; drawFrame(frames[frameIdx]);
+    document.getElementById("counter").textContent = `${frameIdx+1} / ${frames.length}`;
+  }, 100);
+};
+</script>
+</body>
+</html>

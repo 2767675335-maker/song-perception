@@ -1,47 +1,113 @@
 #!/usr/bin/env python3
-"""Serve Song's local video upload and detection interface."""
+"""Serve Song's dual-mode real-time video perception & Tesla FSD Reality View studio."""
+from __future__ import annotations
+
 import argparse
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
+import queue
 import re
 import shutil
+import sys
 from threading import Lock, Thread
 from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
 
-from predict_video import OUTPUTS, annotate
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
-
+OUTPUTS = ROOT / 'outputs/video_perception'
 PAGE = Path(__file__).with_name('video_studio.html')
 REPLAY = OUTPUTS / 'reality_view/index.html'
 REPLAY_VIDEO = REPLAY.with_name('song-kitti-reality-view.webm')
 FORMATS = {'.mp4', '.mov', '.mkv', '.avi', '.webm', '.m4v'}
-DOWNLOADS = {'annotated.webm', 'objects.webm', 'lanes.webm', 'summary.json', 'frames.jsonl'}
+DOWNLOADS = {'annotated.mp4', 'reality_view.html', 'summary.json', 'frames.jsonl'}
+DEMO_VIDEO_CANDIDATES = (
+    Path('/mnt/c/Users/27676/AI/song_kitti_val_clip30.mp4'),
+    Path(r'C:\Users\27676\AI\song_kitti_val_clip30.mp4'),
+)
 MAX_UPLOAD = 1024 ** 3
 LOCK = Lock()
-JOBS = {}
+JOBS: dict[str, dict] = {}
+QUEUES: dict[str, list[queue.Queue]] = {}
 
 
-def run_job(job, source, result, device):
-    def progress(event):
+def resolve_demo_video() -> Path | None:
+    for cand in DEMO_VIDEO_CANDIDATES:
+        if cand.is_file():
+            return cand
+    return None
+
+
+def _broadcast(job: str, event_name: str, payload: dict) -> None:
+    msg = f"event: {event_name}\ndata: {json.dumps(payload, ensure_ascii=False)}\n\n".encode('utf-8')
+    with LOCK:
+        subs = list(QUEUES.get(job, []))
+    for q in subs:
+        try:
+            q.put_nowait(msg)
+        except queue.Full:
+            pass
+
+
+def run_job(job: str, source: Path, result: Path, device: str, mode: str, delete_source: bool = True) -> None:
+    from src.models.video_perception_engine import DualModeVideoPerception
+
+    def on_progress(item: dict, seen_counts: dict, lane_total: int) -> None:
+        state_update = {
+            'phase': 'processing',
+            'mode': mode,
+            'frames': item['frame_index'] + 1,
+            'expected_frames': item['total_frames'],
+            'processing_fps': item['processing_fps'],
+            'frame_ms': item['frame_ms'],
+            'class_counts': seen_counts,
+            'lane_segments': lane_total,
+            'route': item['route'],
+        }
         with LOCK:
-            JOBS[job].update(event)
+            JOBS[job].update(state_update)
+        _broadcast(job, 'frame', {
+            'frame_index': item['frame_index'],
+            'total_frames': item['total_frames'],
+            'fps': item['fps'],
+            'timestamp_s': item['timestamp_s'],
+            'frame_ms': item['frame_ms'],
+            'processing_fps': item['processing_fps'],
+            'annotated_jpeg_b64': item['annotated_jpeg_b64'],
+            'objects': item['objects_3d'],
+            'lanes': item['lanes_3d'],
+            'ego_path': item['ego_path'],
+            'lighting': item['lighting'],
+            'route': item['route'],
+            'counts': item['counts'],
+            'mode': mode,
+        })
 
     try:
-        result.mkdir()
-        summary = annotate(source, result, progress, device)
-        progress({**summary, 'phase': 'complete'})
+        engine = DualModeVideoPerception(mode=mode, device=device)
+        summary = engine.export_video_bundle(source, result, progress_cb=on_progress)
+        with LOCK:
+            JOBS[job].update({**summary, 'phase': 'complete'})
+        _broadcast(job, 'complete', summary)
     except Exception as error:
-        progress({'phase': 'error', 'message': str(error)})
+        with LOCK:
+            JOBS[job].update({'phase': 'error', 'message': str(error)})
+        _broadcast(job, 'error', {'message': str(error)})
         shutil.rmtree(result, ignore_errors=True)
     finally:
-        source.unlink(missing_ok=True)
+        if delete_source:
+            source.unlink(missing_ok=True)
 
 
 class Handler(BaseHTTPRequestHandler):
-    def reply(self, body, content_type, status=HTTPStatus.OK):
+    def log_message(self, fmt, *args):
+        return
+
+    def reply(self, body: bytes, content_type: str, status=HTTPStatus.OK):
         self.send_response(status)
         self.send_header('Content-Type', content_type)
         self.send_header('Content-Length', str(len(body)))
@@ -50,39 +116,68 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def reply_json(self, body, status=HTTPStatus.OK):
-        self.reply(json.dumps(body, ensure_ascii=False).encode(), 'application/json; charset=utf-8', status)
+    def reply_json(self, body: dict, status=HTTPStatus.OK):
+        self.reply(json.dumps(body, ensure_ascii=False).encode('utf-8'), 'application/json; charset=utf-8', status)
+
+    def _check_local_origin(self) -> bool:
+        localhost = {f'127.0.0.1:{self.server.server_port}', f'localhost:{self.server.server_port}'}
+        origin = self.headers.get('Origin')
+        return self.headers.get('Host') in localhost and (origin is None or origin == f"http://{self.headers['Host']}")
 
     def do_POST(self):
         request = urlsplit(self.path)
+        if not self._check_local_origin():
+            self.reply_json({'message': '请从本机页面提交视频。'}, HTTPStatus.FORBIDDEN)
+            return
+
+        qs = parse_qs(request.query)
+        mode = qs.get('mode', ['realtime'])[0]
+        if mode not in ('realtime', 'high_quality'):
+            self.reply_json({'message': 'mode 必须是 realtime 或 high_quality。'}, HTTPStatus.BAD_REQUEST)
+            return
+
+        if request.path == '/jobs/demo':
+            demo_p = resolve_demo_video()
+            if demo_p is None:
+                self.reply_json({'message': '未找到本地示例视频 song_kitti_val_clip30.mp4。'}, HTTPStatus.NOT_FOUND)
+                return
+            job = uuid4().hex
+            with LOCK:
+                busy = any(it['phase'] in ('uploading', 'starting', 'processing') for it in JOBS.values())
+                if not busy:
+                    JOBS[job] = {'phase': 'starting', 'mode': mode, 'frames': 0, 'source_name': demo_p.name}
+                    QUEUES[job] = []
+            if busy:
+                self.reply_json({'message': '另一个视频正在处理，请稍后再试。'}, HTTPStatus.CONFLICT)
+                return
+            folder = OUTPUTS / job
+            folder.mkdir(parents=True, exist_ok=True)
+            Thread(target=run_job, args=(job, demo_p, folder / 'result', self.server.device, mode, False), daemon=True).start()
+            self.reply_json({'job': job, 'mode': mode, 'source_name': demo_p.name}, HTTPStatus.ACCEPTED)
+            return
+
         if request.path != '/jobs':
             self.send_error(HTTPStatus.NOT_FOUND)
             return
-        localhost = {f'127.0.0.1:{self.server.server_port}', f'localhost:{self.server.server_port}'}
-        origin = self.headers.get('Origin')
-        if self.headers.get('Host') not in localhost or (origin is not None and origin != f"http://{self.headers['Host']}"):
-            self.reply_json({'message': '请从本机页面提交视频。'}, HTTPStatus.FORBIDDEN)
-            return
-        name = parse_qs(request.query).get('name', [''])[0]
+        name = qs.get('name', [''])[0]
         suffix = Path(name).suffix.lower()
         length = self.headers.get('Content-Length', '')
         if suffix not in FORMATS or not length.isdecimal() or not 0 < int(length) <= MAX_UPLOAD:
-            self.reply_json({'message': '请选择不超过 1 GiB 的 MP4、MOV、M4V、MKV、AVI 或 WebM 视频。'},
-                            HTTPStatus.BAD_REQUEST)
+            self.reply_json({'message': '请选择不超过 1 GiB 的 MP4、MOV、M4V、MKV、AVI 或 WebM 视频。'}, HTTPStatus.BAD_REQUEST)
             return
         job = uuid4().hex
         with LOCK:
-            busy = any(item['phase'] in ('uploading', 'starting', 'processing', 'verifying')
-                       for item in JOBS.values())
+            busy = any(it['phase'] in ('uploading', 'starting', 'processing') for it in JOBS.values())
             if not busy:
-                JOBS[job] = {'phase': 'uploading', 'frames': 0}
+                JOBS[job] = {'phase': 'uploading', 'mode': mode, 'frames': 0, 'source_name': name}
+                QUEUES[job] = []
         if busy:
             self.reply_json({'message': '另一个视频正在处理，请稍后再上传。'}, HTTPStatus.CONFLICT)
             return
         folder = OUTPUTS / job
         source = folder / f'source{suffix}'
         try:
-            folder.mkdir()
+            folder.mkdir(parents=True, exist_ok=True)
             remaining = int(length)
             self.connection.settimeout(60)
             with source.open('xb') as stream:
@@ -94,28 +189,29 @@ class Handler(BaseHTTPRequestHandler):
                     remaining -= len(data)
             with LOCK:
                 JOBS[job]['phase'] = 'starting'
-            Thread(target=run_job, args=(job, source, folder / 'result', self.server.device),
-                   daemon=True).start()
+            Thread(target=run_job, args=(job, source, folder / 'result', self.server.device, mode, True), daemon=True).start()
         except OSError as error:
             source.unlink(missing_ok=True)
             with LOCK:
                 JOBS[job].update(phase='error', message=str(error))
             self.reply_json({'message': '无法保存上传的视频。'}, HTTPStatus.BAD_REQUEST)
             return
-        self.reply_json({'job': job}, HTTPStatus.ACCEPTED)
+        self.reply_json({'job': job, 'mode': mode}, HTTPStatus.ACCEPTED)
 
     def do_GET(self):
         request = urlsplit(self.path)
         if request.path == '/':
             self.reply(PAGE.read_bytes(), 'text/html; charset=utf-8')
             return
+        if request.path == '/status':
+            demo_p = resolve_demo_video()
+            self.reply_json({'device': self.server.device, 'demo_available': demo_p is not None, 'demo_name': demo_p.name if demo_p else None})
+            return
         if request.path in ('/replay', '/replay/'):
-            try:
-                body = REPLAY.read_bytes()
-            except FileNotFoundError:
-                self.reply('三维回放尚未生成。'.encode(), 'text/plain; charset=utf-8', HTTPStatus.NOT_FOUND)
+            if REPLAY.is_file():
+                self.reply(REPLAY.read_bytes(), 'text/html; charset=utf-8')
             else:
-                self.reply(body, 'text/html; charset=utf-8')
+                self.reply('三维回放尚未生成。'.encode('utf-8'), 'text/plain; charset=utf-8', HTTPStatus.NOT_FOUND)
             return
         if request.path == '/replay/song-kitti-reality-view.webm':
             if REPLAY_VIDEO.is_file():
@@ -123,7 +219,8 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 self.send_error(HTTPStatus.NOT_FOUND)
             return
-        match = re.fullmatch(r'/jobs/([a-f0-9]{32})(?:/([a-z.]+))?', request.path)
+
+        match = re.fullmatch(r'/jobs/([a-f0-9]{32})(?:/([a-z0-9._-]+))?', request.path)
         if not match:
             self.send_error(HTTPStatus.NOT_FOUND)
             return
@@ -131,6 +228,46 @@ class Handler(BaseHTTPRequestHandler):
         with LOCK:
             state = JOBS.get(job, {}).copy()
         directory = OUTPUTS / job / 'result'
+
+        if name == 'stream':
+            if not state:
+                self.send_error(HTTPStatus.NOT_FOUND)
+                return
+            self.send_response(HTTPStatus.OK)
+            self.send_header('Content-Type', 'text/event-stream; charset=utf-8')
+            self.send_header('Cache-Control', 'no-cache')
+            self.send_header('Connection', 'keep-alive')
+            self.end_headers()
+            sub: queue.Queue = queue.Queue(maxsize=120)
+            with LOCK:
+                QUEUES.setdefault(job, []).append(sub)
+            try:
+                if state.get('phase') == 'complete':
+                    self.wfile.write(f"event: complete\ndata: {json.dumps(state, ensure_ascii=False)}\n\n".encode('utf-8'))
+                    self.wfile.flush()
+                    return
+                if state.get('phase') == 'error':
+                    self.wfile.write(f"event: error\ndata: {json.dumps({'message': state.get('message', 'error')}, ensure_ascii=False)}\n\n".encode('utf-8'))
+                    self.wfile.flush()
+                    return
+                while True:
+                    try:
+                        chunk = sub.get(timeout=15.0)
+                        self.wfile.write(chunk)
+                        self.wfile.flush()
+                        if chunk.startswith(b'event: complete') or chunk.startswith(b'event: error'):
+                            break
+                    except queue.Empty:
+                        self.wfile.write(b': keepalive\n\n')
+                        self.wfile.flush()
+            except (BrokenPipeError, ConnectionResetError):
+                pass
+            finally:
+                with LOCK:
+                    if job in QUEUES and sub in QUEUES[job]:
+                        QUEUES[job].remove(sub)
+            return
+
         if not state and (directory / 'summary.json').is_file():
             state = {**json.loads((directory / 'summary.json').read_bytes()), 'phase': 'complete'}
         if not state or (name and (state['phase'] != 'complete' or name not in DOWNLOADS)):
@@ -140,7 +277,10 @@ class Handler(BaseHTTPRequestHandler):
         else:
             self.send_file(directory / name)
 
-    def send_file(self, path):
+    def send_file(self, path: Path):
+        if not path.is_file():
+            self.send_error(HTTPStatus.NOT_FOUND)
+            return
         size = path.stat().st_size
         first, last = 0, size - 1
         request_range = self.headers.get('Range')
@@ -155,8 +295,14 @@ class Handler(BaseHTTPRequestHandler):
                 self.end_headers()
                 return
         self.send_response(HTTPStatus.PARTIAL_CONTENT if request_range else HTTPStatus.OK)
-        types = {'.webm': 'video/webm', '.json': 'application/json', '.jsonl': 'application/x-ndjson'}
-        self.send_header('Content-Type', types[path.suffix])
+        types = {
+            '.mp4': 'video/mp4',
+            '.webm': 'video/webm',
+            '.html': 'text/html; charset=utf-8',
+            '.json': 'application/json',
+            '.jsonl': 'application/x-ndjson',
+        }
+        self.send_header('Content-Type', types.get(path.suffix, 'application/octet-stream'))
         self.send_header('X-Content-Type-Options', 'nosniff')
         self.send_header('Accept-Ranges', 'bytes')
         if request_range:
@@ -180,7 +326,7 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port', type=int, default=8766)
-    parser.add_argument('--device', default='cpu')
+    parser.add_argument('--device', default='auto')
     args = parser.parse_args()
     OUTPUTS.mkdir(parents=True, exist_ok=True)
     with ThreadingHTTPServer(('127.0.0.1', args.port), Handler) as server:

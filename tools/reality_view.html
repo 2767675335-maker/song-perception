@@ -3,56 +3,91 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Song · 三维感知回放</title>
+<title>Song · FSD Reality View</title>
 <style>
-:root { color-scheme: dark; font-family: Inter, "Noto Sans CJK SC", system-ui, sans-serif; color: #e6eef3; background: #0b141a; }
+:root { color-scheme: dark; font-family: Inter, -apple-system, BlinkMacSystemFont, "Noto Sans CJK SC", system-ui, sans-serif; color: #eef5f8; background: #070b0f; }
 * { box-sizing: border-box; }
-body { margin: 0; }
-main { max-width: 1320px; margin: auto; padding: 30px clamp(14px, 4vw, 48px); }
-header { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
-.brand { color: #77e2c4; font: 650 14px ui-monospace, monospace; letter-spacing: .14em; }
-h1 { margin: 5px 0 0; font-weight: 650; font-size: clamp(23px, 4vw, 34px); }
-#sequence { color: #a2b6c0; font: 12px ui-monospace, monospace; }
-.nav { display: flex; align-items: center; gap: 10px 16px; flex-wrap: wrap; }
-.nav a { color: #9ce9d4; font-size: 13px; text-underline-offset: 4px; }
-.stage { position: relative; overflow: hidden; border: 1px solid #334852; border-radius: 19px 19px 0 0; background: #152a34; }
-canvas { display: block; width: 100%; height: auto; }
-.inset { position: absolute; right: 16px; top: 15px; width: min(32%, 300px); overflow: hidden; border: 1px solid #50646b; border-radius: 10px; background: #111d24; margin: 0; }
-.inset img { display: block; width: 100%; }
-.inset figcaption { padding: 5px 9px; color: #cfdee5; font-size: 11px; }
-.controls { display: flex; align-items: center; gap: 14px; padding: 13px 16px; background: #13212a; border: solid #334852; border-width: 0 1px 1px; border-radius: 0 0 19px 19px; }
-button { color: #b6f6e4; background: #203c42; border: 1px solid #426466; border-radius: 8px; padding: 7px 12px; min-width: 64px; cursor: pointer; }
-.download { color: #9ce9d4; font-size: 13px; text-underline-offset: 4px; white-space: nowrap; }
-input { flex: 1; min-width: 30px; accent-color: #70dfbd; }
-#counter { font: 12px ui-monospace, monospace; color: #c6d7df; white-space: nowrap; }
-.legend { display: flex; gap: 9px 20px; flex-wrap: wrap; margin: 14px 0 9px; color: #d2e1e7; font-size: 13px; }
-.legend span::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: 50%; background: var(--swatch); }
-.note { color: #a2b6c0; font-size: 12px; margin: 0; }
-@media(max-width:550px) { main { padding-top: 18px; } .inset { right: 8px; top: 8px; width: 37%; } .controls { gap: 8px; padding-inline: 9px; flex-wrap: wrap; } }
+body { margin: 0; background: #070b0f; overflow-x: hidden; }
+.shell { max-width: 1420px; margin: 0 auto; padding: 14px clamp(10px, 2.2vw, 26px) 22px; }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
+.brand-row { display: flex; align-items: baseline; gap: 10px; }
+.brand { color: #38bdf8; font: 750 13px ui-monospace, monospace; letter-spacing: .16em; }
+h1 { margin: 0; font-size: clamp(18px, 2.3vw, 23px); font-weight: 650; }
+.pills { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pill { padding: 4px 10px; border-radius: 999px; font: 600 11px ui-monospace, monospace; background: #13202a; border: 1px solid #263847; color: #c7dae5; }
+.pill.day { border-color: #2c6d8e; color: #7dd3fc; }
+.pill.night { border-color: #5b4b8a; color: #c4b5fd; }
+.pill.hq { border-color: #248a73; color: #6ee7b7; }
+.nav-link { color: #7dd3fc; font-size: 12px; text-decoration: none; margin-left: 4px; }
+.nav-link:hover { text-decoration: underline; }
+
+.stage { position: relative; border: 1px solid #1f303d; border-radius: 20px; overflow: hidden; background: #0c141b; box-shadow: 0 22px 60px rgba(0,0,0,.55); }
+canvas#scene { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; cursor: grab; user-select: none; touch-action: none; }
+canvas#scene:active { cursor: grabbing; }
+
+.pip { position: absolute; right: 14px; top: 14px; width: min(30%, 340px); border-radius: 12px; overflow: hidden; border: 1px solid rgba(148,197,220,.38); background: rgba(10,16,22,.82); box-shadow: 0 12px 28px rgba(0,0,0,.5); transition: width .2s ease; cursor: pointer; }
+.pip.expanded { width: min(56%, 640px); }
+.pip img { display: block; width: 100%; height: auto; }
+.pip-cap { display: flex; justify-content: space-between; align-items: center; padding: 4px 9px; font-size: 11px; color: #d5e5ee; background: rgba(9,14,19,.88); }
+
+.view-tools { position: absolute; left: 14px; top: 14px; display: flex; gap: 6px; flex-wrap: wrap; }
+.vbtn { padding: 6px 11px; border-radius: 999px; border: 1px solid rgba(148,197,220,.3); background: rgba(12,20,28,.72); backdrop-filter: blur(8px); color: #dcecf5; font-size: 11px; font-weight: 600; cursor: pointer; }
+.vbtn.active, .vbtn:hover { background: rgba(34,118,168,.55); border-color: #38bdf8; color: #fff; }
+
+.dock { position: relative; display: flex; align-items: center; gap: 12px; padding: 11px 16px; background: linear-gradient(180deg, rgba(16,24,33,.92), rgba(9,13,18,.98)); border-top: 1px solid rgba(148,197,220,.18); flex-wrap: wrap; }
+.btn { padding: 7px 14px; border-radius: 10px; border: 1px solid #2b4a5e; background: #143245; color: #e0f2fe; font-weight: 600; font-size: 12px; cursor: pointer; }
+.btn:hover { background: #1d4a66; }
+#seek { flex: 1; min-width: 120px; accent-color: #38bdf8; cursor: pointer; }
+#counter { font: 600 12px ui-monospace, monospace; color: #cde2ee; white-space: nowrap; }
+.stats { display: flex; gap: 10px; align-items: center; font: 600 11px ui-monospace, monospace; color: #c4d7e3; }
+.stats span { display: inline-flex; align-items: center; gap: 5px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.dl { color: #7dd3fc; font-size: 12px; text-decoration: none; white-space: nowrap; }
+.dl:hover { text-decoration: underline; }
+.hint { margin: 8px 4px 0; font-size: 11px; color: #7e96a6; }
 </style>
 </head>
 <body>
-<main>
-  <header>
-    <div><div class="brand">SONG</div><h1>三维感知回放</h1></div>
-    <div class="nav"><div id="sequence"></div><a id="studio" href="/" hidden>返回视频工作台</a></div>
-  </header>
-  <div class="stage">
-    <canvas id="scene" width="1200" height="625" role="img" aria-label="从本车后上方观察道路、车道线和三类检测目标"></canvas>
-    <figure class="inset"><img id="front" alt="同一帧的前视相机画面"><figcaption>前视相机</figcaption></figure>
+<main class="shell">
+  <div class="topbar">
+    <div class="brand-row">
+      <span class="brand">SONG FSD</span>
+      <h1>三维实景感知 · Reality View</h1>
+    </div>
+    <div class="pills">
+      <span id="seqPill" class="pill">--</span>
+      <span id="modePill" class="pill hq">FSD 3D</span>
+      <span id="lightPill" class="pill day">DAY</span>
+      <a id="studioLink" class="nav-link" href="/" hidden>返回视频工作台</a>
+    </div>
   </div>
-  <div class="controls">
-    <button id="play" type="button">播放</button>
-    <input id="seek" type="range" min="0" value="0" aria-label="回放帧">
-    <output id="counter" for="seek"></output>
-    <a class="download" id="download" href="song-kitti-reality-view.webm" download>下载回放视频</a>
-  </div>
-  <div class="legend">
-    <span style="--swatch:#70e6cc">本车</span><span style="--swatch:#83a4ba">汽车</span>
-    <span style="--swatch:#ffd28b">行人</span><span style="--swatch:#cda7f1">骑行者</span>
-    <span style="--swatch:#f4e1ae">车道线</span>
-  </div>
-  <p class="note">PointPillars one-hot 第 40 轮 · CLRerNet 局部道路视图 · 车道线按近似地面投影</p>
+
+  <section class="stage">
+    <canvas id="scene" width="1280" height="720" aria-label="Tesla FSD 风格三维追尾视图"></canvas>
+    <div class="view-tools">
+      <button id="btnChase" class="vbtn active" type="button">追尾视角 Chase</button>
+      <button id="btnBev" class="vbtn" type="button">俯视视角 BEV</button>
+      <button id="btnReset" class="vbtn" type="button">重置视角</button>
+    </div>
+    <figure id="pipBox" class="pip" title="点击放大/缩小原画面">
+      <img id="front" alt="前视实景叠加画面">
+      <figcaption class="pip-cap"><span>前视实景检测</span><span id="pipRoute">lane</span></figcaption>
+    </figure>
+    <div class="dock">
+      <button id="play" class="btn" type="button">播放</button>
+      <input id="seek" type="range" min="0" value="0" aria-label="时间轴">
+      <output id="counter" for="seek">0 / 0</output>
+      <div class="stats">
+        <span><i class="dot" style="background:#38bdf8"></i>本车</span>
+        <span><i class="dot" style="background:#70c2f2"></i>车 <b id="stCar">0</b></span>
+        <span><i class="dot" style="background:#ffb85c"></i>人 <b id="stPed">0</b></span>
+        <span><i class="dot" style="background:#d2a8ff"></i>骑 <b id="stCyc">0</b></span>
+        <span><i class="dot" style="background:#f8e6a0"></i>线 <b id="stLane">0</b></span>
+      </div>
+      <a id="dlVideo" class="dl" href="annotated.mp4" download>下载标注视频</a>
+    </div>
+  </section>
+  <p class="hint">拖拽画面可旋转/俯仰 3D 视角 · 滚轮缩放 · 双击重置 · 点击右上角画中画放大查看原视频真实框线</p>
 </main>
 <script id="packet" type="application/json">__REPLAY_DATA__</script>
 <script>
@@ -60,187 +95,293 @@ input { flex: 1; min-width: 30px; accent-color: #70dfbd; }
 const replay = JSON.parse(document.getElementById("packet").textContent);
 const canvas = document.getElementById("scene");
 const ctx = canvas.getContext("2d");
-const width = canvas.width;
-const height = canvas.height;
+const W = canvas.width, H = canvas.height;
 const front = document.getElementById("front");
 const seek = document.getElementById("seek");
-const play = document.getElementById("play");
+const playBtn = document.getElementById("play");
 const counter = document.getElementById("counter");
-const studioPath = window.location.pathname;
-if (studioPath === "/replay" || studioPath === "/replay/") {
-  document.getElementById("studio").hidden = false;
-  document.getElementById("download").href = "/replay/song-kitti-reality-view.webm";
+const lightPill = document.getElementById("lightPill");
+const pipRoute = document.getElementById("pipRoute");
+const pipBox = document.getElementById("pipBox");
+
+const isStudioReplay = window.location.pathname.startsWith("/replay");
+if (isStudioReplay) {
+  document.getElementById("studioLink").hidden = false;
+  document.getElementById("dlVideo").href = "/replay/song-kitti-reality-view.webm";
+} else if (replay.source !== "monocular_video") {
+  document.getElementById("dlVideo").href = "song-kitti-reality-view.webm";
 }
-document.getElementById("sequence").textContent = "KITTI · " + replay.drive.replace("_sync", "");
-const focal = 970;
-const pitch = .35;
-const sinPitch = Math.sin(pitch);
-const cosPitch = Math.cos(pitch);
-const cameraHeight = 8.2;
-const cameraBack = 13.5;
+document.getElementById("seqPill").textContent = (replay.drive || "video").replace("_sync", "");
+const modeName = replay.mode === "realtime" ? "REALTIME · B4+YOLOv8s"
+  : replay.mode === "high_quality" ? "HIGH-QUALITY · 0.7500"
+  : "KITTI 3D · 4-Arch 12-Way";
+document.getElementById("modePill").textContent = modeName;
+
+// Interactive camera state
+let cam = { yaw: 0.0, pitch: 0.34, back: 12.8, height: 6.4, fov: 890 };
+let dragging = false, lastX = 0, lastY = 0;
+
+function setPreset(name) {
+  document.getElementById("btnChase").classList.toggle("active", name === "chase");
+  document.getElementById("btnBev").classList.toggle("active", name === "bev");
+  if (name === "bev") {
+    cam = { yaw: 0.0, pitch: 1.24, back: 5.0, height: 34.0, fov: 720 };
+  } else {
+    cam = { yaw: 0.0, pitch: 0.34, back: 12.8, height: 6.4, fov: 890 };
+  }
+  render(frameIndex);
+}
+document.getElementById("btnChase").onclick = () => setPreset("chase");
+document.getElementById("btnBev").onclick = () => setPreset("bev");
+document.getElementById("btnReset").onclick = () => setPreset("chase");
+pipBox.onclick = () => pipBox.classList.toggle("expanded");
+
+canvas.addEventListener("pointerdown", e => { dragging = true; lastX = e.clientX; lastY = e.clientY; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener("pointermove", e => {
+  if (!dragging) return;
+  const dx = e.clientX - lastX, dy = e.clientY - lastY;
+  lastX = e.clientX; lastY = e.clientY;
+  cam.yaw = Math.max(-1.1, Math.min(1.1, cam.yaw + dx * 0.005));
+  cam.pitch = Math.max(0.14, Math.min(1.42, cam.pitch + dy * 0.004));
+  render(frameIndex);
+});
+canvas.addEventListener("pointerup", () => { dragging = false; });
+canvas.addEventListener("dblclick", () => setPreset("chase"));
+canvas.addEventListener("wheel", e => {
+  e.preventDefault();
+  cam.back = Math.max(5.0, Math.min(36.0, cam.back + e.deltaY * 0.015));
+  cam.height = Math.max(3.5, Math.min(42.0, cam.height + e.deltaY * 0.01));
+  render(frameIndex);
+}, { passive: false });
 
 function project(x, forward, z = 0) {
-  const longitudinal = forward + cameraBack;
-  const vertical = z - cameraHeight;
-  const depth = longitudinal * cosPitch - vertical * sinPitch;
-  const rise = vertical * cosPitch + longitudinal * sinPitch;
-  return [width / 2 + focal * x / depth, 337 - focal * rise / depth, depth];
+  const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
+  const rx = x * cy - (forward - 4.0) * sy;
+  const rf = x * sy + (forward - 4.0) * cy + 4.0;
+  const lon = rf + cam.back;
+  const ver = z - cam.height;
+  const sp = Math.sin(cam.pitch), cp = Math.cos(cam.pitch);
+  const depth = lon * cp - ver * sp;
+  if (depth < 0.8) return null;
+  const rise = ver * cp + lon * sp;
+  return [W * 0.5 + cam.fov * rx / depth, H * 0.54 - cam.fov * rise / depth, depth];
 }
 
-function polygon(points, fill) {
+function poly(pts, fill, strokeColor = null, lw = 1) {
+  if (pts.some(p => !p)) return;
   ctx.beginPath();
-  points.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+  pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
   ctx.closePath();
   ctx.fillStyle = fill;
   ctx.fill();
+  if (strokeColor) { ctx.strokeStyle = strokeColor; ctx.lineWidth = lw; ctx.stroke(); }
 }
 
-function stroke(points, color, lineWidth) {
+function line3d(pts3, color, lw, glowColor = null, glowW = 0) {
+  const spts = pts3.map(([x, f, z]) => project(x, f, z)).filter(Boolean);
+  if (spts.length < 2) return;
+  ctx.lineJoin = "round"; ctx.lineCap = "round";
+  if (glowColor && glowW > 0) {
+    ctx.beginPath();
+    spts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+    ctx.strokeStyle = glowColor; ctx.lineWidth = glowW; ctx.stroke();
+  }
   ctx.beginPath();
-  points.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
-  ctx.strokeStyle = color;
-  ctx.lineWidth = lineWidth;
-  ctx.lineJoin = "round";
-  ctx.lineCap = "round";
-  ctx.stroke();
+  spts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+  ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.stroke();
 }
 
-function road(frame) {
-  const sky = ctx.createLinearGradient(0, 0, 0, height);
-  sky.addColorStop(0, "#162d38");
-  sky.addColorStop(.58, "#3a5a64");
-  sky.addColorStop(1, "#24363d");
-  ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, width, height);
-
-  const ground = ctx.createLinearGradient(0, 42, 0, height);
-  ground.addColorStop(0, "#253c43");
-  ground.addColorStop(.35, "#1d3038");
-  ground.addColorStop(1, "#17262c");
-  ctx.fillStyle = ground;
-  ctx.fillRect(0, 53, width, height);
-
-  const asphalt = ctx.createLinearGradient(0, 55, 0, height);
-  asphalt.addColorStop(0, "#3b555d");
-  asphalt.addColorStop(.34, "#31454d");
-  asphalt.addColorStop(1, "#26363e");
-  polygon([project(-8.8, -5), project(-8.8, 190), project(8.8, 190), project(8.8, -5)], asphalt);
-  for (const x of [-8.8, 8.8]) {
-    stroke([project(x, -5), project(x, 190)], "#47616a", 1.8);
+function drawWorld(frame) {
+  const isNight = Boolean(frame.lighting && frame.lighting.is_night);
+  const sky = ctx.createLinearGradient(0, 0, 0, H);
+  if (isNight) {
+    sky.addColorStop(0, "#05070e"); sky.addColorStop(0.45, "#111a2e"); sky.addColorStop(1, "#0b111b");
+  } else {
+    sky.addColorStop(0, "#102334"); sky.addColorStop(0.42, "#2f5368"); sky.addColorStop(0.55, "#425c6b"); sky.addColorStop(1, "#18232c");
   }
-  for (const line of frame.lanes) {
-    const points = line.map(([x, forward]) => project(x, forward, .025));
-    stroke(points, "#655e50", 6);
-    stroke(points, "#f4e1ae", 2.8);
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+
+  // Subtle horizon glow
+  const horizon = project(0, 120, 0);
+  if (horizon) {
+    const hg = ctx.createRadialGradient(W * 0.5, horizon[1], 10, W * 0.5, horizon[1], W * 0.58);
+    hg.addColorStop(0, isNight ? "rgba(76,115,210,.26)" : "rgba(130,200,230,.24)");
+    hg.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = hg; ctx.fillRect(0, 0, W, H);
   }
+
+  // Ground plane
+  poly([project(-65, -8, -0.02), project(-65, 140, -0.02), project(65, 140, -0.02), project(65, -8, -0.02)],
+       isNight ? "#0d131d" : "#1a252e");
+
+  // Road deck
+  const roadGrad = ctx.createLinearGradient(0, H * 0.3, 0, H);
+  if (isNight) {
+    roadGrad.addColorStop(0, "#192231"); roadGrad.addColorStop(1, "#101620");
+  } else {
+    roadGrad.addColorStop(0, "#31424e"); roadGrad.addColorStop(0.45, "#27353f"); roadGrad.addColorStop(1, "#1e2a33");
+  }
+  poly([project(-10.5, -8, 0), project(-10.5, 130, 0), project(10.5, 130, 0), project(10.5, -8, 0)], roadGrad);
+
+  // Subtle distance grid ticks (Tesla FSD depth cue)
+  for (let z = 10; z <= 80; z += 10) {
+    line3d([[-10.5, z, 0.008], [10.5, z, 0.008]], isNight ? "rgba(110,145,200,.10)" : "rgba(180,210,225,.09)", 1);
+  }
+  for (const side of [-10.5, 10.5]) {
+    line3d([[side, -8, 0.015], [side, 130, 0.015]], isNight ? "rgba(110,150,210,.28)" : "rgba(155,190,205,.32)", 1.6);
+  }
+
+  // Detected lane lines
+  for (const seg of (frame.lanes || [])) {
+    if (seg.length < 2) continue;
+    line3d(seg.map(([x, z]) => [x, z, 0.03]),
+           isNight ? "#e8f2ff" : "#f7e8b2", 2.8,
+           isNight ? "rgba(120,185,255,.32)" : "rgba(244,218,125,.28)", 8);
+  }
+
+  // Tesla FSD glowing blue driving path ribbon
+  const ep = (frame.ego_path && frame.ego_path.length >= 2)
+    ? frame.ego_path
+    : [[0, 3], [0, 10], [0, 20], [0, 32], [0, 42]];
+  const leftEdge = [], rightEdge = [];
+  for (const [x, z] of ep) {
+    const hw = Math.max(0.45, 0.92 - z * 0.008);
+    const pl = project(x - hw, z, 0.045), pr = project(x + hw, z, 0.045);
+    if (pl && pr) { leftEdge.push(pl); rightEdge.push(pr); }
+  }
+  if (leftEdge.length >= 2) {
+    const ribbon = leftEdge.concat(rightEdge.reverse());
+    const bg = ctx.createLinearGradient(0, H * 0.45, 0, H * 0.88);
+    bg.addColorStop(0, "rgba(56,189,248,0.08)");
+    bg.addColorStop(0.55, "rgba(42,168,255,0.34)");
+    bg.addColorStop(1, "rgba(56,189,248,0.62)");
+    poly(ribbon, bg);
+    line3d(ep.map(([x, z]) => [x, z, 0.055]), "#7dd3fc", 2.2, "rgba(56,189,248,.45)", 7);
+  }
+
+  // Headlight beam cone for ego vehicle
+  const coneAlpha = isNight ? 0.24 : 0.08;
+  const cg = ctx.createLinearGradient(0, H * 0.48, 0, H * 0.85);
+  cg.addColorStop(0, "rgba(220,242,255,0)");
+  cg.addColorStop(1, `rgba(220,242,255,${coneAlpha})`);
+  poly([project(-0.85, 2.1, 0.05), project(-4.6, 26, 0.05), project(4.6, 26, 0.05), project(0.85, 2.1, 0.05)], cg);
 }
 
-function vehicle(x, y, breadth, length, tall, heading, ego = false) {
-  const color = ego ? ["#45a893", "#256c64", "#74deca"] : ["#678ca4", "#3b586d", "#8cabc0"];
-  const cosine = Math.cos(heading);
-  const sine = Math.sin(heading);
-  const local = (right, front, z) => project(x + right * cosine + front * sine, y + front * cosine - right * sine, z);
-  const box = (halfWidth, rear, front, z1, z2, colors) => {
-    const faces = [];
-    const s = halfWidth;
-    const leftRear = local(-s, rear, z1), rightRear = local(s, rear, z1);
-    const leftFront = local(-s, front, z1), rightFront = local(s, front, z1);
-    const tlr = local(-s, rear, z2), trr = local(s, rear, z2);
-    const tlf = local(-s, front, z2), trf = local(s, front, z2);
-    faces.push([[leftRear, rightRear, trr, tlr], colors[0]],
-               [[rightRear, rightFront, trf, trr], colors[1]],
-               [[rightFront, leftFront, tlf, trf], colors[0]],
-               [[leftFront, leftRear, tlr, tlf], colors[1]]);
-    const depth = face => face.reduce((sum, point) => sum + point[2], 0);
-    faces.sort((a,b) => depth(b[0]) - depth(a[0]));
-    faces.forEach(([points, fill]) => polygon(points, fill));
-    polygon([tlr,trr,trf,tlf], colors[2]);
+function drawVehicle(x, y, breadth, length, tall, yaw, ego = false) {
+  const palette = ego
+    ? ["#dce7ee", "#9fb4c2", "#f5fbff", "#1c2d3a"]
+    : ["#5c88ab", "#33536d", "#87b4d6", "#1a2a36"];
+  const c = Math.cos(yaw || 0), s = Math.sin(yaw || 0);
+  const loc = (r, f, z) => project(x + r * c + f * s, y + f * c - r * s, z);
+
+  // Soft contact shadow
+  poly([loc(-breadth*.62,-length*.56,.012), loc(breadth*.62,-length*.56,.012),
+        loc(breadth*.62,length*.56,.012), loc(-breadth*.62,length*.56,.012)], "rgba(0,0,0,.46)");
+
+  const drawBox = (hw, r0, f0, z0, z1, cols) => {
+    const lr = loc(-hw,r0,z0), rr = loc(hw,r0,z0), lf = loc(-hw,f0,z0), rf = loc(hw,f0,z0);
+    const tlr = loc(-hw,r0,z1), trr = loc(hw,r0,z1), tlf = loc(-hw,f0,z1), trf = loc(hw,f0,z1);
+    const faces = [
+      [[lr, rr, trr, tlr], cols[0]],
+      [[rr, rf, trf, trr], cols[1]],
+      [[rf, lf, tlf, trf], cols[0]],
+      [[lf, lr, tlr, tlf], cols[1]],
+    ].filter(fc => fc[0].every(Boolean));
+    faces.sort((a, b) => b[0].reduce((u,p)=>u+p[2],0) - a[0].reduce((u,p)=>u+p[2],0));
+    faces.forEach(([pts, fill]) => poly(pts, fill, "rgba(255,255,255,.08)", 0.8));
+    poly([tlr, trr, trf, tlf], cols[2], "rgba(255,255,255,.14)", 0.8);
   };
-  polygon([local(-breadth*.66,-length*.58,.01),local(breadth*.66,-length*.58,.01),
-           local(breadth*.66,length*.59,.01),local(-breadth*.66,length*.59,.01)], "#14222985");
-  box(breadth/2,-length/2,length/2,.18,tall*.58,color);
-  box(breadth*.39,-length*.28,length*.23,tall*.58,tall*.96,["#294550","#1d333e",color[2]]);
-  for (const side of [-1, 1]) {
-    stroke([local(side*breadth*.45,-length*.501,tall*.44),local(side*breadth*.29,-length*.501,tall*.44)],
-           ego ? "#ff9a84" : "#e38582", 2.5);
-  }
-}
+  drawBox(breadth * 0.5, -length * 0.5, length * 0.5, 0.20, tall * 0.58, palette);
+  drawBox(breadth * 0.40, -length * 0.28, length * 0.22, tall * 0.58, tall * 0.96, [palette[3], "#111b24", palette[2]]);
 
-function person(x, y, tall, cycling) {
-  const color = cycling ? "#cda7f1" : "#ffd28b";
-  const foot = project(x, y);
-  const head = project(x, y, tall);
-  const shoulder = project(x, y, tall*.72);
-  const hip = project(x, y, tall*.42);
-  const unit = Math.max(1, (foot[1] - head[1]) / 10);
-  if (cycling) {
-    for (const offset of [-.55,.55]) {
-      const wheel = project(x, y+offset, .29);
-      ctx.beginPath();
-      ctx.ellipse(wheel[0]+offset*unit, wheel[1], unit*1.35, unit*1.55, 0, 0, 2*Math.PI);
-      ctx.strokeStyle = color;
-      ctx.lineWidth = Math.max(1.2, unit*.40);
-      ctx.stroke();
+  // Glowing red taillight bar
+  line3d([[-breadth*0.43, -length*0.505, tall*0.46].map((_,i)=>i===0?x+(-breadth*0.43)*c+(-length*0.505)*s:i===1?y+(-length*0.505)*c-(-breadth*0.43)*s:tall*0.46),
+          [x+(breadth*0.43)*c+(-length*0.505)*s, y+(-length*0.505)*c-(breadth*0.43)*s, tall*0.46]],
+         ego ? "#ff5a5f" : "#ff6b6b", ego ? 3.0 : 2.1, "rgba(255,72,72,.45)", ego ? 8 : 5);
+
+  if (!ego && y > 4 && y < 48) {
+    const top = loc(0, 0, tall + 0.48);
+    if (top) {
+      ctx.font = "600 10px ui-monospace, monospace";
+      const lbl = `${y.toFixed(0)}m`;
+      const tw = ctx.measureText(lbl).width;
+      ctx.fillStyle = "rgba(9,16,24,.72)";
+      ctx.fillRect(top[0] - tw/2 - 4, top[1] - 11, tw + 8, 14);
+      ctx.fillStyle = "#b8e1ff";
+      ctx.fillText(lbl, top[0] - tw/2, top[1] - 1);
     }
   }
-  for (const side of [-1,1]) {
-    stroke([hip,[foot[0]+side*unit,foot[1]-(cycling?unit:0)]],color,unit*.65);
-    stroke([[shoulder[0]+side*.9*unit,shoulder[1]], [hip[0]+side*1.3*unit,hip[1]]],color,unit*.56);
+}
+
+function drawPerson(x, y, tall, cycling) {
+  const col = cycling ? "#d2a8ff" : "#ffb85c";
+  const foot = project(x, y, 0), head = project(x, y, tall);
+  const sh = project(x, y, tall * 0.72), hip = project(x, y, tall * 0.42);
+  if (!foot || !head || !sh || !hip) return;
+  const u = Math.max(1.2, (foot[1] - head[1]) / 9.5);
+  ctx.fillStyle = "rgba(0,0,0,.38)";
+  ctx.beginPath(); ctx.ellipse(foot[0], foot[1], u * 1.4, u * 0.48, 0, 0, Math.PI * 2); ctx.fill();
+  if (cycling) {
+    for (const off of [-0.55, 0.55]) {
+      const wh = project(x, y + off, 0.30);
+      if (!wh) continue;
+      ctx.beginPath(); ctx.ellipse(wh[0], wh[1], u * 1.1, u * 1.35, 0, 0, Math.PI * 2);
+      ctx.strokeStyle = col; ctx.lineWidth = Math.max(1.2, u * 0.35); ctx.stroke();
+    }
   }
-  stroke([shoulder,hip],color,unit*1.65);
-  ctx.beginPath();
-  ctx.arc(head[0],head[1]+unit,unit,0,2*Math.PI);
-  ctx.fillStyle = color;
-  ctx.fill();
-}
-
-let frameIndex = 0;
-let timer = null;
-function paintFrame(frame) {
-  road(frame);
-  const objects = [...frame.objects].sort((a,b) => b[2]-a[2]);
-  for (const [category,x,y,breadth,length,tall,heading] of objects) {
-    if (category === 0) vehicle(x,y,breadth,length,tall,heading);
-    else person(x,y,tall,category === 2);
+  ctx.strokeStyle = col; ctx.lineWidth = Math.max(1.4, u * 0.65); ctx.lineCap = "round";
+  for (const side of [-1, 1]) {
+    ctx.beginPath(); ctx.moveTo(hip[0], hip[1]); ctx.lineTo(foot[0] + side * u * 0.9, foot[1] - (cycling ? u : 0)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(sh[0] + side * u * 0.85, sh[1]); ctx.lineTo(hip[0] + side * u * 1.15, hip[1]); ctx.stroke();
   }
-  vehicle(0,0,1.8,4.4,1.6,0,true);
+  ctx.lineWidth = Math.max(1.8, u * 1.5);
+  ctx.beginPath(); ctx.moveTo(sh[0], sh[1]); ctx.lineTo(hip[0], hip[1]); ctx.stroke();
+  ctx.fillStyle = col; ctx.beginPath(); ctx.arc(head[0], head[1] + u, u, 0, Math.PI * 2); ctx.fill();
 }
 
-function render(index) {
-  frameIndex = index;
-  const frame = replay.frames[index];
-  paintFrame(frame);
-  front.src = "data:image/jpeg;base64," + frame.image;
-  seek.value = index;
-  seek.setAttribute("aria-valuetext", "第 " + (index+1) + " 帧，KITTI " + frame.id);
-  counter.textContent = (index+1) + " / " + replay.frames.length + " · " + (index/replay.fps).toFixed(1) + " s";
-}
-
-function pause() {
-  clearInterval(timer);
-  timer = null;
-  play.textContent = "播放";
-}
-
-seek.max = replay.frames.length-1;
-seek.addEventListener("input", () => {
-  pause();
-  render(Number(seek.value));
-});
-play.addEventListener("click", () => {
-  if (timer !== null) {
-    pause();
-    return;
+let frameIndex = 0, timer = null;
+function render(idx) {
+  if (!replay.frames || !replay.frames.length) return;
+  frameIndex = Math.max(0, Math.min(replay.frames.length - 1, idx));
+  const fr = replay.frames[frameIndex];
+  drawWorld(fr);
+  const objs = [...(fr.objects || [])].sort((a, b) => b[2] - a[2]);
+  let nCar = 0, nPed = 0, nCyc = 0;
+  for (const row of objs) {
+    const [cat, x, y, b, l, t, yaw] = row;
+    if (cat === 0) { nCar++; drawVehicle(x, y, b, l, t, yaw || 0, false); }
+    else if (cat === 1) { nPed++; drawPerson(x, y, t, false); }
+    else { nCyc++; drawPerson(x, y, t, true); }
   }
-  if (frameIndex === replay.frames.length-1) render(0);
-  play.textContent = "暂停";
+  drawVehicle(0, 0, 1.85, 4.45, 1.52, 0, true);
+  if (fr.image) front.src = "data:image/jpeg;base64," + fr.image;
+
+  const isNight = Boolean(fr.lighting && fr.lighting.is_night);
+  lightPill.textContent = isNight ? "NIGHT" : "DAY";
+  lightPill.className = "pill " + (isNight ? "night" : "day");
+  pipRoute.textContent = fr.route || "3d";
+  document.getElementById("stCar").textContent = nCar;
+  document.getElementById("stPed").textContent = nPed;
+  document.getElementById("stCyc").textContent = nCyc;
+  document.getElementById("stLane").textContent = (fr.lanes || []).length;
+  seek.value = frameIndex;
+  counter.textContent = `${frameIndex + 1} / ${replay.frames.length} · ${(frameIndex / (replay.fps || 10)).toFixed(1)} s`;
+}
+
+function pause() { if (timer !== null) { clearInterval(timer); timer = null; } playBtn.textContent = "播放"; }
+seek.max = Math.max(0, (replay.frames || []).length - 1);
+seek.addEventListener("input", () => { pause(); render(Number(seek.value)); });
+playBtn.addEventListener("click", () => {
+  if (timer !== null) { pause(); return; }
+  if (frameIndex >= replay.frames.length - 1) render(0);
+  playBtn.textContent = "暂停";
   timer = setInterval(() => {
-    render(frameIndex+1);
-    if (frameIndex === replay.frames.length-1) pause();
-  }, 1000/replay.fps);
+    render(frameIndex + 1);
+    if (frameIndex >= replay.frames.length - 1) pause();
+  }, 1000 / (replay.fps || 10));
 });
-const previewIndex = replay.frames.findIndex(frame => frame.lanes.length && frame.objects.some(row => row[0] !== 0));
-render(Math.max(0, previewIndex));
+const firstRich = replay.frames.findIndex(f => (f.lanes || []).length && (f.objects || []).length);
+render(Math.max(0, firstRich));
 </script>
 </body>
 </html>
