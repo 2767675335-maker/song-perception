@@ -47,6 +47,8 @@ class AdaptiveLaneDetector:
         split_max_gap: int = 16,
         segformer_b4_weights=None,
         segformer_b4_config_dir=None,
+        segformer_b5_weights=None,
+        segformer_b5_config_dir=None,
         use_b4_rescue: bool = True,
         b4_mask_thr: float = 0.55,
         b4_rescue_score: float = 0.85,
@@ -58,6 +60,7 @@ class AdaptiveLaneDetector:
         night_detector=None,
         veto_detector=None,
         rescue_detector=None,
+        rescue_b5_detector=None,
     ):
         self.semantic_dir = semantic_dir
         self.panoptic_dir = panoptic_dir
@@ -70,6 +73,8 @@ class AdaptiveLaneDetector:
         self.split_max_gap = int(split_max_gap)
         self.segformer_b4_weights = segformer_b4_weights
         self.segformer_b4_config_dir = segformer_b4_config_dir
+        self.segformer_b5_weights = segformer_b5_weights
+        self.segformer_b5_config_dir = segformer_b5_config_dir
         self.use_b4_rescue = bool(use_b4_rescue)
         self.b4_mask_thr = float(b4_mask_thr)
         self.b4_rescue_score = float(b4_rescue_score)
@@ -84,6 +89,33 @@ class AdaptiveLaneDetector:
         self._veto_checked = veto_detector is not None
         self._rescue_detector = rescue_detector
         self._rescue_checked = rescue_detector is not None
+        self._rescue_b5_detector = rescue_b5_detector
+        self._rescue_b5_checked = rescue_b5_detector is not None
+
+    def _get_rescue_b5_detector(self):
+        if not self.use_b4_rescue:
+            return None
+        if self._rescue_b5_detector is not None:
+            return self._rescue_b5_detector
+        if self._rescue_b5_checked:
+            return None
+        self._rescue_b5_checked = True
+        from src.models.lane_segformer import (
+            SegFormerLaneDetector,
+            resolve_default_b5_config_dir,
+            resolve_default_b5_weights_path,
+        )
+
+        cfg_dir = resolve_default_b5_config_dir(self.segformer_b5_config_dir)
+        w_path = resolve_default_b5_weights_path(self.segformer_b5_weights)
+        if (cfg_dir / 'config.json').is_file() and w_path.is_file():
+            self._rescue_b5_detector = SegFormerLaneDetector(
+                weights_path=w_path,
+                config_dir=cfg_dir,
+                device=self.device,
+            )
+            return self._rescue_b5_detector
+        return None
 
     def _get_rescue_detector(self):
         if not self.use_b4_rescue:
@@ -233,10 +265,16 @@ class AdaptiveLaneDetector:
             else:
                 work_img = bgr_img
                 sx, sy = 1.0, 1.0
-            b4_prob = rescue_det.infer_prob(work_img, out_size=work_size)
+            rescue_prob = rescue_det.infer_prob(work_img, out_size=work_size)
+            rescue_b5_det = self._get_rescue_b5_detector()
+            if rescue_b5_det is not None:
+                rescue_prob = 0.5 * (rescue_prob + rescue_b5_det.infer_prob(work_img, out_size=work_size))
+                rescue_label = 'SegFormer-B4+B5 rescue'
+            else:
+                rescue_label = 'SegFormer-B4 rescue'
             b4_lines = decode_lane_segments(
-                b4_prob >= self.b4_mask_thr,
-                b4_prob,
+                rescue_prob >= self.b4_mask_thr,
+                rescue_prob,
                 argmax_map,
                 work_img,
                 semantic_guard=True,
@@ -261,7 +299,7 @@ class AdaptiveLaneDetector:
                     lines, b4_lines,
                     min_score=self.b4_rescue_score, max_overlap=0.30, tol_px=10.0, img_size=work_size,
                 )
-            method += f' + SegFormer-B4 rescue (m={self.b4_mask_thr:.2f}, s={self.b4_rescue_score:.2f})'
+            method += f' + {rescue_label} (m={self.b4_mask_thr:.2f}, s={self.b4_rescue_score:.2f})'
 
         return {
             'lines': lines,

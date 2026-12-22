@@ -11,14 +11,14 @@
       "mapillary": 22
     },
     "route_accuracy": 1.0,
-    "avg_ms": 1771.5,
+    "avg_ms": 2017.3,
     "metrics": {
       "tp": 30,
-      "fp": 8,
+      "fp": 7,
       "fn": 13,
-      "precision": 0.7894736842105263,
+      "precision": 0.8108108108108109,
       "recall": 0.6976744186046512,
-      "f1": 0.7407407407407407
+      "f1": 0.75
     }
   },
   "kitti_day_ind12_codex": {
@@ -27,14 +27,14 @@
       "mapillary": 12
     },
     "route_accuracy": 1.0,
-    "avg_ms": 1033.7,
+    "avg_ms": 1133.0,
     "metrics": {
-      "tp": 14,
-      "fp": 9,
-      "fn": 3,
-      "precision": 0.6086956521739131,
-      "recall": 0.8235294117647058,
-      "f1": 0.7
+      "tp": 15,
+      "fp": 8,
+      "fn": 2,
+      "precision": 0.6521739130434783,
+      "recall": 0.8823529411764706,
+      "f1": 0.75
     }
   },
   "kitti_curb_neg_21fr": {
@@ -43,7 +43,7 @@
       "mapillary": 21
     },
     "route_accuracy": 1.0,
-    "avg_ms": 1038.8,
+    "avg_ms": 1102.9,
     "metrics": {
       "tp": 0,
       "fp": 12,
@@ -59,7 +59,7 @@
       "clrernet": 60
     },
     "route_accuracy": 1.0,
-    "avg_ms": 177.1,
+    "avg_ms": 173.9,
     "metrics": {
       "tp": 119,
       "fp": 22,

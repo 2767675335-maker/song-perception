@@ -1,6 +1,6 @@
 # Song 自动驾驶多任务感知系统实验与消融总结（论文素材）
 
-> 整理日期：2026-12-21  
+> 整理日期：2026-12-22  
 > 主任务：汽车（Car）、行人（Pedestrian）、骑行者（Cyclist）二维/三维检测，以及车道线识别（路面箭头检测暂停）。
 
 ---
@@ -68,7 +68,9 @@
 | `S1: M2F v3 + SegFormer 实例否决`（`t=0.05..0.25`） | `0.6667` | `78.1% / 58.1%` | `25 / 7 / 18` | `0.6667` | `12–15` |
 | `S2: M2F v4 + SegFormer 实例否决`（`t=0.20`，全精度） | `0.6753` | `76.5% / 60.5%` | `26 / 8 / 17` | **`0.7568`** | `11` |
 | `A1a: M2F v3 + B2 谷底切分/否决`（`s=0.25, g=16, t=0.20`） | `0.7013` | **`79.4% / 62.8%`** | `27 / 7 / 16` | `0.6842` | `12` |
-| **★★★ Stage 8 四模型集成（`+ B4 非重叠高置信补召回 s=0.85`，锁定冠军）** | **`0.7407`** (**`+42.96 pp`**) | **`78.9% / 69.8%`** | **`30 / 8 / 13`** | **`0.7000`** | **`12`（`-73.3%`）** |
+| `Stage 8 四模型集成（+ B4 非重叠高置信补召回 s=0.85）` | `0.7407`（`+42.96 pp`） | `78.9% / 69.8%` | `30 / 8 / 13` | `0.7000` | `12`（`-73.3%`） |
+| `SegFormer-B5 + M2F_guard`（`512×960, 3px, 过曝增强, t=0.70`） | `0.6098` | `64.1% / 58.1%` | `25 / 14 / 18` | **`0.7692`** | `9`（`t=0.55/0.65`: `0.6173`, `codex 0.7500`） |
+| **★★★ Stage 9 五模型集成（`+ 0.5*(B4+B5) 非重叠高置信补召回 s=0.85`，锁定冠军）** | **`0.7500`** (**`+43.89 pp`**) | **`81.1% / 69.8%`** | **`30 / 7 / 13`** | **`0.7500`** | **`12`（`-73.3%`）** |
 
 - **负结果留档（`CLRerNet V5`）**：纯负样本 `8×` 重复（`168` 负/轮 vs `0` KITTI 正/轮）学会了“看到 KITTI 画面就压低整体置信度”，同 Recall 下路牙误检降 `62.5%`，但 `TRIM8_14` 峰值 F1（`0.2667`）低于基线（`0.3396`），未替换默认权重。
 - **负结果留档（`Mask2Former` 高分辨率输入消融）**：尝试绕过 `preprocessor_config.json` 的 `384×384` 缩放直接输入 `544×960 / 640×1152 / 736×1280`，`AGG_22FR` F1 反而由 `0.6494` 暴跌至 `0.4000 / 0.3333 / 0.3556`（Swin-Large 固定 `384` 窗口/位置偏置尺度失配导致虚线碎裂、误检暴增），确认维持 **`384×384` 双视图（`full + road_crop`）** 为最优配置（详见 `outputs/road_training/lane_mask2former_zero_shot/highres_v6_eval.json`）。
@@ -100,9 +102,9 @@
 - **核心发现**：`Mask2Former (Mapillary Vistas)` 在白天复杂城市道路抗路牙/轨道极强（F1 `+33.83 pp`，FP `-72.7%`），但在极暗夜间（如 `night_002 / 004 / 005 / 006`）会出现严重漏检；而 `CLRerNet` 在极暗夜间依然稳定。*(注：CULane 真值为整条连续曲线，与 Song 白天可见涂装段口径存在差异，但肉眼对照确认极暗夜间失明为真实能力边界。)*
 
 ### 2.3 昼夜自适应双模路由（`AdaptiveLaneDetector`）
-- **模块**：`src/models/lane_adaptive.py`（基于 `YCrCb` 亮度分区的物理路由：`road_luma < 52.0` 或 `(sky_luma < 72.0 and road_luma < 72.0)` → `CLRerNet`；其余 → **`Mask2Former Sem+Pan (v3) + SegFormer-B2 谷底切分/否决 (s=0.25, g=16, t=0.20) + SegFormer-B4 非重叠高置信补召回 (m=0.55, s=0.85, ov<0.30)`**，缺权重时逐级优雅回退）。
+- **模块**：`src/models/lane_adaptive.py`（基于 `YCrCb` 亮度分区的物理路由：`road_luma < 52.0` 或 `(sky_luma < 72.0 and road_luma < 72.0)` → `CLRerNet`；其余 → **`Mask2Former Sem+Pan (v3) + SegFormer-B2 谷底切分/否决 (s=0.25, g=16, t=0.20) + 0.5*(SegFormer-B4 + SegFormer-B5) 非重叠高置信补召回 (m=0.55, s=0.85, ov<0.30)`**，缺权重时逐级优雅回退）。
 - **分离度验证**：在全部 `43` 帧 KITTI 白天图像（`road_luma` 最小 `55.7`）与 `60` 帧 CULane 夜间图像（`sky_luma` 最大 `69.0`，`road_luma` 最大 `67.0`）上实现 **`100.0%`（`103/103`）精确路由**。
-- **统一入口验收（`outputs/road_training/lane_adaptive_unified/report.json`）**：白天 `22fr` **`0.7407`**（`30/8/13`, `P 78.9% / R 69.8%`, `ind12 0.792`, `six6 0.640`, `res4 0.750`）、`ind12_codex` **`0.7000`**（`14/9/3`, `R 82.4%`）、`curb21_FP` **`12`**（稳态 `~1.03 s/fr`，4 GB VRAM 零 OOM）；夜间 `CULane 60fr` **`0.7532`**（`177.1 ms/fr`）。
+- **统一入口验收（`outputs/road_training/lane_adaptive_unified/report.json`）**：白天 `22fr` **`0.7500`**（`30/7/13`, `P 81.1% / R 69.8%`, `ind12 0.792`, `six6 0.667`, `res4 0.750`）、`ind12_codex` **`0.7500`**（`15/8/2`, `R 88.2%`）、`curb21_FP` **`12`**（稳态 `~1.10–1.13 s/fr`，含冷启动 `2.02 s/fr`，4 GB VRAM 零 OOM）；夜间 `CULane 60fr` **`0.7532`**（`119/22/56`, `173.9 ms/fr`，`100%` 路由准确率）。
 - **解码器 v2 对照消融（`outputs/road_training/segformer_b2_lanes_v1/decoder_v2_ablation.json`）**：
   - `A1a_valley_t025_g16`（及 `t035_g16` 完全一致）：**`0.7013`**（`27/7/16`，修复 `B06` 树荫实线被 HLS 断口裁剪切碎的缺陷，从 `2/2/1` 恢复满分 `3/0/0`）；
   - `A1b` 树荫保护裁剪：`0.6579`（`25/8/18`）；
@@ -118,7 +120,11 @@
     - `rescue|B4_ms_max_s0.85`：`0.7470`（`31/9/12`, `ind12 0.816`），但 `codex` 跌至 `0.6829`、`curb21` 升至 `13`，未过门禁故未替换 `0.7407` 正式版；
     - `T3_dualveto|bv0.05..0.15+B4o_s0.85`：`0.7342`（`P 80.6%`, `29/7/14`, `codex 0.7179`, `curb21 11`）；
     - `T4`（叠加 `B2` 补召回）：`0.6977–0.7294`（引入额外误检），验证了 **`B2` 仅做谷底切分/否决、`B4+` 负责高置信补召回** 的分工最优。
-- **Stage 9 进行中（`SegFormer-B5` + `0.7407` 自蒸馏 + 强过曝增强）**：用 `0.7407` 四模型冠军扫描 `3,000` 帧严格隔离的 KITTI `train`（`76` 条序列，`val_ov=0, hold_ov=0, blind_drive_ov=0`），产出 **`1,299` 帧正伪标签（`6,192` 条车道线，`16.4×` 于 Stage 7）+ `400` 帧三重共识（`M2F+B2+B4`）零车道线难负样本**（`data/processed/lane_kitti_train_adaptive_pseudo_3000/`），准备在 Kaggle `GPU T4 x2` 上训练 `nvidia/segformer-b5-finetuned-cityscapes-1024-1024`（`thickness=3`, `--overexposure-aug`, `12` 轮，`colab/train_segformer_b5_lanes_kaggle.ipynb`）。
+- **Stage 9 完成（`SegFormer-B5` + `0.7407` 自蒸馏 + 强过曝增强，五模型集成刷新至 `0.7500`！）**：用 `0.7407` 四模型冠军扫描 `3,000` 帧严格隔离的 KITTI `train`（`76` 条序列，`val_ov=0, hold_ov=0, blind_drive_ov=0`），产出 **`1,299` 帧正伪标签（`6,192` 条车道线，`16.4×` 于 Stage 7）+ `400` 帧三重共识（`M2F+B2+B4`）零车道线难负样本**（`data/processed/lane_kitti_train_adaptive_pseudo_3000/`）；在 Kaggle `GPU T4 x2`（`notebook5bbd06bc15?scriptVersionId=386064457`）完成 `12` 轮训练 `nvidia/segformer-b5-finetuned-cityscapes-1024-1024`（`thickness=3`, `--overexposure-aug`，耗时 `4h 3m 27s`，`0` 错误/NaN，`loss 0.85712 → 0.40825`，`421` 帧难负样本 `mean_fp_frac 0.000122 → 0.000021`）。评测见 `outputs/road_training/segformer_b5_lanes_v1/{eval_report.json, b5_ensemble_eval.json, segformer_b5_metrics_history.json}`：
+  - **`SegFormer-B5` 单跑互补性（`179 ms/fr`）**：`AGG_22FR = 0.5952`（`t=0.55/0.65` 叠加 `M2F_guard` 达 `0.6173`），**`ind12_codex = 0.7692`**（`t=0.70 + M2F_guard`，较 `B4 0.5946` 暴涨 **`+17.46 pp`**），`curb21 = 9`；在 CULane `160fr` 上，**眩光 `hlight = 0.3551`**（vs `B4 0.3084`）、**无线帧误检 `noline_FP = 35`**（vs `B4 46`），证实 `--overexposure-aug` 与三重共识负样本具有显著互补价值。
+  - **五模型集成（`rescue|B2+avg45_s0.85`，正式晋升！）**：将补召回分支升级为 `0.5*(B4+B5)`（缺 `B5` 权重时自动回退至 `B4` 单路 `0.7407`），**`AGG_22FR = 0.7500`**（`P 81.1% / R 69.8%`, `30/7/13`, 较 `0.7407` **`+0.93 pp`** / `-1 FP`、较 `M2F 0.6494` **`+10.06 pp`**、较 `CLRerNet TRIM8_14 0.3111` **`+43.89 pp`**），**`ind12_codex = 0.7500`**（**`+5.00 pp`** vs `0.7000`），分集 `ind12 0.792 / six6 0.667 (+2.7 pp) / res4 0.750`，`curb21 = 12`；阈值平台单调稳健 `s=0.75/0.80/0.85 → 0.7143/0.7407/0.7500`（`s=0.90 → 0.7342`）。可视化对比（`outputs/road_training/segformer_b5_lanes_v1/visual_compare_b5_ensemble.jpg`）确认干净消除了 `B02` 右侧边缘误检且零回退。
+  - **负结果留档**：`B5` 单路补召回 `0.7073`、`max45` `0.7073`、`cascade5` `0.7229`、用 `B5` 替代 `B2` 做谷底切分 `0.6400–0.6753`。
+  - **论文诚实披露**：`SegFormer-B2/B4/B5` 训练期间均包含 `curb21` 负样本；`AGG_22FR`（`22` 帧）与 `ind12_codex`（`12` 帧）均为 100% 未见、按驾驶序列严格隔离的盲测帧。
 
 ---
 

@@ -89,9 +89,66 @@ def test_shaded_daytime_with_bright_sky_stays_day():
     assert info['is_night'] is False and info['route'] == 'mapillary', info
 
 
+def test_day_image_applies_b4_b5_rescue_average_and_fallback():
+    import cv2
+
+    class _StubDayWithArgmax:
+        def detect(self, bgr_img):
+            return {
+                'lines': [{'points': [[200.0, 500.0], [260.0, 350.0]], 'score': 0.85, 'source': 'stub_day'}],
+                'argmax_map': np.full((540, 960), 13, dtype=np.int32),
+                'method': 'stub_mapillary',
+                'working_size': [960, 540],
+            }
+
+    class _StubB4:
+        def infer_prob(self, bgr_img, out_size=(960, 540)):
+            p = np.zeros((out_size[1], out_size[0]), dtype=np.float32)
+            cv2.line(p, (660, 520), (620, 320), 0.95, thickness=6)
+            cv2.line(p, (820, 520), (800, 320), 0.95, thickness=6)
+            return p
+
+    class _StubB5:
+        def infer_prob(self, bgr_img, out_size=(960, 540)):
+            p = np.zeros((out_size[1], out_size[0]), dtype=np.float32)
+            cv2.line(p, (660, 520), (620, 320), 0.95, thickness=6)
+            return p
+
+    img = np.full((540, 960, 3), 120, dtype=np.uint8)
+    img[:190, :, :] = 180
+
+    det_avg = AdaptiveLaneDetector(
+        day_detector=_StubDayWithArgmax(),
+        night_detector=_stub_night,
+        use_segformer_veto=False,
+        use_b4_rescue=True,
+        rescue_detector=_StubB4(),
+        rescue_b5_detector=_StubB5(),
+    )
+    res_avg = det_avg.detect(img)
+    assert res_avg['route'] == 'mapillary'
+    assert 'SegFormer-B4+B5 rescue' in res_avg['method']
+    assert len(res_avg['lines']) == 2, res_avg['lines']
+    assert any(ln.get('source') == 'segformer_b4_rescue' for ln in res_avg['lines'])
+
+    det_fb = AdaptiveLaneDetector(
+        day_detector=_StubDayWithArgmax(),
+        night_detector=_stub_night,
+        use_segformer_veto=False,
+        use_b4_rescue=True,
+        rescue_detector=_StubB4(),
+        segformer_b5_weights=Path('/nonexistent/segformer_b5.pth'),
+    )
+    res_fb = det_fb.detect(img)
+    assert 'SegFormer-B4 rescue' in res_fb['method']
+    assert 'B4+B5' not in res_fb['method']
+    assert len(res_fb['lines']) == 3, res_fb['lines']
+
+
 if __name__ == '__main__':
     test_day_image_routes_to_mapillary()
     test_day_image_applies_segformer_instance_veto()
     test_night_image_routes_to_clrernet()
     test_shaded_daytime_with_bright_sky_stays_day()
-    print('ALL 4 test_lane_adaptive tests PASSED')
+    test_day_image_applies_b4_b5_rescue_average_and_fallback()
+    print('ALL 5 test_lane_adaptive tests PASSED')

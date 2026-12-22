@@ -32,6 +32,14 @@ DEFAULT_B4_WEIGHTS_CANDIDATES = (
     _REPO_ROOT / 'outputs/road_training/segformer_b4_lanes_v1/segformer_b4_lanes_best.pth',
     _REPO_ROOT / 'outputs/road_training/segformer_b4_lanes_v1/best.pth',
 )
+DEFAULT_B5_CONFIG_CANDIDATES = (
+    Path('/mnt/c/Users/27676/AI/hf_cache/segformer-b5-config'),
+    Path(r'C:\Users\27676\AI\hf_cache\segformer-b5-config'),
+)
+DEFAULT_B5_WEIGHTS_CANDIDATES = (
+    _REPO_ROOT / 'outputs/road_training/segformer_b5_lanes_v1/segformer_b5_lanes_best.pth',
+    _REPO_ROOT / 'outputs/road_training/segformer_b5_lanes_v1/best.pth',
+)
 
 
 def resolve_default_config_dir(config_dir: str | Path | None = None) -> Path:
@@ -80,6 +88,30 @@ def resolve_default_b4_weights_path(weights_path: str | Path | None = None) -> P
         if cand.is_file():
             return cand
     return DEFAULT_B4_WEIGHTS_CANDIDATES[0]
+
+
+def resolve_default_b5_config_dir(config_dir: str | Path | None = None) -> Path:
+    if config_dir is not None:
+        return Path(config_dir)
+    env = os.environ.get('SEGFORMER_B5_CONFIG_DIR')
+    if env:
+        return Path(env)
+    for cand in DEFAULT_B5_CONFIG_CANDIDATES:
+        if (cand / 'config.json').is_file():
+            return cand
+    return DEFAULT_B5_CONFIG_CANDIDATES[0]
+
+
+def resolve_default_b5_weights_path(weights_path: str | Path | None = None) -> Path:
+    if weights_path is not None:
+        return Path(weights_path)
+    env = os.environ.get('SEGFORMER_B5_WEIGHTS')
+    if env:
+        return Path(env)
+    for cand in DEFAULT_B5_WEIGHTS_CANDIDATES:
+        if cand.is_file():
+            return cand
+    return DEFAULT_B5_WEIGHTS_CANDIDATES[0]
 
 
 def _remap_segformer_v5_to_v4(state_dict: dict) -> dict:

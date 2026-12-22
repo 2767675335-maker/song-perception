@@ -16,6 +16,8 @@ from src.models.lane_segformer import (
     IMG_H,
     IMG_W,
     SegFormerLaneDetector,
+    resolve_default_b4_config_dir,
+    resolve_default_b5_config_dir,
     resolve_default_config_dir,
 )
 
@@ -143,6 +145,23 @@ def test_merge_non_overlapping_rescue_lines():
     assert merged[1]['points'][0][0] == 680.0
 
 
+def test_b4_b5_offline_configs_resolve(monkeypatch):
+    monkeypatch.setenv('HF_HUB_OFFLINE', '1')
+    from transformers import SegformerConfig
+
+    b4_dir = resolve_default_b4_config_dir()
+    b5_dir = resolve_default_b5_config_dir()
+    assert (b4_dir / 'config.json').is_file(), f'Missing offline B4 config in {b4_dir}'
+    assert (b5_dir / 'config.json').is_file(), f'Missing offline B5 config in {b5_dir}'
+
+    b4_cfg = SegformerConfig.from_pretrained(str(b4_dir), local_files_only=True)
+    b5_cfg = SegformerConfig.from_pretrained(str(b5_dir), local_files_only=True)
+    assert list(b4_cfg.hidden_sizes) == [64, 128, 320, 512]
+    assert list(b5_cfg.hidden_sizes) == [64, 128, 320, 512]
+    assert list(b4_cfg.depths) == [3, 8, 27, 3]
+    assert list(b5_cfg.depths) == [3, 6, 40, 3]
+
+
 if __name__ == '__main__':
     import tempfile
 
@@ -177,7 +196,8 @@ if __name__ == '__main__':
             test_veto_lines_with_prob_map_filters_and_scales()
             test_split_and_veto_lines_with_prob_map_splits_valley_and_vetoes()
             test_merge_non_overlapping_rescue_lines()
+            test_b4_b5_offline_configs_resolve(mp)
         finally:
             mp.undo()
-    print('ALL 6 test_lane_segformer tests PASSED')
+    print('ALL 7 test_lane_segformer tests PASSED')
 
