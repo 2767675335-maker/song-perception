@@ -35,7 +35,8 @@ def test_monocular_ground_projector_box_and_lanes():
 
 def test_simple_bev_tracker_persistence_and_smoothing():
     proj = MonocularGroundProjector(1280, 720)
-    tr = SimpleBEVTracker(max_dist_m=4.5, max_age=3, alpha=0.45)
+    # Test legacy behavior (enable_temporal_filter=False)
+    tr = SimpleBEVTracker(max_dist_m=4.5, max_age=3, alpha=0.45, enable_temporal_filter=False)
 
     det1 = [{'class': 'Car', 'confidence': 0.90, 'bbox_xyxy': [560, 380, 720, 520]}]
     out1 = tr.update(det1, proj)
@@ -223,6 +224,117 @@ def test_reality_view_uses_object_pool_and_lerp():
     assert 'lerpAngle' in rv and 'rowTrackKey' in rv and 'requestAnimationFrame' in rv
 
 
+def test_kalman_smoothing_reduces_depth_jitter():
+    proj = MonocularGroundProjector(1280, 720)
+    tr_legacy = SimpleBEVTracker(enable_temporal_filter=False, alpha=0.45)
+    tr_kf = SimpleBEVTracker(enable_temporal_filter=True, coast_frames=3)
+
+    # Alternating depth "breathing" noise around true distance 22.0 m on a steady car
+    zs_legacy, zs_kf = [], []
+    for k in range(18):
+        z_noisy = 22.0 + (1.8 if k % 2 == 0 else -1.8)
+        dmap = np.full((720, 1280), z_noisy, dtype=np.float32)
+        det_a = [{'class': 'Car', 'confidence': 0.90, 'bbox_xyxy': [560, 380, 720, 520]}]
+        det_b = [{'class': 'Car', 'confidence': 0.90, 'bbox_xyxy': [560, 380, 720, 520]}]
+        o_leg = tr_legacy.update(det_a, proj, depth_map=dmap)
+        o_kf = tr_kf.update(det_b, proj, depth_map=dmap)
+        assert len(o_leg) == 1 and len(o_kf) == 1
+        zs_legacy.append(o_leg[0][2])
+        zs_kf.append(o_kf[0][2])
+
+    std_leg = float(np.std(np.diff(zs_legacy[4:])))
+    std_kf = float(np.std(np.diff(zs_kf[4:])))
+    assert std_kf < std_leg * 0.70, f'Expected CV-Kalman diff-std ({std_kf:.3f}) < 0.7 * legacy ({std_leg:.3f})'
+
+
+def test_track_coasting_extrapolates_and_recycles():
+    proj = MonocularGroundProjector(1280, 720)
+    tr_kf = SimpleBEVTracker(enable_temporal_filter=True, coast_frames=3, max_age=3)
+    tr_leg = SimpleBEVTracker(enable_temporal_filter=False, max_age=3)
+
+    # Establish a vehicle approaching at ~1.0 m/frame for 5 frames
+    tid_kf = None
+    last_z = None
+    for k in range(5):
+        z_true = 30.0 - k * 1.0
+        dmap = np.full((720, 1280), z_true, dtype=np.float32)
+        okf = tr_kf.update([{'class': 'Car', 'confidence': 0.90, 'bbox_xyxy': [560, 380, 720, 520]}], proj, depth_map=dmap)
+        oleg = tr_leg.update([{'class': 'Car', 'confidence': 0.90, 'bbox_xyxy': [560, 380, 720, 520]}], proj, depth_map=dmap)
+        assert len(okf) == 1 and len(oleg) == 1
+        tid_kf, last_z = okf[0][7], okf[0][2]
+
+    # Drop detections for 3 consecutive frames: KF coasts with negative z velocity, legacy disappears at miss #2
+    coasted_zs = []
+    for miss in range(1, 4):
+        okf = tr_kf.update([], proj)
+        oleg = tr_leg.update([], proj)
+        assert len(okf) == 1 and okf[0][7] == tid_kf, f'miss {miss}: expected coasted track {tid_kf}, got {okf}'
+        coasted_zs.append(okf[0][2])
+        if miss >= 2:
+            assert len(oleg) == 0, f'legacy should not emit at miss {miss}: {oleg}'
+    assert coasted_zs[0] < last_z and coasted_zs[1] < coasted_zs[0] and coasted_zs[2] < coasted_zs[1], coasted_zs
+
+    # Miss #4 exceeds coast_frames=3 -> track is recycled/removed
+    assert tr_kf.update([], proj) == []
+
+    # Single-hit low-conf detection should NOT coast when dropped
+    tr_blip = SimpleBEVTracker(enable_temporal_filter=True, coast_frames=3, high_conf_thr=0.40)
+    assert len(tr_blip.update([{'class': 'Car', 'confidence': 0.41, 'bbox_xyxy': [560, 380, 720, 520]}], proj)) == 1
+    assert tr_blip.update([], proj) == []
+
+
+def test_depth_backend_registry_fallback_and_scene_cut_reset():
+    from src.models.metric_depth import (
+        SUPPORTED_DEPTH_BACKENDS,
+        create_depth_estimator,
+        depth_backend_availability,
+    )
+    from src.models.video_perception_engine import DualModeVideoPerception
+
+    avail = depth_backend_availability()
+    assert set(SUPPORTED_DEPTH_BACKENDS).issubset(avail.keys())
+    assert avail['da3_small']['metric'] is False
+
+    # Requesting an unavailable backend with allow_fallback=False raises clearly
+    if not avail['da3_small']['available']:
+        try:
+            create_depth_estimator('da3_small', allow_fallback=False)
+            assert False, 'Expected ImportError for unavailable da3_small'
+        except ImportError as exc:
+            assert 'da3_small' in str(exc)
+
+    # Verify reset_state() is invoked on hard scene cuts for streaming depth estimators
+    class _StubStreamingDepth:
+        backend_name = 'mvda_small'
+
+        def __init__(self):
+            self.calls = 0
+            self.resets = 0
+            self.device = type('D', (), {'type': 'cpu'})()
+
+        def reset_state(self):
+            self.resets += 1
+
+        def infer_depth_meters(self, frame_bgr):
+            self.calls += 1
+            return np.full(frame_bgr.shape[:2], 15.0 + self.calls, dtype=np.float32)
+
+        def to_cpu_fallback(self):
+            pass
+
+    eng = DualModeVideoPerception(mode='realtime', device='cpu', depth_backend='mvda_small')
+    assert eng.depth_interval == 1 and eng.enable_temporal_filter is True and eng.coast_frames == 3
+    stub = _StubStreamingDepth()
+    eng._depth_estimator = stub
+    f_day = np.full((64, 64, 3), 140, dtype=np.uint8)
+    f_night = np.full((64, 64, 3), 15, dtype=np.uint8)
+    eng.infer_depth(f_day, frame_index=0)
+    eng.infer_depth(f_day, frame_index=1)
+    assert stub.resets == 0 and stub.calls == 2
+    eng.infer_depth(f_night, frame_index=2)
+    assert stub.resets == 1 and stub.calls == 3
+
+
 if __name__ == '__main__':
     test_monocular_ground_projector_box_and_lanes()
     test_simple_bev_tracker_persistence_and_smoothing()
@@ -236,4 +348,7 @@ if __name__ == '__main__':
     test_label_box_anti_overlap_and_clipping()
     test_depth_interval_cache_and_scene_cut_invalidation()
     test_reality_view_uses_object_pool_and_lerp()
-    print('ALL 12 test_video_reality_view tests PASSED')
+    test_kalman_smoothing_reduces_depth_jitter()
+    test_track_coasting_extrapolates_and_recycles()
+    test_depth_backend_registry_fallback_and_scene_cut_reset()
+    print('ALL 15 test_video_reality_view tests PASSED')

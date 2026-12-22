@@ -1,0 +1,423 @@
+{
+  "max_frames": 30,
+  "backend_availability": {
+    "da2_metric_small": {
+      "available": true,
+      "metric": true,
+      "temporal": false,
+      "missing": [],
+      "note": "Default stable outdoor metric depth (Depth-Anything-V2-Metric-Outdoor-Small)"
+    },
+    "mvda_small": {
+      "available": true,
+      "metric": true,
+      "temporal": true,
+      "missing": [],
+      "note": "Streaming Metric-Video-Depth-Anything-Small (28.4M, VKITTI+IRS, ~116 MB)"
+    },
+    "da3_small": {
+      "available": false,
+      "metric": false,
+      "temporal": false,
+      "missing": [
+        "python:depth_anything_3",
+        "weights:/mnt/c/Users/27676/AI/hf_cache/da3-small"
+      ],
+      "note": "Relative depth + pose only (34.3M); requires depth_anything_3 package"
+    },
+    "da3_metric_large": {
+      "available": false,
+      "metric": true,
+      "temporal": false,
+      "missing": [
+        "python:depth_anything_3",
+        "weights:/mnt/c/Users/27676/AI/hf_cache/da3metric-large"
+      ],
+      "note": "Metric ViT-L (334M, ~1.34 GB FP32); tight on 4 GB VRAM alongside YOLO26+SegFormer"
+    }
+  },
+  "temporal_ablation": [
+    {
+      "scenario": "demo_beijing_realtime",
+      "variant": "legacy_ema",
+      "depth_backend": "da2_metric_small",
+      "depth_interval": 3,
+      "frames": 30,
+      "processing_fps": 1.48,
+      "elapsed_s": 20.329,
+      "wall_with_load_s": 20.449,
+      "peak_vram_mb": 704.8,
+      "class_counts": {
+        "Car": 148,
+        "Pedestrian": 22,
+        "Cyclist": 3
+      },
+      "lane_segments": 127,
+      "lanes_per_frame": 4.23,
+      "trajectory": {
+        "unique_tracks": 60,
+        "tracks_len_ge4": 17,
+        "total_track_frames": 235,
+        "avg_tracks_per_frame": 7.833,
+        "gap_events": 18,
+        "missing_gap_frames": 28,
+        "z_std_raw_m": 0.5441,
+        "z_std_detrend_m": 0.3658,
+        "z_diff_std_m": 0.3452,
+        "x_diff_std_m": 0.2932,
+        "yaw_diff_std_rad": 0.0514
+      },
+      "model_info": {
+        "mode": "realtime",
+        "detector_profile": "china_general",
+        "object_model": "YOLO26s",
+        "lane_model": "segformer_b4 (day) / CLRerNet (night)",
+        "depth_model": "Depth-Anything-V2-Metric-Small (cuda)",
+        "depth_backend": "da2_metric_small",
+        "depth_interval": 3,
+        "temporal_filter": false,
+        "coast_frames": 0,
+        "device": "cuda"
+      },
+      "out_dir": "outputs/video_perception/demo_beijing_realtime_legacy_ablation"
+    },
+    {
+      "scenario": "demo_beijing_realtime",
+      "variant": "kf_coast",
+      "depth_backend": "da2_metric_small",
+      "depth_interval": 3,
+      "frames": 30,
+      "processing_fps": 1.32,
+      "elapsed_s": 22.669,
+      "wall_with_load_s": 22.714,
+      "peak_vram_mb": 724.7,
+      "class_counts": {
+        "Car": 149,
+        "Pedestrian": 22,
+        "Cyclist": 3
+      },
+      "lane_segments": 127,
+      "lanes_per_frame": 4.23,
+      "trajectory": {
+        "unique_tracks": 62,
+        "tracks_len_ge4": 50,
+        "total_track_frames": 350,
+        "avg_tracks_per_frame": 11.667,
+        "gap_events": 6,
+        "missing_gap_frames": 13,
+        "z_std_raw_m": 0.3932,
+        "z_std_detrend_m": 0.1495,
+        "z_diff_std_m": 0.1731,
+        "x_diff_std_m": 0.2126,
+        "yaw_diff_std_rad": 0.0147
+      },
+      "model_info": {
+        "mode": "realtime",
+        "detector_profile": "china_general",
+        "object_model": "YOLO26s",
+        "lane_model": "segformer_b4 (day) / CLRerNet (night)",
+        "depth_model": "Depth-Anything-V2-Metric-Small (cuda)",
+        "depth_backend": "da2_metric_small",
+        "depth_interval": 3,
+        "temporal_filter": true,
+        "coast_frames": 3,
+        "device": "cuda"
+      },
+      "out_dir": "outputs/video_perception/demo_beijing_realtime"
+    },
+    {
+      "scenario": "demo_highway_continuous",
+      "variant": "legacy_ema",
+      "depth_backend": "da2_metric_small",
+      "depth_interval": 3,
+      "frames": 30,
+      "processing_fps": 2.56,
+      "elapsed_s": 11.716,
+      "wall_with_load_s": 11.755,
+      "peak_vram_mb": 643.2,
+      "class_counts": {
+        "Car": 57,
+        "Pedestrian": 0,
+        "Cyclist": 0
+      },
+      "lane_segments": 185,
+      "lanes_per_frame": 6.17,
+      "trajectory": {
+        "unique_tracks": 7,
+        "tracks_len_ge4": 4,
+        "total_track_frames": 52,
+        "avg_tracks_per_frame": 1.733,
+        "gap_events": 0,
+        "missing_gap_frames": 0,
+        "z_std_raw_m": 0.7518,
+        "z_std_detrend_m": 0.2266,
+        "z_diff_std_m": 0.3393,
+        "x_diff_std_m": 0.3008,
+        "yaw_diff_std_rad": 0.0906
+      },
+      "model_info": {
+        "mode": "realtime",
+        "detector_profile": "china_general",
+        "object_model": "YOLO26s",
+        "lane_model": "segformer_b4 (day) / CLRerNet (night)",
+        "depth_model": "Depth-Anything-V2-Metric-Small (cuda)",
+        "depth_backend": "da2_metric_small",
+        "depth_interval": 3,
+        "temporal_filter": false,
+        "coast_frames": 0,
+        "device": "cuda"
+      },
+      "out_dir": "outputs/video_perception/demo_highway_continuous_legacy_ablation"
+    },
+    {
+      "scenario": "demo_highway_continuous",
+      "variant": "kf_coast",
+      "depth_backend": "da2_metric_small",
+      "depth_interval": 3,
+      "frames": 30,
+      "processing_fps": 2.6,
+      "elapsed_s": 11.553,
+      "wall_with_load_s": 11.587,
+      "peak_vram_mb": 662.5,
+      "class_counts": {
+        "Car": 57,
+        "Pedestrian": 0,
+        "Cyclist": 0
+      },
+      "lane_segments": 185,
+      "lanes_per_frame": 6.17,
+      "trajectory": {
+        "unique_tracks": 7,
+        "tracks_len_ge4": 5,
+        "total_track_frames": 58,
+        "avg_tracks_per_frame": 1.933,
+        "gap_events": 0,
+        "missing_gap_frames": 0,
+        "z_std_raw_m": 0.8842,
+        "z_std_detrend_m": 0.1886,
+        "z_diff_std_m": 0.222,
+        "x_diff_std_m": 0.208,
+        "yaw_diff_std_rad": 0.0408
+      },
+      "model_info": {
+        "mode": "realtime",
+        "detector_profile": "china_general",
+        "object_model": "YOLO26s",
+        "lane_model": "segformer_b4 (day) / CLRerNet (night)",
+        "depth_model": "Depth-Anything-V2-Metric-Small (cuda)",
+        "depth_backend": "da2_metric_small",
+        "depth_interval": 3,
+        "temporal_filter": true,
+        "coast_frames": 3,
+        "device": "cuda"
+      },
+      "out_dir": "outputs/video_perception/demo_highway_continuous"
+    },
+    {
+      "scenario": "demo_kitti_yolo26_depth",
+      "variant": "legacy_ema",
+      "depth_backend": "da2_metric_small",
+      "depth_interval": 3,
+      "frames": 30,
+      "processing_fps": 2.28,
+      "elapsed_s": 13.18,
+      "wall_with_load_s": 13.218,
+      "peak_vram_mb": 643.2,
+      "class_counts": {
+        "Car": 193,
+        "Pedestrian": 48,
+        "Cyclist": 6
+      },
+      "lane_segments": 45,
+      "lanes_per_frame": 1.5,
+      "trajectory": {
+        "unique_tracks": 98,
+        "tracks_len_ge4": 28,
+        "total_track_frames": 326,
+        "avg_tracks_per_frame": 10.867,
+        "gap_events": 24,
+        "missing_gap_frames": 36,
+        "z_std_raw_m": 0.6274,
+        "z_std_detrend_m": 0.3236,
+        "z_diff_std_m": 0.4102,
+        "x_diff_std_m": 0.3586,
+        "yaw_diff_std_rad": 0.0506
+      },
+      "model_info": {
+        "mode": "realtime",
+        "detector_profile": "china_general",
+        "object_model": "YOLO26s",
+        "lane_model": "segformer_b4 (day) / CLRerNet (night)",
+        "depth_model": "Depth-Anything-V2-Metric-Small (cuda)",
+        "depth_backend": "da2_metric_small",
+        "depth_interval": 3,
+        "temporal_filter": false,
+        "coast_frames": 0,
+        "device": "cuda"
+      },
+      "out_dir": "outputs/video_perception/demo_kitti_yolo26_depth_legacy_ablation"
+    },
+    {
+      "scenario": "demo_kitti_yolo26_depth",
+      "variant": "kf_coast",
+      "depth_backend": "da2_metric_small",
+      "depth_interval": 3,
+      "frames": 30,
+      "processing_fps": 2.15,
+      "elapsed_s": 13.948,
+      "wall_with_load_s": 13.986,
+      "peak_vram_mb": 643.6,
+      "class_counts": {
+        "Car": 194,
+        "Pedestrian": 48,
+        "Cyclist": 6
+      },
+      "lane_segments": 45,
+      "lanes_per_frame": 1.5,
+      "trajectory": {
+        "unique_tracks": 101,
+        "tracks_len_ge4": 67,
+        "total_track_frames": 483,
+        "avg_tracks_per_frame": 16.1,
+        "gap_events": 6,
+        "missing_gap_frames": 9,
+        "z_std_raw_m": 0.5279,
+        "z_std_detrend_m": 0.1822,
+        "z_diff_std_m": 0.2077,
+        "x_diff_std_m": 0.2349,
+        "yaw_diff_std_rad": 0.0167
+      },
+      "model_info": {
+        "mode": "realtime",
+        "detector_profile": "china_general",
+        "object_model": "YOLO26s",
+        "lane_model": "segformer_b4 (day) / CLRerNet (night)",
+        "depth_model": "Depth-Anything-V2-Metric-Small (cuda)",
+        "depth_backend": "da2_metric_small",
+        "depth_interval": 3,
+        "temporal_filter": true,
+        "coast_frames": 3,
+        "device": "cuda"
+      },
+      "out_dir": "outputs/video_perception/demo_kitti_yolo26_depth"
+    }
+  ],
+  "depth_isolated": [
+    {
+      "backend": "da2_metric_small",
+      "available": true,
+      "fallback": null,
+      "frames": 30,
+      "cold_ms": 99.9,
+      "steady_mean_ms": 92.7,
+      "steady_fps": 10.79,
+      "peak_vram_mb": 255.2,
+      "road_median_m": 16.65,
+      "road_diff_std_m": 0.2922,
+      "sky_sat_frac_120m": 0.0
+    },
+    {
+      "backend": "mvda_small",
+      "available": true,
+      "fallback": null,
+      "frames": 30,
+      "cold_ms": 384.5,
+      "steady_mean_ms": 290.4,
+      "steady_fps": 3.44,
+      "peak_vram_mb": 1114.5,
+      "road_median_m": 16.12,
+      "road_diff_std_m": 0.5943,
+      "sky_sat_frac_120m": 0.4673
+    }
+  ],
+  "depth_e2e": [
+    {
+      "scenario": "demo_highway_continuous",
+      "variant": "kf_coast",
+      "depth_backend": "da2_metric_small",
+      "depth_interval": 1,
+      "frames": 30,
+      "processing_fps": 2.12,
+      "elapsed_s": 14.14,
+      "wall_with_load_s": 14.177,
+      "peak_vram_mb": 660.5,
+      "class_counts": {
+        "Car": 57,
+        "Pedestrian": 0,
+        "Cyclist": 0
+      },
+      "lane_segments": 185,
+      "lanes_per_frame": 6.17,
+      "trajectory": {
+        "unique_tracks": 8,
+        "tracks_len_ge4": 4,
+        "total_track_frames": 71,
+        "avg_tracks_per_frame": 2.367,
+        "gap_events": 0,
+        "missing_gap_frames": 0,
+        "z_std_raw_m": 0.9804,
+        "z_std_detrend_m": 0.3111,
+        "z_diff_std_m": 0.3655,
+        "x_diff_std_m": 0.2336,
+        "yaw_diff_std_rad": 0.0364
+      },
+      "model_info": {
+        "mode": "realtime",
+        "detector_profile": "china_general",
+        "object_model": "YOLO26s",
+        "lane_model": "segformer_b4 (day) / CLRerNet (night)",
+        "depth_model": "Depth-Anything-V2-Metric-Small (cuda)",
+        "depth_backend": "da2_metric_small",
+        "depth_interval": 1,
+        "temporal_filter": true,
+        "coast_frames": 3,
+        "device": "cuda"
+      },
+      "out_dir": "outputs/video_perception/bench_depth_da2_metric_small_hw30"
+    },
+    {
+      "scenario": "demo_highway_continuous",
+      "variant": "kf_coast",
+      "depth_backend": "mvda_small",
+      "depth_interval": 1,
+      "frames": 30,
+      "processing_fps": 1.46,
+      "elapsed_s": 20.502,
+      "wall_with_load_s": 20.542,
+      "peak_vram_mb": 1239.6,
+      "class_counts": {
+        "Car": 57,
+        "Pedestrian": 0,
+        "Cyclist": 0
+      },
+      "lane_segments": 185,
+      "lanes_per_frame": 6.17,
+      "trajectory": {
+        "unique_tracks": 7,
+        "tracks_len_ge4": 5,
+        "total_track_frames": 67,
+        "avg_tracks_per_frame": 2.233,
+        "gap_events": 1,
+        "missing_gap_frames": 1,
+        "z_std_raw_m": 0.9704,
+        "z_std_detrend_m": 0.4227,
+        "z_diff_std_m": 0.2709,
+        "x_diff_std_m": 0.2139,
+        "yaw_diff_std_rad": 0.0324
+      },
+      "model_info": {
+        "mode": "realtime",
+        "detector_profile": "china_general",
+        "object_model": "YOLO26s",
+        "lane_model": "segformer_b4 (day) / CLRerNet (night)",
+        "depth_model": "Metric-Video-Depth-Anything-Small (cuda)",
+        "depth_backend": "mvda_small",
+        "depth_interval": 1,
+        "temporal_filter": true,
+        "coast_frames": 3,
+        "device": "cuda"
+      },
+      "out_dir": "outputs/video_perception/bench_depth_mvda_small_hw30"
+    }
+  ]
+}
