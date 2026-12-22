@@ -227,7 +227,7 @@ def load_tusimple_dataset(tusimple_root: Path, max_samples: int = 2000, seed: in
     label_files = sorted(tusimple_root.rglob('label_data_*.json'))
     if not label_files:
         return []
-    out = []
+    candidates = []
     for lf in label_files:
         base_dir = lf.parent
         for row in lf.read_text(encoding='utf-8', errors='ignore').splitlines():
@@ -243,28 +243,31 @@ def load_tusimple_dataset(tusimple_root: Path, max_samples: int = 2000, seed: in
             lanes = rec.get('lanes') or []
             if not raw_file or not h_samples or not lanes:
                 continue
-            img_p = base_dir / raw_file
-            if not img_p.is_file():
-                continue
             polys = []
             for xs in lanes:
                 pts = [[float(x), float(y)] for x, y in zip(xs, h_samples) if x >= 0]
                 if len(pts) >= 2:
                     polys.append(pts)
-            if not polys:
-                continue
-            out.append({
-                'image_path': img_p,
-                'polylines': polys,
-                'lines_path': None,
-                'src_w': None,
-                'src_h': None,
-                'is_culane': True,
-                'is_neg': False,
-            })
+            if polys:
+                candidates.append((base_dir / raw_file, polys))
     rng = random.Random(seed)
-    if max_samples > 0 and len(out) > max_samples:
-        out = rng.sample(out, max_samples)
+    if max_samples > 0 and len(candidates) > max_samples:
+        rng.shuffle(candidates)
+    out = []
+    for img_p, polys in candidates:
+        if max_samples > 0 and len(out) >= max_samples:
+            break
+        if not img_p.is_file():
+            continue
+        out.append({
+            'image_path': img_p,
+            'polylines': polys,
+            'lines_path': None,
+            'src_w': None,
+            'src_h': None,
+            'is_culane': True,
+            'is_neg': False,
+        })
     return out
 
 
@@ -325,6 +328,7 @@ def main():
     ap.add_argument('--data-parallel', action='store_true', help='Enable nn.DataParallel across multiple GPUs')
     ap.add_argument('--epochs', type=int, default=15)
     ap.add_argument('--batch-size', type=int, default=8)
+    ap.add_argument('--grad-accum', type=int, default=1, help='Gradient accumulation steps')
     ap.add_argument('--lr', type=float, default=1e-4)
     ap.add_argument('--backbone-lr-mult', type=float, default=0.2)
     ap.add_argument('--workers', type=int, default=2)
@@ -381,24 +385,28 @@ def main():
     history = []
     best_loss = float('inf')
 
+    accum_steps = max(1, int(args.grad_accum))
     for ep in range(1, args.epochs + 1):
         t0 = time.perf_counter()
         train_model.train()
         loss_sum = 0.0
         steps = 0
-        for x, y in loader:
+        opt.zero_grad(set_to_none=True)
+        for step_idx, (x, y) in enumerate(loader, start=1):
             x, y = x.to(device, non_blocking=True), y.to(device, non_blocking=True)
-            opt.zero_grad(set_to_none=True)
             with torch.amp.autocast('cuda', enabled=(args.amp and device.type == 'cuda')):
                 logits = train_model(pixel_values=x).logits
                 logits = F.interpolate(logits, size=(IMG_H, IMG_W), mode='bilinear', align_corners=False)
-                loss = masked_bce_dice_loss(logits, y)
+                raw_loss = masked_bce_dice_loss(logits, y)
+                loss = raw_loss / float(accum_steps)
             scaler.scale(loss).backward()
-            scaler.unscale_(opt)
-            torch.nn.utils.clip_grad_norm_(raw_model.parameters(), 5.0)
-            scaler.step(opt)
-            scaler.update()
-            loss_sum += float(loss.item())
+            if step_idx % accum_steps == 0 or step_idx == len(loader):
+                scaler.unscale_(opt)
+                torch.nn.utils.clip_grad_norm_(raw_model.parameters(), 5.0)
+                scaler.step(opt)
+                scaler.update()
+                opt.zero_grad(set_to_none=True)
+            loss_sum += float(raw_loss.item())
             steps += 1
         sched.step()
         avg_loss = loss_sum / float(max(1, steps))
