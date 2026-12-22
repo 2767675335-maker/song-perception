@@ -1,13 +1,16 @@
-"""Offline unit tests for monocular 3D lifting, BEV tracking, and FSD Reality View studio."""
+"""Offline unit tests for COCO adapter, metric depth lifting, ByteTrack, and Three.js FSD studio."""
 from __future__ import annotations
 
 import sys
 from pathlib import Path
 
+import numpy as np
+
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from src.models.coco_road_adapter import map_coco_to_song_classes
 from src.models.monocular_3d_lift import (
     MonocularGroundProjector,
     SimpleBEVTracker,
@@ -17,9 +20,7 @@ from src.models.monocular_3d_lift import (
 
 def test_monocular_ground_projector_box_and_lanes():
     proj = MonocularGroundProjector(1280, 720, fov_deg=62.0, camera_height_m=1.45, horizon_ratio=0.44)
-    # Above horizon -> None
     assert proj.project_point(640, 200) is None
-    # Below horizon -> valid forward distance
     pt = proj.project_point(640, 560)
     assert pt is not None and abs(pt[0]) < 0.01 and 2.0 <= pt[1] <= 30.0, pt
 
@@ -39,27 +40,17 @@ def test_simple_bev_tracker_persistence_and_smoothing():
     det1 = [{'class': 'Car', 'confidence': 0.90, 'bbox_xyxy': [560, 380, 720, 520]}]
     out1 = tr.update(det1, proj)
     assert len(out1) == 1
-    tid1 = out1[0][7]
-    z1 = out1[0][2]
+    tid1, z1 = out1[0][7], out1[0][2]
 
     det2 = [{'class': 'Car', 'confidence': 0.92, 'bbox_xyxy': [562, 385, 722, 526]}]
     out2 = tr.update(det2, proj)
-    assert len(out2) == 1
-    assert out2[0][7] == tid1, 'Same car must preserve track ID'
-    assert out2[0][2] < z1, 'Approaching car must move closer in smoothed BEV z'
+    assert len(out2) == 1 and out2[0][7] == tid1 and out2[0][2] < z1
 
 
 def test_estimate_ego_path_centerline_and_fallback():
-    # Two parallel lanes at x=-1.6 and x=+2.0 -> centerline at +0.2
-    lanes = [
-        [[-1.6, 2.0], [-1.6, 45.0]],
-        [[2.0, 2.0], [2.0, 45.0]],
-    ]
+    lanes = [[[-1.6, 2.0], [-1.6, 45.0]], [[2.0, 2.0], [2.0, 45.0]]]
     path = estimate_ego_path(lanes)
-    assert len(path) == 8
-    assert all(abs(p[0] - 0.2) < 0.05 for p in path), path
-
-    # No lanes -> straight 0.0 fallback
+    assert len(path) == 8 and all(abs(p[0] - 0.2) < 0.05 for p in path), path
     fb = estimate_ego_path([])
     assert all(p[0] == 0.0 for p in fb), fb
 
@@ -67,9 +58,7 @@ def test_estimate_ego_path_centerline_and_fallback():
 def test_reality_view_html_template_contains_placeholder_and_fsd_elements():
     tpl = (ROOT / 'tools/reality_view.html').read_text(encoding='utf-8')
     assert '__REPLAY_DATA__' in tpl
-    assert 'ego_path' in tpl
-    assert 'btnChase' in tpl and 'btnBev' in tpl
-    assert 'pipBox' in tpl
+    assert 'ego_path' in tpl and 'btnChase' in tpl and 'btnBev' in tpl and 'pipBox' in tpl
 
 
 def test_video_studio_routes_and_demo_resolution():
@@ -81,10 +70,66 @@ def test_video_studio_routes_and_demo_resolution():
     assert 'annotated.mp4' in vs.DOWNLOADS and 'reality_view.html' in vs.DOWNLOADS
 
 
+def test_coco_road_adapter_merges_rider_and_maps_vehicles():
+    raw = [
+        {'coco_id': 0, 'confidence': 0.88, 'bbox_xyxy': [100, 200, 160, 340]},  # rider
+        {'coco_id': 3, 'confidence': 0.80, 'bbox_xyxy': [95, 270, 170, 370]},   # motorcycle -> Cyclist
+        {'coco_id': 0, 'confidence': 0.85, 'bbox_xyxy': [400, 220, 445, 340]},  # standalone Pedestrian
+        {'coco_id': 5, 'confidence': 0.91, 'bbox_xyxy': [520, 180, 740, 390]},  # bus -> Car(bus)
+        {'coco_id': 7, 'confidence': 0.77, 'bbox_xyxy': [760, 210, 920, 380]},  # truck -> Car(truck)
+        {'coco_id': 1, 'confidence': 0.75, 'bbox_xyxy': [820, 300, 880, 360]},  # parked bicycle (no rider) -> dropped
+    ]
+    mapped = map_coco_to_song_classes(raw)
+    classes = sorted((d['class'], d.get('vehicle_kind')) for d in mapped)
+    assert classes == [
+        ('Car', 'bus'),
+        ('Car', 'truck'),
+        ('Cyclist', 'cyclist'),
+        ('Pedestrian', 'pedestrian'),
+    ], classes
+    cyc = [d for d in mapped if d['class'] == 'Cyclist'][0]
+    assert cyc['bbox_xyxy'] == [95.0, 200.0, 170.0, 370.0]
+
+
+def test_metric_depth_lifting_and_bytetrack_two_stage_rescue():
+    proj = MonocularGroundProjector(1280, 720)
+    # Uniform metric depth map at 24.0 m overrides flat-ground assumption on slopes
+    dmap = np.full((720, 1280), 24.0, dtype=np.float32)
+    lifted_bus = proj.lift_box_2d('Car', [560, 380, 720, 520], depth_map=dmap, vehicle_kind='bus')
+    assert lifted_bus is not None
+    _, z, b, l, h = lifted_bus
+    assert abs(z - 24.0) < 3.0, z
+    assert b == 2.55 and l == 10.5 and h == 3.10
+
+    tr = SimpleBEVTracker(high_conf_thr=0.40, low_conf_thr=0.15)
+    o1 = tr.update([{'class': 'Car', 'confidence': 0.85, 'bbox_xyxy': [560, 380, 720, 520]}], proj, depth_map=dmap)
+    assert len(o1) == 1
+    tid = o1[0][7]
+    # Frame 2: confidence dips to 0.25 (occluded) -> Stage 2 rescues the same track ID
+    o2 = tr.update([{'class': 'Car', 'confidence': 0.25, 'bbox_xyxy': [562, 382, 722, 522]}], proj, depth_map=dmap)
+    assert len(o2) == 1 and o2[0][7] == tid
+    # Frame 3: an unrelated low-conf detection does NOT spawn a ghost track
+    o3 = tr.update([{'class': 'Pedestrian', 'confidence': 0.22, 'bbox_xyxy': [100, 300, 140, 420]}], proj, depth_map=dmap)
+    assert all(row[0] != 1 for row in o3), o3
+
+
+def test_threejs_offline_asset_and_templates():
+    three_p = ROOT / 'tools/assets/three.min.js'
+    assert three_p.is_file() and three_p.stat().st_size > 500_000
+    assert 'WebGLRenderer' in three_p.read_text(encoding='utf-8', errors='ignore')
+    rv = (ROOT / 'tools/reality_view.html').read_text(encoding='utf-8')
+    assert '__THREE_JS_INLINE__' in rv and 'THREE.WebGLRenderer' in rv
+    st = (ROOT / 'scripts/video_studio.html').read_text(encoding='utf-8')
+    assert '/assets/three.min.js' in st and 'china_general' in st
+
+
 if __name__ == '__main__':
     test_monocular_ground_projector_box_and_lanes()
     test_simple_bev_tracker_persistence_and_smoothing()
     test_estimate_ego_path_centerline_and_fallback()
     test_reality_view_html_template_contains_placeholder_and_fsd_elements()
     test_video_studio_routes_and_demo_resolution()
-    print('ALL 5 test_video_reality_view tests PASSED')
+    test_coco_road_adapter_merges_rider_and_maps_vehicles()
+    test_metric_depth_lifting_and_bytetrack_two_stage_rescue()
+    test_threejs_offline_asset_and_templates()
+    print('ALL 8 test_video_reality_view tests PASSED')

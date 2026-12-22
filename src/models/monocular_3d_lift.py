@@ -1,7 +1,13 @@
-"""Monocular ground-plane 3D lifting, BEV tracking, and ego driving-path estimation."""
+"""Monocular 3D lifting (metric depth + IPM fusion), ByteTrack BEV tracking, and ego path estimation."""
 from __future__ import annotations
 
 import math
+
+import numpy as np
+from scipy.optimize import linear_sum_assignment
+
+from src.models.coco_road_adapter import bbox_iou
+from src.models.metric_depth import sample_box_depth, sample_point_depth
 
 CLASSES = ('Car', 'Pedestrian', 'Cyclist')
 CANONICAL_SIZES = {
@@ -9,10 +15,17 @@ CANONICAL_SIZES = {
     'Pedestrian': (0.65, 0.65, 1.70),
     'Cyclist': (0.75, 1.85, 1.65),
 }
+VEHICLE_KIND_SIZES = {
+    'car': (1.85, 4.45, 1.55),
+    'bus': (2.55, 10.5, 3.10),
+    'truck': (2.45, 7.60, 2.95),
+    'pedestrian': (0.65, 0.65, 1.70),
+    'cyclist': (0.75, 1.85, 1.65),
+}
 
 
 class MonocularGroundProjector:
-    """Approximate pinhole ground-plane projector for arbitrary single-camera driving videos."""
+    """Metric-depth-aware pinhole projector with flat-ground IPM fallback."""
 
     def __init__(
         self,
@@ -32,10 +45,25 @@ class MonocularGroundProjector:
         self.cx = 0.5 * self.img_w
         self.cy = self.horizon_ratio * self.img_h
 
-    def project_point(self, u: float, v: float) -> tuple[float, float] | None:
+    def project_point(self, u: float, v: float, *, depth_map: np.ndarray | None = None) -> tuple[float, float] | None:
         if v <= self.cy + 4.0:
             return None
-        z = (self.f * self.camera_height_m) / (v - self.cy)
+        z_ipm = (self.f * self.camera_height_m) / (v - self.cy)
+        z_ipm_valid = 2.0 <= z_ipm <= 70.0
+        if depth_map is not None:
+            z_metric = sample_point_depth(depth_map, u, v)
+            if z_metric is not None and z_ipm_valid:
+                z = 0.70 * z_metric + 0.30 * z_ipm
+            elif z_metric is not None:
+                z = z_metric
+            elif z_ipm_valid:
+                z = z_ipm
+            else:
+                return None
+        else:
+            if not z_ipm_valid:
+                return None
+            z = z_ipm
         if not (2.0 <= z <= 70.0):
             return None
         x = ((u - self.cx) / self.f) * z
@@ -43,11 +71,11 @@ class MonocularGroundProjector:
             return None
         return float(x), float(z)
 
-    def project_lane(self, points) -> list[list[list[float]]]:
+    def project_lane(self, points, *, depth_map: np.ndarray | None = None) -> list[list[list[float]]]:
         segments: list[list[list[float]]] = []
         current: list[list[float]] = []
         for pt in points:
-            proj = self.project_point(float(pt[0]), float(pt[1]))
+            proj = self.project_point(float(pt[0]), float(pt[1]), depth_map=depth_map)
             if proj is not None:
                 current.append([round(proj[0], 3), round(proj[1], 3)])
             else:
@@ -59,23 +87,32 @@ class MonocularGroundProjector:
         return segments
 
     def lift_box_2d(
-        self, cls_name: str, bbox_xyxy: list[float] | tuple[float, float, float, float]
+        self,
+        cls_name: str,
+        bbox_xyxy: list[float] | tuple[float, float, float, float],
+        *,
+        depth_map: np.ndarray | None = None,
+        vehicle_kind: str | None = None,
     ) -> tuple[float, float, float, float, float] | None:
         if cls_name not in CANONICAL_SIZES:
             return None
         x1, y1, x2, y2 = (float(v) for v in bbox_xyxy)
-        breadth, length, height = CANONICAL_SIZES[cls_name]
+        breadth, length, height = VEHICLE_KIND_SIZES.get(vehicle_kind, CANONICAL_SIZES[cls_name]) if vehicle_kind else CANONICAL_SIZES[cls_name]
         u_mid = 0.5 * (x1 + x2)
         box_h = max(y2 - y1, 8.0)
         z_prior = (self.f * height) / box_h
 
-        z_ground = None
-        if y2 > self.cy + 4.0:
-            z_ground = (self.f * self.camera_height_m) / (y2 - self.cy)
-            if not (2.0 <= z_ground <= 85.0):
-                z_ground = None
+        z_metric = sample_box_depth(depth_map, bbox_xyxy) if depth_map is not None else None
+        if z_metric is not None:
+            z = 0.85 * z_metric + 0.15 * z_prior
+        else:
+            z_ground = None
+            if y2 > self.cy + 4.0:
+                z_ground = (self.f * self.camera_height_m) / (y2 - self.cy)
+                if not (2.0 <= z_ground <= 85.0):
+                    z_ground = None
+            z = (0.65 * z_ground + 0.35 * z_prior) if z_ground is not None else z_prior
 
-        z = (0.65 * z_ground + 0.35 * z_prior) if z_ground is not None else z_prior
         z = max(2.5, min(72.0, z))
         x = ((u_mid - self.cx) / self.f) * z
         x = max(-22.0, min(22.0, x))
@@ -83,12 +120,22 @@ class MonocularGroundProjector:
 
 
 class SimpleBEVTracker:
-    """Lightweight class-aware BEV nearest-neighbor tracker with EMA position/yaw smoothing."""
+    """ByteTrack-style two-stage class-aware Hungarian BEV tracker with EMA smoothing."""
 
-    def __init__(self, *, max_dist_m: float = 4.5, max_age: int = 3, alpha: float = 0.45):
+    def __init__(
+        self,
+        *,
+        max_dist_m: float = 4.5,
+        max_age: int = 3,
+        alpha: float = 0.45,
+        high_conf_thr: float = 0.40,
+        low_conf_thr: float = 0.15,
+    ):
         self.max_dist_m = float(max_dist_m)
         self.max_age = int(max_age)
         self.alpha = float(alpha)
+        self.high_conf_thr = float(high_conf_thr)
+        self.low_conf_thr = float(low_conf_thr)
         self._next_id = 1
         self._tracks: dict[int, dict] = {}
 
@@ -96,63 +143,105 @@ class SimpleBEVTracker:
         self._next_id = 1
         self._tracks.clear()
 
-    def update(self, detections: list[dict], projector: MonocularGroundProjector) -> list[list[float]]:
-        """Update tracks from 2D detections and return reality-view 3D object tuples.
+    def _match_stage(self, track_ids: list[int], dets: list[dict]) -> tuple[list[tuple[int, int]], set[int], set[int]]:
+        if not track_ids or not dets:
+            return [], set(), set()
+        big_cost = 1e6
+        cost = np.full((len(track_ids), len(dets)), big_cost, dtype=np.float64)
+        for ti, tid in enumerate(track_ids):
+            tr = self._tracks[tid]
+            for di, d in enumerate(dets):
+                if tr['cat'] != d['cat']:
+                    continue
+                dist = math.hypot(tr['x'] - d['x'], tr['z'] - d['z'])
+                if dist <= self.max_dist_m:
+                    iou = bbox_iou(tr['bbox'], d['bbox'])
+                    cost[ti, di] = dist + 2.5 * (1.0 - iou)
+        row_ind, col_ind = linear_sum_assignment(cost)
+        matches = []
+        matched_t, matched_d = set(), set()
+        for r, c in zip(row_ind, col_ind):
+            if cost[r, c] < big_cost * 0.5:
+                tid = track_ids[r]
+                matches.append((tid, int(c)))
+                matched_t.add(tid)
+                matched_d.add(int(c))
+        return matches, matched_t, matched_d
+
+    def _apply_match(self, tid: int, d: dict) -> None:
+        tr = self._tracks[tid]
+        dx, dz = d['x'] - tr['x'], d['z'] - tr['z']
+        disp = math.hypot(dx, dz)
+        if disp >= 0.35:
+            yaw_obs = math.atan2(dx, dz)
+            tr['yaw'] = (1.0 - self.alpha) * tr['yaw'] + self.alpha * yaw_obs
+        else:
+            tr['yaw'] *= 0.85
+        tr['x'] = (1.0 - self.alpha) * tr['x'] + self.alpha * d['x']
+        tr['z'] = (1.0 - self.alpha) * tr['z'] + self.alpha * d['z']
+        tr['breadth'] = (1.0 - self.alpha) * tr['breadth'] + self.alpha * d['breadth']
+        tr['length'] = (1.0 - self.alpha) * tr['length'] + self.alpha * d['length']
+        tr['height'] = (1.0 - self.alpha) * tr['height'] + self.alpha * d['height']
+        tr['bbox'] = d['bbox']
+        tr['conf'] = d['conf']
+        tr['age'] = 0
+        d['det']['track_id'] = tid
+
+    def update(
+        self,
+        detections: list[dict],
+        projector: MonocularGroundProjector,
+        *,
+        depth_map: np.ndarray | None = None,
+    ) -> list[list[float]]:
+        """Two-stage ByteTrack association returning reality-view 3D object tuples.
 
         Each returned row: [cat_idx, x, z, breadth, length, height, yaw, track_id, conf]
         """
-        parsed = []
+        high_dets, low_dets = [], []
         for det in detections:
+            conf = float(det.get('confidence', 0.0))
+            if conf < self.low_conf_thr:
+                continue
             cls_name = det['class']
-            lifted = projector.lift_box_2d(cls_name, det['bbox_xyxy'])
+            vkind = det.get('vehicle_kind')
+            lifted = projector.lift_box_2d(cls_name, det['bbox_xyxy'], depth_map=depth_map, vehicle_kind=vkind)
             if lifted is None:
                 continue
             x, z, breadth, length, height = lifted
-            parsed.append({
+            item = {
                 'cat': CLASSES.index(cls_name),
                 'x': x,
                 'z': z,
                 'breadth': breadth,
                 'length': length,
                 'height': height,
-                'conf': float(det.get('confidence', 0.0)),
+                'bbox': [float(v) for v in det['bbox_xyxy']],
+                'conf': conf,
                 'det': det,
-            })
-
-        matched_track_ids: set[int] = set()
-        matched_det_idxs: set[int] = set()
-        pairs = []
-        for tid, tr in self._tracks.items():
-            for di, d in enumerate(parsed):
-                if tr['cat'] != d['cat']:
-                    continue
-                dist = math.hypot(tr['x'] - d['x'], tr['z'] - d['z'])
-                if dist <= self.max_dist_m:
-                    pairs.append((dist, tid, di))
-        pairs.sort(key=lambda item: item[0])
-
-        for _, tid, di in pairs:
-            if tid in matched_track_ids or di in matched_det_idxs:
-                continue
-            matched_track_ids.add(tid)
-            matched_det_idxs.add(di)
-            tr = self._tracks[tid]
-            d = parsed[di]
-            dx, dz = d['x'] - tr['x'], d['z'] - tr['z']
-            disp = math.hypot(dx, dz)
-            if disp >= 0.35:
-                yaw_obs = math.atan2(dx, dz)
-                tr['yaw'] = (1.0 - self.alpha) * tr['yaw'] + self.alpha * yaw_obs
+            }
+            if conf >= self.high_conf_thr:
+                high_dets.append(item)
             else:
-                tr['yaw'] *= 0.85
-            tr['x'] = (1.0 - self.alpha) * tr['x'] + self.alpha * d['x']
-            tr['z'] = (1.0 - self.alpha) * tr['z'] + self.alpha * d['z']
-            tr['conf'] = d['conf']
-            tr['age'] = 0
-            d['det']['track_id'] = tid
+                low_dets.append(item)
 
-        for di, d in enumerate(parsed):
-            if di in matched_det_idxs:
+        all_track_ids = list(self._tracks.keys())
+        # Stage 1: match high-confidence detections against all active tracks
+        m1, mt1, md1 = self._match_stage(all_track_ids, high_dets)
+        for tid, di in m1:
+            self._apply_match(tid, high_dets[di])
+
+        # Stage 2: rescue occluded active tracks using low-confidence detections
+        rem_tracks = [tid for tid in all_track_ids if tid not in mt1 and self._tracks[tid]['age'] <= 2]
+        m2, mt2, _ = self._match_stage(rem_tracks, low_dets)
+        for tid, di in m2:
+            self._apply_match(tid, low_dets[di])
+
+        matched_track_ids = mt1 | mt2
+
+        # Spawn new tracks ONLY from unmatched high-confidence detections
+        for di, d in enumerate(high_dets):
+            if di in md1:
                 continue
             tid = self._next_id
             self._next_id += 1
@@ -163,6 +252,7 @@ class SimpleBEVTracker:
                 'breadth': d['breadth'],
                 'length': d['length'],
                 'height': d['height'],
+                'bbox': d['bbox'],
                 'yaw': 0.0,
                 'conf': d['conf'],
                 'age': 0,

@@ -112,9 +112,12 @@ def main():
                        'image': base64.b64encode(jpeg).decode('ascii')})
 
     template = Path(__file__).with_name('reality_view.html').read_text(encoding='utf-8')
+    three_asset = Path(__file__).with_name('assets') / 'three.min.js'
+    three_src = three_asset.read_text(encoding='utf-8') if three_asset.is_file() else ''
     packet = json.dumps({'drive': DRIVE, 'fps': 10, 'frames': frames}, separators=(',', ':'), allow_nan=False)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(template.replace('__REPLAY_DATA__', packet), encoding='utf-8')
+    html = template.replace('__THREE_JS_INLINE__', three_src, 1).replace('__REPLAY_DATA__', packet, 1)
+    args.output.write_text(html, encoding='utf-8')
     print(f'{args.output} | {len(frames)} frames | {sum(bool(f["lanes"]) for f in frames)} frames with lane detections')
 
 

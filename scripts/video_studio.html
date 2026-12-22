@@ -3,49 +3,51 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Song · 双模实时感知工作台</title>
+<title>Song · 双模实时感知工作台 (YOLO26 + Depth + Three.js FSD)</title>
 <style>
-:root { color-scheme: dark; font-family: Inter, -apple-system, BlinkMacSystemFont, "Noto Sans CJK SC", system-ui, sans-serif; color: #eef5f8; background: #070b0f; }
+:root { color-scheme: dark; font-family: Inter, -apple-system, BlinkMacSystemFont, "Noto Sans CJK SC", system-ui, sans-serif; color: #eef5f8; background: #060a0e; }
 * { box-sizing: border-box; }
-body { margin: 0; background: #070b0f; }
-.wrap { max-width: 1460px; margin: 0 auto; padding: 16px clamp(12px, 2vw, 24px) 28px; }
-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+body { margin: 0; background: #060a0e; }
+.wrap { max-width: 1480px; margin: 0 auto; padding: 14px clamp(10px, 2vw, 24px) 24px; }
+header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
 .brand { color: #38bdf8; font: 750 13px ui-monospace, monospace; letter-spacing: .16em; }
-h1 { margin: 2px 0 0; font-size: clamp(18px, 2.2vw, 24px); }
+h1 { margin: 2px 0 0; font-size: clamp(18px, 2.2vw, 23px); }
 .hdr-links { display: flex; gap: 12px; align-items: center; font-size: 12px; }
 .hdr-links a { color: #7dd3fc; text-decoration: none; }
 
-.controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 12px 14px; border-radius: 16px; background: #0f1720; border: 1px solid #203140; margin-bottom: 12px; }
-.mode-grp { display: inline-flex; padding: 3px; border-radius: 10px; background: #080d12; border: 1px solid #1e2f3d; }
-.mbtn { border: 0; background: transparent; color: #9ab3c2; font-size: 12px; font-weight: 600; padding: 7px 12px; border-radius: 8px; cursor: pointer; }
-.mbtn.active { background: #164e63; color: #ecfeff; }
-.file-lbl { display: inline-flex; align-items: center; gap: 6px; padding: 8px 13px; border-radius: 10px; border: 1px dashed #355269; background: #101d28; color: #d6eaf5; font-size: 12px; cursor: pointer; }
+.controls { display: flex; gap: 9px; align-items: center; flex-wrap: wrap; padding: 11px 13px; border-radius: 16px; background: #0d151d; border: 1px solid #1e2f3e; margin-bottom: 11px; }
+.mode-grp { display: inline-flex; padding: 3px; border-radius: 10px; background: #070c11; border: 1px solid #1c2c3a; }
+.mbtn { border: 0; background: transparent; color: #96b0c0; font-size: 11.5px; font-weight: 600; padding: 6px 10px; border-radius: 7px; cursor: pointer; }
+.mbtn.active { background: #14506a; color: #ecfeff; }
+.chk { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: #cde2ee; cursor: pointer; padding: 5px 8px; border-radius: 8px; background: #0b141c; border: 1px solid #1f3344; }
+.file-lbl { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 10px; border: 1px dashed #355269; background: #101d28; color: #d6eaf5; font-size: 12px; cursor: pointer; }
 .file-lbl input { display: none; }
-.btn { border: 1px solid #256386; background: #0e4a6b; color: #e0f2fe; font-size: 12px; font-weight: 650; padding: 8px 15px; border-radius: 10px; cursor: pointer; }
+.btn { border: 1px solid #256386; background: #0e4a6b; color: #e0f2fe; font-size: 12px; font-weight: 650; padding: 7px 13px; border-radius: 10px; cursor: pointer; }
 .btn:hover:not(:disabled) { background: #166590; }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
-.btn.alt { background: #192b38; border-color: #2e485b; }
+.btn.alt { background: #182a37; border-color: #2d4759; }
 #statusTxt { margin-left: auto; font: 600 12px ui-monospace, monospace; color: #7dd3fc; }
 
-.grid { display: grid; grid-template-columns: 1.45fr 1fr; gap: 12px; }
+.grid { display: grid; grid-template-columns: 1.48fr 1fr; gap: 12px; }
 @media (max-width: 980px) { .grid { grid-template-columns: 1fr; } }
-.panel { position: relative; border-radius: 18px; overflow: hidden; border: 1px solid #1f303e; background: #0b1218; box-shadow: 0 18px 46px rgba(0,0,0,.45); }
-.panel-hdr { display: flex; justify-content: space-between; align-items: center; padding: 7px 12px; font: 600 11px ui-monospace, monospace; color: #bdd3e0; background: #0d161e; border-bottom: 1px solid #1c2c38; }
-canvas#scene { display: block; width: 100%; height: auto; aspect-ratio: 16/9; cursor: grab; touch-action: none; }
-.cam-box { position: relative; aspect-ratio: 16/9; background: #070b0f; display: flex; align-items: center; justify-content: center; }
+.panel { position: relative; border-radius: 18px; overflow: hidden; border: 1px solid #1d2f3d; background: #0a1118; box-shadow: 0 20px 50px rgba(0,0,0,.48); }
+.panel-hdr { display: flex; justify-content: space-between; align-items: center; padding: 7px 12px; font: 600 11px ui-monospace, monospace; color: #bfd6e3; background: #0c151d; border-bottom: 1px solid #1b2a36; }
+#glWrap { position: relative; width: 100%; aspect-ratio: 16/9; background: #070d14; cursor: grab; touch-action: none; }
+#glWrap canvas { display: block; width: 100%; height: 100%; }
+.cam-box { position: relative; aspect-ratio: 16/9; background: #060a0e; display: flex; align-items: center; justify-content: center; }
 .cam-box img { width: 100%; height: 100%; object-fit: contain; display: block; }
-.cam-empty { position: absolute; color: #678091; font-size: 13px; text-align: center; padding: 20px; }
+.cam-empty { position: absolute; color: #678091; font-size: 13px; text-align: center; padding: 20px; line-height: 1.6; }
 
-.dock { margin-top: 12px; display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 14px; background: #0f1720; border: 1px solid #203140; flex-wrap: wrap; }
+.dock { margin-top: 11px; display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 14px; background: #0d151d; border: 1px solid #1e2f3e; flex-wrap: wrap; }
 #seek { flex: 1; min-width: 140px; accent-color: #38bdf8; }
 #counter { font: 600 12px ui-monospace, monospace; color: #d0e3ee; }
 .stats { display: flex; gap: 12px; font: 600 12px ui-monospace, monospace; color: #c8dce7; }
-.dl-row { display: flex; gap: 10px; align-items: center; }
+.dl-row { display: flex; gap: 8px; align-items: center; }
 .dl-row a { padding: 6px 11px; border-radius: 8px; background: #142a37; border: 1px solid #284b60; color: #bae6fd; font-size: 12px; text-decoration: none; }
 .dl-row a[hidden] { display: none; }
-.view-tools { position: absolute; left: 10px; top: 38px; display: flex; gap: 6px; }
-.vbtn { padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(148,197,220,.3); background: rgba(12,20,28,.75); color: #dcecf5; font-size: 11px; cursor: pointer; }
-.vbtn.active { border-color: #38bdf8; background: rgba(30,110,160,.6); }
+.view-tools { position: absolute; left: 10px; top: 38px; display: flex; gap: 6px; z-index: 4; }
+.vbtn { padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(148,197,220,.32); background: rgba(11,18,26,.75); color: #dcecf5; font-size: 11px; cursor: pointer; }
+.vbtn.active { border-color: #38bdf8; background: rgba(28,108,158,.65); }
 </style>
 </head>
 <body>
@@ -53,7 +55,7 @@ canvas#scene { display: block; width: 100%; height: auto; aspect-ratio: 16/9; cu
   <header>
     <div>
       <div class="brand">SONG PERCEPTION STUDIO</div>
-      <h1>双模实时行车感知 · 特斯拉 FSD Reality View</h1>
+      <h1>双模实时感知 · YOLO26 + 米制深度 + Three.js FSD 3D</h1>
     </div>
     <div class="hdr-links">
       <span id="devPill" class="brand" style="color:#6ee7b7">GPU AUTO</span>
@@ -63,32 +65,39 @@ canvas#scene { display: block; width: 100%; height: auto; aspect-ratio: 16/9; cu
 
   <section class="controls">
     <div class="mode-grp" role="group" aria-label="运行模式">
-      <button id="mRealtime" class="mbtn active" type="button">轻量实时模式 (YOLOv8s + B4)</button>
-      <button id="mHQ" class="mbtn" type="button">高质量精算 (冠军路由 + 0.7500 五模型)</button>
+      <button id="mRealtime" class="mbtn active" type="button">轻量实时</button>
+      <button id="mHQ" class="mbtn" type="button">高质量 0.7500</button>
     </div>
+    <div class="mode-grp" role="group" aria-label="检测域">
+      <button id="dChina" class="mbtn active" type="button">国内通用 YOLO26</button>
+      <button id="dKitti" class="mbtn" type="button">KITTI 专精</button>
+    </div>
+    <label class="chk"><input id="depthChk" type="checkbox" checked><span>米制深度 3D</span></label>
     <label class="file-lbl">
       <input id="fileInput" type="file" accept=".mp4,.mov,.mkv,.avi,.webm,.m4v">
-      <span id="fileLabel">选择任意行车视频 MP4…</span>
+      <span id="fileLabel">选择行车视频…</span>
     </label>
-    <button id="startBtn" class="btn" type="button" disabled>上传并开始识别</button>
-    <button id="demoBtn" class="btn alt" type="button">一键测试本地示例视频</button>
-    <span id="statusTxt">等待视频</span>
+    <button id="startBtn" class="btn" type="button" disabled>上传识别</button>
+    <button id="demoBeijingBtn" class="btn alt" type="button">一键测北京实景</button>
+    <button id="demoKittiBtn" class="btn alt" type="button">一键测 KITTI</button>
+    <span id="statusTxt">就绪</span>
   </section>
 
   <section class="grid">
     <div class="panel">
-      <div class="panel-hdr"><span>FSD 3D REALITY VIEW · 可拖拽旋转/滚轮缩放</span><span id="routePill">--</span></div>
-      <canvas id="scene" width="1024" height="576"></canvas>
+      <div class="panel-hdr"><span>THREE.JS FSD 3D REALITY VIEW · 拖拽旋转/滚轮缩放</span><span id="routePill">--</span></div>
+      <div id="glWrap"></div>
       <div class="view-tools">
         <button id="btnChase" class="vbtn active" type="button">Chase</button>
+        <button id="btnClose" class="vbtn" type="button">FSD</button>
         <button id="btnBev" class="vbtn" type="button">BEV</button>
       </div>
     </div>
     <div class="panel">
-      <div class="panel-hdr"><span>前视实景叠加（真实车辆/行人/骑行者框 + 贴合车道线）</span><span id="fpsPill">0.0 FPS</span></div>
+      <div class="panel-hdr"><span>前视实景叠加（车/人/骑行者框 + 真实车道线）</span><span id="fpsPill">0.0 FPS</span></div>
       <div class="cam-box">
         <img id="liveImg" alt="" hidden>
-        <div id="camEmpty" class="cam-empty">选择视频或点击「一键测试本地示例视频」<br>左侧 3D Reality View 与右侧实景画面将同步实时刷新</div>
+        <div id="camEmpty" class="cam-empty">上传任意国内行车视频 MP4，或点击「一键测北京实景」<br>左侧 Three.js 3D 视图与右侧实景叠加将实时同步刷新</div>
       </div>
     </div>
   </section>
@@ -105,206 +114,192 @@ canvas#scene { display: block; width: 100%; height: auto; aspect-ratio: 16/9; cu
     </div>
     <div class="dl-row">
       <a id="open3D" href="#" target="_blank" hidden>打开独立 3D 网页</a>
-      <a id="dlMp4" href="#" download hidden>下载标注视频 MP4</a>
+      <a id="dlMp4" href="#" download hidden>下载标注 MP4</a>
     </div>
   </section>
 </div>
+<script src="/assets/three.min.js"></script>
 <script>
 "use strict";
-let mode = "realtime";
-let frames = [];
-let frameIdx = 0;
-let timer = null;
-let es = null;
-let cam = { yaw: 0.0, pitch: 0.34, back: 12.8, height: 6.4, fov: 720 };
+let mode = "realtime", detector = "china_general";
+let frames = [], frameIdx = 0, timer = null, es = null;
+let camTarget = { yaw: 0, pitch: 0.34, dist: 14.5 }, camCur = { yaw: 0, pitch: 0.34, dist: 14.5 };
 let drag = false, lx = 0, ly = 0;
 
-const canvas = document.getElementById("scene"), ctx = canvas.getContext("2d");
-const W = canvas.width, H = canvas.height;
+const glWrap = document.getElementById("glWrap");
 const liveImg = document.getElementById("liveImg"), camEmpty = document.getElementById("camEmpty");
 const statusTxt = document.getElementById("statusTxt"), seek = document.getElementById("seek");
 const playBtn = document.getElementById("playBtn"), fileInput = document.getElementById("fileInput");
-const startBtn = document.getElementById("startBtn"), demoBtn = document.getElementById("demoBtn");
+const startBtn = document.getElementById("startBtn"), depthChk = document.getElementById("depthChk");
+const demoBeijingBtn = document.getElementById("demoBeijingBtn"), demoKittiBtn = document.getElementById("demoKittiBtn");
 
 fetch("/status").then(r => r.json()).then(info => {
   document.getElementById("devPill").textContent = "DEVICE · " + (info.device || "auto").toUpperCase();
-  if (!info.demo_available) demoBtn.disabled = true;
+  if (!info.demo_beijing) demoBeijingBtn.disabled = true;
+  if (!info.demo_kitti) demoKittiBtn.disabled = true;
 }).catch(() => {});
 
-document.getElementById("mRealtime").onclick = () => {
-  mode = "realtime";
-  document.getElementById("mRealtime").classList.add("active");
-  document.getElementById("mHQ").classList.remove("active");
-};
-document.getElementById("mHQ").onclick = () => {
-  mode = "high_quality";
-  document.getElementById("mHQ").classList.add("active");
-  document.getElementById("mRealtime").classList.remove("active");
-};
-fileInput.onchange = () => {
-  const f = fileInput.files[0];
-  document.getElementById("fileLabel").textContent = f ? f.name : "选择任意行车视频 MP4…";
-  startBtn.disabled = !f;
-};
-document.getElementById("btnChase").onclick = () => {
-  cam = { yaw: 0, pitch: 0.34, back: 12.8, height: 6.4, fov: 720 };
-  document.getElementById("btnChase").classList.add("active"); document.getElementById("btnBev").classList.remove("active");
-  if (frames[frameIdx]) drawFrame(frames[frameIdx]);
-};
-document.getElementById("btnBev").onclick = () => {
-  cam = { yaw: 0, pitch: 1.24, back: 5.0, height: 34.0, fov: 580 };
-  document.getElementById("btnBev").classList.add("active"); document.getElementById("btnChase").classList.remove("active");
-  if (frames[frameIdx]) drawFrame(frames[frameIdx]);
-};
-canvas.addEventListener("pointerdown", e => { drag = true; lx = e.clientX; ly = e.clientY; canvas.setPointerCapture(e.pointerId); });
-canvas.addEventListener("pointermove", e => {
-  if (!drag) return;
-  cam.yaw = Math.max(-1.1, Math.min(1.1, cam.yaw + (e.clientX - lx) * 0.005));
-  cam.pitch = Math.max(0.14, Math.min(1.42, cam.pitch + (e.clientY - ly) * 0.004));
-  lx = e.clientX; ly = e.clientY;
-  if (frames[frameIdx]) drawFrame(frames[frameIdx]);
-});
-canvas.addEventListener("pointerup", () => { drag = false; });
-canvas.addEventListener("wheel", e => {
-  e.preventDefault();
-  cam.back = Math.max(5, Math.min(36, cam.back + e.deltaY * 0.015));
-  cam.height = Math.max(3.5, Math.min(42, cam.height + e.deltaY * 0.01));
-  if (frames[frameIdx]) drawFrame(frames[frameIdx]);
-}, { passive: false });
+document.getElementById("mRealtime").onclick = () => { mode = "realtime"; mRealtime.classList.add("active"); mHQ.classList.remove("active"); };
+document.getElementById("mHQ").onclick = () => { mode = "high_quality"; mHQ.classList.add("active"); mRealtime.classList.remove("active"); };
+document.getElementById("dChina").onclick = () => { detector = "china_general"; dChina.classList.add("active"); dKitti.classList.remove("active"); };
+document.getElementById("dKitti").onclick = () => { detector = "kitti_locked"; dKitti.classList.add("active"); dChina.classList.remove("active"); };
+fileInput.onchange = () => { const f = fileInput.files[0]; document.getElementById("fileLabel").textContent = f ? f.name : "选择行车视频…"; startBtn.disabled = !f; };
 
-function project(x, fwd, z = 0) {
-  const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
-  const rx = x * cy - (fwd - 4) * sy, rf = x * sy + (fwd - 4) * cy + 4;
-  const lon = rf + cam.back, ver = z - cam.height;
-  const sp = Math.sin(cam.pitch), cp = Math.cos(cam.pitch);
-  const d = lon * cp - ver * sp;
-  if (d < 0.8) return null;
-  const r = ver * cp + lon * sp;
-  return [W * 0.5 + cam.fov * rx / d, H * 0.54 - cam.fov * r / d, d];
+function setPreset(p) {
+  ["btnChase","btnClose","btnBev"].forEach(id => document.getElementById(id).classList.remove("active"));
+  if (p === "bev") { camTarget = { yaw: 0, pitch: 1.32, dist: 34 }; btnBev.classList.add("active"); }
+  else if (p === "close") { camTarget = { yaw: 0, pitch: 0.22, dist: 9.8 }; btnClose.classList.add("active"); }
+  else { camTarget = { yaw: 0, pitch: 0.34, dist: 14.5 }; btnChase.classList.add("active"); }
 }
-function poly(pts, fill) {
-  if (pts.some(p => !p)) return;
-  ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
+btnChase.onclick = () => setPreset("chase"); btnClose.onclick = () => setPreset("close"); btnBev.onclick = () => setPreset("bev");
+glWrap.addEventListener("pointerdown", e => { drag = true; lx = e.clientX; ly = e.clientY; glWrap.setPointerCapture(e.pointerId); });
+glWrap.addEventListener("pointermove", e => {
+  if (!drag) return;
+  camTarget.yaw = Math.max(-1.25, Math.min(1.25, camTarget.yaw - (e.clientX - lx) * 0.006));
+  camTarget.pitch = Math.max(0.12, Math.min(1.42, camTarget.pitch + (e.clientY - ly) * 0.005));
+  lx = e.clientX; ly = e.clientY;
+});
+glWrap.addEventListener("pointerup", () => { drag = false; });
+glWrap.addEventListener("wheel", e => { e.preventDefault(); camTarget.dist = Math.max(6, Math.min(48, camTarget.dist + e.deltaY * 0.02)); }, { passive: false });
+
+// Minimal Three.js FSD Scene
+let renderer, scene, camera, fog, roadMat, groundMat, headCones, dynamicGroup;
+function makeVehicle(b, l, t, ego, heavy) {
+  const g = new THREE.Group();
+  const bm = new THREE.MeshStandardMaterial({ color: ego ? 0xeaf2f8 : (heavy ? 0x566c7e : 0x5a91bd), metalness: ego ? 0.52 : 0.35, roughness: ego ? 0.24 : 0.44 });
+  const gm = new THREE.MeshStandardMaterial({ color: 0x0f1c28, metalness: 0.85, roughness: 0.14 });
+  const chH = heavy ? t * 0.72 : t * 0.52;
+  const ch = new THREE.Mesh(new THREE.BoxGeometry(b, chH, l), bm); ch.position.y = 0.22 + chH * 0.5; g.add(ch);
+  const cab = new THREE.Mesh(new THREE.BoxGeometry(b * (heavy ? 0.94 : 0.82), t * (heavy ? 0.26 : 0.40), l * (heavy ? 0.92 : 0.50)), gm);
+  cab.position.set(0, 0.22 + chH + t * (heavy ? 0.12 : 0.18), heavy ? 0 : l * 0.05); g.add(cab);
+  const tail = new THREE.Mesh(new THREE.BoxGeometry(b * 0.86, 0.09, 0.06), new THREE.MeshBasicMaterial({ color: ego ? 0xff424c : 0xff6268 }));
+  tail.position.set(0, 0.22 + chH * 0.72, l * 0.5 + 0.01); g.add(tail);
+  return g;
 }
-function line3d(pts3, col, lw, glow, gw) {
-  const s = pts3.map(([x,f,z]) => project(x,f,z)).filter(Boolean);
-  if (s.length < 2) return;
-  ctx.lineJoin = "round"; ctx.lineCap = "round";
-  if (glow) { ctx.beginPath(); s.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])); ctx.strokeStyle=glow; ctx.lineWidth=gw; ctx.stroke(); }
-  ctx.beginPath(); s.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])); ctx.strokeStyle=col; ctx.lineWidth=lw; ctx.stroke();
+function makePerson(t, cyc) {
+  const g = new THREE.Group(), col = cyc ? 0xd2a8ff : 0xffb85c;
+  const mat = new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.25 });
+  if (cyc) {
+    const wg = new THREE.TorusGeometry(0.30, 0.055, 8, 16);
+    for (const sz of [-0.55, 0.55]) { const w = new THREE.Mesh(wg, mat); w.rotation.y = Math.PI/2; w.position.set(0, 0.31, sz); g.add(w); }
+  }
+  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, t * 0.54, 10), mat); torso.position.y = (cyc ? 0.58 : 0.44) + t * 0.22; g.add(torso);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 10), mat); head.position.y = t - 0.16; g.add(head);
+  return g;
 }
-function drawVehicle(x, y, b, l, t, yaw, ego) {
-  const pal = ego ? ["#dce7ee","#9fb4c2","#f5fbff","#1c2d3a"] : ["#5c88ab","#33536d","#87b4d6","#1a2a36"];
-  const c = Math.cos(yaw || 0), s = Math.sin(yaw || 0);
-  const loc = (r,f,z) => project(x + r*c + f*s, y + f*c - r*s, z);
-  poly([loc(-b*.6,-l*.55,.01),loc(b*.6,-l*.55,.01),loc(b*.6,l*.55,.01),loc(-b*.6,l*.55,.01)], "rgba(0,0,0,.45)");
-  const box = (hw, r0, f0, z0, z1, cs) => {
-    const lr=loc(-hw,r0,z0),rr=loc(hw,r0,z0),lf=loc(-hw,f0,z0),rf=loc(hw,f0,z0);
-    const tlr=loc(-hw,r0,z1),trr=loc(hw,r0,z1),tlf=loc(-hw,f0,z1),trf=loc(hw,f0,z1);
-    const fs = [[[lr,rr,trr,tlr],cs[0]],[[rr,rf,trf,trr],cs[1]],[[rf,lf,tlf,trf],cs[0]],[[lf,lr,tlr,tlf],cs[1]]].filter(a=>a[0].every(Boolean));
-    fs.sort((a,b)=>b[0].reduce((u,p)=>u+p[2],0)-a[0].reduce((u,p)=>u+p[2],0));
-    fs.forEach(([p,col])=>poly(p,col)); poly([tlr,trr,trf,tlf],cs[2]);
-  };
-  box(b*.5,-l*.5,l*.5,.18,t*.58,pal); box(b*.4,-l*.28,l*.22,t*.58,t*.96,[pal[3],"#111b24",pal[2]]);
+function makeRibbon(pts, hwVal, col, op, y) {
+  if (!pts || pts.length < 2) return null;
+  const v = [], idx = [];
+  for (let i = 0; i < pts.length; i++) {
+    const [x, z] = pts[i], hw = typeof hwVal === "function" ? hwVal(z) : hwVal;
+    v.push(x - hw, y, -z, x + hw, y, -z);
+    if (i > 0) { const a = (i - 1) * 2; idx.push(a, a + 1, a + 3, a, a + 3, a + 2); }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(v, 3)); geo.setIndex(idx);
+  return new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: op, side: THREE.DoubleSide, depthWrite: false }));
 }
-function drawPerson(x, y, t, cyc) {
-  const col = cyc ? "#d2a8ff" : "#ffb85c";
-  const foot = project(x,y,0), head = project(x,y,t);
-  if (!foot || !head) return;
-  const u = Math.max(1.2, (foot[1]-head[1])/9);
-  ctx.fillStyle = col; ctx.fillRect(head[0]-u*0.7, head[1]+u*1.8, u*1.4, Math.max(2, foot[1]-head[1]-u*2));
-  ctx.beginPath(); ctx.arc(head[0], head[1]+u, u, 0, Math.PI*2); ctx.fill();
+if (typeof THREE !== "undefined") {
+  renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(glWrap.clientWidth || 1024, glWrap.clientHeight || 576);
+  glWrap.appendChild(renderer.domElement);
+  scene = new THREE.Scene(); fog = new THREE.FogExp2(0x132230, 0.0115); scene.fog = fog; scene.background = new THREE.Color(0x10202e);
+  camera = new THREE.PerspectiveCamera(48, (glWrap.clientWidth || 1024) / (glWrap.clientHeight || 576), 0.5, 220);
+  scene.add(new THREE.HemisphereLight(0xaed8f5, 0x1a2630, 1.0));
+  const dl = new THREE.DirectionalLight(0xeef6ff, 1.15); dl.position.set(14, 28, 12); scene.add(dl);
+  groundMat = new THREE.MeshStandardMaterial({ color: 0x131d26, roughness: 0.96 });
+  const gr = new THREE.Mesh(new THREE.PlaneGeometry(240, 260), groundMat); gr.rotation.x = -Math.PI/2; gr.position.set(0,-0.02,-80); scene.add(gr);
+  roadMat = new THREE.MeshStandardMaterial({ color: 0x263440, roughness: 0.80, metalness: 0.14 });
+  const rd = new THREE.Mesh(new THREE.PlaneGeometry(22, 220), roadMat); rd.rotation.x = -Math.PI/2; rd.position.set(0,0,-70); scene.add(rd);
+  scene.add(makeVehicle(1.86, 4.45, 1.50, true, false));
+  const cg = new THREE.ConeGeometry(4.2, 24, 18, 1, true); cg.rotateX(Math.PI/2);
+  headCones = new THREE.Mesh(cg, new THREE.MeshBasicMaterial({ color: 0xcbeeff, transparent: true, opacity: 0.06, side: THREE.DoubleSide, depthWrite: false }));
+  headCones.position.set(0, 0.28, -14.2); scene.add(headCones);
+  dynamicGroup = new THREE.Group(); scene.add(dynamicGroup);
+  window.addEventListener("resize", () => {
+    const w = glWrap.clientWidth || 1024, h = glWrap.clientHeight || 576;
+    camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h);
+  });
+  (function anim() {
+    requestAnimationFrame(anim);
+    camCur.yaw += (camTarget.yaw - camCur.yaw) * 0.16; camCur.pitch += (camTarget.pitch - camCur.pitch) * 0.16; camCur.dist += (camTarget.dist - camCur.dist) * 0.16;
+    const h = Math.cos(camCur.pitch) * camCur.dist, cy = Math.max(1.8, Math.sin(camCur.pitch) * camCur.dist + 1.2);
+    camera.position.set(Math.sin(camCur.yaw) * h, cy, Math.cos(camCur.yaw) * h - 2.4);
+    camera.lookAt(0, 0.8, -8.0); renderer.render(scene, camera);
+  })();
 }
+
 function drawFrame(fr) {
   const isNight = Boolean(fr.lighting && fr.lighting.is_night);
-  const sky = ctx.createLinearGradient(0,0,0,H);
-  sky.addColorStop(0, isNight ? "#05070e" : "#102334"); sky.addColorStop(1, isNight ? "#0b111b" : "#18232c");
-  ctx.fillStyle = sky; ctx.fillRect(0,0,W,H);
-  poly([project(-60,-8,-.02),project(-60,130,-.02),project(60,130,-.02),project(60,-8,-.02)], isNight ? "#0d131d" : "#1a252e");
-  poly([project(-10.5,-8,0),project(-10.5,120,0),project(10.5,120,0),project(10.5,-8,0)], isNight ? "#17202e" : "#27353f");
-  for (const seg of (fr.lanes || [])) {
-    if (seg.length >= 2) line3d(seg.map(([x,z])=>[x,z,.03]), isNight ? "#e8f2ff" : "#f7e8b2", 2.6, "rgba(244,218,125,.28)", 7);
+  if (dynamicGroup) {
+    scene.background.setHex(isNight ? 0x060a14 : 0x102232); fog.color.setHex(isNight ? 0x090f1d : 0x172b3b);
+    roadMat.color.setHex(isNight ? 0x17202f : 0x2a3946); headCones.material.opacity = isNight ? 0.14 : 0.05;
+    while (dynamicGroup.children.length) {
+      const ch = dynamicGroup.children.pop();
+      ch.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && !Array.isArray(o.material)) o.material.dispose(); });
+    }
+    for (const seg of (fr.lanes || [])) {
+      const mg = makeRibbon(seg, 0.22, isNight ? 0x7cb8ff : 0xf2d372, 0.28, 0.025);
+      const mc = makeRibbon(seg, 0.075, isNight ? 0xeaf4ff : 0xf7e7ac, 0.94, 0.032);
+      if (mg) dynamicGroup.add(mg); if (mc) dynamicGroup.add(mc);
+    }
+    const ep = (fr.ego_path && fr.ego_path.length >= 2) ? fr.ego_path : [[0, 4], [0, 18], [0, 36]];
+    const po = makeRibbon(ep, z => Math.max(0.55, 1.0 - z * 0.009), 0x2aa8ff, 0.34, 0.045);
+    const pc = makeRibbon(ep, 0.09, 0x9be2ff, 0.85, 0.052);
+    if (po) dynamicGroup.add(po); if (pc) dynamicGroup.add(pc);
+    for (const [cat, x, z, b, l, t, yaw] of (fr.objects || [])) {
+      const m = cat === 0 ? makeVehicle(b, l, t, false, l >= 6.5) : makePerson(t, cat === 2);
+      m.position.set(x, 0, -z); if (cat === 0) m.rotation.y = -(yaw || 0);
+      dynamicGroup.add(m);
+    }
   }
-  const ep = (fr.ego_path && fr.ego_path.length >= 2) ? fr.ego_path : [[0,4],[0,18],[0,36]];
-  const le=[], re=[];
-  for (const [x,z] of ep) { const hw=Math.max(.45,.92-z*.008); const pl=project(x-hw,z,.045),pr=project(x+hw,z,.045); if(pl&&pr){le.push(pl);re.push(pr);} }
-  if (le.length>=2) { poly(le.concat(re.reverse()), "rgba(42,168,255,0.34)"); line3d(ep.map(([x,z])=>[x,z,.055]),"#7dd3fc",2,"rgba(56,189,248,.4)",6); }
-  const objs = [...(fr.objects || [])].sort((a,b)=>b[2]-a[2]);
-  for (const [cat,x,y,b,l,t,yaw] of objs) {
-    if (cat===0) drawVehicle(x,y,b,l,t,yaw,false); else drawPerson(x,y,t,cat===2);
-  }
-  drawVehicle(0,0,1.85,4.45,1.52,0,true);
   if (fr.annotated_jpeg_b64) { liveImg.src = "data:image/jpeg;base64," + fr.annotated_jpeg_b64; liveImg.hidden = false; camEmpty.hidden = true; }
-  document.getElementById("routePill").textContent = (fr.route || "--") + (isNight ? " · NIGHT" : " · DAY");
+  document.getElementById("routePill").textContent = `${fr.route || "--"} · ${fr.depth_active ? "DEPTH-M" : "IPM"} · ${isNight ? "NIGHT" : "DAY"}`;
   document.getElementById("fpsPill").textContent = `${(fr.processing_fps || 0).toFixed(1)} FPS`;
   const c = fr.counts || {};
-  document.getElementById("sCar").textContent = c.Car || 0;
-  document.getElementById("sPed").textContent = c.Pedestrian || 0;
-  document.getElementById("sCyc").textContent = c.Cyclist || 0;
-  document.getElementById("sLane").textContent = (fr.lanes || []).length;
+  document.getElementById("sCar").textContent = c.Car || 0; document.getElementById("sPed").textContent = c.Pedestrian || 0;
+  document.getElementById("sCyc").textContent = c.Cyclist || 0; document.getElementById("sLane").textContent = (fr.lanes || []).length;
 }
 drawFrame({ objects: [], lanes: [], ego_path: [[0,4],[0,18],[0,36]] });
 
 function attachStream(jobId) {
-  if (es) { es.close(); es = null; }
-  if (timer) { clearInterval(timer); timer = null; }
-  frames = []; frameIdx = 0;
-  document.getElementById("open3D").hidden = true;
-  document.getElementById("dlMp4").hidden = true;
-  playBtn.disabled = true; seek.disabled = true;
+  if (es) { es.close(); es = null; } if (timer) { clearInterval(timer); timer = null; }
+  frames = []; frameIdx = 0; open3D.hidden = true; dlMp4.hidden = true; playBtn.disabled = true; seek.disabled = true;
   es = new EventSource(`/jobs/${jobId}/stream`);
   es.addEventListener("frame", ev => {
-    const fr = JSON.parse(ev.data);
-    frames.push(fr); frameIdx = frames.length - 1;
-    drawFrame(fr);
-    document.getElementById("counter").textContent = `${frames.length} / ${fr.total_frames || "?"}`;
+    const fr = JSON.parse(ev.data); frames.push(fr); frameIdx = frames.length - 1; drawFrame(fr);
+    counter.textContent = `${frames.length} / ${fr.total_frames || "?"}`;
     statusTxt.textContent = `处理中 · ${(fr.processing_fps || 0).toFixed(1)} FPS`;
   });
   es.addEventListener("complete", ev => {
-    es.close(); es = null;
-    const sum = JSON.parse(ev.data);
+    es.close(); es = null; const sum = JSON.parse(ev.data);
     statusTxt.textContent = `完成 · ${sum.frames} 帧 (${sum.processing_fps} FPS)`;
-    const open3D = document.getElementById("open3D"), dlMp4 = document.getElementById("dlMp4");
     open3D.href = `/jobs/${jobId}/reality_view.html`; open3D.hidden = false;
     dlMp4.href = `/jobs/${jobId}/annotated.mp4`; dlMp4.hidden = false;
     seek.max = Math.max(0, frames.length - 1); seek.value = 0;
     seek.disabled = frames.length < 2; playBtn.disabled = frames.length < 2;
   });
-  es.addEventListener("error", ev => {
-    if (ev.data) { statusTxt.textContent = "错误：" + JSON.parse(ev.data).message; es.close(); es = null; }
-  });
+  es.addEventListener("error", ev => { if (ev.data) { statusTxt.textContent = "错误：" + JSON.parse(ev.data).message; es.close(); es = null; } });
 }
 
+function queryParams() { return `mode=${mode}&detector=${detector}&depth=${depthChk.checked ? 1 : 0}`; }
 startBtn.onclick = async () => {
-  const f = fileInput.files[0]; if (!f) return;
-  statusTxt.textContent = "正在上传…";
-  const r = await fetch(`/jobs?name=${encodeURIComponent(f.name)}&mode=${mode}`, { method: "POST", body: f });
-  const j = await r.json();
-  if (!r.ok) { statusTxt.textContent = j.message || "上传失败"; return; }
-  attachStream(j.job);
+  const f = fileInput.files[0]; if (!f) return; statusTxt.textContent = "正在上传…";
+  const r = await fetch(`/jobs?name=${encodeURIComponent(f.name)}&${queryParams()}`, { method: "POST", body: f });
+  const j = await r.json(); if (!r.ok) { statusTxt.textContent = j.message || "上传失败"; return; } attachStream(j.job);
 };
-demoBtn.onclick = async () => {
-  statusTxt.textContent = "启动本地示例视频…";
-  const r = await fetch(`/jobs/demo?mode=${mode}`, { method: "POST" });
-  const j = await r.json();
-  if (!r.ok) { statusTxt.textContent = j.message || "启动失败"; return; }
-  attachStream(j.job);
-};
-seek.oninput = () => {
-  if (timer) { clearInterval(timer); timer = null; playBtn.textContent = "播放"; }
-  frameIdx = Number(seek.value);
-  if (frames[frameIdx]) { drawFrame(frames[frameIdx]); document.getElementById("counter").textContent = `${frameIdx+1} / ${frames.length}`; }
-};
+async function launchDemo(key) {
+  statusTxt.textContent = `启动 ${key === "beijing" ? "北京实景" : "KITTI"} 示例…`;
+  const r = await fetch(`/jobs/demo?demo=${key}&${queryParams()}`, { method: "POST" });
+  const j = await r.json(); if (!r.ok) { statusTxt.textContent = j.message || "启动失败"; return; } attachStream(j.job);
+}
+demoBeijingBtn.onclick = () => launchDemo("beijing"); demoKittiBtn.onclick = () => launchDemo("kitti");
+seek.oninput = () => { if (timer) { clearInterval(timer); timer = null; playBtn.textContent = "播放"; } frameIdx = Number(seek.value); if (frames[frameIdx]) { drawFrame(frames[frameIdx]); counter.textContent = `${frameIdx+1} / ${frames.length}`; } };
 playBtn.onclick = () => {
   if (timer) { clearInterval(timer); timer = null; playBtn.textContent = "播放"; return; }
-  if (frameIdx >= frames.length - 1) frameIdx = 0;
-  playBtn.textContent = "暂停";
-  timer = setInterval(() => {
-    frameIdx++;
-    if (frameIdx >= frames.length) { clearInterval(timer); timer = null; playBtn.textContent = "播放"; return; }
-    seek.value = frameIdx; drawFrame(frames[frameIdx]);
-    document.getElementById("counter").textContent = `${frameIdx+1} / ${frames.length}`;
-  }, 100);
+  if (frameIdx >= frames.length - 1) frameIdx = 0; playBtn.textContent = "暂停";
+  timer = setInterval(() => { frameIdx++; if (frameIdx >= frames.length) { clearInterval(timer); timer = null; playBtn.textContent = "播放"; return; } seek.value = frameIdx; drawFrame(frames[frameIdx]); counter.textContent = `${frameIdx+1} / ${frames.length}`; }, 120);
 };
 </script>
 </body>

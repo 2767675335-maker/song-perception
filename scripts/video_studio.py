@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Serve Song's dual-mode real-time video perception & Tesla FSD Reality View studio."""
+"""Serve Song's dual-mode real-time video perception & Three.js Tesla FSD Reality View studio."""
 from __future__ import annotations
 
 import argparse
@@ -21,24 +21,35 @@ if str(ROOT) not in sys.path:
 
 OUTPUTS = ROOT / 'outputs/video_perception'
 PAGE = Path(__file__).with_name('video_studio.html')
+THREE_JS = ROOT / 'tools/assets/three.min.js'
 REPLAY = OUTPUTS / 'reality_view/index.html'
 REPLAY_VIDEO = REPLAY.with_name('song-kitti-reality-view.webm')
 FORMATS = {'.mp4', '.mov', '.mkv', '.avi', '.webm', '.m4v'}
 DOWNLOADS = {'annotated.mp4', 'reality_view.html', 'summary.json', 'frames.jsonl'}
-DEMO_VIDEO_CANDIDATES = (
-    Path('/mnt/c/Users/27676/AI/song_kitti_val_clip30.mp4'),
-    Path(r'C:\Users\27676\AI\song_kitti_val_clip30.mp4'),
-)
+DEMO_VIDEOS = {
+    'beijing': (
+        Path('/mnt/c/Users/27676/AI/beijing_culane_demo_clip.mp4'),
+        Path(r'C:\Users\27676\AI\beijing_culane_demo_clip.mp4'),
+    ),
+    'kitti': (
+        Path('/mnt/c/Users/27676/AI/song_kitti_val_clip30.mp4'),
+        Path(r'C:\Users\27676\AI\song_kitti_val_clip30.mp4'),
+    ),
+}
 MAX_UPLOAD = 1024 ** 3
 LOCK = Lock()
 JOBS: dict[str, dict] = {}
 QUEUES: dict[str, list[queue.Queue]] = {}
 
 
-def resolve_demo_video() -> Path | None:
-    for cand in DEMO_VIDEO_CANDIDATES:
+def resolve_demo_video(name: str = 'beijing') -> Path | None:
+    for cand in DEMO_VIDEOS.get(name, DEMO_VIDEOS['kitti']):
         if cand.is_file():
             return cand
+    for key in ('beijing', 'kitti'):
+        for cand in DEMO_VIDEOS[key]:
+            if cand.is_file():
+                return cand
     return None
 
 
@@ -53,13 +64,23 @@ def _broadcast(job: str, event_name: str, payload: dict) -> None:
             pass
 
 
-def run_job(job: str, source: Path, result: Path, device: str, mode: str, delete_source: bool = True) -> None:
+def run_job(
+    job: str,
+    source: Path,
+    result: Path,
+    device: str,
+    mode: str,
+    detector_profile: str,
+    use_metric_depth: bool,
+    delete_source: bool = True,
+) -> None:
     from src.models.video_perception_engine import DualModeVideoPerception
 
     def on_progress(item: dict, seen_counts: dict, lane_total: int) -> None:
         state_update = {
             'phase': 'processing',
             'mode': mode,
+            'detector_profile': detector_profile,
             'frames': item['frame_index'] + 1,
             'expected_frames': item['total_frames'],
             'processing_fps': item['processing_fps'],
@@ -67,6 +88,7 @@ def run_job(job: str, source: Path, result: Path, device: str, mode: str, delete
             'class_counts': seen_counts,
             'lane_segments': lane_total,
             'route': item['route'],
+            'depth_active': item['depth_active'],
         }
         with LOCK:
             JOBS[job].update(state_update)
@@ -83,12 +105,18 @@ def run_job(job: str, source: Path, result: Path, device: str, mode: str, delete
             'ego_path': item['ego_path'],
             'lighting': item['lighting'],
             'route': item['route'],
+            'depth_active': item['depth_active'],
             'counts': item['counts'],
             'mode': mode,
         })
 
     try:
-        engine = DualModeVideoPerception(mode=mode, device=device)
+        engine = DualModeVideoPerception(
+            mode=mode,
+            device=device,
+            detector_profile=detector_profile,
+            use_metric_depth=use_metric_depth,
+        )
         summary = engine.export_video_bundle(source, result, progress_cb=on_progress)
         with LOCK:
             JOBS[job].update({**summary, 'phase': 'complete'})
@@ -132,28 +160,31 @@ class Handler(BaseHTTPRequestHandler):
 
         qs = parse_qs(request.query)
         mode = qs.get('mode', ['realtime'])[0]
-        if mode not in ('realtime', 'high_quality'):
-            self.reply_json({'message': 'mode 必须是 realtime 或 high_quality。'}, HTTPStatus.BAD_REQUEST)
+        detector = qs.get('detector', ['china_general'])[0]
+        depth = qs.get('depth', ['1'])[0] != '0'
+        if mode not in ('realtime', 'high_quality') or detector not in ('china_general', 'kitti_locked'):
+            self.reply_json({'message': '无效的模式或检测器参数。'}, HTTPStatus.BAD_REQUEST)
             return
 
         if request.path == '/jobs/demo':
-            demo_p = resolve_demo_video()
+            demo_key = qs.get('demo', ['beijing'])[0]
+            demo_p = resolve_demo_video(demo_key)
             if demo_p is None:
-                self.reply_json({'message': '未找到本地示例视频 song_kitti_val_clip30.mp4。'}, HTTPStatus.NOT_FOUND)
+                self.reply_json({'message': '未找到本地示例视频。'}, HTTPStatus.NOT_FOUND)
                 return
             job = uuid4().hex
             with LOCK:
                 busy = any(it['phase'] in ('uploading', 'starting', 'processing') for it in JOBS.values())
                 if not busy:
-                    JOBS[job] = {'phase': 'starting', 'mode': mode, 'frames': 0, 'source_name': demo_p.name}
+                    JOBS[job] = {'phase': 'starting', 'mode': mode, 'detector_profile': detector, 'frames': 0, 'source_name': demo_p.name}
                     QUEUES[job] = []
             if busy:
                 self.reply_json({'message': '另一个视频正在处理，请稍后再试。'}, HTTPStatus.CONFLICT)
                 return
             folder = OUTPUTS / job
             folder.mkdir(parents=True, exist_ok=True)
-            Thread(target=run_job, args=(job, demo_p, folder / 'result', self.server.device, mode, False), daemon=True).start()
-            self.reply_json({'job': job, 'mode': mode, 'source_name': demo_p.name}, HTTPStatus.ACCEPTED)
+            Thread(target=run_job, args=(job, demo_p, folder / 'result', self.server.device, mode, detector, depth, False), daemon=True).start()
+            self.reply_json({'job': job, 'mode': mode, 'detector': detector, 'depth': depth, 'source_name': demo_p.name}, HTTPStatus.ACCEPTED)
             return
 
         if request.path != '/jobs':
@@ -169,7 +200,7 @@ class Handler(BaseHTTPRequestHandler):
         with LOCK:
             busy = any(it['phase'] in ('uploading', 'starting', 'processing') for it in JOBS.values())
             if not busy:
-                JOBS[job] = {'phase': 'uploading', 'mode': mode, 'frames': 0, 'source_name': name}
+                JOBS[job] = {'phase': 'uploading', 'mode': mode, 'detector_profile': detector, 'frames': 0, 'source_name': name}
                 QUEUES[job] = []
         if busy:
             self.reply_json({'message': '另一个视频正在处理，请稍后再上传。'}, HTTPStatus.CONFLICT)
@@ -189,23 +220,33 @@ class Handler(BaseHTTPRequestHandler):
                     remaining -= len(data)
             with LOCK:
                 JOBS[job]['phase'] = 'starting'
-            Thread(target=run_job, args=(job, source, folder / 'result', self.server.device, mode, True), daemon=True).start()
+            Thread(target=run_job, args=(job, source, folder / 'result', self.server.device, mode, detector, depth, True), daemon=True).start()
         except OSError as error:
             source.unlink(missing_ok=True)
             with LOCK:
                 JOBS[job].update(phase='error', message=str(error))
             self.reply_json({'message': '无法保存上传的视频。'}, HTTPStatus.BAD_REQUEST)
             return
-        self.reply_json({'job': job, 'mode': mode}, HTTPStatus.ACCEPTED)
+        self.reply_json({'job': job, 'mode': mode, 'detector': detector, 'depth': depth}, HTTPStatus.ACCEPTED)
 
     def do_GET(self):
         request = urlsplit(self.path)
         if request.path == '/':
             self.reply(PAGE.read_bytes(), 'text/html; charset=utf-8')
             return
+        if request.path == '/assets/three.min.js':
+            if THREE_JS.is_file():
+                self.reply(THREE_JS.read_bytes(), 'application/javascript; charset=utf-8')
+            else:
+                self.send_error(HTTPStatus.NOT_FOUND)
+            return
         if request.path == '/status':
-            demo_p = resolve_demo_video()
-            self.reply_json({'device': self.server.device, 'demo_available': demo_p is not None, 'demo_name': demo_p.name if demo_p else None})
+            self.reply_json({
+                'device': self.server.device,
+                'demo_beijing': any(p.is_file() for p in DEMO_VIDEOS['beijing']),
+                'demo_kitti': any(p.is_file() for p in DEMO_VIDEOS['kitti']),
+                'threejs': THREE_JS.is_file(),
+            })
             return
         if request.path in ('/replay', '/replay/'):
             if REPLAY.is_file():
