@@ -26,6 +26,10 @@ def main():
     ap.add_argument('--no-metric-depth', action='store_true')
     ap.add_argument('--no-temporal-filter', action='store_true')
     ap.add_argument('--coast-frames', type=int, default=3)
+    hood_grp = ap.add_mutually_exclusive_group()
+    hood_grp.add_argument('--filter-ego-hood', dest='filter_ego_hood', action='store_true')
+    hood_grp.add_argument('--no-ego-hood-filter', dest='filter_ego_hood', action='store_false')
+    ap.set_defaults(filter_ego_hood=None)
     ap.add_argument('--device', default='auto')
     ap.add_argument('--max-frames', type=int, default=None)
     args = ap.parse_args()
@@ -40,6 +44,7 @@ def main():
         depth_backend=args.depth_backend,
         enable_temporal_filter=(not args.no_temporal_filter),
         coast_frames=args.coast_frames,
+        filter_ego_hood=args.filter_ego_hood,
     )
 
     def log_cb(item, seen, lane_total):

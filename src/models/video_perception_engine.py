@@ -12,7 +12,7 @@ import time
 import cv2
 import numpy as np
 
-from src.models.coco_road_adapter import COCO_ROAD_IDS, map_coco_to_song_classes
+from src.models.coco_road_adapter import COCO_ROAD_IDS, bbox_iou, map_coco_to_song_classes
 from src.models.lane_adaptive import AdaptiveLaneDetector, classify_lighting
 from src.models.metric_depth import (
     SUPPORTED_DEPTH_BACKENDS,
@@ -204,6 +204,94 @@ def draw_annotated_frame(
     return overlay
 
 
+def is_ego_hood_geometry(
+    det: dict,
+    img_w: int,
+    img_h: int,
+    *,
+    bottom_y2_ratio: float = 0.96,
+    min_width_ratio: float = 0.50,
+    max_height_ratio: float = 0.42,
+    center_left_max: float = 0.35,
+    center_right_min: float = 0.65,
+    min_aspect_ratio: float = 3.5,
+    min_area_ratio: float = 0.10,
+) -> bool:
+    """Return True when a Car bbox matches the flat, bottom-edge-spanning ego-hood reflection signature."""
+    if det.get('class') != 'Car' or img_w <= 0 or img_h <= 0:
+        return False
+    x1, y1, x2, y2 = (float(v) for v in det['bbox_xyxy'])
+    bw = max(0.0, x2 - x1)
+    bh = max(1.0, y2 - y1)
+    w_f, h_f = float(img_w), float(img_h)
+    return (
+        (y2 / h_f) >= bottom_y2_ratio
+        and (bw / w_f) >= min_width_ratio
+        and (bh / h_f) <= max_height_ratio
+        and (x1 / w_f) <= center_left_max
+        and (x2 / w_f) >= center_right_min
+        and (bw / bh) >= min_aspect_ratio
+        and ((bw * bh) / (w_f * h_f)) >= min_area_ratio
+    )
+
+
+class EgoHoodReflectionFilter:
+    """Conservative geometric + optional cross-frame static filter for dashcam ego-hood/windshield FPs."""
+
+    def __init__(
+        self,
+        *,
+        enabled: bool = True,
+        min_static_frames: int = 3,
+        relaxed_aspect_ratio: float = 2.8,
+        static_iou_thr: float = 0.70,
+        static_dx_ratio: float = 0.04,
+    ):
+        self.enabled = bool(enabled)
+        self.min_static_frames = max(1, int(min_static_frames))
+        self.relaxed_aspect_ratio = float(relaxed_aspect_ratio)
+        self.static_iou_thr = float(static_iou_thr)
+        self.static_dx_ratio = float(static_dx_ratio)
+        self._prev_candidates: list[dict] = []
+
+    def reset(self) -> None:
+        self._prev_candidates.clear()
+
+    def filter_frame(self, objects_2d: list[dict], img_w: int, img_h: int) -> tuple[list[dict], int]:
+        if not self.enabled:
+            return objects_2d, 0
+        kept: list[dict] = []
+        dropped = 0
+        next_candidates: list[dict] = []
+        w_f = max(1.0, float(img_w))
+
+        for det in objects_2d:
+            if is_ego_hood_geometry(det, img_w, img_h):
+                dropped += 1
+                continue
+            # Secondary path: catch slightly taller windshield glare that stays anchored across frames.
+            if is_ego_hood_geometry(
+                det, img_w, img_h,
+                max_height_ratio=0.45,
+                min_aspect_ratio=self.relaxed_aspect_ratio,
+                min_area_ratio=0.09,
+            ):
+                bb = [float(v) for v in det['bbox_xyxy']]
+                xc = 0.5 * (bb[0] + bb[2])
+                streak = 1
+                for prev in self._prev_candidates:
+                    if bbox_iou(prev['bbox'], bb) >= self.static_iou_thr and abs(xc - prev['xc']) / w_f <= self.static_dx_ratio:
+                        streak = max(streak, prev['streak'] + 1)
+                next_candidates.append({'bbox': bb, 'xc': xc, 'streak': streak})
+                if streak >= self.min_static_frames:
+                    dropped += 1
+                    continue
+            kept.append(det)
+
+        self._prev_candidates = next_candidates
+        return kept, dropped
+
+
 class DualModeVideoPerception:
     """Unified dual-mode engine for arbitrary Chinese/KITTI monocular driving videos."""
 
@@ -219,6 +307,7 @@ class DualModeVideoPerception:
         depth_backend: str = 'da2_metric_small',
         enable_temporal_filter: bool = True,
         coast_frames: int = 3,
+        filter_ego_hood: bool | None = None,
     ):
         if mode not in ('realtime', 'high_quality'):
             raise ValueError(f'Unsupported mode: {mode}')
@@ -238,6 +327,8 @@ class DualModeVideoPerception:
         self.depth_backend = depth_backend
         self.enable_temporal_filter = bool(enable_temporal_filter)
         self.coast_frames = max(0, int(coast_frames))
+        # Auto-enable hood reflection filter for dashcam profile; default off for roof-mounted KITTI.
+        self.filter_ego_hood = (detector_profile == 'china_general') if filter_ego_hood is None else bool(filter_ego_hood)
         if depth_interval is None:
             self.depth_interval = 3 if (mode == 'realtime' and depth_backend == 'da2_metric_small') else 1
         else:
@@ -473,6 +564,7 @@ class DualModeVideoPerception:
             'depth_interval': self.depth_interval,
             'temporal_filter': self.enable_temporal_filter,
             'coast_frames': self.coast_frames if self.enable_temporal_filter else 0,
+            'ego_hood_filter': self.filter_ego_hood,
             'device': self.device,
         }
         if self._depth_fallback_reason:
@@ -617,13 +709,15 @@ class DualModeVideoPerception:
                 enable_temporal_filter=self.enable_temporal_filter,
                 coast_frames=self.coast_frames,
             )
+            hood_filter = EgoHoodReflectionFilter(enabled=self.filter_ego_hood)
             prev_path = None
             t_start = time.perf_counter()
             idx = 0
 
             while ok:
                 t0 = time.perf_counter()
-                objects_2d = self.detect_objects(frame)
+                raw_objects_2d = self.detect_objects(frame)
+                objects_2d, hood_dropped = hood_filter.filter_frame(raw_objects_2d, w, h)
                 lane_res = self.detect_lanes(frame)
                 depth_map = self.infer_depth(frame, frame_index=idx)
                 lanes_2d = [ln['points'] if isinstance(ln, dict) else ln for ln in lane_res['lines']]
@@ -667,6 +761,7 @@ class DualModeVideoPerception:
                     'lighting': lane_res['lighting'],
                     'route': lane_res['route'],
                     'depth_active': depth_map is not None,
+                    'ego_hood_dropped': int(hood_dropped),
                     'counts': {c: int(frame_counts.get(c, 0)) for c in CLASSES},
                     'mode': self.mode,
                 }
@@ -703,6 +798,7 @@ class DualModeVideoPerception:
         replay_frames = []
         seen = Counter({c: 0 for c in CLASSES})
         lane_total = 0
+        hood_dropped_total = 0
         fps_out = 15.0
         size_out = None
         n_frames = 0
@@ -723,6 +819,7 @@ class DualModeVideoPerception:
                     n_frames += 1
                     seen.update(item['counts'])
                     lane_total += len(item['lanes_2d'])
+                    hood_dropped_total += int(item.get('ego_hood_dropped', 0))
                     f_jsonl.write(json.dumps({
                         'frame_index': item['frame_index'],
                         'timestamp_s': item['timestamp_s'],
@@ -766,6 +863,8 @@ class DualModeVideoPerception:
             'peak_vram_mb': self.last_peak_vram_mb,
             'temporal_filter': self.enable_temporal_filter,
             'coast_frames': self.coast_frames if self.enable_temporal_filter else 0,
+            'ego_hood_filter': self.filter_ego_hood,
+            'ego_hood_filtered': int(hood_dropped_total),
             'class_counts': {c: int(seen.get(c, 0)) for c in CLASSES},
             'lane_segments': int(lane_total),
             'model_info': self.model_info(),
