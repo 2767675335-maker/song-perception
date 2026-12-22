@@ -1,0 +1,95 @@
+# 开题答辩素材包（2027-01-10）
+
+> 项目：**Song 自动驾驶多任务感知与三维实景可视化系统**  
+> 整理日期：2026-12-22（分支：`fix/ego-hood-fp-and-defense-pack`，基线 `main @ 8cb557e`）  
+> 主任务：汽车（Car）、行人（Pedestrian）、骑行者（Cyclist）二维/三维检测与车道线识别（路面箭头检测暂停）。
+
+---
+
+## 1. 系统架构一句话总览
+
+> **以单目视频为输入，通过「2D 检测（YOLO26s/m；KITTI 专精支持 YOLO11m+v8s）+ 昼夜自适应车道线（SegFormer / CLRerNet）+ 单目度量深度（DA2-Metric-S 默认 / 可插拔流式 MVDA-S）+ 3D 时序滤波（ByteTrack + 常速卡尔曼 + 漏检速度外推）+ 自车引擎盖反光过滤 + 离线 Three.js Tesla FSD Reality View」构成端到端双模感知与三维回放系统，并在离线科研基准上以冻结「4 架构 12 路 3D WBF」和「Stage 9 五模型昼夜路由车道线」锁定准确率上限。**
+
+```
+输入视频/图像
+ ├─ 目标检测: china_general (YOLO26s/m FP16, 人+车合并为 Cyclist) / kitti_locked (4-Arch 12-Way 离线冠军)
+ ├─ 车道线:   realtime (SegFormer-B4 FP16 / CLRerNet CUDA FP16) / high_quality (Stage 9 五模型 0.7500/0.7532)
+ ├─ 深度抬升: DA2-Metric-Outdoor-Small FP16 (默认, interval=3) | 可插拔 MVDA-Small (流式对照) | DA3_* (占位)
+ ├─ 几何后处理: 引擎盖反光过滤 → 单调二次车道线拟合 → ByteTrack + CV-Kalman (x/y/z) + coast=3 + 航向限幅 ±0.45 rad
+ └─ 双端可视化: 2D 标签防重叠叠加视频 (annotated.mp4) + 离线 Three.js 对象池与 60 FPS lerp 3D 回放 (reality_view.html)
+```
+
+---
+
+## 2. 离线科研冠军基准（论文准确率锚点）
+
+| 任务模块 | 正式锁定方案 | 核心数据集与划分 | 关键实测指标 | 相对旧版提升 |
+|---|---|---|---|---|
+| **3 类 3D 检测** | `4-Arch 12-Way` 3D WBF（Voxel R-CNN + PV-RCNN + PointPillars + CenterPoint Ep70/Ep60，含 2D 路由） | KITTI Val (`1,218` fr, drive-disjoint) | **`86.11%`** mAP (`91.14 / 78.29 / 88.91`), Ped `F1 0.7844` | vs `Plan B 75.91%`: **`+10.20 pp`** |
+| **3 类 3D 检测** | 同上（参数冻结单次交叉验证） | KITTI Holdout (`986` fr) | **`79.93%`** mAP (`89.77 / 67.19 / 82.84`), Ped `F1 0.6837` | vs `Plan B 72.52%`: **`+7.41 pp`** |
+| **白天车道线** | Stage 9 五模型（`M2F Sem+Pan v3 + B2 谷底切分/否决 + 0.5*(B4+B5) 补召回`） | KITTI `22fr` 盲测 / `ind12_codex` / `curb21` | **`0.7500`** (`P 81.1% / R 69.8%`, `30/7/13`) / `0.7500` / `FP=12` | vs `CLRerNet TRIM8_14`: **`+43.89 pp`**, FP **`-73.3%`** |
+| **夜间车道线** | `CLRerNet DLA-34`（RAW, `th=0.41`，亮度物理路由 `103/103 = 100%`） | CULane `night 60fr` | **`0.7532`** (`P 84.4% / R 68.0%`, `119/22/56`) | vs `M2F night 0.0303`: **`24.9×`** |
+
+> 详情见 [perception_experiments_summary.md](file:///c:/Users/27676/OneDrive/桌面/Song-Windows-Training/writing/thesis/perception_experiments_summary.md)。
+
+---
+
+## 3. 实时视频感知 Studio 演进与消融数据表（RTX 3050 4 GB，各 30 帧）
+
+### 3.1 阶段演进总表
+
+| 阶段 / 分支 | 代表提交 | 核心改动 | 北京 30fr FPS | 高速 30fr FPS | KITTI 30fr FPS | 显存峰值 (MB) | 检出 Car/Ped/Cyc（北京 / 高速 / KITTI） | 车道线 (段/帧) | 单测通过率 |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| **初始实时双模版** (`depth+ByteTrack+Three.js`) | `572b8fe` / `0ef35e8` | YOLO26s + DA2-Metric-S + 单调车道线 + 航向限幅 `±0.45 rad` | `1.67` | `1.55`\* | `1.67` | — | `149/22/3` / — / `191/49/6` | `4.23` / — / `1.50` | `31/31`\* |
+| **`opt/studio-3items`**（工程优化） | `3d16243` (`4fa5b31`) | 2D 标签防重叠 + Three.js `entityPool` & 60 FPS `lerp` + FP16 `B4`/CUDA `CLRerNet` (`7.6×`) + `depth_interval=3` | **`2.63`** | `1.98` (B2: `3.87`)\*\* | — | — | `148/22/3` / `57/0/0` / — | `4.23` / `6.17` / — | `34/34` (`12+22`) |
+| **`opt/temporal-depth-eval`**（旧版基线） | `d718598` (`legacy_ema`) | `enable_temporal_filter=False`（原 `alpha=0.45` EMA + `age<=1`） | `1.48` | `2.56` | `2.28` | `704.8` / `643.2` / `643.2` | `148/22/3` / `57/0/0` / `193/48/6` | `4.23` / `6.17` / `1.50` | — |
+| **`opt/temporal-depth-eval`**（+时序滤波） | `d718598` (`8cb557e`) | 默认开启常速卡尔曼 (`x/y/z`) + `coast_frames=3` + 插件化深度后端 | `1.32` | `2.60` | `2.15` | `724.7` / `662.5` / `643.6` | `149/22/3` / `57/0/0` / `194/48/6` | `4.23` / `6.17` / `1.50` | `37/37` (`15+22`) |
+| **本轮 `fix/ego-hood-fp-and-defense-pack`** | 当前分支 | 可配置自车引擎盖/前挡玻璃反光误检过滤（`china_general` 默认开，`kitti_locked` 默认关） | `1.67` | **`2.61`** | **`2.73`** | `704.8` / `661.1` / `644.1` | **`131/22/3`** (`-18` 假框) / **`57/0/0`** (`-0`) / **`194/48/6`** (`-0`) | `4.23` / `6.17` / `1.50` | **`38/38` (`16+22`)** |
+
+> \* `1.55 FPS` 与 `31/31` 来自 `opt/studio-3items` 前实测基线记录（`0ef35e8`）；本机 WSL2 未安装 `pytest`，后续 `34/34 → 37/37 → 38/38` 均为独立 Python test runner 执行结果。  
+> \*\* 高速 `B2` 选项虽达 `3.87 FPS`（稳态 `6.40 FPS`），但在北京逆光 `f20` 出现明显左下/右侧眩光误检且 KITTI 22fr 落后 `B4` `10.42 pp`，故默认保持 `segformer_b4`。  
+> 另：`demo_beijing_realtime` 各阶段 FPS（`1.32–2.63`）差异含冷启动、夜间 `CLRerNet` 首次载入及 GPU 时钟波动，稳定长片段（如高速 30fr）已从 `1.55 → 2.61 FPS`。
+
+### 3.2 3D 时序滤波与漏检保持消融（`legacy_ema` → `kf_coast` → `+引擎盖过滤`）
+
+| 场景 | 方案 | 连续轨迹 (≥4帧) | 轨迹总帧数 | 断帧 / 缺失帧 | 去趋势 `z_std` (m) | 帧间 `Δz_std` (m) | 帧间 `Δx_std` (m) | `Δyaw_std` (rad) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| `demo_beijing_realtime` | `legacy_ema` | 17 | 235 | 18 / 28 | 0.3658 | 0.3452 | 0.2932 | 0.0514 |
+| `demo_beijing_realtime` | `kf_coast` | 50 | 350 | 6 / 13 | 0.1495 (`-59.1%`) | 0.1731 (`-49.9%`) | 0.2126 (`-27.5%`) | 0.0147 (`-71.4%`) |
+| `demo_beijing_realtime` | **`kf_coast + hood_filter`** | 50 | 329 | **6 / 13** | **0.1418** (`-61.2%`) | **0.1707** (`-50.6%`) | **0.2063** (`-29.6%`) | **0.0138** (`-73.2%`) |
+| `demo_highway_continuous` | `legacy_ema` | 4 | 52 | 0 / 0 | 0.2266 | 0.3393 | 0.3008 | 0.0906 |
+| `demo_highway_continuous` | **`kf_coast (+ hood_filter)`** | 5 | 58 | 0 / 0 | **0.1886** (`-16.8%`) | **0.2220** (`-34.6%`) | **0.2080** (`-30.9%`) | **0.0408** (`-55.0%`) |
+| `demo_kitti_yolo26_depth` | `legacy_ema` | 28 | 326 | 24 / 36 | 0.3236 | 0.4102 | 0.3586 | 0.0506 |
+| `demo_kitti_yolo26_depth` | **`kf_coast (+ hood_filter)`** | 67 | 483 | **6 / 9** | **0.1822** (`-43.7%`) | **0.2077** (`-49.4%`) | **0.2349** (`-34.5%`) | **0.0167** (`-67.0%`) |
+
+### 3.3 单目 / 流式深度后端对比（`highway_continuous_demo_12s.mp4`, 30fr, `interval=1`）
+
+| 深度后端 | 单模块稳态 (ms / FPS) | 单模块显存 (MB) | 路面中位深度 (m) | 天空 120m 饱和 | 端到端 FPS | 端到端显存 (MB) | 去趋势 `z_std` (m) | 帧间 `Δz_std` (m) | 结论 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| **`da2_metric_small`** (FP16) | **`92.7` / `10.79`** | **`255.2`** | `16.65` | **`0.0%`** | **`2.12`** | **`660.5`** | **`0.3111`** | `0.3655` | **默认稳定后端** |
+| `mvda_small` (流式 FP16) | `290.4` / `3.44` | `1114.5` | `16.12` | `46.7%` | `1.46` | `1239.6` | `0.4227` | **`0.2709`** (`-25.9%`) | 可插拔实验对照 |
+| `da3_small` / `da3_metric_large` | 未就绪 | — | — | — | — | — | — | — | 缺 `depth_anything_3` 包及权重（`da3_small` 仅相对深度；`da3_metric_large` 334M 显存偏紧） |
+
+> 完整原始数据：[temporal_depth_benchmark_report.md](file:///c:/Users/27676/OneDrive/桌面/Song-Windows-Training/docs/temporal_depth_benchmark_report.md)、[temporal_depth_benchmark_results.json](file:///c:/Users/27676/OneDrive/桌面/Song-Windows-Training/docs/temporal_depth_benchmark_results.json)。
+
+### 3.4 自车引擎盖误检过滤效果（北京 `f00–f26`）
+- **根因**：通用 COCO `YOLO26s` 在车内前挡风玻璃视角下，把自车引擎盖/玻璃反光识别为高宽比 `4.30–6.26`、贴底边（`y2/h ≥ 0.99`）、横跨画面中央 `58.7%–98.6%` 宽度的扁平 `Car` 假框（共 `18` 帧次：`f00, f01, f03–f11, f13–f15, f17–f19, f26`）；且原 `f21/f22` 左侧真实边缘车辆曾被 ByteTrack 误吸附到该假框 ID `#5`。
+- **修复**：前置 `EgoHoodReflectionFilter`（单帧扁平贴底居中几何特征 + 可选 3 帧静止确认），过滤 `18` 帧假框且**不影响 `highway`（`0` 误杀）与 `KITTI`（`0` 误杀）**；同时释放 `f21/f22` 真实车辆独立跟踪。
+- **对比图**：[hood_fix_before_after.jpg](file:///c:/Users/27676/OneDrive/桌面/Song-Windows-Training/outputs/video_perception/demo_beijing_realtime/hood_fix_before_after.jpg)。
+
+---
+
+## 4. 现存局限与下一步计划（诚实披露）
+
+1. **端侧算力与显存边界**：RTX 3050 Laptop 仅 `4 GB` VRAM，`da3_metric_large`（334M ViT-L，约 `1.34 GB` FP32 权重）在同时驻留 `YOLO26 + SegFormer` 时余量偏紧；`mvda_small` 在无 `xformers` 环境下显存升至 `1.24 GB`、速度降至 `1.46 FPS` 且存在训练免微调 streaming 低频漂移。
+2. **实时性距离车载 30 FPS 仍有差距**：当前 `realtime` 含编码与导出约 `1.67–2.73 FPS`（稳态纯推理约 `4.9–6.4 FPS`），尚未导出 TensorRT / ONNX FP16 引擎。
+3. **极端工况与跨场景泛化**：北京片段为多场景拼接视频，`f23` 侧窗反光三轮车仍依赖检测器泛化；夜间强眩光（对向远光灯）、湿滑路面镜面反光及隧道急剧亮度切换仍存在漏检/误检；几何启发式引擎盖过滤在极低机位/超近距横向截断车尾场景需依赖可配置开关（如 `kitti_locked` 默认关闭）。
+4. **评估口径透明说明**：
+   - 本机 WSL2 未安装 `pytest`，单元测试以独立脚本入口运行（`38/38 PASSED`）。
+   - `986` 帧 KITTI Holdout 曾于早期评估 `Plan B/U1`，但在 4 架构训练与调参阶段完全冻结未触碰；KITTI Tracking 21 条序列已核验 100% 与 KITTI Object 重叠，未作独立测试集。
+   - 车道线 `SegFormer-B2/B4/B5` 训练含 `curb21` 负样本；`AGG_22FR`（22 帧）与 `ind12_codex`（12 帧）均为按驾驶序列严格隔离的未见盲测帧。
+5. **1 月 10 日开题后下一步计划**：
+   - **车道线继续突破（Stage 10）**：待 Kaggle GPU 周配额重置或新账号就绪后，完成 `UPerNet-ConvNeXt-Base + 真实 TuSimple 2,000 + CULane 1,200 + KITTI 3,000` 满 10 轮训练（Epoch 1 已验证 `loss 0.72474`、`mean_fp_frac 8.9e-5`，均显著优于 B4/B5 Epoch 1）。
+   - **推理加速**：针对 `YOLO26s` + `SegFormer-B2/B4` + `DA2-Metric-S` 尝试 TensorRT/ONNX FP16 量化与异步流水线，冲刺 `15–25 FPS`。
+   - **真实长视频验收**：使用用户实拍中文连续行车视频（含昼夜切换、拥堵跟车、匝道弯道）完成完整演示录屏与定性/定量案例集。
+   - **论文定稿**：将本表与 [temporal_depth_benchmark_report.md](file:///c:/Users/27676/OneDrive/桌面/Song-Windows-Training/docs/temporal_depth_benchmark_report.md) 同步并入毕设正文实验章节与消融图表。

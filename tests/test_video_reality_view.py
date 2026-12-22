@@ -335,6 +335,55 @@ def test_depth_backend_registry_fallback_and_scene_cut_reset():
     assert stub.resets == 1 and stub.calls == 3
 
 
+def test_ego_hood_reflection_filter_and_close_car_preservation():
+    from src.models.video_perception_engine import (
+        DualModeVideoPerception,
+        EgoHoodReflectionFilter,
+        is_ego_hood_geometry,
+    )
+
+    flt = EgoHoodReflectionFilter(enabled=True)
+    # Beijing f00 / f05 / f26 ego-hood reflection bboxes on 960x540
+    hood_f00 = {'class': 'Car', 'confidence': 0.413, 'bbox_xyxy': [86.2, 398.2, 950.2, 536.2]}
+    hood_f05 = {'class': 'Car', 'confidence': 0.702, 'bbox_xyxy': [156.8, 403.1, 928.5, 536.6]}
+    hood_f26 = {'class': 'Car', 'confidence': 0.296, 'bbox_xyxy': [147.6, 404.2, 851.2, 536.2]}
+    assert is_ego_hood_geometry(hood_f00, 960, 540)
+    assert is_ego_hood_geometry(hood_f05, 960, 540)
+    assert is_ego_hood_geometry(hood_f26, 960, 540)
+
+    # Legitimate close cars MUST be preserved:
+    # 1. Close leading vehicle filling the ego lane right in front (tall, realistic aspect ~1.4)
+    close_lead = {'class': 'Car', 'confidence': 0.92, 'bbox_xyxy': [200.0, 140.0, 760.0, 535.0]}
+    # 2. Close side-parked KITTI cars touching the bottom edge (real f02 & f14 detections on 1242x374)
+    kitti_left = {'class': 'Car', 'confidence': 0.945, 'bbox_xyxy': [0.5, 206.6, 401.7, 373.3]}
+    kitti_right = {'class': 'Car', 'confidence': 0.938, 'bbox_xyxy': [858.2, 187.7, 1242.0, 372.3]}
+    # 3. Beijing f21 real left-side car previously hijacked onto track #5
+    bj_f21_left = {'class': 'Car', 'confidence': 0.735, 'bbox_xyxy': [0.3, 259.5, 170.2, 533.2]}
+    assert not is_ego_hood_geometry(close_lead, 960, 540)
+    assert not is_ego_hood_geometry(kitti_left, 1242, 374)
+    assert not is_ego_hood_geometry(kitti_right, 1242, 374)
+    assert not is_ego_hood_geometry(bj_f21_left, 960, 540)
+
+    kept, dropped = flt.filter_frame([hood_f00, close_lead, bj_f21_left], 960, 540)
+    assert dropped == 1 and len(kept) == 2 and kept[0] is close_lead and kept[1] is bj_f21_left
+
+    # Cross-frame static confirmation catches slightly taller bottom windshield glare (aspect ~3.1)
+    glare = {'class': 'Car', 'confidence': 0.50, 'bbox_xyxy': [120.0, 310.0, 840.0, 536.0]}
+    assert not is_ego_hood_geometry(glare, 960, 540)
+    flt.reset()
+    k1, d1 = flt.filter_frame([glare], 960, 540)
+    k2, d2 = flt.filter_frame([glare], 960, 540)
+    k3, d3 = flt.filter_frame([glare], 960, 540)
+    assert (len(k1), d1) == (1, 0) and (len(k2), d2) == (1, 0) and (len(k3), d3) == (0, 1)
+
+    # Disabled switch passes all detections through untouched; profile defaults match dashcam vs KITTI roof cam
+    flt_off = EgoHoodReflectionFilter(enabled=False)
+    k_off, d_off = flt_off.filter_frame([hood_f00], 960, 540)
+    assert len(k_off) == 1 and d_off == 0
+    assert DualModeVideoPerception(device='cpu', detector_profile='china_general').filter_ego_hood is True
+    assert DualModeVideoPerception(device='cpu', detector_profile='kitti_locked').filter_ego_hood is False
+
+
 if __name__ == '__main__':
     test_monocular_ground_projector_box_and_lanes()
     test_simple_bev_tracker_persistence_and_smoothing()
@@ -351,4 +400,5 @@ if __name__ == '__main__':
     test_kalman_smoothing_reduces_depth_jitter()
     test_track_coasting_extrapolates_and_recycles()
     test_depth_backend_registry_fallback_and_scene_cut_reset()
-    print('ALL 15 test_video_reality_view tests PASSED')
+    test_ego_hood_reflection_filter_and_close_car_preservation()
+    print('ALL 16 test_video_reality_view tests PASSED')
