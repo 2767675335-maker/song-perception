@@ -384,6 +384,79 @@ def test_ego_hood_reflection_filter_and_close_car_preservation():
     assert DualModeVideoPerception(device='cpu', detector_profile='kitti_locked').filter_ego_hood is False
 
 
+def test_cipv_selection_and_ttc_boundary_guards():
+    from src.models.monocular_3d_lift import CIPVRiskEstimator, compute_ttc_and_risk
+
+    # Boundary guards: zero speed, receding speed, NaN/inf, ultra-close range
+    assert compute_ttc_and_risk(20.0, 0.0) == (None, 'safe')
+    assert compute_ttc_and_risk(20.0, 3.5) == (None, 'safe')
+    assert compute_ttc_and_risk(20.0, float('nan')) == (None, 'safe')
+    assert compute_ttc_and_risk(20.0, -0.1) == (None, 'safe')
+    ttc_c, risk_c = compute_ttc_and_risk(15.0, -4.0)
+    assert ttc_c == 3.75 and risk_c == 'caution', (ttc_c, risk_c)
+    ttc_w, risk_w = compute_ttc_and_risk(10.0, -5.0)
+    assert ttc_w == 2.0 and risk_w == 'warning', (ttc_w, risk_w)
+    # Very close vehicle triggers warning even if speed is stationary
+    assert compute_ttc_and_risk(6.0, 0.0) == (None, 'warning')
+
+    ego_path = [[0.0, 4.0], [0.0, 20.0], [0.0, 40.0]]
+    est = CIPVRiskEstimator(fps=10.0)
+
+    # Empty frame -> safe clear state
+    c0, _ = est.update(0, [], ego_path)
+    assert c0['has_cipv'] is False and c0['risk_level'] == 'safe' and c0['ttc_s'] is None
+
+    # Adjacent-lane closer car (x=4.5, z=10) must NOT override ego-lane lead car (x=0.3, z=20)
+    objs_f1 = [
+        [0, 4.5, 10.0, 1.85, 4.45, 1.55, 0.0, 1, 0.9],
+        [0, 0.3, 20.0, 1.85, 4.45, 1.55, 0.0, 2, 0.9],
+    ]
+    c1, m1 = est.update(1, objs_f1, ego_path)
+    assert c1['has_cipv'] and c1['track_id'] == 2 and m1[2]['is_cipv'] and not m1[1]['is_cipv']
+
+    # Same-frame duplicate index (df=0) must not divide by zero
+    c1_dup, _ = est.update(1, objs_f1, ego_path)
+    assert c1_dup['track_id'] == 2
+
+    # Lead car closes rapidly (-1.0m / 0.1s = -10 m/s): 19m -> TTC=1.9s -> warning
+    objs_f2 = [[0, 0.3, 19.0, 1.85, 4.45, 1.55, 0.0, 2, 0.9]]
+    c2, _ = est.update(2, objs_f2, ego_path)
+    assert c2['rel_speed_mps'] == -10.0 and c2['ttc_s'] == 1.9 and c2['risk_level'] == 'warning', c2
+
+    # Receding car (+1.0m / 0.1s = +10 m/s) -> finite positive speed, ttc_s is None
+    est_rec = CIPVRiskEstimator(fps=10.0)
+    est_rec.update(0, [[0, 0.0, 20.0, 1.85, 4.45, 1.55, 0.0, 9, 0.9]], ego_path)
+    cr, _ = est_rec.update(1, [[0, 0.0, 21.0, 1.85, 4.45, 1.55, 0.0, 9, 0.9]], ego_path)
+    assert cr['rel_speed_mps'] == 10.0 and cr['ttc_s'] is None and cr['risk_level'] == 'safe', cr
+
+
+def test_longrun_track_and_cipv_cache_bounds():
+    from src.models.monocular_3d_lift import CIPVRiskEstimator
+
+    proj = MonocularGroundProjector(1280, 720)
+    tr = SimpleBEVTracker(max_active_tracks=32, max_age=3, coast_frames=3)
+    cipv = CIPVRiskEstimator(fps=25.0, max_history_tracks=32, max_stale_frames=10)
+    ego_path = [[0.0, 4.0], [0.0, 40.0]]
+
+    for fi in range(250):
+        # Burst 45 distinct well-separated detections across several frames to stress eviction
+        dets = [
+            {'class': 'Car', 'confidence': 0.85, 'bbox_xyxy': [float(50 + (k * 26) % 1140), 380.0, float(80 + (k * 26) % 1140), 420.0]}
+            for k in range(45)
+        ]
+        objs_3d = tr.update(dets, proj)
+        cipv.update(fi, objs_3d, ego_path)
+        assert len(tr._tracks) <= 32, f'Active track cache leaked at f{fi}: {len(tr._tracks)}'
+        assert len(cipv._history) <= 32, f'CIPV history leaked at f{fi}: {len(cipv._history)}'
+
+
+def test_reality_view_cipv_corridor_views_and_trails():
+    rv = (ROOT / 'tools/reality_view.html').read_text(encoding='utf-8')
+    assert 'clearDynamic' not in rv
+    for token in ('btnChase', 'btnBev', 'btnFree', 'cipvHud', 'cipvRingMesh', 'trailFreePool', 'vertexColors'):
+        assert token in rv, f'Missing expected token in reality_view.html: {token}'
+
+
 if __name__ == '__main__':
     test_monocular_ground_projector_box_and_lanes()
     test_simple_bev_tracker_persistence_and_smoothing()
@@ -401,4 +474,7 @@ if __name__ == '__main__':
     test_track_coasting_extrapolates_and_recycles()
     test_depth_backend_registry_fallback_and_scene_cut_reset()
     test_ego_hood_reflection_filter_and_close_car_preservation()
-    print('ALL 16 test_video_reality_view tests PASSED')
+    test_cipv_selection_and_ttc_boundary_guards()
+    test_longrun_track_and_cipv_cache_bounds()
+    test_reality_view_cipv_corridor_views_and_trails()
+    print('ALL 19 test_video_reality_view tests PASSED')

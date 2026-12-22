@@ -34,6 +34,13 @@ h1 { margin: 0; font-size: clamp(17px, 2.2vw, 22px); font-weight: 650; }
 .view-tools { position: absolute; left: 14px; top: 14px; display: flex; gap: 6px; flex-wrap: wrap; z-index: 5; }
 .vbtn { padding: 6px 11px; border-radius: 999px; border: 1px solid rgba(148,197,220,.32); background: rgba(11,18,26,.72); backdrop-filter: blur(8px); color: #dcecf5; font-size: 11px; font-weight: 600; cursor: pointer; }
 .vbtn.active, .vbtn:hover { background: rgba(30,115,168,.62); border-color: #38bdf8; color: #fff; }
+.cipv-hud { position: absolute; left: 14px; bottom: 72px; display: flex; align-items: center; gap: 10px; padding: 8px 13px; border-radius: 12px; background: rgba(8,14,20,.78); border: 1px solid rgba(56,189,248,.35); backdrop-filter: blur(8px); font: 600 12px ui-monospace, monospace; color: #e2f2fb; z-index: 5; flex-wrap: wrap; }
+.cipv-hud.caution { border-color: rgba(245,158,11,.78); background: rgba(34,22,6,.82); }
+.cipv-hud.warning { border-color: rgba(239,68,68,.9); background: rgba(44,10,12,.86); box-shadow: 0 0 20px rgba(239,68,68,.35); }
+.risk-badge { padding: 2px 8px; border-radius: 999px; font-size: 10px; letter-spacing: .08em; background: #0f3b4c; color: #7dd3fc; }
+.cipv-hud.caution .risk-badge { background: #5c3a04; color: #fcd34d; }
+.cipv-hud.warning .risk-badge { background: #6b1116; color: #fca5a5; }
+.cipv-hud b { color: #fff; }
 
 .dock { position: relative; display: flex; align-items: center; gap: 12px; padding: 11px 16px; background: linear-gradient(180deg, rgba(14,22,30,.94), rgba(7,11,16,.99)); border-top: 1px solid rgba(148,197,220,.18); flex-wrap: wrap; }
 .btn { padding: 7px 14px; border-radius: 10px; border: 1px solid #2b4a5e; background: #143245; color: #e0f2fe; font-weight: 600; font-size: 12px; cursor: pointer; }
@@ -65,10 +72,16 @@ h1 { margin: 0; font-size: clamp(17px, 2.2vw, 22px); font-weight: 650; }
   <section class="stage">
     <div id="glWrap" aria-label="Tesla FSD 风格 Three.js 三维追尾视图"></div>
     <div class="view-tools">
-      <button id="btnChase" class="vbtn active" type="button">追尾 Chase</button>
-      <button id="btnClose" class="vbtn" type="button">近景 FSD</button>
-      <button id="btnBev" class="vbtn" type="button">俯视 BEV</button>
+      <button id="btnChase" class="vbtn active" type="button">FSD 追尾</button>
+      <button id="btnBev" class="vbtn" type="button">BEV 鸟瞰</button>
+      <button id="btnFree" class="vbtn" type="button">自由视角</button>
       <button id="btnReset" class="vbtn" type="button">重置</button>
+    </div>
+    <div id="cipvHud" class="cipv-hud" aria-live="polite">
+      <span id="cipvBadge" class="risk-badge">CLEAR</span>
+      <span>前车 <b id="cipvDist">--</b></span>
+      <span>相对速度 <b id="cipvVel">--</b></span>
+      <span>TTC <b id="cipvTtc">--</b></span>
     </div>
     <figure id="pipBox" class="pip" title="点击放大/缩小原画面">
       <img id="front" alt="前视实景叠加画面">
@@ -120,27 +133,30 @@ document.getElementById("modePill").textContent =
 depthPill.textContent = (mi.depth_model || "").includes("Depth") ? "DEPTH-M" : "IPM";
 pipBox.onclick = () => pipBox.classList.toggle("expanded");
 
-let frameIndex = 0, timer = null;
+let frameIndex = 0, timer = null, viewMode = "chase";
 let camTarget = { yaw: 0.0, pitch: 0.34, dist: 14.5 };
 let camCur = { yaw: 0.0, pitch: 0.34, dist: 14.5 };
 let dragging = false, lx = 0, ly = 0;
 
 function setPreset(name) {
-  ["btnChase", "btnClose", "btnBev"].forEach(id => document.getElementById(id).classList.remove("active"));
-  if (name === "bev") { camTarget = { yaw: 0, pitch: 1.32, dist: 34 }; document.getElementById("btnBev").classList.add("active"); }
-  else if (name === "close") { camTarget = { yaw: 0, pitch: 0.22, dist: 9.8 }; document.getElementById("btnClose").classList.add("active"); }
+  viewMode = name;
+  ["btnChase", "btnBev", "btnFree"].forEach(id => document.getElementById(id).classList.remove("active"));
+  if (name === "bev") { camTarget = { yaw: 0, pitch: 1.36, dist: 38 }; document.getElementById("btnBev").classList.add("active"); }
+  else if (name === "free") { camTarget = { yaw: 0.52, pitch: 0.48, dist: 21 }; document.getElementById("btnFree").classList.add("active"); }
   else { camTarget = { yaw: 0, pitch: 0.34, dist: 14.5 }; document.getElementById("btnChase").classList.add("active"); }
   if (!useWebGL) renderFrame(frameIndex);
 }
 document.getElementById("btnChase").onclick = () => setPreset("chase");
-document.getElementById("btnClose").onclick = () => setPreset("close");
 document.getElementById("btnBev").onclick = () => setPreset("bev");
+document.getElementById("btnFree").onclick = () => setPreset("free");
 document.getElementById("btnReset").onclick = () => setPreset("chase");
 glWrap.addEventListener("pointerdown", e => { dragging = true; lx = e.clientX; ly = e.clientY; glWrap.setPointerCapture(e.pointerId); });
 glWrap.addEventListener("pointermove", e => {
   if (!dragging) return;
-  camTarget.yaw = Math.max(-1.25, Math.min(1.25, camTarget.yaw - (e.clientX - lx) * 0.006));
-  camTarget.pitch = Math.max(0.12, Math.min(1.42, camTarget.pitch + (e.clientY - ly) * 0.005));
+  const maxYaw = viewMode === "free" ? Math.PI : 1.45;
+  const maxDistPitch = viewMode === "free" ? 1.48 : 1.42;
+  camTarget.yaw = Math.max(-maxYaw, Math.min(maxYaw, camTarget.yaw - (e.clientX - lx) * 0.006));
+  camTarget.pitch = Math.max(0.08, Math.min(maxDistPitch, camTarget.pitch + (e.clientY - ly) * 0.005));
   lx = e.clientX; ly = e.clientY;
   if (!useWebGL) renderFrame(frameIndex);
 });
@@ -148,14 +164,15 @@ glWrap.addEventListener("pointerup", () => { dragging = false; });
 glWrap.addEventListener("dblclick", () => setPreset("chase"));
 glWrap.addEventListener("wheel", e => {
   e.preventDefault();
-  camTarget.dist = Math.max(6, Math.min(48, camTarget.dist + e.deltaY * 0.02));
+  const maxD = viewMode === "free" ? 68 : 48;
+  camTarget.dist = Math.max(6, Math.min(maxD, camTarget.dist + e.deltaY * 0.025));
   if (!useWebGL) renderFrame(frameIndex);
 }, { passive: false });
 
 // Coordinate mapping: Song (x_right, z_forward, y_up) -> Three.js (x, y_up, -z_forward)
 let useWebGL = false;
 let renderer, scene, camera, fog, hemi, sunLight, roadMat, groundMat, egoGroup, headCones;
-let entityGroup, laneGroup, pathOuterMesh, pathCoreMesh;
+let entityGroup, laneGroup, trailGroup, pathOuterMesh, pathCoreMesh, cipvRingMesh;
 let c2d, ctx2d;
 
 // Object pool keyed by track_id + reusable free lists (eliminates per-frame dispose/recreate)
@@ -163,11 +180,53 @@ const BASE_SEDAN = { b: 1.85, l: 4.45, t: 1.55 };
 const BASE_HEAVY = { b: 2.50, l: 9.00, t: 3.00 };
 const BASE_PED = { t: 1.70 };
 const BASE_CYC = { t: 1.65 };
+const TRAIL_MAX_PTS = 12;
 const entityPool = new Map();
 const freePools = { sedan: [], heavy: [], ped: [], cyc: [] };
+const trailFreePool = [];
 const laneRibbonPool = [];
-let laneGlowMat, laneCoreMat, pathOuterMat, pathCoreMat;
+let laneGlowMat, laneCoreMat, pathOuterMat, pathCoreMat, trailMat, cipvRingMat;
+let activeCipvKey = null, activeRiskLevel = "safe";
 let isPlaying = false, playCursor = 0, lastAnimMs = 0;
+
+function acquireTrail() {
+  if (trailFreePool.length > 0) {
+    const ln = trailFreePool.pop();
+    ln.visible = true;
+    return ln;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(TRAIL_MAX_PTS * 3), 3));
+  geo.setDrawRange(0, 0);
+  const ln = new THREE.Line(geo, trailMat);
+  ln.frustumCulled = false;
+  trailGroup.add(ln);
+  return ln;
+}
+
+function updateTrailGeometry(line, pts) {
+  if (!line || pts.length < 2) {
+    if (line) line.visible = false;
+    return;
+  }
+  const posAttr = line.geometry.getAttribute("position");
+  const arr = posAttr.array;
+  const n = Math.min(TRAIL_MAX_PTS, pts.length);
+  for (let i = 0; i < n; i++) {
+    arr[i * 3] = pts[i][0];
+    arr[i * 3 + 1] = 0.08;
+    arr[i * 3 + 2] = -pts[i][1];
+  }
+  posAttr.needsUpdate = true;
+  line.geometry.setDrawRange(0, n);
+  line.visible = true;
+}
+
+function riskPalette(level) {
+  if (level === "warning") return { outer: 0xef4444, core: 0xfca5a5, ring: 0xff4d4f };
+  if (level === "caution") return { outer: 0xf59e0b, core: 0xfde68a, ring: 0xfbbf24 };
+  return { outer: 0x2aa8ff, core: 0x9be2ff, ring: 0x34d399 };
+}
 
 function poolBucketFor(cat, isHeavy) {
   if (cat === 0) return isHeavy ? "heavy" : "sedan";
@@ -193,6 +252,12 @@ function acquireMesh(bucket) {
 function releaseEntity(entry) {
   entry.mesh.visible = false;
   freePools[entry.bucket].push(entry.mesh);
+  if (entry.trail) {
+    entry.trail.visible = false;
+    entry.trailPts.length = 0;
+    trailFreePool.push(entry.trail);
+    entry.trail = null;
+  }
 }
 
 function applyEntityScale(entry, b, l, t) {
@@ -225,7 +290,7 @@ function rowTrackKey(row, fallbackIdx) {
   return `anon_${row[0]}_${fallbackIdx}`;
 }
 
-function updateRibbonGeometry(mesh, pts2d, halfWBase, yPos) {
+function updateRibbonGeometry(mesh, pts2d, halfWBase, yPos, useGradient = false, rgbHex = 0x2aa8ff) {
   if (!pts2d || pts2d.length < 2) {
     mesh.visible = false;
     return;
@@ -239,15 +304,31 @@ function updateRibbonGeometry(mesh, pts2d, halfWBase, yPos) {
     geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(capVerts * 3), 3));
     posAttr = geo.getAttribute("position");
   }
+  let colAttr = useGradient ? geo.getAttribute("color") : null;
+  if (useGradient && (!colAttr || colAttr.count < nVerts)) {
+    const capVerts = posAttr.count;
+    geo.setAttribute("color", new THREE.BufferAttribute(new Float32Array(capVerts * 3), 3));
+    colAttr = geo.getAttribute("color");
+  }
   const posArr = posAttr.array;
+  const colArr = colAttr ? colAttr.array : null;
+  const cr = ((rgbHex >> 16) & 255) / 255, cg = ((rgbHex >> 8) & 255) / 255, cb = (rgbHex & 255) / 255;
+  const denom = Math.max(1, pts2d.length - 1);
   for (let i = 0; i < pts2d.length; i++) {
     const x = pts2d[i][0], z = pts2d[i][1];
     const hw = typeof halfWBase === "function" ? halfWBase(z) : halfWBase;
     const base = i * 6;
     posArr[base] = x - hw; posArr[base + 1] = yPos; posArr[base + 2] = -z;
     posArr[base + 3] = x + hw; posArr[base + 4] = yPos; posArr[base + 5] = -z;
+    if (colArr) {
+      // Fade corridor brightness from ego vehicle (1.0) down toward horizon (0.14).
+      const fade = 1.0 - 0.86 * Math.pow(i / denom, 1.35);
+      colArr[base] = cr * fade; colArr[base + 1] = cg * fade; colArr[base + 2] = cb * fade;
+      colArr[base + 3] = cr * fade; colArr[base + 4] = cg * fade; colArr[base + 5] = cb * fade;
+    }
   }
   posAttr.needsUpdate = true;
+  if (colAttr) colAttr.needsUpdate = true;
 
   let idxAttr = geo.getIndex();
   if (!idxAttr || idxAttr.count < nIdx) {
@@ -408,17 +489,28 @@ function initWebGL() {
 
   entityGroup = new THREE.Group();
   laneGroup = new THREE.Group();
+  trailGroup = new THREE.Group();
   scene.add(laneGroup);
+  scene.add(trailGroup);
   scene.add(entityGroup);
 
   laneGlowMat = new THREE.MeshBasicMaterial({ color: 0xf2d372, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false });
   laneCoreMat = new THREE.MeshBasicMaterial({ color: 0xf7e7ac, transparent: true, opacity: 0.94, side: THREE.DoubleSide, depthWrite: false });
-  pathOuterMat = new THREE.MeshBasicMaterial({ color: 0x2aa8ff, transparent: true, opacity: 0.34, side: THREE.DoubleSide, depthWrite: false });
-  pathCoreMat = new THREE.MeshBasicMaterial({ color: 0x9be2ff, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false });
+  pathOuterMat = new THREE.MeshBasicMaterial({ color: 0xffffff, vertexColors: true, transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false });
+  pathCoreMat = new THREE.MeshBasicMaterial({ color: 0xffffff, vertexColors: true, transparent: true, opacity: 0.88, side: THREE.DoubleSide, depthWrite: false });
+  trailMat = new THREE.LineBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.58 });
   pathOuterMesh = makePooledRibbon(pathOuterMat);
   pathCoreMesh = makePooledRibbon(pathCoreMat);
   laneGroup.add(pathOuterMesh);
   laneGroup.add(pathCoreMesh);
+
+  const ringGeo = new THREE.RingGeometry(1.05, 1.32, 32);
+  ringGeo.rotateX(-Math.PI / 2);
+  cipvRingMat = new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.88, side: THREE.DoubleSide, depthWrite: false });
+  cipvRingMesh = new THREE.Mesh(ringGeo, cipvRingMat);
+  cipvRingMesh.position.y = 0.045;
+  cipvRingMesh.visible = false;
+  laneGroup.add(cipvRingMesh);
 
   window.addEventListener("resize", () => {
     const w = glWrap.clientWidth || 1280, h = glWrap.clientHeight || 720;
@@ -451,13 +543,23 @@ function initWebGL() {
 
     // Smooth per-entity lerp toward target position & heading at 60 FPS
     const entLerp = 1.0 - Math.exp(-dt * 14.0);
+    let cipvShown = false;
     entityPool.forEach(entry => {
       entry.curX = lerp(entry.curX, entry.targetX, entLerp);
       entry.curZ = lerp(entry.curZ, entry.targetZ, entLerp);
       entry.curYaw = lerpAngle(entry.curYaw, entry.targetYaw, entLerp);
       entry.mesh.position.set(entry.curX, 0, -entry.curZ);
       entry.mesh.rotation.y = entry.cat === 0 ? -entry.curYaw : 0;
+      if (entry.key === activeCipvKey && cipvRingMesh) {
+        cipvRingMesh.position.set(entry.curX, 0.045, -entry.curZ);
+        const s = Math.max(0.85, entry.len * 0.52);
+        cipvRingMesh.scale.set(Math.max(0.85, entry.breadth * 0.68), 1, s);
+        cipvRingMat.color.setHex(riskPalette(activeRiskLevel).ring);
+        cipvRingMesh.visible = true;
+        cipvShown = true;
+      }
     });
+    if (!cipvShown && cipvRingMesh) cipvRingMesh.visible = false;
 
     const camLerp = 1.0 - Math.exp(-dt * 10.0);
     camCur.yaw += (camTarget.yaw - camCur.yaw) * camLerp;
@@ -514,8 +616,10 @@ function updateTargetsInterpolated(idxA, idxB, frac, snap) {
     if (!entry || entry.bucket !== bucket) {
       if (entry) releaseEntity(entry);
       const mesh = acquireMesh(bucket);
+      const trail = acquireTrail();
       entry = {
-        key, cat, bucket, mesh,
+        key, cat, bucket, mesh, trail, trailPts: [[x, z]],
+        breadth: b, len: l,
         curX: x, curZ: z, curYaw: yaw,
         targetX: x, targetZ: z, targetYaw: yaw,
       };
@@ -525,13 +629,22 @@ function updateTargetsInterpolated(idxA, idxB, frac, snap) {
     } else if (snap) {
       entry.curX = x; entry.curZ = z; entry.curYaw = yaw;
       entry.targetX = x; entry.targetZ = z; entry.targetYaw = yaw;
+      entry.breadth = b; entry.len = l;
+      entry.trailPts = [[x, z]];
       entry.mesh.position.set(x, 0, -z);
       entry.mesh.rotation.y = cat === 0 ? -yaw : 0;
     } else {
       entry.targetX = x; entry.targetZ = z; entry.targetYaw = yaw;
+      entry.breadth = b; entry.len = l;
+      const lastPt = entry.trailPts[entry.trailPts.length - 1];
+      if (!lastPt || Math.hypot(x - lastPt[0], z - lastPt[1]) >= 0.35) {
+        entry.trailPts.push([x, z]);
+        if (entry.trailPts.length > TRAIL_MAX_PTS) entry.trailPts.shift();
+      }
     }
     entry.mesh.visible = true;
     applyEntityScale(entry, b, l, t);
+    updateTrailGeometry(entry.trail, entry.trailPts);
   }
 
   // Hide and recycle disappeared track_id meshes without calling dispose()
@@ -542,14 +655,24 @@ function updateTargetsInterpolated(idxA, idxB, frac, snap) {
     }
   }
 
-  // Smoothly interpolate ego driving path ribbon when lengths match
+  const cipv = frA.cipv || {};
+  activeCipvKey = cipv.has_cipv && cipv.track_id !== null && cipv.track_id !== undefined ? "tid_" + cipv.track_id : null;
+  activeRiskLevel = cipv.risk_level || "safe";
+  const pal = riskPalette(activeRiskLevel);
+
+  // Smoothly interpolate ego driving corridor ribbon (25-40m, capped cleanly near CIPV lead vehicle)
   const epA = (frA.ego_path && frA.ego_path.length >= 2) ? frA.ego_path : [[0, 3], [0, 12], [0, 24], [0, 36]];
   const epB = (frB.ego_path && frB.ego_path.length === epA.length) ? frB.ego_path : null;
-  const epCur = (epB && frac > 0)
-    ? epA.map((p, i) => [lerp(p[0], epB[i][0], frac), lerp(p[1], epB[i][1], frac)])
-    : epA;
-  updateRibbonGeometry(pathOuterMesh, epCur, z => Math.max(0.55, 1.0 - z * 0.009), 0.045);
-  updateRibbonGeometry(pathCoreMesh, epCur, 0.09, 0.052);
+  const maxCorridorZ = (cipv.has_cipv && typeof cipv.z_m === "number") ? Math.max(8, Math.min(40, cipv.z_m - 2.0)) : 40;
+  const epCur = [];
+  for (let i = 0; i < epA.length; i++) {
+    const px = (epB && frac > 0) ? lerp(epA[i][0], epB[i][0], frac) : epA[i][0];
+    const pz = (epB && frac > 0) ? lerp(epA[i][1], epB[i][1], frac) : epA[i][1];
+    if (pz <= maxCorridorZ) epCur.push([px, pz]);
+  }
+  if (epCur.length < 2 && epA.length >= 2) epCur.push([epA[0][0], epA[0][1]], [epA[1][0], Math.min(maxCorridorZ, epA[1][1])]);
+  updateRibbonGeometry(pathOuterMesh, epCur, z => Math.max(0.62, 1.15 - z * 0.011), 0.045, true, pal.outer);
+  updateRibbonGeometry(pathCoreMesh, epCur, 0.10, 0.052, true, pal.core);
 }
 
 function updateLanePool(lanes, isNight) {
@@ -605,6 +728,14 @@ function syncHud(idx) {
   document.getElementById("stPed").textContent = nPed;
   document.getElementById("stCyc").textContent = nCyc;
   document.getElementById("stLane").textContent = (fr.lanes || []).length;
+  const cipv = fr.cipv || {};
+  const cipvHud = document.getElementById("cipvHud");
+  const risk = cipv.has_cipv ? (cipv.risk_level || "safe") : "safe";
+  cipvHud.className = "cipv-hud" + (cipv.has_cipv && risk !== "safe" ? " " + risk : "");
+  document.getElementById("cipvBadge").textContent = cipv.has_cipv ? risk.toUpperCase() : "CLEAR";
+  document.getElementById("cipvDist").textContent = (cipv.has_cipv && typeof cipv.distance_m === "number") ? cipv.distance_m.toFixed(1) + " m" : "--";
+  document.getElementById("cipvVel").textContent = (cipv.has_cipv && typeof cipv.rel_speed_mps === "number") ? (cipv.rel_speed_mps >= 0 ? "+" : "") + cipv.rel_speed_mps.toFixed(1) + " m/s" : "--";
+  document.getElementById("cipvTtc").textContent = (cipv.has_cipv && typeof cipv.ttc_s === "number") ? cipv.ttc_s.toFixed(1) + " s" : "--";
   seek.value = frameIndex;
   counter.textContent = `${frameIndex + 1} / ${replay.frames.length} · ${(frameIndex / (replay.fps || 10)).toFixed(1)} s`;
 }
