@@ -222,6 +222,71 @@ def load_culane_dataset(culane_root: Path, list_path: Path, max_samples: int = 4
     return out
 
 
+def load_tusimple_dataset(tusimple_root: Path, max_samples: int = 2000, seed: int = 666) -> list[dict]:
+    """Load TuSimple JSONL highway lane annotations as 3-state visible-paint samples."""
+    label_files = sorted(tusimple_root.rglob('label_data_*.json'))
+    if not label_files:
+        return []
+    out = []
+    for lf in label_files:
+        base_dir = lf.parent
+        for row in lf.read_text(encoding='utf-8', errors='ignore').splitlines():
+            row = row.strip()
+            if not row:
+                continue
+            try:
+                rec = json.loads(row)
+            except json.JSONDecodeError:
+                continue
+            raw_file = rec.get('raw_file')
+            h_samples = rec.get('h_samples') or []
+            lanes = rec.get('lanes') or []
+            if not raw_file or not h_samples or not lanes:
+                continue
+            img_p = base_dir / raw_file
+            if not img_p.is_file():
+                continue
+            polys = []
+            for xs in lanes:
+                pts = [[float(x), float(y)] for x, y in zip(xs, h_samples) if x >= 0]
+                if len(pts) >= 2:
+                    polys.append(pts)
+            if not polys:
+                continue
+            out.append({
+                'image_path': img_p,
+                'polylines': polys,
+                'lines_path': None,
+                'src_w': None,
+                'src_h': None,
+                'is_culane': True,
+                'is_neg': False,
+            })
+    rng = random.Random(seed)
+    if max_samples > 0 and len(out) > max_samples:
+        out = rng.sample(out, max_samples)
+    return out
+
+
+def build_lane_model(arch: str, backbone: str):
+    """Instantiate segmentation model and return (model, encoder_params, decoder_params)."""
+    if arch == 'segformer':
+        from transformers import SegformerForSemanticSegmentation
+
+        model = SegformerForSemanticSegmentation.from_pretrained(
+            backbone, num_labels=1, ignore_mismatched_sizes=True
+        )
+        return model, list(model.segformer.parameters()), list(model.decode_head.parameters())
+    if arch == 'upernet_convnext':
+        from transformers import UperNetForSemanticSegmentation
+
+        model = UperNetForSemanticSegmentation.from_pretrained(
+            backbone, num_labels=1, ignore_mismatched_sizes=True, use_auxiliary_head=False
+        )
+        return model, list(model.backbone.parameters()), list(model.decode_head.parameters())
+    raise ValueError(f'Unsupported arch: {arch}')
+
+
 def eval_curb_negatives(model: nn.Module, neg_samples: list[dict], device: torch.device) -> dict:
     if not neg_samples:
         return {'neg_frames': 0, 'mean_fp_frac': 0.0}
@@ -251,9 +316,13 @@ def main():
     ap.add_argument('--culane-root', type=Path, default=None)
     ap.add_argument('--culane-list', type=Path, default=None)
     ap.add_argument('--culane-max-samples', type=int, default=4000)
+    ap.add_argument('--tusimple-root', type=Path, default=None)
+    ap.add_argument('--tusimple-max-samples', type=int, default=2000)
+    ap.add_argument('--arch', choices=['segformer', 'upernet_convnext'], default='segformer')
     ap.add_argument('--backbone', type=str, default=DEFAULT_BACKBONE)
     ap.add_argument('--thickness', type=int, default=5, help='Lane polyline mask thickness in pixels (use 3 for thin centerlines)')
     ap.add_argument('--overexposure-aug', action='store_true', help='Add strong gamma/glare overexposure aug for bright highways')
+    ap.add_argument('--data-parallel', action='store_true', help='Enable nn.DataParallel across multiple GPUs')
     ap.add_argument('--epochs', type=int, default=15)
     ap.add_argument('--batch-size', type=int, default=8)
     ap.add_argument('--lr', type=float, default=1e-4)
@@ -263,8 +332,6 @@ def main():
     ap.add_argument('--seed', type=int, default=666)
     ap.add_argument('--output', type=Path, required=True)
     args = ap.parse_args()
-
-    from transformers import SegformerForSemanticSegmentation
 
     random.seed(args.seed)
     np.random.seed(args.seed)
@@ -281,20 +348,27 @@ def main():
         cul = load_culane_dataset(args.culane_root, args.culane_list, max_samples=args.culane_max_samples, seed=args.seed)
         print(f'[data] loaded {len(cul)} CULane samples', flush=True)
         samples.extend(cul)
+    if args.tusimple_root:
+        tus = load_tusimple_dataset(args.tusimple_root, max_samples=args.tusimple_max_samples, seed=args.seed)
+        print(f'[data] loaded {len(tus)} TuSimple samples', flush=True)
+        samples.extend(tus)
     assert samples, 'No training samples provided!'
     print(f'[data] total={len(samples)} (neg_eval_unique={len(neg_eval)})', flush=True)
 
+    use_drop_last = bool(args.arch == 'upernet_convnext' or args.data_parallel)
     loader = DataLoader(
         VisibleLaneSegDataset(samples, train=True, seed=args.seed, thickness=args.thickness, overexposure_aug=args.overexposure_aug),
         batch_size=args.batch_size, shuffle=True, num_workers=args.workers,
-        pin_memory=(device.type == 'cuda'), drop_last=False,
+        pin_memory=(device.type == 'cuda'), drop_last=use_drop_last,
     )
 
-    model = SegformerForSemanticSegmentation.from_pretrained(
-        args.backbone, num_labels=1, ignore_mismatched_sizes=True
-    ).to(device)
-    enc_params = list(model.segformer.parameters())
-    dec_params = list(model.decode_head.parameters())
+    raw_model, enc_params, dec_params = build_lane_model(args.arch, args.backbone)
+    raw_model = raw_model.to(device)
+    use_dp = bool(args.data_parallel and device.type == 'cuda' and torch.cuda.device_count() > 1)
+    train_model = nn.DataParallel(raw_model) if use_dp else raw_model
+    if use_dp:
+        print(f'[model] DataParallel enabled across {torch.cuda.device_count()} GPUs (arch={args.arch})', flush=True)
+
     opt = torch.optim.AdamW(
         [{'params': enc_params, 'lr': args.lr * args.backbone_lr_mult}, {'params': dec_params, 'lr': args.lr}],
         weight_decay=1e-4,
@@ -303,31 +377,32 @@ def main():
     scaler = torch.amp.GradScaler('cuda', enabled=(args.amp and device.type == 'cuda'))
 
     args.output.mkdir(parents=True, exist_ok=True)
+    raw_model.config.save_pretrained(args.output)
     history = []
     best_loss = float('inf')
 
     for ep in range(1, args.epochs + 1):
         t0 = time.perf_counter()
-        model.train()
+        train_model.train()
         loss_sum = 0.0
         steps = 0
         for x, y in loader:
             x, y = x.to(device, non_blocking=True), y.to(device, non_blocking=True)
             opt.zero_grad(set_to_none=True)
             with torch.amp.autocast('cuda', enabled=(args.amp and device.type == 'cuda')):
-                logits = model(pixel_values=x).logits
+                logits = train_model(pixel_values=x).logits
                 logits = F.interpolate(logits, size=(IMG_H, IMG_W), mode='bilinear', align_corners=False)
                 loss = masked_bce_dice_loss(logits, y)
             scaler.scale(loss).backward()
             scaler.unscale_(opt)
-            torch.nn.utils.clip_grad_norm_(model.parameters(), 5.0)
+            torch.nn.utils.clip_grad_norm_(raw_model.parameters(), 5.0)
             scaler.step(opt)
             scaler.update()
             loss_sum += float(loss.item())
             steps += 1
         sched.step()
         avg_loss = loss_sum / float(max(1, steps))
-        neg_stats = eval_curb_negatives(model, neg_eval, device)
+        neg_stats = eval_curb_negatives(raw_model, neg_eval, device)
         rec = {
             'epoch': ep,
             'elapsed_s': round(time.perf_counter() - t0, 1),
@@ -337,10 +412,17 @@ def main():
         }
         history.append(rec)
         print(f'[epoch {ep:02d}/{args.epochs}] {rec}', flush=True)
-        torch.save({'state_dict': model.state_dict(), 'epoch': ep, 'metrics': rec, 'backbone': args.backbone}, args.output / 'latest.pth')
+        ckpt_obj = {
+            'state_dict': raw_model.state_dict(),
+            'epoch': ep,
+            'metrics': rec,
+            'arch': args.arch,
+            'backbone': args.backbone,
+        }
+        torch.save(ckpt_obj, args.output / 'latest.pth')
         if avg_loss < best_loss:
             best_loss = avg_loss
-            torch.save({'state_dict': model.state_dict(), 'epoch': ep, 'metrics': rec, 'backbone': args.backbone}, args.output / 'best.pth')
+            torch.save(ckpt_obj, args.output / 'best.pth')
         (args.output / 'metrics_history.json').write_text(json.dumps(history, indent=2) + '\n', encoding='utf-8')
     print(f'[done] best_loss={best_loss:.5f} -> {args.output}', flush=True)
 
