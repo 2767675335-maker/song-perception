@@ -21,8 +21,11 @@ def main():
     ap.add_argument('--mode', choices=('realtime', 'high_quality'), default='realtime')
     ap.add_argument('--detector-profile', choices=('china_general', 'kitti_locked'), default='china_general')
     ap.add_argument('--realtime-lane-model', choices=('segformer_b4', 'segformer_b2'), default='segformer_b4')
+    ap.add_argument('--depth-backend', choices=('da2_metric_small', 'mvda_small', 'da3_small', 'da3_metric_large'), default='da2_metric_small')
     ap.add_argument('--depth-interval', type=int, default=None)
     ap.add_argument('--no-metric-depth', action='store_true')
+    ap.add_argument('--no-temporal-filter', action='store_true')
+    ap.add_argument('--coast-frames', type=int, default=3)
     ap.add_argument('--device', default='auto')
     ap.add_argument('--max-frames', type=int, default=None)
     args = ap.parse_args()
@@ -34,6 +37,9 @@ def main():
         use_metric_depth=(not args.no_metric_depth),
         realtime_lane_model=args.realtime_lane_model,
         depth_interval=args.depth_interval,
+        depth_backend=args.depth_backend,
+        enable_temporal_filter=(not args.no_temporal_filter),
+        coast_frames=args.coast_frames,
     )
 
     def log_cb(item, seen, lane_total):

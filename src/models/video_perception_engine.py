@@ -14,7 +14,10 @@ import numpy as np
 
 from src.models.coco_road_adapter import COCO_ROAD_IDS, map_coco_to_song_classes
 from src.models.lane_adaptive import AdaptiveLaneDetector, classify_lighting
-from src.models.metric_depth import MetricDepthEstimator, resolve_default_depth_dir
+from src.models.metric_depth import (
+    SUPPORTED_DEPTH_BACKENDS,
+    create_depth_estimator,
+)
 from src.models.monocular_3d_lift import (
     CLASSES,
     MonocularGroundProjector,
@@ -213,6 +216,9 @@ class DualModeVideoPerception:
         use_metric_depth: bool = True,
         realtime_lane_model: str = 'segformer_b4',
         depth_interval: int | None = None,
+        depth_backend: str = 'da2_metric_small',
+        enable_temporal_filter: bool = True,
+        coast_frames: int = 3,
     ):
         if mode not in ('realtime', 'high_quality'):
             raise ValueError(f'Unsupported mode: {mode}')
@@ -220,6 +226,8 @@ class DualModeVideoPerception:
             raise ValueError(f'Unsupported detector_profile: {detector_profile}')
         if realtime_lane_model not in ('segformer_b4', 'segformer_b2'):
             raise ValueError(f'Unsupported realtime_lane_model: {realtime_lane_model}')
+        if depth_backend not in SUPPORTED_DEPTH_BACKENDS:
+            raise ValueError(f'Unsupported depth_backend: {depth_backend}')
         import torch
 
         self.mode = mode
@@ -227,8 +235,11 @@ class DualModeVideoPerception:
         self.detector_profile = detector_profile
         self.use_metric_depth = bool(use_metric_depth)
         self.realtime_lane_model = realtime_lane_model
+        self.depth_backend = depth_backend
+        self.enable_temporal_filter = bool(enable_temporal_filter)
+        self.coast_frames = max(0, int(coast_frames))
         if depth_interval is None:
-            self.depth_interval = 3 if mode == 'realtime' else 1
+            self.depth_interval = 3 if (mode == 'realtime' and depth_backend == 'da2_metric_small') else 1
         else:
             self.depth_interval = max(1, int(depth_interval))
         if device is None or device == 'auto':
@@ -243,10 +254,13 @@ class DualModeVideoPerception:
         self._lane_rt_day_fp16 = False
         self._lane_rt_night = None
         self._lane_hq = None
-        self._depth_estimator: MetricDepthEstimator | None = None
+        self._depth_estimator = None
+        self._depth_backend_active = 'none'
+        self._depth_fallback_reason: str | None = None
         self._depth_cache: np.ndarray | None = None
         self._depth_cache_meta: tuple[tuple[int, int], float] | None = None
         self._depth_frame_idx = 0
+        self.last_peak_vram_mb: float | None = None
         self._loaded = False
 
     def _ensure_loaded(self) -> None:
@@ -313,14 +327,36 @@ class DualModeVideoPerception:
         else:
             self._lane_hq = AdaptiveLaneDetector(device=self.device)
 
-        # 3. Metric Depth Estimator (graceful CPU fallback if 4 GB VRAM is tight)
-        if self.use_metric_depth and (resolve_default_depth_dir() / 'config.json').is_file():
+        # 3. Metric Depth Estimator (pluggable backend + graceful CPU/default fallback)
+        if self.use_metric_depth:
             try:
-                self._depth_estimator = MetricDepthEstimator(device=self.device, use_fp16=use_half)
-            except RuntimeError:
+                est, active_name, fb_reason = create_depth_estimator(
+                    self.depth_backend,
+                    device=self.device,
+                    use_fp16=use_half,
+                    allow_fallback=True,
+                )
+                self._depth_estimator = est
+                self._depth_backend_active = active_name
+                self._depth_fallback_reason = fb_reason
+            except RuntimeError as exc:
                 if torch.cuda.is_available():
                     torch.cuda.empty_cache()
-                self._depth_estimator = MetricDepthEstimator(device='cpu', use_fp16=False)
+                try:
+                    est, active_name, fb_reason = create_depth_estimator(
+                        'da2_metric_small', device='cpu', use_fp16=False, allow_fallback=False,
+                    )
+                    self._depth_estimator = est
+                    self._depth_backend_active = active_name
+                    self._depth_fallback_reason = f'CUDA load failed ({exc}); using da2_metric_small on CPU'
+                except FileNotFoundError as fnf:
+                    self._depth_estimator = None
+                    self._depth_backend_active = 'none'
+                    self._depth_fallback_reason = str(fnf)
+            except FileNotFoundError as fnf:
+                self._depth_estimator = None
+                self._depth_backend_active = 'none'
+                self._depth_fallback_reason = str(fnf)
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
         self._loaded = True
@@ -413,29 +449,42 @@ class DualModeVideoPerception:
         return lines
 
     def model_info(self) -> dict:
-        depth_desc = (
-            f"Depth-Anything-V2-Metric-Small ({self._depth_estimator.device.type})"
-            if self._depth_estimator is not None
-            else 'IPM flat-ground fallback'
-        )
+        if self._depth_estimator is not None:
+            label_map = {
+                'da2_metric_small': 'Depth-Anything-V2-Metric-Small',
+                'mvda_small': 'Metric-Video-Depth-Anything-Small',
+            }
+            active = getattr(self._depth_estimator, 'backend_name', self._depth_backend_active)
+            depth_desc = f"{label_map.get(active, active)} ({self._depth_estimator.device.type})"
+        else:
+            depth_desc = 'IPM flat-ground fallback'
         lane_desc = (
             f"{self._lane_rt_day[0] if self._lane_rt_day else self.realtime_lane_model} (day) / CLRerNet (night)"
             if self.mode == 'realtime'
             else 'Stage 9 AdaptiveLaneDetector 5-model (0.7500 day / 0.7532 night)'
         )
-        return {
+        info = {
             'mode': self.mode,
             'detector_profile': self._active_profile or self.detector_profile,
             'object_model': self._active_obj_label or self.detector_profile,
             'lane_model': lane_desc,
             'depth_model': depth_desc,
+            'depth_backend': self._depth_backend_active if self._depth_estimator is not None else self.depth_backend,
+            'depth_interval': self.depth_interval,
+            'temporal_filter': self.enable_temporal_filter,
+            'coast_frames': self.coast_frames if self.enable_temporal_filter else 0,
             'device': self.device,
         }
+        if self._depth_fallback_reason:
+            info['depth_fallback_reason'] = self._depth_fallback_reason
+        return info
 
     def reset_depth_cache(self) -> None:
         self._depth_cache = None
         self._depth_cache_meta = None
         self._depth_frame_idx = 0
+        if self._depth_estimator is not None and hasattr(self._depth_estimator, 'reset_state'):
+            self._depth_estimator.reset_state()
 
     def infer_depth(self, frame_bgr: np.ndarray, *, frame_index: int | None = None) -> np.ndarray | None:
         if self._depth_estimator is None:
@@ -449,6 +498,9 @@ class DualModeVideoPerception:
             or self._depth_cache_meta[0] != shape_key
             or abs(mean_luma - self._depth_cache_meta[1]) > 25.0
         )
+        if scene_cut and self._depth_cache_meta is not None and hasattr(self._depth_estimator, 'reset_state'):
+            # Prevent streaming video depth caches from bleeding across hard cuts / day-night jumps.
+            self._depth_estimator.reset_state()
         need_refresh = self._depth_cache is None or scene_cut or (idx % self.depth_interval == 0)
         if not need_refresh:
             return self._depth_cache
@@ -556,8 +608,15 @@ class DualModeVideoPerception:
             if not ok:
                 raise ValueError('视频没有可解码的画面。')
             h, w = frame.shape[:2]
+            import torch
+
+            if self.device == 'cuda' and torch.cuda.is_available():
+                torch.cuda.reset_peak_memory_stats()
             projector = MonocularGroundProjector(w, h)
-            tracker = SimpleBEVTracker()
+            tracker = SimpleBEVTracker(
+                enable_temporal_filter=self.enable_temporal_filter,
+                coast_frames=self.coast_frames,
+            )
             prev_path = None
             t_start = time.perf_counter()
             idx = 0
@@ -616,6 +675,12 @@ class DualModeVideoPerception:
                     break
                 ok, frame = cap.read()
         finally:
+            import torch
+
+            if self.device == 'cuda' and torch.cuda.is_available():
+                self.last_peak_vram_mb = round(torch.cuda.max_memory_allocated() / 1048576.0, 1)
+            else:
+                self.last_peak_vram_mb = None
             cap.release()
 
     def export_video_bundle(
@@ -697,6 +762,10 @@ class DualModeVideoPerception:
             'output_size': list(size_out) if size_out else None,
             'playback_fps': round(fps_out, 3),
             'processing_fps': round(n_frames / duration, 2),
+            'elapsed_s': round(duration, 3),
+            'peak_vram_mb': self.last_peak_vram_mb,
+            'temporal_filter': self.enable_temporal_filter,
+            'coast_frames': self.coast_frames if self.enable_temporal_filter else 0,
             'class_counts': {c: int(seen.get(c, 0)) for c in CLASSES},
             'lane_segments': int(lane_total),
             'model_info': self.model_info(),

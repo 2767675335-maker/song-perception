@@ -145,8 +145,43 @@ class MonocularGroundProjector:
         return float(x), float(z), float(breadth), float(length), float(height)
 
 
+class _ConstantVelocityAxis:
+    """Scalar constant-velocity Kalman filter tracking (pos, vel) with 2x2 covariance."""
+
+    __slots__ = ('pos', 'vel', 'p00', 'p01', 'p11')
+
+    def __init__(self, init_pos: float, init_p_pos: float = 1.0, init_p_vel: float = 4.0):
+        self.pos = float(init_pos)
+        self.vel = 0.0
+        self.p00 = float(init_p_pos)
+        self.p01 = 0.0
+        self.p11 = float(init_p_vel)
+
+    def predict(self, *, dt: float = 1.0, q_pos: float = 0.04, q_vel: float = 0.08, vel_damping: float = 1.0) -> float:
+        self.vel *= float(vel_damping)
+        self.pos += self.vel * float(dt)
+        p00, p01, p11 = self.p00, self.p01, self.p11
+        self.p00 = p00 + 2.0 * p01 * dt + p11 * (dt * dt) + q_pos
+        self.p01 = p01 + p11 * dt
+        self.p11 = p11 + q_vel
+        return self.pos
+
+    def update(self, meas: float, r_meas: float, *, max_abs_vel: float = 2.5) -> float:
+        s = max(1e-6, self.p00 + float(r_meas))
+        k0 = self.p00 / s
+        k1 = self.p01 / s
+        innov = float(meas) - self.pos
+        self.pos += k0 * innov
+        self.vel = max(-max_abs_vel, min(max_abs_vel, self.vel + k1 * innov))
+        new_p00 = max(1e-4, (1.0 - k0) * self.p00)
+        new_p01 = (1.0 - k0) * self.p01
+        new_p11 = max(1e-4, self.p11 - k1 * self.p01)
+        self.p00, self.p01, self.p11 = new_p00, new_p01, new_p11
+        return self.pos
+
+
 class SimpleBEVTracker:
-    """ByteTrack-style two-stage class-aware Hungarian BEV tracker with EMA smoothing."""
+    """ByteTrack-style two-stage class-aware Hungarian BEV tracker with optional CV-Kalman & coasting."""
 
     def __init__(
         self,
@@ -156,18 +191,36 @@ class SimpleBEVTracker:
         alpha: float = 0.45,
         high_conf_thr: float = 0.40,
         low_conf_thr: float = 0.15,
+        enable_temporal_filter: bool = True,
+        coast_frames: int = 3,
     ):
         self.max_dist_m = float(max_dist_m)
         self.max_age = int(max_age)
         self.alpha = float(alpha)
         self.high_conf_thr = float(high_conf_thr)
         self.low_conf_thr = float(low_conf_thr)
+        self.enable_temporal_filter = bool(enable_temporal_filter)
+        self.coast_frames = max(0, int(coast_frames))
         self._next_id = 1
         self._tracks: dict[int, dict] = {}
 
     def reset(self) -> None:
         self._next_id = 1
         self._tracks.clear()
+
+    def _predict_tracks(self) -> None:
+        if not self.enable_temporal_filter:
+            return
+        for tr in self._tracks.values():
+            damping = 0.85 if tr['age'] > 0 else 0.94
+            tr['prev_x'] = tr['x']
+            tr['prev_z'] = tr['z']
+            px = tr['kf_x'].predict(q_pos=0.010, q_vel=0.012, vel_damping=damping)
+            py = tr['kf_y'].predict(q_pos=0.005, q_vel=0.005, vel_damping=0.80)
+            pz = tr['kf_z'].predict(q_pos=0.012, q_vel=0.018, vel_damping=damping)
+            tr['x'] = max(-22.0, min(22.0, px))
+            tr['y'] = max(-3.0, min(3.0, py))
+            tr['z'] = max(2.5, min(72.0, pz))
 
     def _match_stage(self, track_ids: list[int], dets: list[dict]) -> tuple[list[tuple[int, int]], set[int], set[int]]:
         if not track_ids or not dets:
@@ -196,22 +249,51 @@ class SimpleBEVTracker:
 
     def _apply_match(self, tid: int, d: dict) -> None:
         tr = self._tracks[tid]
-        dx, dz = d['x'] - tr['x'], d['z'] - tr['z']
-        disp = math.hypot(dx, dz)
         tr['hits'] = tr.get('hits', 1) + 1
-        if tr['hits'] >= 3 and 0.35 <= disp <= 3.0:
-            yaw_obs = max(-0.45, min(0.45, math.atan2(dx, dz)))
-            tr['yaw'] = max(-0.45, min(0.45, (1.0 - self.alpha) * tr['yaw'] + self.alpha * yaw_obs))
+        if self.enable_temporal_filter:
+            prev_x, prev_z = tr.get('prev_x', tr['x']), tr.get('prev_z', tr['z'])
+            z_ref = max(2.5, min(72.0, float(d['z'])))
+            # Monocular depth uncertainty grows with range; suppress longitudinal "breathing" jitter.
+            r_x = (0.30 + 0.030 * z_ref) ** 2
+            r_y = 0.12
+            r_z = (0.45 + 0.065 * z_ref) ** 2
+            nx = tr['kf_x'].update(d['x'], r_x, max_abs_vel=1.2)
+            ny = tr['kf_y'].update(d.get('y', 0.0), r_y, max_abs_vel=0.5)
+            nz = tr['kf_z'].update(d['z'], r_z, max_abs_vel=2.5)
+            nx = max(-22.0, min(22.0, nx))
+            ny = max(-3.0, min(3.0, ny))
+            nz = max(2.5, min(72.0, nz))
+            tr['kf_x'].pos, tr['kf_y'].pos, tr['kf_z'].pos = nx, ny, nz
+            dx, dz = nx - prev_x, nz - prev_z
+            disp = math.hypot(dx, dz)
+            if tr['hits'] >= 3 and 0.35 <= disp <= 3.0:
+                yaw_obs = max(-0.45, min(0.45, math.atan2(dx, dz)))
+                tr['yaw'] = max(-0.45, min(0.45, 0.72 * tr['yaw'] + 0.28 * yaw_obs))
+            else:
+                tr['yaw'] *= 0.88
+            tr['x'], tr['y'], tr['z'] = nx, ny, nz
+            size_alpha = 0.25
+            tr['breadth'] = (1.0 - size_alpha) * tr['breadth'] + size_alpha * d['breadth']
+            tr['length'] = (1.0 - size_alpha) * tr['length'] + size_alpha * d['length']
+            tr['height'] = (1.0 - size_alpha) * tr['height'] + size_alpha * d['height']
         else:
-            tr['yaw'] *= 0.85
-        tr['x'] = (1.0 - self.alpha) * tr['x'] + self.alpha * d['x']
-        tr['z'] = (1.0 - self.alpha) * tr['z'] + self.alpha * d['z']
-        tr['breadth'] = (1.0 - self.alpha) * tr['breadth'] + self.alpha * d['breadth']
-        tr['length'] = (1.0 - self.alpha) * tr['length'] + self.alpha * d['length']
-        tr['height'] = (1.0 - self.alpha) * tr['height'] + self.alpha * d['height']
+            dx, dz = d['x'] - tr['x'], d['z'] - tr['z']
+            disp = math.hypot(dx, dz)
+            if tr['hits'] >= 3 and 0.35 <= disp <= 3.0:
+                yaw_obs = max(-0.45, min(0.45, math.atan2(dx, dz)))
+                tr['yaw'] = max(-0.45, min(0.45, (1.0 - self.alpha) * tr['yaw'] + self.alpha * yaw_obs))
+            else:
+                tr['yaw'] *= 0.85
+            tr['x'] = (1.0 - self.alpha) * tr['x'] + self.alpha * d['x']
+            tr['y'] = (1.0 - self.alpha) * tr.get('y', 0.0) + self.alpha * d.get('y', 0.0)
+            tr['z'] = (1.0 - self.alpha) * tr['z'] + self.alpha * d['z']
+            tr['breadth'] = (1.0 - self.alpha) * tr['breadth'] + self.alpha * d['breadth']
+            tr['length'] = (1.0 - self.alpha) * tr['length'] + self.alpha * d['length']
+            tr['height'] = (1.0 - self.alpha) * tr['height'] + self.alpha * d['height']
         tr['bbox'] = d['bbox']
         tr['conf'] = d['conf']
         tr['age'] = 0
+        tr['coasted'] = False
         d['det']['track_id'] = tid
 
     def update(
@@ -225,6 +307,9 @@ class SimpleBEVTracker:
 
         Each returned row: [cat_idx, x, z, breadth, length, height, yaw, track_id, conf]
         """
+        # Predict active tracks forward before matching when CV-Kalman temporal filtering is enabled.
+        self._predict_tracks()
+
         high_dets, low_dets = [], []
         for det in detections:
             conf = float(det.get('confidence', 0.0))
@@ -239,6 +324,7 @@ class SimpleBEVTracker:
             item = {
                 'cat': CLASSES.index(cls_name),
                 'x': x,
+                'y': float(det.get('y_m', 0.0)),
                 'z': z,
                 'breadth': breadth,
                 'length': length,
@@ -259,7 +345,8 @@ class SimpleBEVTracker:
             self._apply_match(tid, high_dets[di])
 
         # Stage 2: rescue occluded active tracks using low-confidence detections
-        rem_tracks = [tid for tid in all_track_ids if tid not in mt1 and self._tracks[tid]['age'] <= 2]
+        rescue_age = max(2, self.coast_frames) if self.enable_temporal_filter else 2
+        rem_tracks = [tid for tid in all_track_ids if tid not in mt1 and self._tracks[tid]['age'] <= rescue_age]
         m2, mt2, _ = self._match_stage(rem_tracks, low_dets)
         for tid, di in m2:
             self._apply_match(tid, low_dets[di])
@@ -275,7 +362,13 @@ class SimpleBEVTracker:
             self._tracks[tid] = {
                 'cat': d['cat'],
                 'x': d['x'],
+                'y': d['y'],
                 'z': d['z'],
+                'prev_x': d['x'],
+                'prev_z': d['z'],
+                'kf_x': _ConstantVelocityAxis(d['x'], init_p_pos=0.5, init_p_vel=0.5),
+                'kf_y': _ConstantVelocityAxis(d['y'], init_p_pos=0.1, init_p_vel=0.1),
+                'kf_z': _ConstantVelocityAxis(d['z'], init_p_pos=1.2, init_p_vel=1.0),
                 'breadth': d['breadth'],
                 'length': d['length'],
                 'height': d['height'],
@@ -284,22 +377,35 @@ class SimpleBEVTracker:
                 'hits': 1,
                 'conf': d['conf'],
                 'age': 0,
+                'coasted': False,
             }
             matched_track_ids.add(tid)
             d['det']['track_id'] = tid
 
+        effective_max_age = max(self.max_age, self.coast_frames) if self.enable_temporal_filter else self.max_age
         stale = []
         for tid, tr in self._tracks.items():
             if tid not in matched_track_ids:
                 tr['age'] += 1
-                if tr['age'] > self.max_age:
+                tr['coasted'] = True
+                if self.enable_temporal_filter:
+                    tr['yaw'] *= 0.96
+                    tr['conf'] = max(0.05, float(tr['conf']) * 0.90)
+                if tr['age'] > effective_max_age:
                     stale.append(tid)
         for tid in stale:
             self._tracks.pop(tid, None)
 
         out = []
         for tid, tr in self._tracks.items():
-            if tr['age'] <= 1:
+            if self.enable_temporal_filter:
+                # Emit matched tracks immediately; coast established tracks for 1..coast_frames missed frames.
+                emit = tr['age'] == 0 or (
+                    tr['age'] <= self.coast_frames and (tr['hits'] >= 2 or tr['conf'] >= 0.45)
+                )
+            else:
+                emit = tr['age'] <= 1
+            if emit:
                 out.append([
                     int(tr['cat']),
                     round(float(tr['x']), 3),
