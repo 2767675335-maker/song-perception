@@ -1,0 +1,173 @@
+{
+  "schema": "song_lane_temporal_fusion_ablation_v1",
+  "scenarios": {
+    "beijing_30fr": {
+      "off": {
+        "processing_fps": 4.21,
+        "elapsed_s": 7.119,
+        "peak_vram_mb": 704.8,
+        "cuda_alloc_start_mb": 223.1,
+        "cuda_alloc_end_mb": 284.7,
+        "lanes_coasted_total": 0,
+        "max_lane_tracks": 0,
+        "max_active_tracks": 21,
+        "max_cipv_history": 55,
+        "cipv_frames": 29,
+        "class_counts": {
+          "Car": 131,
+          "Pedestrian": 22,
+          "Cyclist": 3
+        },
+        "stability_all": {
+          "frames": 30,
+          "avg_lanes_2d": 4.23,
+          "avg_lanes_3d": 4.23,
+          "zero_lane_frames": 1,
+          "both_ego_lanes_frames": 16,
+          "ego_dropout_flashes": 10,
+          "dx_lane_std_m": 0.6596,
+          "dx_lane_mae_m": 0.5246,
+          "dx_lane_pairs": 103,
+          "ego_path_dx_std_m": 0.2369
+        },
+        "stability_tunnel_night": {
+          "frames": 11,
+          "avg_lanes_2d": 3.55,
+          "avg_lanes_3d": 3.55,
+          "zero_lane_frames": 1,
+          "both_ego_lanes_frames": 5,
+          "ego_dropout_flashes": 2,
+          "dx_lane_std_m": 0.6481,
+          "dx_lane_mae_m": 0.5792,
+          "dx_lane_pairs": 30,
+          "ego_path_dx_std_m": 0.2445
+        },
+        "stability_night_clrernet": {
+          "frames": 6,
+          "avg_lanes_2d": 2.5,
+          "avg_lanes_3d": 2.5,
+          "zero_lane_frames": 0,
+          "both_ego_lanes_frames": 3,
+          "ego_dropout_flashes": 1,
+          "dx_lane_std_m": 0.5595,
+          "dx_lane_mae_m": 0.5146,
+          "dx_lane_pairs": 23,
+          "ego_path_dx_std_m": 0.204
+        }
+      },
+      "on": {
+        "processing_fps": 4.67,
+        "elapsed_s": 6.422,
+        "peak_vram_mb": 704.8,
+        "cuda_alloc_start_mb": 284.7,
+        "cuda_alloc_end_mb": 284.7,
+        "lanes_coasted_total": 62,
+        "max_lane_tracks": 15,
+        "max_active_tracks": 21,
+        "max_cipv_history": 55,
+        "cipv_frames": 29,
+        "class_counts": {
+          "Car": 131,
+          "Pedestrian": 22,
+          "Cyclist": 3
+        },
+        "stability_all": {
+          "frames": 30,
+          "avg_lanes_2d": 6.3,
+          "avg_lanes_3d": 6.27,
+          "zero_lane_frames": 0,
+          "both_ego_lanes_frames": 21,
+          "ego_dropout_flashes": 5,
+          "dx_lane_std_m": 0.41,
+          "dx_lane_mae_m": 0.2209,
+          "dx_lane_pairs": 183,
+          "ego_path_dx_std_m": 0.1867
+        },
+        "stability_tunnel_night": {
+          "frames": 11,
+          "avg_lanes_2d": 6.0,
+          "avg_lanes_3d": 6.0,
+          "zero_lane_frames": 0,
+          "both_ego_lanes_frames": 9,
+          "ego_dropout_flashes": 2,
+          "dx_lane_std_m": 0.4008,
+          "dx_lane_mae_m": 0.2452,
+          "dx_lane_pairs": 56,
+          "ego_path_dx_std_m": 0.2115
+        },
+        "stability_night_clrernet": {
+          "frames": 6,
+          "avg_lanes_2d": 5.0,
+          "avg_lanes_3d": 5.0,
+          "zero_lane_frames": 0,
+          "both_ego_lanes_frames": 5,
+          "ego_dropout_flashes": 0,
+          "dx_lane_std_m": 0.3498,
+          "dx_lane_mae_m": 0.2294,
+          "dx_lane_pairs": 31,
+          "ego_path_dx_std_m": 0.2664
+        }
+      }
+    },
+    "highway_200fr": {
+      "off": {
+        "processing_fps": 4.32,
+        "elapsed_s": 46.305,
+        "peak_vram_mb": 704.8,
+        "cuda_alloc_start_mb": 284.7,
+        "cuda_alloc_end_mb": 284.7,
+        "lanes_coasted_total": 0,
+        "max_lane_tracks": 0,
+        "max_active_tracks": 7,
+        "max_cipv_history": 12,
+        "cipv_frames": 0,
+        "class_counts": {
+          "Car": 289,
+          "Pedestrian": 0,
+          "Cyclist": 0
+        },
+        "stability_all": {
+          "frames": 200,
+          "avg_lanes_2d": 6.39,
+          "avg_lanes_3d": 6.39,
+          "zero_lane_frames": 0,
+          "both_ego_lanes_frames": 127,
+          "ego_dropout_flashes": 18,
+          "dx_lane_std_m": 0.1792,
+          "dx_lane_mae_m": 0.0526,
+          "dx_lane_pairs": 1285,
+          "ego_path_dx_std_m": 0.099
+        }
+      },
+      "on": {
+        "processing_fps": 4.24,
+        "elapsed_s": 47.193,
+        "peak_vram_mb": 704.8,
+        "cuda_alloc_start_mb": 284.7,
+        "cuda_alloc_end_mb": 284.7,
+        "lanes_coasted_total": 36,
+        "max_lane_tracks": 13,
+        "max_active_tracks": 7,
+        "max_cipv_history": 12,
+        "cipv_frames": 0,
+        "class_counts": {
+          "Car": 289,
+          "Pedestrian": 0,
+          "Cyclist": 0
+        },
+        "stability_all": {
+          "frames": 200,
+          "avg_lanes_2d": 6.57,
+          "avg_lanes_3d": 6.56,
+          "zero_lane_frames": 0,
+          "both_ego_lanes_frames": 127,
+          "ego_dropout_flashes": 16,
+          "dx_lane_std_m": 0.1494,
+          "dx_lane_mae_m": 0.0498,
+          "dx_lane_pairs": 1282,
+          "ego_path_dx_std_m": 0.1023
+        }
+      }
+    }
+  }
+}
