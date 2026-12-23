@@ -512,6 +512,19 @@ def test_lane_temporal_fusion_glare_coasting_and_expiry():
     assert len(sm_blip.update([lane_l])) == 1
     assert sm_blip.update([]) == [] and sm_blip.last_coasted_count == 0
 
+    # Anti-crossing guard: a coasted track that crosses an active lane must be suppressed (no X-ghost)
+    sm_x = LaneTemporalSmoother(enabled=True, coast_frames=3, min_coast_hits=2)
+    diag_old = [[0.5, 6.0], [1.5, 14.0], [2.5, 22.0], [3.5, 30.0]]
+    for _ in range(3):
+        sm_x.update([diag_old], lanes_2d=[[[500.0, 480.0], [560.0, 320.0]]])
+    diag_cross = [[3.2, 6.0], [2.2, 14.0], [1.2, 22.0], [0.2, 30.0]]
+    out_x = sm_x.update([diag_cross], lanes_2d=[[[700.0, 480.0], [500.0, 320.0]]])
+    assert len(out_x) == 1 and sm_x.last_coasted_count == 0 and sm_x.last_coasted_lanes_2d == []
+
+    # Hard scene-cut reset clears all lane tracks immediately so old lanes never bleed onto new scenes
+    sm_x.reset()
+    assert sm_x.update([]) == [] and len(sm_x._tracks) == 0
+
 
 def test_lane_temporal_fusion_disabled_passthrough_and_cache_cap():
     from src.models.monocular_3d_lift import LaneTemporalSmoother

@@ -675,6 +675,7 @@ class LaneTemporalSmoother:
         self.last_matched_count = 0
         self.last_coasted_count = 0
         self.last_coasted_lanes: list[list[list[float]]] = []
+        self.last_coasted_lanes_2d: list[list[list[float]]] = []
 
     def reset(self) -> None:
         self._next_id = 1
@@ -682,6 +683,7 @@ class LaneTemporalSmoother:
         self.last_matched_count = 0
         self.last_coasted_count = 0
         self.last_coasted_lanes = []
+        self.last_coasted_lanes_2d = []
 
     @classmethod
     def _eval_centered(cls, coeffs: np.ndarray, z: np.ndarray | float) -> np.ndarray | float:
@@ -757,15 +759,41 @@ class LaneTemporalSmoother:
         x_grid = np.clip(cls._eval_centered(tr['coeffs'], z_grid), -20.0, 20.0)
         return [[round(float(x), 3), round(float(z), 3)] for x, z in zip(x_grid, z_grid)]
 
-    def update(self, lanes_3d: list[list[list[float]]]) -> list[list[list[float]]]:
+    @classmethod
+    def _min_abs_distance(cls, tr_a: dict, tr_b: dict) -> float:
+        lo = max(tr_a['z_min'], tr_b['z_min'])
+        hi = min(tr_a['z_max'], tr_b['z_max'])
+        if hi - lo < 0.5:
+            z_mid = 0.5 * (lo + hi)
+            return abs(float(cls._eval_centered(tr_a['coeffs'], z_mid)) - float(cls._eval_centered(tr_b['coeffs'], z_mid)))
+        z_grid = np.linspace(lo, hi, 7)
+        diff = cls._eval_centered(tr_a['coeffs'], z_grid) - cls._eval_centered(tr_b['coeffs'], z_grid)
+        # If sign flips along z, the two curves physically cross each other!
+        if float(np.min(diff)) * float(np.max(diff)) <= 0.0:
+            return 0.0
+        return float(np.min(np.abs(diff)))
+
+    def update(
+        self,
+        lanes_3d: list[list[list[float]]],
+        *,
+        lanes_2d: list[list[list[float]]] | None = None,
+    ) -> list[list[list[float]]]:
         """Match, EMA-smooth centered quadratic coefficients, and coast briefly missed ego lanes."""
         if not self.enabled:
             self.last_matched_count = len(lanes_3d)
             self.last_coasted_count = 0
             self.last_coasted_lanes = []
+            self.last_coasted_lanes_2d = []
             return lanes_3d
 
-        obs_list = [c for c in (self._fit_curve(seg) for seg in lanes_3d) if c is not None]
+        obs_list = []
+        for idx, seg in enumerate(lanes_3d):
+            fit = self._fit_curve(seg)
+            if fit is not None:
+                fit['pts_2d'] = lanes_2d[idx] if (lanes_2d is not None and idx < len(lanes_2d)) else None
+                obs_list.append(fit)
+
         track_ids = list(self._tracks.keys())
         matched_t: set[int] = set()
         matched_o: set[int] = set()
@@ -797,6 +825,7 @@ class LaneTemporalSmoother:
                     tr['z_span'] = max(0.0, tr['z_max'] - tr['z_min'])
                     z_anc = min(tr['z_max'], max(tr['z_min'], 12.0))
                     tr['x_anchor'] = float(self._eval_centered(tr['coeffs'], z_anc))
+                    tr['pts_2d'] = obs.get('pts_2d')
                     tr['age'] = 0
                     tr['hits'] += 1
                     tr['weight'] = 1.0
@@ -815,6 +844,7 @@ class LaneTemporalSmoother:
                 'z_max': obs['z_max'],
                 'z_span': obs['z_span'],
                 'x_anchor': obs['x_anchor'],
+                'pts_2d': obs.get('pts_2d'),
                 'age': 0,
                 'hits': 1,
                 'weight': 1.0,
@@ -851,8 +881,9 @@ class LaneTemporalSmoother:
                 active_tracks.append(tr)
 
         coasted_lanes: list[list[list[float]]] = []
+        coasted_lanes_2d: list[list[list[float]]] = []
         coasted_tracks: list[dict] = []
-        # Emit established ego-relevant missed tracks (hits >= min_coast_hits) without double-line ghosts
+        # Emit established ego-relevant missed tracks without double-line ghosts or X-crossings
         cand_coasted = sorted(
             (tr for tr in self._tracks.values() if 0 < tr['age'] <= self.coast_frames),
             key=lambda tr: (tr['age'], -tr['hits'], abs(tr['x_anchor'])),
@@ -862,14 +893,22 @@ class LaneTemporalSmoother:
                 continue
             if abs(float(tr['x_anchor'])) > self.max_coast_abs_x_m:
                 continue
-            if any(self._curve_distance(tr, ref) < self.coast_dedup_dist_m for ref in active_tracks + coasted_tracks):
+            refs = active_tracks + coasted_tracks
+            if any(
+                self._curve_distance(tr, ref) < self.coast_dedup_dist_m
+                or self._min_abs_distance(tr, ref) < 0.85
+                for ref in refs
+            ):
                 continue
             seg = self._sample_track(tr)
             out_lanes.append(seg)
             coasted_lanes.append(seg)
+            if tr.get('pts_2d') is not None and len(tr['pts_2d']) >= 2:
+                coasted_lanes_2d.append(tr['pts_2d'])
             coasted_tracks.append(tr)
 
         self.last_matched_count = len(active_tracks)
         self.last_coasted_count = len(coasted_lanes)
         self.last_coasted_lanes = coasted_lanes
+        self.last_coasted_lanes_2d = coasted_lanes_2d
         return out_lanes

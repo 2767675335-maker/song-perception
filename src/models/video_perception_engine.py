@@ -752,11 +752,18 @@ class DualModeVideoPerception:
                 coast_frames=self.lane_coast_frames,
             )
             prev_path = None
+            prev_thumb = None
             t_start = time.perf_counter()
             idx = 0
 
             while ok:
                 t0 = time.perf_counter()
+                cur_thumb = cv2.resize(cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY), (32, 18)).astype(np.float32)
+                if prev_thumb is not None and float(np.mean(np.abs(cur_thumb - prev_thumb))) > 28.0:
+                    # Hard scene cut (e.g., spliced clips): flush stale lane tracks so old lanes never bleed over new scenes.
+                    lane_smoother.reset()
+                    prev_path = None
+                prev_thumb = cur_thumb
                 raw_objects_2d = self.detect_objects(frame)
                 objects_2d, hood_dropped = hood_filter.filter_frame(raw_objects_2d, w, h)
                 lane_res = self.detect_lanes(frame)
@@ -764,18 +771,15 @@ class DualModeVideoPerception:
                 lanes_2d = [ln['points'] if isinstance(ln, dict) else ln for ln in lane_res['lines']]
                 objects_3d = tracker.update(objects_2d, projector, depth_map=depth_map)
                 raw_lanes_3d = []
+                raw_lanes_2d_src = []
                 for pts in lanes_2d:
-                    raw_lanes_3d.extend(projector.project_lane(pts, depth_map=depth_map))
-                lanes_3d = lane_smoother.update(raw_lanes_3d)
-                if lane_smoother.last_coasted_lanes:
-                    lanes_2d = list(lanes_2d)
-                    for cseg in lane_smoother.last_coasted_lanes:
-                        pts_2d = [
-                            p2 for p2 in (projector.project_ground_to_image(pt[0], pt[1]) for pt in cseg)
-                            if p2 is not None
-                        ]
-                        if len(pts_2d) >= 2:
-                            lanes_2d.append(pts_2d)
+                    segs = projector.project_lane(pts, depth_map=depth_map)
+                    for seg in segs:
+                        raw_lanes_3d.append(seg)
+                        raw_lanes_2d_src.append(pts)
+                lanes_3d = lane_smoother.update(raw_lanes_3d, lanes_2d=raw_lanes_2d_src)
+                if lane_smoother.last_coasted_lanes_2d:
+                    lanes_2d = list(lanes_2d) + list(lane_smoother.last_coasted_lanes_2d)
                 ego_path = estimate_ego_path(lanes_3d, prev_path)
                 prev_path = ego_path
                 cipv, track_risks = cipv_estimator.update(idx, objects_3d, ego_path)

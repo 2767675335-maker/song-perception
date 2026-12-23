@@ -253,8 +253,43 @@ def main():
     make_before_after(bj_off / 'annotated.mp4', bj_on / 'annotated.mp4', [12, 16, 21, 27, 28, 29], bj_on / 'lane_fusion_before_after.jpg')
 
     hw_on = ROOT / 'outputs/video_perception/demo_highway_longrun_200fr'
+    hw_off = ROOT / 'outputs/video_perception/ablation_lane_tf_highway_off'
     hw_idxs = [0, 25, 50, 75, 100, 125, 150, 175, 199]
     make_grid(extract_frames(hw_on / 'annotated.mp4', hw_idxs), hw_idxs, 3, 420, hw_on / 'preview_frames.jpg')
+
+    # Real continuous glare-blackout stress test on highway_200fr raw lanes (inject 2-frame blackouts every 25 frames)
+    from src.models.monocular_3d_lift import LaneTemporalSmoother
+    raw_hw = [json.loads(ln) for ln in (hw_off / 'frames.jsonl').read_text(encoding='utf-8').splitlines() if ln.strip()]
+    blackout_set = {k for start in range(20, 195, 25) for k in (start, start + 1)}
+    sm_glare = LaneTemporalSmoother(enabled=True, coast_frames=3)
+    off_zero, on_zero, off_both, on_both = 0, 0, 0, 0
+    for fr in raw_hw:
+        fi = int(fr['frame_index'])
+        l3_in = [] if fi in blackout_set else fr['lanes_3d']
+        l3_out = sm_glare.update(l3_in)
+        if fi in blackout_set:
+            if len(l3_in) == 0:
+                off_zero += 1
+            if len(l3_out) == 0:
+                on_zero += 1
+            xl0, xr0 = _closest_ego_sides(l3_in, 12.0)
+            xl1, xr1 = _closest_ego_sides(l3_out, 12.0)
+            if xl0 is not None and xr0 is not None:
+                off_both += 1
+            if xl1 is not None and xr1 is not None:
+                on_both += 1
+    results['continuous_glare_blackout_test'] = {
+        'blackout_frames': len(blackout_set),
+        'off_zero_lane_frames': off_zero,
+        'on_zero_lane_frames': on_zero,
+        'off_both_ego_lanes': off_both,
+        'on_both_ego_lanes': on_both,
+    }
+    print(
+        f"[highway_glare_2fr] blackout={len(blackout_set)}fr | "
+        f"zero_lane: OFF={off_zero} -> ON={on_zero} | both_ego: OFF={off_both} -> ON={on_both}",
+        flush=True,
+    )
 
     out_json = ROOT / 'docs/lane_temporal_fusion_ablation.json'
     out_json.write_text(json.dumps(results, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
