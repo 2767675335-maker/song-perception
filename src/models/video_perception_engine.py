@@ -19,6 +19,7 @@ from src.models.metric_depth import (
     create_depth_estimator,
 )
 from src.models.monocular_3d_lift import (
+    CIPVRiskEstimator,
     CLASSES,
     MonocularGroundProjector,
     SimpleBEVTracker,
@@ -43,6 +44,11 @@ BOX_COLORS = {
     'Car': (242, 194, 72),
     'Pedestrian': (92, 178, 255),
     'Cyclist': (240, 152, 206),
+}
+RISK_COLORS_BGR = {
+    'safe': (160, 232, 110),
+    'caution': (48, 190, 255),
+    'warning': (64, 68, 255),
 }
 
 
@@ -147,6 +153,7 @@ def draw_annotated_frame(
     *,
     detector_label: str = '',
     depth_active: bool = False,
+    cipv: dict | None = None,
 ) -> np.ndarray:
     overlay = frame_bgr.copy()
     glow = frame_bgr.copy()
@@ -166,8 +173,22 @@ def draw_annotated_frame(
     depth_txt = 'DEPTH-M' if depth_active else 'IPM'
     det_txt = f' | {detector_label}' if detector_label else ''
     hud = f"SONG | {mode_txt}{det_txt} | {depth_txt} | {light_txt} | {fps_val:.1f} FPS"
+    cipv_tid = cipv.get('track_id') if (cipv and cipv.get('has_cipv')) else None
+    cipv_risk = cipv.get('risk_level', 'safe') if cipv else 'safe'
+    cipv_hud = None
+    if cipv_tid is not None:
+        d_txt = f"{cipv['distance_m']:.1f}m"
+        v_txt = f"{cipv['rel_speed_mps']:+.1f}m/s" if cipv.get('rel_speed_mps') is not None else '--'
+        ttc_txt = f"{cipv['ttc_s']:.1f}s" if cipv.get('ttc_s') is not None else '--'
+        cipv_hud = f"CIPV {d_txt} | dv {v_txt} | TTC {ttc_txt} | {cipv_risk.upper()}"
     (hw, hh), _ = cv2.getTextSize(hud, cv2.FONT_HERSHEY_SIMPLEX, 0.48, 1)
-    hud_rect = (10, 10, min(canvas_w - 1, 22 + hw), min(canvas_h - 1, 22 + hh))
+    hud_w = hw
+    hud_h_bottom = 22 + hh
+    if cipv_hud:
+        (cw, ch), _ = cv2.getTextSize(cipv_hud, cv2.FONT_HERSHEY_SIMPLEX, 0.45, 1)
+        hud_w = max(hud_w, cw)
+        hud_h_bottom += ch + 8
+    hud_rect = (10, 10, min(canvas_w - 1, 22 + hud_w), min(canvas_h - 1, hud_h_bottom))
 
     # First pass: draw all bounding boxes so box borders never cover label text
     visible_items: list[tuple[int, int, int, int, tuple[int, int, int], str]] = []
@@ -180,10 +201,15 @@ def draw_annotated_frame(
         cy1 = max(0, min(canvas_h - 1, y1))
         cx2 = max(0, min(canvas_w - 1, x2))
         cy2 = max(0, min(canvas_h - 1, y2))
-        color = BOX_COLORS.get(cls_name, (230, 230, 230))
-        cv2.rectangle(overlay, (cx1, cy1), (cx2, cy2), color, 2, cv2.LINE_AA)
         tid = obj.get('track_id')
-        tag = f"{cls_name} {obj['confidence']:.2f}" + (f" #{tid}" if tid is not None else '')
+        is_cipv = bool(obj.get('is_cipv') or (cipv_tid is not None and tid == cipv_tid))
+        color = RISK_COLORS_BGR.get(obj.get('risk_level', cipv_risk), BOX_COLORS.get(cls_name, (230, 230, 230))) if is_cipv else BOX_COLORS.get(cls_name, (230, 230, 230))
+        cv2.rectangle(overlay, (cx1, cy1), (cx2, cy2), color, 3 if is_cipv else 2, cv2.LINE_AA)
+        if is_cipv and obj.get('distance_m') is not None:
+            ttc_part = f" TTC {obj['ttc_s']:.1f}s" if obj.get('ttc_s') is not None else ''
+            tag = f"CIPV {obj['distance_m']:.1f}m{ttc_part} #{tid}"
+        else:
+            tag = f"{cls_name} {obj['confidence']:.2f}" + (f" #{tid}" if tid is not None else '')
         visible_items.append((cx1, cy1, cx2, cy2, color, tag))
 
     # Second pass: place and draw label pills with vertical dodging + canvas clipping
@@ -199,8 +225,11 @@ def draw_annotated_frame(
         cv2.putText(overlay, tag, (lx1 + 4, ly2 - 3), cv2.FONT_HERSHEY_SIMPLEX, 0.46, (18, 22, 26), 1, cv2.LINE_AA)
 
     cv2.rectangle(overlay, (hud_rect[0], hud_rect[1]), (hud_rect[2], hud_rect[3]), (14, 22, 28), -1)
-    cv2.rectangle(overlay, (hud_rect[0], hud_rect[1]), (hud_rect[2], hud_rect[3]), (88, 208, 240), 1)
+    border_col = RISK_COLORS_BGR.get(cipv_risk, (88, 208, 240)) if cipv_tid is not None and cipv_risk != 'safe' else (88, 208, 240)
+    cv2.rectangle(overlay, (hud_rect[0], hud_rect[1]), (hud_rect[2], hud_rect[3]), border_col, 1)
     cv2.putText(overlay, hud, (16, 16 + hh), cv2.FONT_HERSHEY_SIMPLEX, 0.48, (226, 244, 248), 1, cv2.LINE_AA)
+    if cipv_hud:
+        cv2.putText(overlay, cipv_hud, (16, 24 + hh + ch), cv2.FONT_HERSHEY_SIMPLEX, 0.45, RISK_COLORS_BGR.get(cipv_risk, (160, 232, 110)), 1, cv2.LINE_AA)
     return overlay
 
 
@@ -710,6 +739,7 @@ class DualModeVideoPerception:
                 coast_frames=self.coast_frames,
             )
             hood_filter = EgoHoodReflectionFilter(enabled=self.filter_ego_hood)
+            cipv_estimator = CIPVRiskEstimator(fps=fps)
             prev_path = None
             t_start = time.perf_counter()
             idx = 0
@@ -727,6 +757,22 @@ class DualModeVideoPerception:
                     lanes_3d.extend(projector.project_lane(pts, depth_map=depth_map))
                 ego_path = estimate_ego_path(lanes_3d, prev_path)
                 prev_path = ego_path
+                cipv, track_risks = cipv_estimator.update(idx, objects_3d, ego_path)
+                for obj in objects_2d:
+                    tid = obj.get('track_id')
+                    tr_info = track_risks.get(tid) if tid is not None else None
+                    if tr_info is not None:
+                        obj['is_cipv'] = bool(tr_info['is_cipv'])
+                        obj['distance_m'] = tr_info['distance_m']
+                        obj['rel_speed_mps'] = tr_info['rel_speed_mps']
+                        obj['ttc_s'] = tr_info['ttc_s']
+                        obj['risk_level'] = tr_info['risk_level']
+                    else:
+                        obj['is_cipv'] = False
+                        obj['distance_m'] = None
+                        obj['rel_speed_mps'] = None
+                        obj['ttc_s'] = None
+                        obj['risk_level'] = 'safe'
 
                 dt_ms = (time.perf_counter() - t0) * 1000.0
                 proc_fps = (idx + 1) / max(1e-6, time.perf_counter() - t_start)
@@ -734,6 +780,7 @@ class DualModeVideoPerception:
                     frame, objects_2d, lanes_2d, lane_res['lighting'], proc_fps, self.mode,
                     detector_label=self._active_obj_label,
                     depth_active=(depth_map is not None),
+                    cipv=cipv,
                 )
 
                 pip_w = min(640, w)
@@ -758,10 +805,13 @@ class DualModeVideoPerception:
                     'lanes_2d': lanes_2d,
                     'lanes_3d': lanes_3d,
                     'ego_path': ego_path,
+                    'cipv': cipv,
                     'lighting': lane_res['lighting'],
                     'route': lane_res['route'],
                     'depth_active': depth_map is not None,
                     'ego_hood_dropped': int(hood_dropped),
+                    'active_tracks': len(tracker._tracks),
+                    'cipv_history_size': len(cipv_estimator._history),
                     'counts': {c: int(frame_counts.get(c, 0)) for c in CLASSES},
                     'mode': self.mode,
                 }
@@ -799,6 +849,11 @@ class DualModeVideoPerception:
         seen = Counter({c: 0 for c in CLASSES})
         lane_total = 0
         hood_dropped_total = 0
+        cipv_frames = 0
+        caution_frames = 0
+        warning_frames = 0
+        max_active_tracks = 0
+        max_cipv_history = 0
         fps_out = 15.0
         size_out = None
         n_frames = 0
@@ -820,18 +875,29 @@ class DualModeVideoPerception:
                     seen.update(item['counts'])
                     lane_total += len(item['lanes_2d'])
                     hood_dropped_total += int(item.get('ego_hood_dropped', 0))
+                    cipv_obj = item.get('cipv') or {}
+                    if cipv_obj.get('has_cipv'):
+                        cipv_frames += 1
+                        if cipv_obj.get('risk_level') == 'caution':
+                            caution_frames += 1
+                        elif cipv_obj.get('risk_level') == 'warning':
+                            warning_frames += 1
+                    max_active_tracks = max(max_active_tracks, int(item.get('active_tracks', 0)))
+                    max_cipv_history = max(max_cipv_history, int(item.get('cipv_history_size', 0)))
                     f_jsonl.write(json.dumps({
                         'frame_index': item['frame_index'],
                         'timestamp_s': item['timestamp_s'],
                         'frame_ms': item['frame_ms'],
                         'route': item['route'],
                         'depth_active': item['depth_active'],
+                        'ego_hood_dropped': item.get('ego_hood_dropped', 0),
                         'lighting': item['lighting'],
                         'objects_2d': item['objects_2d'],
                         'objects_3d': item['objects_3d'],
                         'lanes_2d': item['lanes_2d'],
                         'lanes_3d': item['lanes_3d'],
                         'ego_path': item['ego_path'],
+                        'cipv': cipv_obj,
                     }, ensure_ascii=False) + '\n')
                     replay_frames.append({
                         'id': f"{item['frame_index']:06d}",
@@ -839,6 +905,7 @@ class DualModeVideoPerception:
                         'objects': item['objects_3d'],
                         'lanes': item['lanes_3d'],
                         'ego_path': item['ego_path'],
+                        'cipv': cipv_obj,
                         'lighting': item['lighting'],
                         'route': item['route'],
                         'depth_active': item['depth_active'],
@@ -865,6 +932,11 @@ class DualModeVideoPerception:
             'coast_frames': self.coast_frames if self.enable_temporal_filter else 0,
             'ego_hood_filter': self.filter_ego_hood,
             'ego_hood_filtered': int(hood_dropped_total),
+            'cipv_frames': int(cipv_frames),
+            'caution_frames': int(caution_frames),
+            'warning_frames': int(warning_frames),
+            'max_active_tracks': int(max_active_tracks),
+            'max_cipv_history': int(max_cipv_history),
             'class_counts': {c: int(seen.get(c, 0)) for c in CLASSES},
             'lane_segments': int(lane_total),
             'model_info': self.model_info(),

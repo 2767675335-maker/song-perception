@@ -1,22 +1,22 @@
 # 开题答辩素材包（2027-01-10）
 
 > 项目：**Song 自动驾驶多任务感知与三维实景可视化系统**  
-> 整理日期：2026-12-22（分支：`fix/ego-hood-fp-and-defense-pack`，基线 `main @ 8cb557e`）  
+> 整理日期：2026-12-22（分支：`feat/fsd-cipv-corridor-and-longrun`，基线 `main @ a4ce7a5`）  
 > 主任务：汽车（Car）、行人（Pedestrian）、骑行者（Cyclist）二维/三维检测与车道线识别（路面箭头检测暂停）。
 
 ---
 
 ## 1. 系统架构一句话总览
 
-> **以单目视频为输入，通过「2D 检测（YOLO26s/m；KITTI 专精支持 YOLO11m+v8s）+ 昼夜自适应车道线（SegFormer / CLRerNet）+ 单目度量深度（DA2-Metric-S 默认 / 可插拔流式 MVDA-S）+ 3D 时序滤波（ByteTrack + 常速卡尔曼 + 漏检速度外推）+ 自车引擎盖反光过滤 + 离线 Three.js Tesla FSD Reality View」构成端到端双模感知与三维回放系统，并在离线科研基准上以冻结「4 架构 12 路 3D WBF」和「Stage 9 五模型昼夜路由车道线」锁定准确率上限。**
+> **以单目视频为输入，通过「2D 检测（YOLO26s/m；KITTI 专精支持 YOLO11m+v8s）+ 昼夜自适应车道线（SegFormer / CLRerNet）+ 单目度量深度（DA2-Metric-S 默认 / 可插拔流式 MVDA-S）+ 3D 时序滤波（ByteTrack + 常速卡尔曼 + 漏检速度外推）+ 引擎盖反光过滤 + 零显存 CIPV/TTC 纵向预警 + 离线 Three.js Tesla FSD Reality View（渐变路径带 / 多视角 / 对象池尾迹）」构成端到端双模感知与三维回放系统，并在离线科研基准上以冻结「4 架构 12 路 3D WBF」和「Stage 9 五模型昼夜路由车道线」锁定准确率上限。**
 
 ```
 输入视频/图像
  ├─ 目标检测: china_general (YOLO26s/m FP16, 人+车合并为 Cyclist) / kitti_locked (4-Arch 12-Way 离线冠军)
  ├─ 车道线:   realtime (SegFormer-B4 FP16 / CLRerNet CUDA FP16) / high_quality (Stage 9 五模型 0.7500/0.7532)
  ├─ 深度抬升: DA2-Metric-Outdoor-Small FP16 (默认, interval=3) | 可插拔 MVDA-Small (流式对照) | DA3_* (占位)
- ├─ 几何后处理: 引擎盖反光过滤 → 单调二次车道线拟合 → ByteTrack + CV-Kalman (x/y/z) + coast=3 + 航向限幅 ±0.45 rad
- └─ 双端可视化: 2D 标签防重叠叠加视频 (annotated.mp4) + 离线 Three.js 对象池与 60 FPS lerp 3D 回放 (reality_view.html)
+ ├─ 几何与态势: 引擎盖反光过滤 → 单调二次车道线拟合 → ByteTrack + CV-Kalman (x/y/z) + coast=3 + 航向限幅 ±0.45 rad → CIPV / TTC / 风险等级
+ └─ 双端可视化: 2D 标签防重叠 + CIPV 高亮 (annotated.mp4) + 离线 Three.js 渐变路径带 / CIPV 环 / 短尾迹 / 三视角回放 (reality_view.html)
 ```
 
 ---
@@ -44,7 +44,8 @@
 | **`opt/studio-3items`**（工程优化） | `3d16243` (`4fa5b31`) | 2D 标签防重叠 + Three.js `entityPool` & 60 FPS `lerp` + FP16 `B4`/CUDA `CLRerNet` (`7.6×`) + `depth_interval=3` | **`2.63`** | `1.98` (B2: `3.87`)\*\* | — | — | `148/22/3` / `57/0/0` / — | `4.23` / `6.17` / — | `34/34` (`12+22`) |
 | **`opt/temporal-depth-eval`**（旧版基线） | `d718598` (`legacy_ema`) | `enable_temporal_filter=False`（原 `alpha=0.45` EMA + `age<=1`） | `1.48` | `2.56` | `2.28` | `704.8` / `643.2` / `643.2` | `148/22/3` / `57/0/0` / `193/48/6` | `4.23` / `6.17` / `1.50` | — |
 | **`opt/temporal-depth-eval`**（+时序滤波） | `d718598` (`8cb557e`) | 默认开启常速卡尔曼 (`x/y/z`) + `coast_frames=3` + 插件化深度后端 | `1.32` | `2.60` | `2.15` | `724.7` / `662.5` / `643.6` | `149/22/3` / `57/0/0` / `194/48/6` | `4.23` / `6.17` / `1.50` | `37/37` (`15+22`) |
-| **本轮 `fix/ego-hood-fp-and-defense-pack`** | 当前分支 | 可配置自车引擎盖/前挡玻璃反光误检过滤（`china_general` 默认开，`kitti_locked` 默认关） | `1.67` | **`2.61`** | **`2.73`** | `704.8` / `661.1` / `644.1` | **`131/22/3`** (`-18` 假框) / **`57/0/0`** (`-0`) / **`194/48/6`** (`-0`) | `4.23` / `6.17` / `1.50` | **`38/38` (`16+22`)** |
+| **引擎盖过滤** (`fix/ego-hood-fp-and-defense-pack`) | `dbeb1aa` (`a4ce7a5`) | 可配置自车引擎盖/前挡玻璃反光误检过滤（`china_general` 默认开，`kitti_locked` 默认关） | `1.67` | **`2.61`** | **`2.73`** | `704.8` / `661.1` / `644.1` | **`131/22/3`** (`-18` 假框) / **`57/0/0`** (`-0`) / **`194/48/6`** (`-0`) | `4.23` / `6.17` / `1.50` | `38/38` (`16+22`) |
+| **本轮 FSD 态势感知 + 200fr 压测** (`feat/fsd-cipv-corridor-and-longrun`) | 当前分支 | 零显存 CIPV/TTC 预警 + 渐变风险引导带 + 3 视角（FSD追尾/BEV鸟瞰/自由）+ 对象池短尾迹 + 缓存上限回收 | **`3.94`** (热启动) | **`3.41`** (`200fr`, 稳态 `3.89`) | — | **`643.2`** (`200fr` 恒定) | `131/22/3` (`CIPV 29/30`) / `289/0/0` (`200fr`) / — | `4.23` / `6.39` / — | **`41/41` (`19+22`)** |
 
 > \* `1.55 FPS` 与 `31/31` 来自 `opt/studio-3items` 前实测基线记录（`0ef35e8`）；本机 WSL2 未安装 `pytest`，后续 `34/34 → 37/37 → 38/38` 均为独立 Python test runner 执行结果。  
 > \*\* 高速 `B2` 选项虽达 `3.87 FPS`（稳态 `6.40 FPS`），但在北京逆光 `f20` 出现明显左下/右侧眩光误检且 KITTI 22fr 落后 `B4` `10.42 pp`，故默认保持 `segformer_b4`。  
@@ -77,6 +78,27 @@
 - **修复**：前置 `EgoHoodReflectionFilter`（单帧扁平贴底居中几何特征 + 可选 3 帧静止确认），过滤 `18` 帧假框且**不影响 `highway`（`0` 误杀）与 `KITTI`（`0` 误杀）**；同时释放 `f21/f22` 真实车辆独立跟踪。
 - **对比图**：[hood_fix_before_after.jpg](file:///c:/Users/27676/OneDrive/桌面/Song-Windows-Training/outputs/video_perception/demo_beijing_realtime/hood_fix_before_after.jpg)。
 
+### 3.5 FSD 态势感知（CIPV/TTC）与 200 帧长视频稳定性压测
+
+- **零额外显存 CIPV / TTC 预警（`CIPVRiskEstimator`）**：基于平滑 3D `(x, z)` 与自车道中心线（`ego_path ± (1.85m + 0.35·width)`）判定同车道最近前车，按 `track_id` 帧间位置变化估计 `v_rel` 与 `TTC`（防除零、远离/静止返回 `ttc_s=None`，`warning: TTC≤2.2s 或 d<8m`、`caution: TTC≤4.0s 或 d<16m`），输出至 `frames.jsonl`、`reality_view.html` 顶部/左下 HUD 及 2D 叠加层。
+  - **北京 30 帧触发验证**（`3.94 FPS` 热启动）：`cipv_frames = 29/30`，`caution = 1`（`f29` 夜间 `12.2m, dv -0.8m/s`），`warning = 1`（`f21` 近距 `5.15m`），`ego_hood_filtered = 18`（无假框复发）。*(注：北京片段含多场景拼接，`f05/f11` 的 `dv` 受跨段衔接影响，真实物理连续运动以高速 200 帧为准。)*
+- **Three.js 升级（全复用对象池，无 `clearDynamic`）**：顶点渐变自车引导带（25–40m，在前车后方自适应截断并随 `safe/caution/warning` 变色）、CIPV 地面光环、对象池短轨迹尾迹（`trailFreePool`，每轨迹 ≤12 点）、一键切换 **FSD 追尾 / BEV 鸟瞰 / 自由视角**。
+- **200 帧连续高速稳定性压测**（`highway_continuous_full.mp4`, `1280×720`, `25 FPS` 原片，前 200 帧 = `8.0 s` 实景）：
+  - **吞吐与耗时**：总耗时 **`58.73 s`**，端到端 **`3.41 FPS`**（`f199` 累计稳态 **`3.89 FPS`**，`212.6 ms/fr`）。
+  - **显存与内存（零泄漏）**：`CUDA allocated` 从 `f000` 到 `f199` 全程恒定 **`223.1 MB → 223.1 MB`**（`+0.0 MB`）；`CUDA peak` 恒定 **`643.2 MB`**；主机 `VmRSS` 从 `f025` `1831.3 MB` 缓慢升至 `f199` `1849.7 MB`（`+18.4 MB`，主要为导出包内累积的 base64 预览帧）。
+  - **有界缓存与轨迹质量**：`max_active_tracks = 7`（上限 `128`）、`max_cipv_history = 12`（上限 `128`）；检出 `Car 289`、车道线 `6.39 段/帧`、断帧 `1` 次（缺失 `2` 帧）、帧间 `Δz_std = 0.2471 m`、`Δx_std = 0.1239 m`、`Δyaw_std = 0.0361 rad`。
+  - **产物**：[长视频 reality_view.html](file:///c:/Users/27676/OneDrive/桌面/Song-Windows-Training/outputs/video_perception/demo_highway_longrun_200fr/reality_view.html)（7.46 MB）、[长视频 preview_frames.jpg](file:///c:/Users/27676/OneDrive/桌面/Song-Windows-Training/outputs/video_perception/demo_highway_longrun_200fr/preview_frames.jpg)、[北京 CIPV preview_frames.jpg](file:///c:/Users/27676/OneDrive/桌面/Song-Windows-Training/outputs/video_perception/demo_beijing_realtime/preview_frames.jpg)、[stress_metrics.json](file:///c:/Users/27676/OneDrive/桌面/Song-Windows-Training/outputs/video_perception/demo_highway_longrun_200fr/stress_metrics.json)。
+
+| 检查帧 | 累计 FPS | 单帧耗时 (ms) | 主机 RSS (MB) | CUDA 驻留 (MB) | CUDA 峰值 (MB) | 活跃轨迹 / CIPV 缓存 |
+|---:|---:|---:|---:|---:|---:|---:|
+| `f000` | 0.56 | 1795.1 | 1748.7 | 223.1 | 643.2 | `0 / 0` |
+| `f050` | 3.60 | 219.0 | 1835.4 | 223.1 | 643.2 | `0 / 0` |
+| `f100` | 3.81 | 221.8 | 1838.3 | 223.1 | 643.2 | `3 / 4` |
+| `f125` | 3.87 | 238.4 | 1842.5 | 223.1 | 643.2 | `5 / 9` |
+| `f150` | 3.86 | 318.6 | 1843.0 | 223.1 | 643.2 | `1 / 10` |
+| `f175` | 3.86 | 217.0 | 1849.1 | 223.1 | 643.2 | `1 / 1` |
+| `f199` | **3.89** | 212.6 | **1849.7** | **223.1** | **643.2** | `2 / 2` |
+
 ---
 
 ## 4. 现存局限与下一步计划（诚实披露）
@@ -85,7 +107,7 @@
 2. **实时性距离车载 30 FPS 仍有差距**：当前 `realtime` 含编码与导出约 `1.67–2.73 FPS`（稳态纯推理约 `4.9–6.4 FPS`），尚未导出 TensorRT / ONNX FP16 引擎。
 3. **极端工况与跨场景泛化**：北京片段为多场景拼接视频，`f23` 侧窗反光三轮车仍依赖检测器泛化；夜间强眩光（对向远光灯）、湿滑路面镜面反光及隧道急剧亮度切换仍存在漏检/误检；几何启发式引擎盖过滤在极低机位/超近距横向截断车尾场景需依赖可配置开关（如 `kitti_locked` 默认关闭）。
 4. **评估口径透明说明**：
-   - 本机 WSL2 未安装 `pytest`，单元测试以独立脚本入口运行（`38/38 PASSED`）。
+   - 本机 WSL2 未安装 `pytest`，单元测试以独立脚本入口运行（`41/41 PASSED`）。
    - `986` 帧 KITTI Holdout 曾于早期评估 `Plan B/U1`，但在 4 架构训练与调参阶段完全冻结未触碰；KITTI Tracking 21 条序列已核验 100% 与 KITTI Object 重叠，未作独立测试集。
    - 车道线 `SegFormer-B2/B4/B5` 训练含 `curb21` 负样本；`AGG_22FR`（22 帧）与 `ind12_codex`（12 帧）均为按驾驶序列严格隔离的未见盲测帧。
 5. **1 月 10 日开题后下一步计划**：

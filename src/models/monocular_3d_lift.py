@@ -193,6 +193,7 @@ class SimpleBEVTracker:
         low_conf_thr: float = 0.15,
         enable_temporal_filter: bool = True,
         coast_frames: int = 3,
+        max_active_tracks: int = 128,
     ):
         self.max_dist_m = float(max_dist_m)
         self.max_age = int(max_age)
@@ -201,6 +202,7 @@ class SimpleBEVTracker:
         self.low_conf_thr = float(low_conf_thr)
         self.enable_temporal_filter = bool(enable_temporal_filter)
         self.coast_frames = max(0, int(coast_frames))
+        self.max_active_tracks = max(8, int(max_active_tracks))
         self._next_id = 1
         self._tracks: dict[int, dict] = {}
 
@@ -396,6 +398,16 @@ class SimpleBEVTracker:
         for tid in stale:
             self._tracks.pop(tid, None)
 
+        # Hard memory cap for ultra-long videos: evict stalest / lowest-confidence tracks first.
+        if len(self._tracks) > self.max_active_tracks:
+            excess = len(self._tracks) - self.max_active_tracks
+            victims = sorted(
+                self._tracks.items(),
+                key=lambda kv: (-kv[1]['age'], kv[1]['hits'], kv[1]['conf']),
+            )[:excess]
+            for tid, _ in victims:
+                self._tracks.pop(tid, None)
+
         out = []
         for tid, tr in self._tracks.items():
             if self.enable_temporal_filter:
@@ -461,3 +473,161 @@ def estimate_ego_path(
             xc = (1.0 - alpha) * float(prev_path[idx][0]) + alpha * xc
         path.append([round(float(xc), 3), float(z)])
     return path
+
+
+def _interp_path_center_x(ego_path: list[list[float]] | None, z_val: float) -> float:
+    if not ego_path:
+        return 0.0
+    if z_val <= float(ego_path[0][1]):
+        return float(ego_path[0][0])
+    if z_val >= float(ego_path[-1][1]):
+        return float(ego_path[-1][0])
+    for i in range(len(ego_path) - 1):
+        x0, z0 = float(ego_path[i][0]), float(ego_path[i][1])
+        x1, z1 = float(ego_path[i + 1][0]), float(ego_path[i + 1][1])
+        if z0 <= z_val <= z1 and abs(z1 - z0) > 1e-6:
+            t = (z_val - z0) / (z1 - z0)
+            return x0 + t * (x1 - x0)
+    return 0.0
+
+
+def compute_ttc_and_risk(
+    distance_m: float,
+    rel_speed_mps: float | None,
+    *,
+    closing_eps_mps: float = 0.25,
+    caution_ttc_s: float = 4.0,
+    warning_ttc_s: float = 2.2,
+    caution_dist_m: float = 16.0,
+    warning_dist_m: float = 8.0,
+) -> tuple[float | None, str]:
+    """Compute safe finite TTC (seconds) and FCW risk level from range & closing speed.
+
+    rel_speed_mps convention: negative means target is getting closer (closing).
+    """
+    dist = max(0.0, float(distance_m))
+    ttc_s: float | None = None
+    if rel_speed_mps is not None and math.isfinite(rel_speed_mps) and rel_speed_mps < -abs(closing_eps_mps):
+        raw_ttc = dist / max(1e-4, -float(rel_speed_mps))
+        if math.isfinite(raw_ttc) and raw_ttc <= 99.9:
+            ttc_s = round(raw_ttc, 2)
+
+    if (ttc_s is not None and ttc_s <= warning_ttc_s) or dist < warning_dist_m:
+        return ttc_s, 'warning'
+    if (ttc_s is not None and ttc_s <= caution_ttc_s) or dist < caution_dist_m:
+        return ttc_s, 'caution'
+    return ttc_s, 'safe'
+
+
+class CIPVRiskEstimator:
+    """Zero-VRAM longitudinal CIPV selector & TTC risk estimator with bounded track history."""
+
+    def __init__(
+        self,
+        *,
+        fps: float = 10.0,
+        lane_half_width_m: float = 1.85,
+        max_cipv_dist_m: float = 60.0,
+        max_history_tracks: int = 128,
+        max_stale_frames: int = 15,
+        speed_ema_alpha: float = 0.45,
+    ):
+        self.fps = float(fps) if (math.isfinite(fps) and fps > 0.1) else 10.0
+        self.lane_half_width_m = float(lane_half_width_m)
+        self.max_cipv_dist_m = float(max_cipv_dist_m)
+        self.max_history_tracks = max(8, int(max_history_tracks))
+        self.max_stale_frames = max(2, int(max_stale_frames))
+        self.speed_ema_alpha = float(speed_ema_alpha)
+        self._history: dict[int, dict] = {}
+
+    def reset(self) -> None:
+        self._history.clear()
+
+    def update(
+        self,
+        frame_index: int,
+        objects_3d: list[list[float]],
+        ego_path: list[list[float]] | None = None,
+    ) -> tuple[dict, dict[int, dict]]:
+        """Update track speed estimates and return (cipv_summary, per_track_metrics)."""
+        fi = int(frame_index)
+        per_track: dict[int, dict] = {}
+        cipv_candidate: tuple[float, dict] | None = None
+
+        for row in objects_3d:
+            if len(row) < 8:
+                continue
+            cat_idx = int(row[0])
+            x_m, z_m = float(row[1]), float(row[2])
+            breadth_m = float(row[3])
+            tid = int(row[7])
+            dist_m = round(max(0.0, z_m), 2)
+
+            prev = self._history.get(tid)
+            rel_speed: float | None = None
+            if prev is not None:
+                df = fi - int(prev['frame_index'])
+                dt_s = df / self.fps if df > 0 else 0.0
+                if dt_s >= 1e-3:
+                    v_inst = max(-40.0, min(40.0, (z_m - float(prev['z'])) / dt_s))
+                    prev_v = prev.get('v_rel')
+                    rel_speed = (
+                        (1.0 - self.speed_ema_alpha) * float(prev_v) + self.speed_ema_alpha * v_inst
+                        if prev_v is not None
+                        else v_inst
+                    )
+                    rel_speed = round(float(rel_speed), 2)
+                else:
+                    rel_speed = prev.get('v_rel')
+            self._history[tid] = {'frame_index': fi, 'z': z_m, 'v_rel': rel_speed}
+
+            ttc_s, risk = compute_ttc_and_risk(dist_m, rel_speed)
+            cls_name = CLASSES[cat_idx] if 0 <= cat_idx < len(CLASSES) else 'Car'
+            info = {
+                'is_cipv': False,
+                'track_id': tid,
+                'class': cls_name,
+                'x_m': round(x_m, 2),
+                'z_m': round(z_m, 2),
+                'distance_m': dist_m,
+                'rel_speed_mps': rel_speed,
+                'ttc_s': ttc_s,
+                'risk_level': risk,
+            }
+            per_track[tid] = info
+
+            lane_cx = _interp_path_center_x(ego_path, z_m)
+            half_corridor = self.lane_half_width_m + 0.35 * max(0.5, breadth_m)
+            if 2.0 <= z_m <= self.max_cipv_dist_m and abs(x_m - lane_cx) <= half_corridor:
+                if cipv_candidate is None or z_m < cipv_candidate[0]:
+                    cipv_candidate = (z_m, info)
+
+        # Evict stale tracks and cap dict size so long videos cannot leak memory.
+        stale = [tid for tid, st in self._history.items() if (fi - int(st['frame_index'])) > self.max_stale_frames]
+        for tid in stale:
+            self._history.pop(tid, None)
+        if len(self._history) > self.max_history_tracks:
+            excess = len(self._history) - self.max_history_tracks
+            oldest = sorted(self._history.items(), key=lambda kv: int(kv[1]['frame_index']))[:excess]
+            for tid, _ in oldest:
+                self._history.pop(tid, None)
+
+        if cipv_candidate is not None:
+            cipv = dict(cipv_candidate[1])
+            cipv['is_cipv'] = True
+            per_track[cipv['track_id']]['is_cipv'] = True
+            cipv['has_cipv'] = True
+            return cipv, per_track
+
+        return {
+            'has_cipv': False,
+            'is_cipv': False,
+            'track_id': None,
+            'class': None,
+            'x_m': None,
+            'z_m': None,
+            'distance_m': None,
+            'rel_speed_mps': None,
+            'ttc_s': None,
+            'risk_level': 'safe',
+        }, per_track
