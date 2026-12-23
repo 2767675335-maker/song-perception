@@ -27,7 +27,7 @@
 |---|---|---|---|---|
 | **3 类 3D 检测** | `4-Arch 12-Way` 3D WBF（Voxel R-CNN + PV-RCNN + PointPillars + CenterPoint Ep70/Ep60，含 2D 路由） | KITTI Val (`1,218` fr, drive-disjoint) | **`86.11%`** mAP (`91.14 / 78.29 / 88.91`), Ped `F1 0.7844` | vs `Plan B 75.91%`: **`+10.20 pp`** |
 | **3 类 3D 检测** | 同上（参数冻结单次交叉验证） | KITTI Holdout (`986` fr) | **`79.93%`** mAP (`89.77 / 67.19 / 82.84`), Ped `F1 0.6837` | vs `Plan B 72.52%`: **`+7.41 pp`** |
-| **白天车道线** | Stage 9 五模型（`M2F Sem+Pan v3 + B2 谷底切分/否决 + 0.5*(B4+B5) 补召回`） | KITTI `22fr` 盲测 / `ind12_codex` / `curb21` | **`0.7500`** (`P 81.1% / R 69.8%`, `30/7/13`) / `0.7500` / `FP=12` | vs `CLRerNet TRIM8_14`: **`+43.89 pp`**, FP **`-73.3%`** |
+| **白天车道线（论文新冠军）** | **Stage 10 六模型异构共识**（可切换最高精度离线模式：`Stage 9 + 0.5*(avg45+CNX) ≥ 0.20`；工程默认 `high_quality` 保持 Stage 9 五模型 `0.7500`，`realtime` 默认 `SegFormer-B4`） | KITTI `22fr` 盲测 / `ind12_codex` / `curb21` | **`0.7595`** (`P 83.3% / R 69.8%`, `30/6/13`) / **`0.7692`** / `FP=12` | vs Stage 9 `0.7500`: **`+0.95 pp` / `+1.92 pp`**；vs `CLRerNet`: **`+44.84 pp`** |
 | **夜间车道线** | `CLRerNet DLA-34`（RAW, `th=0.41`，亮度物理路由 `103/103 = 100%`） | CULane `night 60fr` | **`0.7532`** (`P 84.4% / R 68.0%`, `119/22/56`) | vs `M2F night 0.0303`: **`24.9×`** |
 
 > 详情见 [perception_experiments_summary.md](file:///c:/Users/27676/OneDrive/桌面/Song-Windows-Training/writing/thesis/perception_experiments_summary.md)。
