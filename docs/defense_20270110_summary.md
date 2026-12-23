@@ -99,6 +99,42 @@
 | `f175` | 3.86 | 217.0 | 1849.1 | 223.1 | 643.2 | `1 / 1` |
 | `f199` | **3.89** | 212.6 | **1849.7** | **223.1** | **643.2** | `2 / 2` |
 
+### 3.6 Stage 10 异构架构探索：`UPerNet-ConvNeXt-Base` 训练与盲测对比
+
+- **训练配置与收敛曲线**（魔搭 DSW `NVIDIA A10 23 GB`，`torch 2.13.0+cu130` / `transformers 5.16.1`，`KITTI 1,720 + TuSimple 2,000`，共 `5,440` 样本；因远程 45.75 GB ZIP 目录读取卡死而跳过 `CULane`）：`bs=8`、`--amp` FP16、满 `10` 轮，总耗时 `5,747.7 s`（`95.8 min`），`0` 报错/`0` NaN。
+  - Epoch 1 → 10：`loss 0.70813 → 0.35976`（较 `B4` 最优 `0.39386` 低 `0.03410`，较 `B5` 最优 `0.40825` 低 `0.04849`），421 帧难负样本 `mean_fp_frac 3.4e-5 → 2.3e-5`。
+  - 权重归档：[upernet_convnext_base_lanes_best.pth](file:///c:/Users/27676/OneDrive/桌面/Song-Windows-Training/outputs/road_training/upernet_convnext_lanes_v1/upernet_convnext_base_lanes_best.pth)（MD5 `57968e5f44e1ac66b41b93ce4085a631`），WSL2 `transformers 4.46.3` 下 `422/422` 键名零错位（`strict=True`）。
+
+- **RTX 3050 4 GB FP16 推理耗时与显存**（`512×960` 输入，预热 2 帧后实测 22 盲测帧）：
+
+| 模型 | 架构族 | 单帧耗时 (ms) | FPS | 峰值 Allocated (MB) | 峰值 Reserved (MB) |
+|---|---|---:|---:|---:|---:|
+| `SegFormer-B2` | Transformer | **`138.0`** | **`7.25`** | **`1131.6`** | **`1212.0`** |
+| `SegFormer-B4` | Transformer | `190.2` | `5.26` | `1340.0` | `1444.0` |
+| `UPerNet-ConvNeXt-Base` | 纯 CNN | `204.1` | `4.90` | `1378.2` | `1656.0` |
+| `SegFormer-B5` | Transformer | `218.2` | `4.58` | `1459.4` | `1562.0` |
+
+- **严格盲测与简洁权重异构融合对比**（[stage10_convnext_eval.json](file:///c:/Users/27676/OneDrive/桌面/Song-Windows-Training/outputs/road_training/upernet_convnext_lanes_v1/stage10_convnext_eval.json)，[visual_compare_stage10.jpg](file:///c:/Users/27676/OneDrive/桌面/Song-Windows-Training/outputs/road_training/upernet_convnext_lanes_v1/visual_compare_stage10.jpg)）：
+
+| 方案 | `AGG_22FR` F1 | P / R | TP/FP/FN | `ind12_codex` F1 | `curb21` FP | `ind` / `six` / `res` |
+|---|---:|---:|---:|---:|---:|---:|
+| **`Stage 9 冠军` (`rescue_B2+avg45_s0.85`)** | **`0.7500`** | `0.811 / 0.698` | `30/7/13` | `0.7500` | `12` | `0.792 / 0.667 / 0.750` |
+| `B4+M2F_guard (t=0.55)` | `0.6582` | `0.722 / 0.605` | `26/10/17` | `0.5789` | `8` | `0.696 / 0.615 / 0.571` |
+| `B5+M2F_guard (t=0.55)` | `0.6173` | `0.658 / 0.581` | `25/13/18` | `0.7500` | `10` | `0.667 / 0.538 / 0.571` |
+| `CNX_raw (t=0.45)` | `0.5000` | `0.489 / 0.512` | `22/23/21` | `0.5714` | `10` | `0.558 / 0.457 / 0.400` |
+| `CNX+M2F_guard (t=0.45)` | `0.5432` | `0.579 / 0.512` | `22/16/21` | `0.5714` | `10` | `0.558 / 0.516 / 0.571` |
+| `CNX+M2F_guard (t=0.55)` | `0.5000` | `0.512 / 0.488` | `21/20/22` | `0.5556` | `10` | `0.545 / 0.424 / 0.571` |
+| `rescue_B2+CNX (s=0.90)` | `0.7000` | `0.757 / 0.651` | `28/9/15` | `0.6842` | `12` | `0.739 / 0.615 / 0.750` |
+| `rescue_B2+avg3(B4,B5,CNX) (s=0.85)` | `0.7179` | `0.800 / 0.651` | `28/7/15` | `0.6842` | `12` | `0.739 / 0.667 / 0.750` |
+| `rescue_B2+half(avg45,CNX) (s=0.85)` | `0.7179` | `0.800 / 0.651` | `28/7/15` | `0.6842` | `12` | `0.739 / 0.667 / 0.750` |
+| `cascade6: S9+CNX (s=0.90)` | `0.7317` | `0.769 / 0.698` | `30/9/13` | `0.7500` | `12` | `0.792 / 0.615 / 0.750` |
+| `S9+CNX_veto (t=0.15)` *(CNN+Trans 互补)* | `0.7368` | **`0.848`** / `0.651` | `28/5/15` | **`0.7568`** | `12` | `0.756 /` **`0.696`** `/ 0.750` |
+
+- **结论（诚实不刷参，遵循正式锁定原则）**：
+  1. **保持 `Stage 9 五模型（0.7500 / 0.7500 / curb21=12）` 为正式白天冠军，且 `realtime` 默认继续使用 `SegFormer-B4`**（`CNX-B` 单模型 `0.5432` 落后 `B4` `11.50 pp`，不适合单独替代）。
+  2. **根因分析**：Stage 10 虽训练 `loss` 最低（`0.35976`），但因缺失 `CULane 1,200` 多域难例样本（阴影/城市/弯道）且输出概率偏尖锐（`t=0.55→0.70` 检出几乎不变：`21/20/22 → 21/19/22`），导致 `six6` 场景泛化偏弱。
+  3. **架构互补价值**：`S9+CNX_veto(t=0.15)` 将精确率从 `0.811` 推至 **`0.848`**（误检 `7→5`，`-28.6%`），同时刷新 **`ind12_codex = 0.7568`** 与 **`six6 = 0.696`**（`curb21` 不变），仅因召回少 `2` 条导致 `AGG_22FR = 0.7368`。这为论文提供了扎实的多架构负结果与互补性证据。
+
 ---
 
 ## 4. 现存局限与下一步计划（诚实披露）
@@ -111,7 +147,7 @@
    - `986` 帧 KITTI Holdout 曾于早期评估 `Plan B/U1`，但在 4 架构训练与调参阶段完全冻结未触碰；KITTI Tracking 21 条序列已核验 100% 与 KITTI Object 重叠，未作独立测试集。
    - 车道线 `SegFormer-B2/B4/B5` 训练含 `curb21` 负样本；`AGG_22FR`（22 帧）与 `ind12_codex`（12 帧）均为按驾驶序列严格隔离的未见盲测帧。
 5. **1 月 10 日开题后下一步计划**：
-   - **车道线继续突破（Stage 10）**：待 Kaggle GPU 周配额重置或新账号就绪后，完成 `UPerNet-ConvNeXt-Base + 真实 TuSimple 2,000 + CULane 1,200 + KITTI 3,000` 满 10 轮训练（Epoch 1 已验证 `loss 0.72474`、`mean_fp_frac 8.9e-5`，均显著优于 B4/B5 Epoch 1）。
+   - **车道线继续突破（Stage 10 后续）**：已完成 `UPerNet-ConvNeXt-Base`（无 `CULane` 版）10 轮训练与盲测，验证了纯 CNN 与 Transformer 的互补性（`S9+CNX_veto` 精确率 `0.848`、`ind12_codex 0.7568`）；下一步若重开 Stage 10，需先在离线/高速镜像补齐 `CULane 1,200` 难例样本并做温度校准，再冲刺 `AGG_22FR > 0.7500`。
    - **推理加速**：针对 `YOLO26s` + `SegFormer-B2/B4` + `DA2-Metric-S` 尝试 TensorRT/ONNX FP16 量化与异步流水线，冲刺 `15–25 FPS`。
    - **真实长视频验收**：使用用户实拍中文连续行车视频（含昼夜切换、拥堵跟车、匝道弯道）完成完整演示录屏与定性/定量案例集。
    - **论文定稿**：将本表与 [temporal_depth_benchmark_report.md](file:///c:/Users/27676/OneDrive/桌面/Song-Windows-Training/docs/temporal_depth_benchmark_report.md) 同步并入毕设正文实验章节与消融图表。
