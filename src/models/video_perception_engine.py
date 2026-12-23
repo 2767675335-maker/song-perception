@@ -21,6 +21,7 @@ from src.models.metric_depth import (
 from src.models.monocular_3d_lift import (
     CIPVRiskEstimator,
     CLASSES,
+    LaneTemporalSmoother,
     MonocularGroundProjector,
     SimpleBEVTracker,
     estimate_ego_path,
@@ -337,6 +338,8 @@ class DualModeVideoPerception:
         enable_temporal_filter: bool = True,
         coast_frames: int = 3,
         filter_ego_hood: bool | None = None,
+        enable_lane_temporal_fusion: bool = True,
+        lane_coast_frames: int = 3,
     ):
         if mode not in ('realtime', 'high_quality'):
             raise ValueError(f'Unsupported mode: {mode}')
@@ -356,6 +359,8 @@ class DualModeVideoPerception:
         self.depth_backend = depth_backend
         self.enable_temporal_filter = bool(enable_temporal_filter)
         self.coast_frames = max(0, int(coast_frames))
+        self.enable_lane_temporal_fusion = bool(enable_lane_temporal_fusion)
+        self.lane_coast_frames = max(0, int(lane_coast_frames))
         # Auto-enable hood reflection filter for dashcam profile; default off for roof-mounted KITTI.
         self.filter_ego_hood = (detector_profile == 'china_general') if filter_ego_hood is None else bool(filter_ego_hood)
         if depth_interval is None:
@@ -593,6 +598,8 @@ class DualModeVideoPerception:
             'depth_interval': self.depth_interval,
             'temporal_filter': self.enable_temporal_filter,
             'coast_frames': self.coast_frames if self.enable_temporal_filter else 0,
+            'lane_temporal_fusion': self.enable_lane_temporal_fusion,
+            'lane_coast_frames': self.lane_coast_frames if self.enable_lane_temporal_fusion else 0,
             'ego_hood_filter': self.filter_ego_hood,
             'device': self.device,
         }
@@ -740,21 +747,39 @@ class DualModeVideoPerception:
             )
             hood_filter = EgoHoodReflectionFilter(enabled=self.filter_ego_hood)
             cipv_estimator = CIPVRiskEstimator(fps=fps)
+            lane_smoother = LaneTemporalSmoother(
+                enabled=self.enable_lane_temporal_fusion,
+                coast_frames=self.lane_coast_frames,
+            )
             prev_path = None
+            prev_thumb = None
             t_start = time.perf_counter()
             idx = 0
 
             while ok:
                 t0 = time.perf_counter()
+                cur_thumb = cv2.resize(cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY), (32, 18)).astype(np.float32)
+                if prev_thumb is not None and float(np.mean(np.abs(cur_thumb - prev_thumb))) > 28.0:
+                    # Hard scene cut (e.g., spliced clips): flush stale lane tracks so old lanes never bleed over new scenes.
+                    lane_smoother.reset()
+                    prev_path = None
+                prev_thumb = cur_thumb
                 raw_objects_2d = self.detect_objects(frame)
                 objects_2d, hood_dropped = hood_filter.filter_frame(raw_objects_2d, w, h)
                 lane_res = self.detect_lanes(frame)
                 depth_map = self.infer_depth(frame, frame_index=idx)
                 lanes_2d = [ln['points'] if isinstance(ln, dict) else ln for ln in lane_res['lines']]
                 objects_3d = tracker.update(objects_2d, projector, depth_map=depth_map)
-                lanes_3d = []
+                raw_lanes_3d = []
+                raw_lanes_2d_src = []
                 for pts in lanes_2d:
-                    lanes_3d.extend(projector.project_lane(pts, depth_map=depth_map))
+                    segs = projector.project_lane(pts, depth_map=depth_map)
+                    for seg in segs:
+                        raw_lanes_3d.append(seg)
+                        raw_lanes_2d_src.append(pts)
+                lanes_3d = lane_smoother.update(raw_lanes_3d, lanes_2d=raw_lanes_2d_src)
+                if lane_smoother.last_coasted_lanes_2d:
+                    lanes_2d = list(lanes_2d) + list(lane_smoother.last_coasted_lanes_2d)
                 ego_path = estimate_ego_path(lanes_3d, prev_path)
                 prev_path = ego_path
                 cipv, track_risks = cipv_estimator.update(idx, objects_3d, ego_path)
@@ -812,6 +837,8 @@ class DualModeVideoPerception:
                     'ego_hood_dropped': int(hood_dropped),
                     'active_tracks': len(tracker._tracks),
                     'cipv_history_size': len(cipv_estimator._history),
+                    'lane_tracks_active': len(lane_smoother._tracks),
+                    'lanes_coasted': int(lane_smoother.last_coasted_count),
                     'counts': {c: int(frame_counts.get(c, 0)) for c in CLASSES},
                     'mode': self.mode,
                 }
@@ -854,6 +881,8 @@ class DualModeVideoPerception:
         warning_frames = 0
         max_active_tracks = 0
         max_cipv_history = 0
+        max_lane_tracks = 0
+        lanes_coasted_total = 0
         fps_out = 15.0
         size_out = None
         n_frames = 0
@@ -884,6 +913,8 @@ class DualModeVideoPerception:
                             warning_frames += 1
                     max_active_tracks = max(max_active_tracks, int(item.get('active_tracks', 0)))
                     max_cipv_history = max(max_cipv_history, int(item.get('cipv_history_size', 0)))
+                    max_lane_tracks = max(max_lane_tracks, int(item.get('lane_tracks_active', 0)))
+                    lanes_coasted_total += int(item.get('lanes_coasted', 0))
                     f_jsonl.write(json.dumps({
                         'frame_index': item['frame_index'],
                         'timestamp_s': item['timestamp_s'],
@@ -930,6 +961,10 @@ class DualModeVideoPerception:
             'peak_vram_mb': self.last_peak_vram_mb,
             'temporal_filter': self.enable_temporal_filter,
             'coast_frames': self.coast_frames if self.enable_temporal_filter else 0,
+            'lane_temporal_fusion': self.enable_lane_temporal_fusion,
+            'lane_coast_frames': self.lane_coast_frames if self.enable_lane_temporal_fusion else 0,
+            'lanes_coasted_total': int(lanes_coasted_total),
+            'max_lane_tracks': int(max_lane_tracks),
             'ego_hood_filter': self.filter_ego_hood,
             'ego_hood_filtered': int(hood_dropped_total),
             'cipv_frames': int(cipv_frames),

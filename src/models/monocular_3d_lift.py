@@ -71,6 +71,16 @@ class MonocularGroundProjector:
             return None
         return float(x), float(z)
 
+    def project_ground_to_image(self, x: float, z: float) -> list[float] | None:
+        """Inverse flat-ground pinhole projection (x, z) -> [u, v] for 2D overlay of coasted lanes."""
+        if z <= 1.5 or z > 75.0:
+            return None
+        u = self.cx + (float(x) / float(z)) * self.f
+        v = self.cy + (self.f * self.camera_height_m) / float(z)
+        if not (0.0 <= u < self.img_w and self.cy < v < self.img_h):
+            return None
+        return [round(float(u), 2), round(float(v), 2)]
+
     def project_lane(self, points, *, depth_map: np.ndarray | None = None) -> list[list[list[float]]]:
         segments: list[list[list[float]]] = []
         current: list[tuple[float, float]] = []
@@ -631,3 +641,274 @@ class CIPVRiskEstimator:
             'ttc_s': None,
             'risk_level': 'safe',
         }, per_track
+
+
+class LaneTemporalSmoother:
+    """Zero-VRAM cross-frame centered-quadratic lane EMA smoother with bounded short-term coasting."""
+
+    Z_REF_M = 15.0
+
+    def __init__(
+        self,
+        *,
+        enabled: bool = True,
+        ema_alpha: float = 0.35,
+        coast_frames: int = 3,
+        coast_decay: float = 0.72,
+        max_match_dist_m: float = 1.25,
+        max_tracks: int = 32,
+        min_coast_hits: int = 2,
+        max_coast_abs_x_m: float = 5.5,
+        coast_dedup_dist_m: float = 1.15,
+    ):
+        self.enabled = bool(enabled)
+        self.ema_alpha = max(0.05, min(1.0, float(ema_alpha)))
+        self.coast_frames = max(0, int(coast_frames))
+        self.coast_decay = max(0.1, min(0.99, float(coast_decay)))
+        self.max_match_dist_m = max(0.25, float(max_match_dist_m))
+        self.max_tracks = max(4, int(max_tracks))
+        self.min_coast_hits = max(1, int(min_coast_hits))
+        self.max_coast_abs_x_m = max(1.0, float(max_coast_abs_x_m))
+        self.coast_dedup_dist_m = max(0.3, float(coast_dedup_dist_m))
+        self._next_id = 1
+        self._tracks: dict[int, dict] = {}
+        self.last_matched_count = 0
+        self.last_coasted_count = 0
+        self.last_coasted_lanes: list[list[list[float]]] = []
+        self.last_coasted_lanes_2d: list[list[list[float]]] = []
+
+    def reset(self) -> None:
+        self._next_id = 1
+        self._tracks.clear()
+        self.last_matched_count = 0
+        self.last_coasted_count = 0
+        self.last_coasted_lanes = []
+        self.last_coasted_lanes_2d = []
+
+    @classmethod
+    def _eval_centered(cls, coeffs: np.ndarray, z: np.ndarray | float) -> np.ndarray | float:
+        u = np.asarray(z, dtype=np.float64) - cls.Z_REF_M
+        return coeffs[0] * (u * u) + coeffs[1] * u + coeffs[2]
+
+    @classmethod
+    def _fit_curve(cls, seg: list[list[float]]) -> dict | None:
+        if not seg or len(seg) < 2:
+            return None
+        pts = sorted(((float(p[0]), float(p[1])) for p in seg), key=lambda kv: kv[1])
+        xs = np.array([p[0] for p in pts], dtype=np.float64)
+        zs = np.array([p[1] for p in pts], dtype=np.float64)
+        z_min, z_max = float(zs[0]), float(zs[-1])
+        z_span = z_max - z_min
+        us = zs - cls.Z_REF_M
+        if z_span < 0.5:
+            coeffs = np.array([0.0, 0.0, float(xs.mean())], dtype=np.float64)
+        elif len(pts) >= 4 and z_span >= 8.0:
+            try:
+                c2 = np.polyfit(us, xs, deg=2)
+                coeffs = np.array([float(np.clip(c2[0], -0.012, 0.012)), float(np.clip(c2[1], -0.6, 0.6)), float(c2[2])], dtype=np.float64)
+            except Exception:
+                c1 = np.polyfit(us, xs, deg=1)
+                coeffs = np.array([0.0, float(np.clip(c1[0], -0.6, 0.6)), float(c1[1])], dtype=np.float64)
+        else:
+            try:
+                c1 = np.polyfit(us, xs, deg=1)
+                coeffs = np.array([0.0, float(np.clip(c1[0], -0.6, 0.6)), float(c1[1])], dtype=np.float64)
+            except Exception:
+                coeffs = np.array([0.0, 0.0, float(xs.mean())], dtype=np.float64)
+        z_anchor = min(z_max, max(z_min, 12.0))
+        x_anchor = float(cls._eval_centered(coeffs, z_anchor))
+        return {
+            'coeffs': coeffs,
+            'z_min': z_min,
+            'z_max': z_max,
+            'z_span': z_span,
+            'x_anchor': x_anchor,
+            'raw': seg,
+        }
+
+    @classmethod
+    def _curve_distance(cls, tr: dict, obs: dict) -> float:
+        lo = max(tr['z_min'], obs['z_min'])
+        hi = min(tr['z_max'], obs['z_max'])
+        if hi - lo >= 1.0:
+            z_grid = np.linspace(lo, hi, 5)
+            gap_pen = 0.0
+        else:
+            z_mid = 0.5 * (max(tr['z_min'], obs['z_min']) + min(tr['z_max'], obs['z_max']))
+            z_gap = max(0.0, lo - hi)
+            if z_gap > 14.0:
+                return 1e6
+            z_grid = np.array([z_mid], dtype=np.float64)
+            gap_pen = 0.04 * z_gap
+        xt = cls._eval_centered(tr['coeffs'], z_grid)
+        xo = cls._eval_centered(obs['coeffs'], z_grid)
+        # Disallow cross-side swaps across the ego centerline when both curves are well-separated.
+        if (xt[0] * xo[0] < 0.0) and abs(float(xt[0] - xo[0])) > 0.9:
+            return 1e6
+        return float(np.mean(np.abs(xt - xo))) + gap_pen
+
+    @classmethod
+    def _sample_track(cls, tr: dict) -> list[list[float]]:
+        z_min, z_max = float(tr['z_min']), float(tr['z_max'])
+        z_span = max(0.0, z_max - z_min)
+        if z_span < 0.5:
+            x0 = float(np.clip(cls._eval_centered(tr['coeffs'], z_min), -20.0, 20.0))
+            return [[round(x0, 3), round(z_min, 3)], [round(x0, 3), round(z_max, 3)]]
+        n_out = min(14, max(4, int(z_span / 3.0) + 1))
+        z_grid = np.linspace(z_min, z_max, n_out)
+        x_grid = np.clip(cls._eval_centered(tr['coeffs'], z_grid), -20.0, 20.0)
+        return [[round(float(x), 3), round(float(z), 3)] for x, z in zip(x_grid, z_grid)]
+
+    @classmethod
+    def _min_abs_distance(cls, tr_a: dict, tr_b: dict) -> float:
+        lo = max(tr_a['z_min'], tr_b['z_min'])
+        hi = min(tr_a['z_max'], tr_b['z_max'])
+        if hi - lo < 0.5:
+            z_mid = 0.5 * (lo + hi)
+            return abs(float(cls._eval_centered(tr_a['coeffs'], z_mid)) - float(cls._eval_centered(tr_b['coeffs'], z_mid)))
+        z_grid = np.linspace(lo, hi, 7)
+        diff = cls._eval_centered(tr_a['coeffs'], z_grid) - cls._eval_centered(tr_b['coeffs'], z_grid)
+        # If sign flips along z, the two curves physically cross each other!
+        if float(np.min(diff)) * float(np.max(diff)) <= 0.0:
+            return 0.0
+        return float(np.min(np.abs(diff)))
+
+    def update(
+        self,
+        lanes_3d: list[list[list[float]]],
+        *,
+        lanes_2d: list[list[list[float]]] | None = None,
+    ) -> list[list[list[float]]]:
+        """Match, EMA-smooth centered quadratic coefficients, and coast briefly missed ego lanes."""
+        if not self.enabled:
+            self.last_matched_count = len(lanes_3d)
+            self.last_coasted_count = 0
+            self.last_coasted_lanes = []
+            self.last_coasted_lanes_2d = []
+            return lanes_3d
+
+        obs_list = []
+        for idx, seg in enumerate(lanes_3d):
+            fit = self._fit_curve(seg)
+            if fit is not None:
+                fit['pts_2d'] = lanes_2d[idx] if (lanes_2d is not None and idx < len(lanes_2d)) else None
+                obs_list.append(fit)
+
+        track_ids = list(self._tracks.keys())
+        matched_t: set[int] = set()
+        matched_o: set[int] = set()
+
+        if track_ids and obs_list:
+            big_cost = 1e6
+            cost = np.full((len(track_ids), len(obs_list)), big_cost, dtype=np.float64)
+            for ti, tid in enumerate(track_ids):
+                tr = self._tracks[tid]
+                for oi, obs in enumerate(obs_list):
+                    d = self._curve_distance(tr, obs)
+                    if d <= self.max_match_dist_m:
+                        cost[ti, oi] = d + 0.08 * tr['age']
+            rows, cols = linear_sum_assignment(cost)
+            for r, c in zip(rows, cols):
+                if cost[r, c] < big_cost * 0.5:
+                    tid = track_ids[r]
+                    obs = obs_list[c]
+                    tr = self._tracks[tid]
+                    a = self.ema_alpha
+                    # Centered coordinates decouple curvature/slope/offset for jitter-free EMA
+                    a_vec = np.array([min(a, 0.25), a, a], dtype=np.float64)
+                    tr['coeffs'] = (1.0 - a_vec) * tr['coeffs'] + a_vec * obs['coeffs']
+                    tr['coeffs'][0] = float(np.clip(tr['coeffs'][0], -0.012, 0.012))
+                    tr['coeffs'][1] = float(np.clip(tr['coeffs'][1], -0.6, 0.6))
+                    az = min(0.65, a + 0.20)
+                    tr['z_min'] = (1.0 - az) * tr['z_min'] + az * obs['z_min']
+                    tr['z_max'] = (1.0 - az) * tr['z_max'] + az * obs['z_max']
+                    tr['z_span'] = max(0.0, tr['z_max'] - tr['z_min'])
+                    z_anc = min(tr['z_max'], max(tr['z_min'], 12.0))
+                    tr['x_anchor'] = float(self._eval_centered(tr['coeffs'], z_anc))
+                    tr['pts_2d'] = obs.get('pts_2d')
+                    tr['age'] = 0
+                    tr['hits'] += 1
+                    tr['weight'] = 1.0
+                    matched_t.add(tid)
+                    matched_o.add(int(c))
+
+        # Spawn new tracks for unmatched observations
+        for oi, obs in enumerate(obs_list):
+            if oi in matched_o:
+                continue
+            tid = self._next_id
+            self._next_id += 1
+            self._tracks[tid] = {
+                'coeffs': obs['coeffs'].copy(),
+                'z_min': obs['z_min'],
+                'z_max': obs['z_max'],
+                'z_span': obs['z_span'],
+                'x_anchor': obs['x_anchor'],
+                'pts_2d': obs.get('pts_2d'),
+                'age': 0,
+                'hits': 1,
+                'weight': 1.0,
+            }
+            matched_t.add(tid)
+
+        # Age unmatched tracks with decaying weight and expire beyond coast_frames
+        stale = []
+        for tid, tr in self._tracks.items():
+            if tid not in matched_t:
+                tr['age'] += 1
+                tr['weight'] *= self.coast_decay
+                tr['coeffs'][0] *= 0.90
+                if tr['age'] > self.coast_frames:
+                    stale.append(tid)
+        for tid in stale:
+            self._tracks.pop(tid, None)
+
+        # Bounded cache enforcement for long video stability
+        if len(self._tracks) > self.max_tracks:
+            excess = len(self._tracks) - self.max_tracks
+            victims = sorted(
+                self._tracks.items(),
+                key=lambda kv: (-kv[1]['age'], kv[1]['hits'], kv[1]['weight']),
+            )[:excess]
+            for tid, _ in victims:
+                self._tracks.pop(tid, None)
+
+        out_lanes: list[list[list[float]]] = []
+        active_tracks: list[dict] = []
+        for tid, tr in self._tracks.items():
+            if tr['age'] == 0:
+                out_lanes.append(self._sample_track(tr))
+                active_tracks.append(tr)
+
+        coasted_lanes: list[list[list[float]]] = []
+        coasted_lanes_2d: list[list[list[float]]] = []
+        coasted_tracks: list[dict] = []
+        # Emit established ego-relevant missed tracks without double-line ghosts or X-crossings
+        cand_coasted = sorted(
+            (tr for tr in self._tracks.values() if 0 < tr['age'] <= self.coast_frames),
+            key=lambda tr: (tr['age'], -tr['hits'], abs(tr['x_anchor'])),
+        )
+        for tr in cand_coasted:
+            if tr['hits'] < self.min_coast_hits:
+                continue
+            if abs(float(tr['x_anchor'])) > self.max_coast_abs_x_m:
+                continue
+            refs = active_tracks + coasted_tracks
+            if any(
+                self._curve_distance(tr, ref) < self.coast_dedup_dist_m
+                or self._min_abs_distance(tr, ref) < 0.85
+                for ref in refs
+            ):
+                continue
+            seg = self._sample_track(tr)
+            out_lanes.append(seg)
+            coasted_lanes.append(seg)
+            if tr.get('pts_2d') is not None and len(tr['pts_2d']) >= 2:
+                coasted_lanes_2d.append(tr['pts_2d'])
+            coasted_tracks.append(tr)
+
+        self.last_matched_count = len(active_tracks)
+        self.last_coasted_count = len(coasted_lanes)
+        self.last_coasted_lanes = coasted_lanes
+        self.last_coasted_lanes_2d = coasted_lanes_2d
+        return out_lanes

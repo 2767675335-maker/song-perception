@@ -457,6 +457,97 @@ def test_reality_view_cipv_corridor_views_and_trails():
         assert token in rv, f'Missing expected token in reality_view.html: {token}'
 
 
+def test_lane_temporal_fusion_ema_reduces_lateral_jitter():
+    from src.models.monocular_3d_lift import LaneTemporalSmoother
+
+    sm = LaneTemporalSmoother(enabled=True, ema_alpha=0.40, coast_frames=3)
+    zs = [6.0, 12.0, 18.0, 24.0, 30.0]
+    raw_xs, smooth_xs = [], []
+    for k in range(20):
+        jitter = 0.28 if (k % 2 == 0) else -0.28
+        left_raw = [[-1.80 + jitter + 0.002 * (z ** 2), z] for z in zs]
+        right_raw = [[1.80 - jitter + 0.002 * (z ** 2), z] for z in zs]
+        out = sm.update([left_raw, right_raw])
+        assert len(out) == 2
+        left_out = min(out, key=lambda seg: seg[0][0])
+        assert all(left_out[i][1] < left_out[i + 1][1] for i in range(len(left_out) - 1))
+        raw_xs.append(left_raw[1][0])
+        # Interpolate x at z=12.0
+        x12 = float(np.interp(12.0, [p[1] for p in left_out], [p[0] for p in left_out]))
+        smooth_xs.append(x12)
+
+    raw_dx_std = float(np.std(np.diff(raw_xs)))
+    smooth_dx_std = float(np.std(np.diff(smooth_xs)))
+    assert smooth_dx_std < 0.55 * raw_dx_std, f'Expected strong lateral smoothing: {smooth_dx_std:.4f} vs {raw_dx_std:.4f}'
+
+
+def test_lane_temporal_fusion_glare_coasting_and_expiry():
+    from src.models.monocular_3d_lift import LaneTemporalSmoother
+
+    sm = LaneTemporalSmoother(enabled=True, ema_alpha=0.45, coast_frames=3, coast_decay=0.70)
+    zs = [6.0, 14.0, 22.0, 30.0]
+    lane_l = [[-1.85, z] for z in zs]
+    lane_r = [[1.85, z] for z in zs]
+
+    # Establish tracks across 3 normal frames
+    for _ in range(3):
+        out = sm.update([lane_l, lane_r])
+        assert len(out) == 2 and sm.last_coasted_count == 0
+
+    # Simulate headlight glare blackout for 3 frames -> both lanes hold with decaying weights
+    prev_weights = [tr['weight'] for tr in sm._tracks.values()]
+    for miss in range(1, 4):
+        out = sm.update([])
+        assert len(out) == 2 and sm.last_coasted_count == 2, f'miss {miss}: expected 2 coasted lanes, got {len(out)}'
+        cur_weights = [tr['weight'] for tr in sm._tracks.values()]
+        assert all(cw < pw for cw, pw in zip(cur_weights, prev_weights))
+        prev_weights = cur_weights
+
+    # Miss #4 exceeds coast_frames=3 -> tracks automatically released
+    out_exp = sm.update([])
+    assert out_exp == [] and sm.last_coasted_count == 0 and len(sm._tracks) == 0
+
+    # Single-hit transient noise blip must NOT coast when dropped
+    sm_blip = LaneTemporalSmoother(enabled=True, coast_frames=3, min_coast_hits=2)
+    assert len(sm_blip.update([lane_l])) == 1
+    assert sm_blip.update([]) == [] and sm_blip.last_coasted_count == 0
+
+    # Anti-crossing guard: a coasted track that crosses an active lane must be suppressed (no X-ghost)
+    sm_x = LaneTemporalSmoother(enabled=True, coast_frames=3, min_coast_hits=2)
+    diag_old = [[0.5, 6.0], [1.5, 14.0], [2.5, 22.0], [3.5, 30.0]]
+    for _ in range(3):
+        sm_x.update([diag_old], lanes_2d=[[[500.0, 480.0], [560.0, 320.0]]])
+    diag_cross = [[3.2, 6.0], [2.2, 14.0], [1.2, 22.0], [0.2, 30.0]]
+    out_x = sm_x.update([diag_cross], lanes_2d=[[[700.0, 480.0], [500.0, 320.0]]])
+    assert len(out_x) == 1 and sm_x.last_coasted_count == 0 and sm_x.last_coasted_lanes_2d == []
+
+    # Hard scene-cut reset clears all lane tracks immediately so old lanes never bleed onto new scenes
+    sm_x.reset()
+    assert sm_x.update([]) == [] and len(sm_x._tracks) == 0
+
+
+def test_lane_temporal_fusion_disabled_passthrough_and_cache_cap():
+    from src.models.monocular_3d_lift import LaneTemporalSmoother
+    from src.models.video_perception_engine import DualModeVideoPerception
+
+    sample = [[[-1.8, 6.0], [-1.8, 18.0]], [[1.8, 6.0], [1.8, 18.0]]]
+    sm_off = LaneTemporalSmoother(enabled=False, coast_frames=3)
+    assert sm_off.update(sample) == sample
+    assert sm_off.update([]) == [] and sm_off.last_coasted_count == 0
+
+    # Bounded cache stress test over 150 frames with rotating lane positions
+    sm_cap = LaneTemporalSmoother(enabled=True, coast_frames=3, max_tracks=16)
+    for fi in range(150):
+        burst = [[[-18.0 + ((fi * 7 + k * 2) % 36), 6.0], [-18.0 + ((fi * 7 + k * 2) % 36), 18.0]] for k in range(24)]
+        sm_cap.update(burst)
+        assert len(sm_cap._tracks) <= 16, f'Lane track cache leaked at f{fi}: {len(sm_cap._tracks)}'
+
+    eng_on = DualModeVideoPerception(device='cpu')
+    eng_off = DualModeVideoPerception(device='cpu', enable_lane_temporal_fusion=False)
+    assert eng_on.enable_lane_temporal_fusion is True and eng_on.lane_coast_frames == 3
+    assert eng_off.enable_lane_temporal_fusion is False and eng_off.model_info()['lane_coast_frames'] == 0
+
+
 if __name__ == '__main__':
     test_monocular_ground_projector_box_and_lanes()
     test_simple_bev_tracker_persistence_and_smoothing()
@@ -477,4 +568,7 @@ if __name__ == '__main__':
     test_cipv_selection_and_ttc_boundary_guards()
     test_longrun_track_and_cipv_cache_bounds()
     test_reality_view_cipv_corridor_views_and_trails()
-    print('ALL 19 test_video_reality_view tests PASSED')
+    test_lane_temporal_fusion_ema_reduces_lateral_jitter()
+    test_lane_temporal_fusion_glare_coasting_and_expiry()
+    test_lane_temporal_fusion_disabled_passthrough_and_cache_cap()
+    print('ALL 22 test_video_reality_view tests PASSED')
