@@ -1,0 +1,75 @@
+{
+  "schema": "song_kitti_ped_2d_router_holdout_once_v1",
+  "scope": "Single parameter-frozen Holdout (986 fr) verification. Zero Holdout tuning.",
+  "baseline_repro_ok": true,
+  "baseline": {
+    "frozen_rule": {
+      "cw": 0.0,
+      "qw": 0.35,
+      "dsh": -0.3,
+      "th": 0.95
+    },
+    "ped_2d_thr025": {
+      "score_thr": 0.25,
+      "tp": 773,
+      "fp": 411,
+      "fn": 202,
+      "precision": 0.6529,
+      "recall": 0.7928,
+      "f1": 0.7161
+    },
+    "car_3d_ap": 89.77,
+    "ped_3d_ap": 67.19,
+    "cyc_3d_ap": 82.84,
+    "map_3d": 79.93,
+    "pedestrian": {
+      "tp": 629,
+      "fp": 236,
+      "fn": 346,
+      "precision": 0.7271676300578035,
+      "recall": 0.6451282051282051,
+      "f0_5": 0.7091319052987598,
+      "f1": 0.683695652173913,
+      "3d_ap_r40_percent": 67.18750689368078
+    }
+  },
+  "candidate_planC2_cw05": {
+    "frozen_rule": {
+      "cw": 0.5,
+      "qw": 0.35,
+      "dsh": -0.3,
+      "th": 1.125
+    },
+    "ped_2d_thr025": {
+      "score_thr": 0.25,
+      "tp": 809,
+      "fp": 839,
+      "fn": 166,
+      "precision": 0.4909,
+      "recall": 0.8297,
+      "f1": 0.6169
+    },
+    "car_3d_ap": 89.77,
+    "ped_3d_ap": 68.46,
+    "cyc_3d_ap": 82.84,
+    "map_3d": 80.36,
+    "pedestrian": {
+      "tp": 649,
+      "fp": 227,
+      "fn": 326,
+      "precision": 0.7408675799086758,
+      "recall": 0.6656410256410257,
+      "f0_5": 0.7244920741236883,
+      "f1": 0.7012425715829281,
+      "3d_ap_r40_percent": 68.45751314174672
+    }
+  },
+  "delta_vs_baseline": {
+    "ped_3d_ap_pp": 1.27,
+    "map_3d_pp": 0.43,
+    "ped_f1_pp": 1.75,
+    "tp": 20,
+    "fp": -9,
+    "fn": -20
+  }
+}
