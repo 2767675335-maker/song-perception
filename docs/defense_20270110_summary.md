@@ -25,8 +25,8 @@
 
 | 任务模块 | 正式锁定方案 | 核心数据集与划分 | 关键实测指标 | 相对旧版提升 |
 |---|---|---|---|---|
-| **3 类 3D 检测** | `4-Arch 12-Way` 3D WBF（Voxel R-CNN + PV-RCNN + PointPillars + CenterPoint Ep70/Ep60，含 2D 路由） | KITTI Val (`1,218` fr, drive-disjoint) | **`86.11%`** mAP (`91.14 / 78.29 / 88.91`), Ped `F1 0.7844` | vs `Plan B 75.91%`: **`+10.20 pp`** |
-| **3 类 3D 检测** | 同上（参数冻结单次交叉验证） | KITTI Holdout (`986` fr) | **`79.93%`** mAP (`89.77 / 67.19 / 82.84`), Ped `F1 0.6837` | vs `Plan B 72.52%`: **`+7.41 pp`** |
+| **3 类 3D 检测（新冠军）** | **`4-Arch 12-Way` + `Y11m+Y26m RescueUnion` 2D 软路由**（`cw=0.5, th=1.125`，零重训；原 `Y11m+v8s` 基线 `86.11% / 79.93%`） | KITTI Val (`1,218` fr, drive-disjoint) | **`86.30%`** mAP (`91.14 /` **`78.83`** `/ 88.91`), Ped `F1` **`0.7962`** (`957/225/265`) | vs 旧 4-Arch `86.11%`: **`+0.19 pp`** (Ped `+0.54 pp`, F1 `+1.18 pp`)；vs Plan B: **`+10.39 pp`** |
+| **3 类 3D 检测（新冠军）** | 同上（**参数全冻结单次 Holdout 交叉验证**，零调参） | KITTI Holdout (`986` fr) | **`80.36%`** mAP (`89.77 /` **`68.46`** `/ 82.84`), Ped `F1` **`0.7012`** (`649/227/326`) | vs 旧 4-Arch `79.93%`: **`+0.43 pp`** (Ped **`+1.27 pp`**, F1 **`+1.75 pp`**, **`+20 TP / -9 FP`**)；vs Plan B: **`+7.84 pp`** |
 | **白天车道线（论文新冠军）** | **Stage 10 六模型异构共识**（可切换最高精度离线模式：`Stage 9 + 0.5*(avg45+CNX) ≥ 0.20`；工程默认 `high_quality` 保持 Stage 9 五模型 `0.7500`，`realtime` 默认 `SegFormer-B4`） | KITTI `22fr` 盲测 / `ind12_codex` / `curb21` | **`0.7595`** (`P 83.3% / R 69.8%`, `30/6/13`) / **`0.7692`** / `FP=12` | vs Stage 9 `0.7500`: **`+0.95 pp` / `+1.92 pp`**；vs `CLRerNet`: **`+44.84 pp`** |
 | **夜间车道线** | `CLRerNet DLA-34`（RAW, `th=0.41`，亮度物理路由 `103/103 = 100%`） | CULane `night 60fr` | **`0.7532`** (`P 84.4% / R 68.0%`, `119/22/56`) | vs `M2F night 0.0303`: **`24.9×`** |
 
@@ -166,6 +166,28 @@
 | └ 夜间 `CLRerNet (f24–29)` | `OFF → ON` | `2.50 → 3.17` | `0 → 0` | `3/6 → 4/6` | **`1 → 0`** | **`0.5595 → 0.4339`** (`-22.4%`) | 无 X 交叉残影 | — | — |
 
 > **视觉产物**：[北京 OFF vs ON 对比图](file:///c:/Users/27676/OneDrive/桌面/Song-Windows-Training/outputs/video_perception/demo_beijing_realtime/lane_fusion_before_after.jpg)、[北京更新 preview_frames.jpg](file:///c:/Users/27676/OneDrive/桌面/Song-Windows-Training/outputs/video_perception/demo_beijing_realtime/preview_frames.jpg)、[高速 200fr 更新 preview_frames.jpg](file:///c:/Users/27676/OneDrive/桌面/Song-Windows-Training/outputs/video_perception/demo_highway_longrun_200fr/preview_frames.jpg)。
+
+### 3.8 KITTI 3D `Pedestrian` 2D 路由升级（零重训 `YOLO11m + YOLO26m RescueUnion`）
+
+- **本地资产与速度**：`YOLO26m@1280`（COCO 预训练，FP16, `bs=4`）在本地 RTX 3050 4 GB 上跑满 `1,218` 帧 Val 仅耗时 `160.75 s`（**`131.98 ms/fr` / `7.58 FPS`**，显存峰值 `709.3 MB` alloc / `1420.0 MB` resv）；`RF-DETR` 包及权重本机离线未安装。
+- **Val (`1,218` fr) 行人误差归因**（[eval_kitti_ped_2d_router.py](file:///c:/Users/27676/OneDrive/桌面/Song-Windows-Training/tools/eval_kitti_ped_2d_router.py)，[kitti_ped_2d_router_val_ablation.json](file:///c:/Users/27676/OneDrive/桌面/Song-Windows-Training/docs/kitti_ped_2d_router_val_ablation.json)）：
+  - `294` 个 Moderate 行人 FN 中：`153` 个无 3D 候选框（IoU<0.50，属 LiDAR 远距/小目标/遮挡漏检），**`141` 个已有真实 3D 候选框（IoU≥0.50）仅因分数不足被过滤**；其中 **`55` 个被 `YOLO11m` 漏检，而零重训 `YOLO26m` 找回了其中的 `42` 个（`76.4%`）**！
+  - `194` 个非忽略 FP 中：`108` 个为定位偏差（`0.10≤IoU<0.50`）、`73` 个有 `YOLO11m` 支撑、`13` 个为纯 LiDAR 背景误检。
+- **Val (`1,218` fr) 零重训消融与单次冻结 Holdout (`986` fr) 交叉验证**（[kitti_ped_2d_router_holdout_once.json](file:///c:/Users/27676/OneDrive/桌面/Song-Windows-Training/docs/kitti_ped_2d_router_holdout_once.json)，`Car/Cyc` 路由完全不动）：
+
+| 数据集与方案 | 2D Ped (`0.25`) P / R / F1 | 3D `Car` | 3D `Ped` | 3D `Cyc` | 3D `mAP` | Ped `TP / FP / FN` | Ped `P / R / F1` |
+|---|---|---:|---:|---:|---:|---|---|
+| **Val** 基线 `YOLO11m@1280` (`cw=0.0, th=0.95`) | `69.5% / 78.3% / 0.7367` | `91.14` | `78.29` | `88.91` | `86.11%` | `928 / 216 / 294` | `81.12% / 75.94% / 0.7844` |
+| **Val** 方案 A1 `YOLO26m` 过滤版单替 | `47.8% / 71.0% / 0.5713` | `91.14` | `75.40` | `88.91` | `85.15%` | `894 / 229 / 328` | `79.61% / 73.16% / 0.7625` |
+| **Val** 方案 A2 `YOLO26m` 原始 person 单替 | `46.3% / 85.0% / 0.5994` | `91.14` | `76.20` | `88.91` | `85.42%` | `928 / 243 / 294` | `79.25% / 75.94% / 0.7756` |
+| **Val** 方案 C1 `WBF 50/50 (Y11m+Y26m)` | `61.6% / 83.7% / 0.7094` | `91.14` | `77.26` | `88.91` | `85.77%` | `922 / 225 / 300` | `80.38% / 75.45% / 0.7784` |
+| **Val** 对照 `YOLO11m` + `cw=0.5` | `69.5% / 78.3% / 0.7367` | `91.14` | `78.28` | `88.91` | `86.11%` | `947 / 244 / 275` | `79.51% / 77.50% / 0.7849` |
+| **Val 胜出**：`RescueUnion(Y11m+Y26m≥0.20) + cw=0.5` (`th=1.125`) | `50.2% /` **`85.2%`** `/ 0.6315` | `91.14` | **`78.83`** (`+0.54`) | `88.91` | **`86.30%`** (`+0.19`) | **`957 / 225 / 265`** | **`80.96% / 78.31% / 0.7962`** |
+| **Holdout** 基线 `YOLO11m@1280` (冻结 `th=0.95`) | `65.3% / 79.3% / 0.7161` | `89.77` | `67.19` | `82.84` | `79.93%` | `629 / 236 / 346` | `72.72% / 64.51% / 0.6837` |
+| **Holdout 单次冻结验证**：`RescueUnion + cw=0.5` (冻结 `th=1.125`) | `49.1% /` **`83.0%`** `/ 0.6169` | **`89.77`** | **`68.46`** (**`+1.27`**) | **`82.84`** | **`80.36%`** (**`+0.43`**) | **`649 / 227 / 326`** (`+20 TP, -9 FP`) | **`74.09% / 66.56% / 0.7012`** (**`+1.75 pp`**) |
+
+- **核心机理**：单用预训练 `YOLO26m` 因 COCO 域差异 2D 精度偏低（`47.8%`）而落后 `YOLO11m`；但 **`RescueUnion` 保留 `YOLO11m` 域内精标框、仅补充其漏检目标**，并利用 **3D LiDAR 候选天然过滤纯 2D 背景误检**，配合 `cw=0.5` 软路由在零训练成本下实现 Val/Holdout 双集全面刷新（Holdout 突破 `80%` mAP 与 `0.70` Ped F1，且精度、召回同步提升）。
+- **后续云端微调建议**：剩余 `153/294`（`52%`）漏检源于纯 3D 候选缺失、`108/194`（`55.7%`）误检源于 3D 框定位偏差；若后续在云端投入算力，优先级应为：**① KITTI 上微调 `YOLO26m@1280`（消除 COCO 域差异，进一步拉高 2D 精度与 `RescueUnion` 收益，约 1.5 小时 A10）** → **② 重训小目标友好型 3D 检测器（如缩小体素至 `0.05m` 的 Voxel R-CNN / CenterPoint）以突破 3D 提案召回上限**。
 
 ---
 
