@@ -47,37 +47,42 @@ if [ "$ENV_OK" -eq 0 ]; then
     bash /tmp/miniconda.sh -b -u -p "$ENV_DIR"
     rm -f /tmp/miniconda.sh
   fi
-  if [ ! -x "$ENV_DIR/bin/nvcc" ]; then
-    echo "=== Installing CUDA 12.4 toolkit ==="
+  if [ ! -x "$ENV_DIR/bin/nvcc" ] || { [ ! -f "$ENV_DIR/include/cuda.h" ] && [ ! -f "$ENV_DIR/targets/x86_64-linux/include/cuda.h" ]; }; then
+    echo "=== Installing CUDA 12.4 toolkit (incl. cuda-driver-dev for cuda.h) ==="
     "$ENV_DIR/bin/conda" install -y -q --override-channels \
       -c https://mirrors.tuna.tsinghua.edu.cn/anaconda/cloud/conda-forge \
-      cuda-nvcc=12.4.* cuda-cudart-dev=12.4.* cuda-libraries-dev=12.4.* cuda-cccl=12.4.* \
+      cuda-nvcc=12.4.* cuda-cudart-dev=12.4.* cuda-driver-dev=12.4.* cuda-libraries-dev=12.4.* cuda-cccl=12.4.* \
       || "$ENV_DIR/bin/conda" install -y -q -c nvidia/label/cuda-12.4.1 -c conda-forge \
-      cuda-nvcc cuda-cudart-dev cuda-libraries-dev cuda-cccl
+      cuda-nvcc cuda-cudart-dev cuda-driver-dev cuda-libraries-dev cuda-cccl
   fi
-  "$ENV_DIR/bin/pip" install -q -i https://pypi.tuna.tsinghua.edu.cn/simple uv
-  if ! "$ENV_DIR/bin/uv" pip install --python "$ENV_DIR/bin/python" \
-    -f https://mirrors.aliyun.com/pytorch-wheels/cu124/ \
-    --index-url https://pypi.tuna.tsinghua.edu.cn/simple \
-    torch==2.5.1+cu124 torchvision==0.20.1+cu124; then
+  if ! "$ENV_DIR/bin/python" -c "import torch, spconv.pytorch" 2>/dev/null; then
+    "$ENV_DIR/bin/pip" install -q -i https://pypi.tuna.tsinghua.edu.cn/simple uv
     if ! "$ENV_DIR/bin/uv" pip install --python "$ENV_DIR/bin/python" \
-      --index-url https://mirrors.nju.edu.cn/pytorch/whl/cu124 \
-      --extra-index-url https://pypi.tuna.tsinghua.edu.cn/simple \
-      --index-strategy unsafe-best-match \
-      torch==2.5.1 torchvision==0.20.1; then
-      "$ENV_DIR/bin/uv" pip install --python "$ENV_DIR/bin/python" \
-        --index-url https://download.pytorch.org/whl/cu124 \
-        torch==2.5.1 torchvision==0.20.1
+      -f https://mirrors.aliyun.com/pytorch-wheels/cu124/ \
+      --index-url https://pypi.tuna.tsinghua.edu.cn/simple \
+      torch==2.5.1+cu124 torchvision==0.20.1+cu124; then
+      if ! "$ENV_DIR/bin/uv" pip install --python "$ENV_DIR/bin/python" \
+        --index-url https://mirrors.nju.edu.cn/pytorch/whl/cu124 \
+        --extra-index-url https://pypi.tuna.tsinghua.edu.cn/simple \
+        --index-strategy unsafe-best-match \
+        torch==2.5.1 torchvision==0.20.1; then
+        "$ENV_DIR/bin/uv" pip install --python "$ENV_DIR/bin/python" \
+          --index-url https://download.pytorch.org/whl/cu124 \
+          torch==2.5.1 torchvision==0.20.1
+      fi
     fi
+    "$ENV_DIR/bin/uv" pip install --python "$ENV_DIR/bin/python" \
+      -i https://pypi.tuna.tsinghua.edu.cn/simple \
+      spconv-cu124 numpy==1.26.4 numba==0.60.0 easydict pyyaml tqdm scikit-image \
+      tensorboardX SharedArray kornia==0.6.12 pyquaternion scipy matplotlib \
+      opencv-python-headless ninja "setuptools<70"
   fi
-  "$ENV_DIR/bin/uv" pip install --python "$ENV_DIR/bin/python" \
-    -i https://pypi.tuna.tsinghua.edu.cn/simple \
-    spconv-cu124 numpy==1.26.4 numba==0.60.0 easydict pyyaml tqdm scikit-image \
-    tensorboardX SharedArray kornia==0.6.12 pyquaternion scipy matplotlib \
-    opencv-python-headless ninja "setuptools<70"
 
   export CUDA_HOME="$ENV_DIR"
   export PATH="$ENV_DIR/bin:$PATH"
+  export CPATH="$ENV_DIR/targets/x86_64-linux/include:$ENV_DIR/include:${CPATH:-}"
+  export CPLUS_INCLUDE_PATH="$ENV_DIR/targets/x86_64-linux/include:$ENV_DIR/include:${CPLUS_INCLUDE_PATH:-}"
+  export LIBRARY_PATH="$ENV_DIR/targets/x86_64-linux/lib:$ENV_DIR/lib:${LIBRARY_PATH:-}"
   cd "$REPO_DIR/external/OpenPCDet"
   "$ENV_DIR/bin/python" setup.py develop --no-deps
   "$ENV_DIR/bin/python" -c "import torch, spconv.pytorch; assert torch.cuda.is_available(); from pcdet.models.detectors import __all__ as det_all; _ = det_all['PartA2Net']; from pcdet.ops.roiaware_pool3d import roiaware_pool3d_utils; assert hasattr(roiaware_pool3d_utils, 'RoIAwarePool3d'); from pcdet.models.dense_heads.point_intra_part_head import PointIntraPartOffsetHead; assert PointIntraPartOffsetHead is not None; from pcdet.datasets.kitti.kitti_object_eval_python import eval as kitti_eval; print('VERIFY_PARTA2_ENV_OK', torch.__version__, torch.cuda.get_device_name(0))"
