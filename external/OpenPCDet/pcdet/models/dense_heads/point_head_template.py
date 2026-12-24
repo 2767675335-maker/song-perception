@@ -118,7 +118,9 @@ class PointHeadTemplate(nn.Module):
                     transformed_points.view(-1, 1, 3), -gt_box_of_fg_points[:, 6]
                 ).view(-1, 3)
                 offset = torch.tensor([0.5, 0.5, 0.5]).view(1, 3).type_as(transformed_points)
-                point_part_labels_single[fg_flag] = (transformed_points / gt_box_of_fg_points[:, 3:6]) + offset
+                point_part_labels_single[fg_flag] = torch.clamp(
+                    (transformed_points / gt_box_of_fg_points[:, 3:6]) + offset, min=0.0, max=1.0
+                )
                 point_part_labels[bs_mask] = point_part_labels_single
 
         targets_dict = {
@@ -157,7 +159,7 @@ class PointHeadTemplate(nn.Module):
     def get_part_layer_loss(self, tb_dict=None):
         pos_mask = self.forward_ret_dict['point_cls_labels'] > 0
         pos_normalizer = max(1, (pos_mask > 0).sum().item())
-        point_part_labels = self.forward_ret_dict['point_part_labels']
+        point_part_labels = torch.clamp(self.forward_ret_dict['point_part_labels'], min=0.0, max=1.0)
         point_part_preds = self.forward_ret_dict['point_part_preds']
         point_loss_part = F.binary_cross_entropy(torch.sigmoid(point_part_preds), point_part_labels, reduction='none')
         point_loss_part = (point_loss_part.sum(dim=-1) * pos_mask.float()).sum() / (3 * pos_normalizer)
