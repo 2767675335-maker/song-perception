@@ -56,9 +56,20 @@ if [ "$ENV_OK" -eq 0 ]; then
       cuda-nvcc cuda-cudart-dev cuda-libraries-dev cuda-cccl
   fi
   "$ENV_DIR/bin/pip" install -q -i https://pypi.tuna.tsinghua.edu.cn/simple uv
-  "$ENV_DIR/bin/uv" pip install --python "$ENV_DIR/bin/python" \
-    --index-url https://download.pytorch.org/whl/cu124 \
-    torch==2.5.1 torchvision==0.20.1
+  if ! "$ENV_DIR/bin/uv" pip install --python "$ENV_DIR/bin/python" \
+    -f https://mirrors.aliyun.com/pytorch-wheels/cu124/ \
+    --index-url https://pypi.tuna.tsinghua.edu.cn/simple \
+    torch==2.5.1+cu124 torchvision==0.20.1+cu124; then
+    if ! "$ENV_DIR/bin/uv" pip install --python "$ENV_DIR/bin/python" \
+      --index-url https://mirrors.nju.edu.cn/pytorch/whl/cu124 \
+      --extra-index-url https://pypi.tuna.tsinghua.edu.cn/simple \
+      --index-strategy unsafe-best-match \
+      torch==2.5.1 torchvision==0.20.1; then
+      "$ENV_DIR/bin/uv" pip install --python "$ENV_DIR/bin/python" \
+        --index-url https://download.pytorch.org/whl/cu124 \
+        torch==2.5.1 torchvision==0.20.1
+    fi
+  fi
   "$ENV_DIR/bin/uv" pip install --python "$ENV_DIR/bin/python" \
     -i https://pypi.tuna.tsinghua.edu.cn/simple \
     spconv-cu124 numpy==1.26.4 numba==0.60.0 easydict pyyaml tqdm scikit-image \
@@ -109,7 +120,7 @@ if [ ! -e "$DATA_TR/velodyne/000000.bin" ]; then
     mkdir -p "$KITTI_RAW"
     cd "$KITTI_RAW"
     for f in data_object_calib.zip data_object_label_2.zip data_object_velodyne.zip; do
-      if [ ! -f "$f" ]; then
+      if [ ! -f "$f" ] || [ -f "$f.aria2" ]; then
         if command -v aria2c >/dev/null 2>&1; then
           aria2c -x 16 -s 16 -k 16M -c --summary-interval=20 -o "$f" "https://s3.eu-central-1.amazonaws.com/avg-kitti/$f"
         else
