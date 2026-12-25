@@ -1,0 +1,260 @@
+{
+  "schema": "song_kitti_5arch_parta2_holdout_once_v1",
+  "scope": "Single parameter-frozen Holdout (986 fr) verification of Val-selected 5arch_16w_tta4_w25. Zero Holdout tuning.",
+  "frozen_wbf_config": {
+    "parta2_passes": [
+      "ep80_orig",
+      "ep80_flip_x",
+      "ep80_s095",
+      "ep80_s105"
+    ],
+    "class_weights": {
+      "Car": [
+        0.138368,
+        0.138368,
+        0.095128,
+        0.095128,
+        0.121072,
+        0.121072,
+        0.077832,
+        0.077832,
+        0.0,
+        0.0,
+        0.047,
+        0.0282,
+        0.017778,
+        0.017778,
+        0.012222,
+        0.012222
+      ],
+      "Pedestrian": [
+        0.063,
+        0.063,
+        0.0441,
+        0.0441,
+        0.0693,
+        0.0693,
+        0.0441,
+        0.0441,
+        0.0945,
+        0.0945,
+        0.045,
+        0.075,
+        0.074075,
+        0.074075,
+        0.050925,
+        0.050925
+      ],
+      "Cyclist": [
+        0.1188,
+        0.1188,
+        0.0792,
+        0.0792,
+        0.0792,
+        0.0792,
+        0.05544,
+        0.05544,
+        0.06336,
+        0.06336,
+        0.0528,
+        0.0352,
+        0.035556,
+        0.035556,
+        0.024444,
+        0.024444
+      ]
+    },
+    "class_iou_thresh": {
+      "Car": 0.55,
+      "Pedestrian": 0.3,
+      "Cyclist": 0.4
+    }
+  },
+  "standalone_parta2_holdout_pure_3d": {
+    "ep80_orig": {
+      "Car_3d": 83.9368,
+      "Car_bev": 91.2574,
+      "Ped_3d": 59.139,
+      "Ped_bev": 63.3169,
+      "Cyc_3d": 76.2246,
+      "Cyc_bev": 78.3993,
+      "mAP_3d": 73.1001
+    },
+    "ep80_4tta": {
+      "Car_3d": 86.5979,
+      "Car_bev": 91.7458,
+      "Ped_3d": 63.6863,
+      "Ped_bev": 67.1426,
+      "Cyc_3d": 80.0206,
+      "Cyc_bev": 82.034,
+      "mAP_3d": 76.7683
+    }
+  },
+  "holdout_5arch_16way_pure_3d": {
+    "Car_3d": 89.4582,
+    "Car_bev": 91.1326,
+    "Ped_3d": 60.6094,
+    "Ped_bev": 64.5356,
+    "Cyc_3d": 81.2546,
+    "Cyc_bev": 82.9656,
+    "mAP_3d": 77.1074
+  },
+  "holdout_5arch_16way_stage1_fixed_cc": {
+    "Car_3d": 89.6757,
+    "Car_bev": 91.5039,
+    "Ped_3d": 60.6094,
+    "Ped_bev": 64.5356,
+    "Cyc_3d": 83.355,
+    "Cyc_bev": 85.291,
+    "mAP_3d": 77.88
+  },
+  "holdout_5arch_16way_stage1_tuned_cc": {
+    "Car_3d": 89.8106,
+    "Car_bev": 91.4872,
+    "Ped_3d": 60.6094,
+    "Ped_bev": 64.5356,
+    "Cyc_3d": 83.7715,
+    "Cyc_bev": 85.6378,
+    "mAP_3d": 78.0638
+  },
+  "ablation_2x2_holdout": {
+    "4arch_12way_y11m_cw0": {
+      "frozen_rule": {
+        "cw": 0.0,
+        "qw": 0.35,
+        "dsh": -0.3,
+        "th": 0.95
+      },
+      "ped_2d_thr025": {
+        "score_thr": 0.25,
+        "tp": 773,
+        "fp": 411,
+        "fn": 202,
+        "precision": 0.6529,
+        "recall": 0.7928,
+        "f1": 0.7161
+      },
+      "car_3d_ap": 89.77,
+      "ped_3d_ap": 67.19,
+      "cyc_3d_ap": 82.84,
+      "map_3d": 79.93,
+      "pedestrian": {
+        "tp": 629,
+        "fp": 236,
+        "fn": 346,
+        "precision": 0.7272,
+        "recall": 0.6451,
+        "f1": 0.6837,
+        "3d_ap_r40_percent": 67.1875
+      }
+    },
+    "4arch_12way_rescue_cw05_prev_champ": {
+      "frozen_rule": {
+        "cw": 0.5,
+        "qw": 0.35,
+        "dsh": -0.3,
+        "th": 1.125
+      },
+      "ped_2d_thr025": {
+        "score_thr": 0.25,
+        "tp": 809,
+        "fp": 839,
+        "fn": 166,
+        "precision": 0.4909,
+        "recall": 0.8297,
+        "f1": 0.6169
+      },
+      "car_3d_ap": 89.77,
+      "ped_3d_ap": 68.46,
+      "cyc_3d_ap": 82.84,
+      "map_3d": 80.36,
+      "pedestrian": {
+        "tp": 649,
+        "fp": 227,
+        "fn": 326,
+        "precision": 0.7409,
+        "recall": 0.6656,
+        "f1": 0.7012,
+        "3d_ap_r40_percent": 68.4575
+      }
+    },
+    "5arch_16way_y11m_cw0": {
+      "frozen_rule": {
+        "cw": 0.0,
+        "qw": 0.35,
+        "dsh": -0.3,
+        "th": 0.95
+      },
+      "ped_2d_thr025": {
+        "score_thr": 0.25,
+        "tp": 773,
+        "fp": 411,
+        "fn": 202,
+        "precision": 0.6529,
+        "recall": 0.7928,
+        "f1": 0.7161
+      },
+      "car_3d_ap": 89.81,
+      "ped_3d_ap": 69.0,
+      "cyc_3d_ap": 83.77,
+      "map_3d": 80.86,
+      "pedestrian": {
+        "tp": 658,
+        "fp": 235,
+        "fn": 317,
+        "precision": 0.7368,
+        "recall": 0.6749,
+        "f1": 0.7045,
+        "3d_ap_r40_percent": 69.0001
+      }
+    },
+    "5arch_16way_rescue_cw05_new_cand": {
+      "frozen_rule": {
+        "cw": 0.5,
+        "qw": 0.35,
+        "dsh": -0.3,
+        "th": 1.125
+      },
+      "ped_2d_thr025": {
+        "score_thr": 0.25,
+        "tp": 809,
+        "fp": 839,
+        "fn": 166,
+        "precision": 0.4909,
+        "recall": 0.8297,
+        "f1": 0.6169
+      },
+      "car_3d_ap": 89.81,
+      "ped_3d_ap": 70.07,
+      "cyc_3d_ap": 83.77,
+      "map_3d": 81.22,
+      "pedestrian": {
+        "tp": 664,
+        "fp": 237,
+        "fn": 311,
+        "precision": 0.737,
+        "recall": 0.681,
+        "f1": 0.7079,
+        "3d_ap_r40_percent": 70.0741
+      }
+    }
+  },
+  "delta_vs_prev_champ_8036": {
+    "car_3d_ap_pp": 0.04,
+    "ped_3d_ap_pp": 1.61,
+    "cyc_3d_ap_pp": 0.93,
+    "map_3d_pp": 0.86,
+    "ped_f1_pp": 0.67,
+    "tp_delta": 15,
+    "fp_delta": 10,
+    "fn_delta": -15
+  },
+  "delta_vs_old_4arch_7993": {
+    "car_3d_ap_pp": 0.04,
+    "ped_3d_ap_pp": 2.88,
+    "cyc_3d_ap_pp": 0.93,
+    "map_3d_pp": 1.29,
+    "ped_f1_pp": 2.42
+  },
+  "elapsed_s": 1102.6
+}

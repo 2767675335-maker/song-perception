@@ -61,6 +61,31 @@ class PaintedVoxelRCNNUnitTests(unittest.TestCase):
         self.assertEqual(model_cfg['NAME'], 'PVRCNN')
         self.assertEqual(ds_cfg['DATA_PATH'], str(Path('data/kitti_colab')))
 
+    def test_parta2_free_config_structure(self):
+        cfg_path = ROOT / 'configs/painted_parta2_free_3class_u1.yaml'
+        cfg = yaml.safe_load(cfg_path.read_text(encoding='utf-8'))
+        self.assertEqual(cfg['CLASS_NAMES'], ['Car', 'Pedestrian', 'Cyclist'])
+        self.assertEqual(cfg['MODEL']['NAME'], 'PartA2Net')
+        self.assertEqual(cfg['MODEL']['BACKBONE_3D']['NAME'], 'UNetV2')
+        self.assertFalse(cfg['MODEL']['BACKBONE_3D']['RETURN_ENCODED_TENSOR'])
+        self.assertNotIn('DENSE_HEAD', cfg['MODEL'])
+        self.assertEqual(cfg['MODEL']['POINT_HEAD']['NAME'], 'PointIntraPartOffsetHead')
+        self.assertEqual(cfg['MODEL']['POINT_HEAD']['TARGET_CONFIG']['BOX_CODER'], 'PointResidualCoder')
+        self.assertEqual(cfg['MODEL']['POINT_HEAD']['LOSS_CONFIG']['LOSS_REG'], 'WeightedSmoothL1Loss')
+        self.assertEqual(cfg['MODEL']['ROI_HEAD']['NAME'], 'PartA2FCHead')
+        self.assertTrue(cfg['MODEL']['ROI_HEAD']['CLASS_AGNOSTIC'])
+        self.assertEqual(cfg['MODEL']['ROI_HEAD']['ROI_AWARE_POOL']['POOL_SIZE'], 7)
+        gt_aug = cfg['DATA_CONFIG']['DATA_AUGMENTOR']['AUG_CONFIG_LIST'][0]
+        self.assertIn('Pedestrian:35', gt_aug['SAMPLE_GROUPS'])
+        self.assertIn('Pedestrian:3', gt_aug['PREPARE']['filter_by_min_points'])
+        feats = cfg['DATA_CONFIG']['POINT_FEATURE_ENCODING']['used_feature_list']
+        self.assertEqual(feats, ['x', 'y', 'z', 'intensity', 'is_car', 'is_ped', 'is_cyc', 'is_bg'])
+        self.assertFalse(cfg['OPTIMIZATION']['USE_AMP'])
+        mod = load_tool('train_painted_voxel_rcnn')
+        ds_cfg, model_cfg, _ = mod.load_voxel_rcnn_configs(cfg_path, Path('data/kitti_colab'))
+        self.assertEqual(model_cfg['NAME'], 'PartA2Net')
+        self.assertEqual(ds_cfg['DATA_PATH'], str(Path('data/kitti_colab')))
+
     def test_loader_and_mirror_helpers(self):
         mod = load_tool('train_painted_voxel_rcnn')
         ds_cfg, model_cfg, opt_cfg = mod.load_voxel_rcnn_configs(
@@ -103,16 +128,22 @@ class PaintedVoxelRCNNUnitTests(unittest.TestCase):
             for forbidden in ('/' + 'mnt/', '/' + 'home/', 'One' + 'Drive', 'Song' + 'Transfer'):
                 self.assertNotIn(forbidden, proc.stdout)
 
-        nb_path = ROOT / 'colab/train_painted_voxel_rcnn_colab_pro.ipynb'
-        nb = json.loads(nb_path.read_text(encoding='utf-8'))
-        self.assertEqual(nb.get('nbformat'), 4)
-        self.assertGreaterEqual(len(nb.get('cells', [])), 8)
-        for cell in nb['cells']:
-            src = ''.join(cell.get('source', []))
-            self.assertTrue(src.strip())
-            if cell.get('cell_type') == 'code':
-                py_lines = [ln for ln in src.splitlines() if not ln.lstrip().startswith(('!', '%'))]
-                ast.parse('\n'.join(py_lines))
+        for nb_rel in (
+            'colab/train_painted_voxel_rcnn_colab_pro.ipynb',
+            'colab/train_painted_parta2_free_colab.ipynb',
+        ):
+            nb_path = ROOT / nb_rel
+            nb = json.loads(nb_path.read_text(encoding='utf-8'))
+            self.assertEqual(nb.get('nbformat'), 4)
+            self.assertGreaterEqual(len(nb.get('cells', [])), 5)
+            for cell in nb['cells']:
+                src = ''.join(cell.get('source', []))
+                self.assertTrue(src.strip())
+                if cell.get('cell_type') == 'code':
+                    if src.lstrip().startswith('%%bash'):
+                        continue
+                    py_lines = [ln for ln in src.splitlines() if not ln.lstrip().startswith(('!', '%'))]
+                    ast.parse('\n'.join(py_lines))
 
     def test_rotate_iou_cpu_without_numba_cuda(self):
         import numpy as np

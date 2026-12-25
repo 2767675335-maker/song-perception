@@ -1,21 +1,21 @@
 # 开题答辩素材包（2027-01-10）
 
 > 项目：**Song 自动驾驶多任务感知与三维实景可视化系统**  
-> 整理日期：2026-12-22（分支：`feat/fsd-cipv-corridor-and-longrun`，基线 `main @ a4ce7a5`）  
+> 整理日期：2026-12-25（分支：`exp/kitti-fine-voxel-3d-ped`，基线 `main @ 38b730b`）  
 > 主任务：汽车（Car）、行人（Pedestrian）、骑行者（Cyclist）二维/三维检测与车道线识别（路面箭头检测暂停）。
 
 ---
 
 ## 1. 系统架构一句话总览
 
-> **以单目视频为输入，通过「2D 检测（YOLO26s/m；KITTI 专精支持 YOLO11m+v8s）+ 昼夜自适应车道线（SegFormer / CLRerNet）+ 单目度量深度（DA2-Metric-S 默认 / 可插拔流式 MVDA-S）+ 3D 时序滤波（ByteTrack + 常速卡尔曼 + 漏检速度外推）+ 引擎盖反光过滤 + 零显存 CIPV/TTC 纵向预警 + 离线 Three.js Tesla FSD Reality View（渐变路径带 / 多视角 / 对象池尾迹）」构成端到端双模感知与三维回放系统，并在离线科研基准上以冻结「4 架构 12 路 3D WBF」和「Stage 9 五模型昼夜路由车道线」锁定准确率上限。**
+> **以单目视频为输入，通过「2D 检测（YOLO26s/m；KITTI 专精支持 YOLO11m+v8s+YOLO26m 救援并集）+ 昼夜自适应车道线（SegFormer / CLRerNet + 跨帧时序融合）+ 单目度量深度（DA2-Metric-S 默认 / 可插拔流式 MVDA-S）+ 3D 时序滤波（ByteTrack + 常速卡尔曼 + 漏检速度外推）+ 引擎盖反光过滤 + 零显存 CIPV/TTC 纵向预警 + 离线 Three.js Tesla FSD Reality View（渐变路径带 / 多视角 / 对象池尾迹）」构成端到端双模感知与三维回放系统，并在离线科研基准上以冻结「5 架构 16 路 3D WBF（含 `0.05m` 全分辨率稀疏 UNet `Painted Part-A²-Free`）+ `RescueUnion` 软路由」和「Stage 10 六模型异构共识昼夜路由车道线」锁定准确率上限。**
 
 ```
 输入视频/图像
- ├─ 目标检测: china_general (YOLO26s/m FP16, 人+车合并为 Cyclist) / kitti_locked (4-Arch 12-Way 离线冠军)
- ├─ 车道线:   realtime (SegFormer-B4 FP16 / CLRerNet CUDA FP16) / high_quality (Stage 9 五模型 0.7500/0.7532)
+ ├─ 目标检测: china_general (YOLO26s/m FP16, 人+车合并为 Cyclist) / kitti_locked (5-Arch 16-Way + RescueUnion 离线冠军)
+ ├─ 车道线:   realtime (SegFormer-B4 FP16 / CLRerNet CUDA FP16) / high_quality (Stage 9 0.7500 默认 | Stage 10 六模型 0.7595 离线极限)
  ├─ 深度抬升: DA2-Metric-Outdoor-Small FP16 (默认, interval=3) | 可插拔 MVDA-Small (流式对照) | DA3_* (占位)
- ├─ 几何与态势: 引擎盖反光过滤 → 单调二次车道线拟合 → ByteTrack + CV-Kalman (x/y/z) + coast=3 + 航向限幅 ±0.45 rad → CIPV / TTC / 风险等级
+ ├─ 几何与态势: 引擎盖反光过滤 → 单调二次车道线拟合 + LaneTemporalSmoother → ByteTrack + CV-Kalman (x/y/z) + coast=3 + 航向限幅 ±0.45 rad → CIPV / TTC / 风险等级
  └─ 双端可视化: 2D 标签防重叠 + CIPV 高亮 (annotated.mp4) + 离线 Three.js 渐变路径带 / CIPV 环 / 短尾迹 / 三视角回放 (reality_view.html)
 ```
 
@@ -25,8 +25,8 @@
 
 | 任务模块 | 正式锁定方案 | 核心数据集与划分 | 关键实测指标 | 相对旧版提升 |
 |---|---|---|---|---|
-| **3 类 3D 检测（新冠军）** | **`4-Arch 12-Way` + `Y11m+Y26m RescueUnion` 2D 软路由**（`cw=0.5, th=1.125`，零重训；原 `Y11m+v8s` 基线 `86.11% / 79.93%`） | KITTI Val (`1,218` fr, drive-disjoint) | **`86.30%`** mAP (`91.14 /` **`78.83`** `/ 88.91`), Ped `F1` **`0.7962`** (`957/225/265`) | vs 旧 4-Arch `86.11%`: **`+0.19 pp`** (Ped `+0.54 pp`, F1 `+1.18 pp`)；vs Plan B: **`+10.39 pp`** |
-| **3 类 3D 检测（新冠军）** | 同上（**参数全冻结单次 Holdout 交叉验证**，零调参） | KITTI Holdout (`986` fr) | **`80.36%`** mAP (`89.77 /` **`68.46`** `/ 82.84`), Ped `F1` **`0.7012`** (`649/227/326`) | vs 旧 4-Arch `79.93%`: **`+0.43 pp`** (Ped **`+1.27 pp`**, F1 **`+1.75 pp`**, **`+20 TP / -9 FP`**)；vs Plan B: **`+7.84 pp`** |
+| **3 类 3D 检测（正式新冠军）** | **`5-Arch 16-Way` 3D WBF（新增 `Painted Part-A²-Free` `0.05m` `stride=1` UNet）+ `Y11m+COCO_Y26m RescueUnion` 2D 软路由**（`cw=0.5, th=1.125`，冻结 4-Arch 精修器，见 [ensemble_5arch_16way_lock.yaml](file:///c:/Users/27676/OneDrive/桌面/Song-Windows-Training/configs/ensemble_5arch_16way_lock.yaml)） | KITTI Val (`1,218` fr, drive-disjoint) | **`86.61%`** mAP (**`91.27`** `/` **`79.30`** `/` **`89.27`**), Ped `F1` **`0.7959`** (`967/241/255`) | vs 上一版 `86.30%`: **`+0.31 pp`** (Ped `+0.47 pp`, Cyc `+0.36 pp`, Car `+0.13 pp`)；vs 旧 4-Arch `86.11%`: **`+0.50 pp`**；vs Plan B: **`+10.70 pp`** |
+| **3 类 3D 检测（正式新冠军）** | 同上（**参数 100% 全冻结单次 Holdout 交叉验证**，零调参） | KITTI Holdout (`986` fr) | **`81.22%`** mAP (**`89.81`** `/` **`70.07`** `/` **`83.77`**), Ped `F1` **`0.7079`** (`664/237/311`) | vs 上一版 `80.36%`: **`+0.86 pp`** (**Ped `+1.61 pp` 破 `70%`**, Cyc `+0.93 pp`, `+15 TP / -15 FN`)；vs 旧 4-Arch `79.93%`: **`+1.29 pp`** (Ped **`+2.88 pp`**)；vs Plan B: **`+8.70 pp`** |
 | **白天车道线（论文新冠军）** | **Stage 10 六模型异构共识**（可切换最高精度离线模式：`Stage 9 + 0.5*(avg45+CNX) ≥ 0.20`；工程默认 `high_quality` 保持 Stage 9 五模型 `0.7500`，`realtime` 默认 `SegFormer-B4`） | KITTI `22fr` 盲测 / `ind12_codex` / `curb21` | **`0.7595`** (`P 83.3% / R 69.8%`, `30/6/13`) / **`0.7692`** / `FP=12` | vs Stage 9 `0.7500`: **`+0.95 pp` / `+1.92 pp`**；vs `CLRerNet`: **`+44.84 pp`** |
 | **夜间车道线** | `CLRerNet DLA-34`（RAW, `th=0.41`，亮度物理路由 `103/103 = 100%`） | CULane `night 60fr` | **`0.7532`** (`P 84.4% / R 68.0%`, `119/22/56`) | vs `M2F night 0.0303`: **`24.9×`** |
 
@@ -206,21 +206,43 @@
 | `RescueUnion(Y11m+FT_Y26m≥0.20)` (`cw=0.5, th=1.075`) | `67.2% / 81.8% / 0.7380` | `78.61` | `86.22%` | `960 / 234 / 262` | `0.7947` |
 | `TripleRescue(Y11m+FT+COCO≥0.20)` (`cw=0.5, th=1.125`) | `49.4% /` **`85.9%`** `/ 0.6271` | `78.78` | `86.28%` | **`961 / 231 / 261`** | **`0.7962`** |
 
-- **关键科学结论（同域相关性 vs 跨域互补性）**：微调版 `FT_Y26m` 显著提升了纯 2D 检测（单模 `F1 0.7561`，`WBF 50/50` 更达 **`0.7707`**, **`+3.40 pp`** vs `YOLO11m`）；但因与 `YOLO11m` 共享同一 `KITTI train (5,277 fr)`，误差分布高度相关。相比之下，**COCO 预训练 `YOLO26m` 提供更高的跨域召回多样性（`R=85.2%`），多余 2D 假阳性由 LiDAR 3D 提案天然滤除**，因此下游 3D 冠军仍保持 **`Y11m + COCO_Y26m RescueUnion (86.30% / 80.36%)`**；未触碰 Holdout。
+- **关键科学结论（同域相关性 vs 跨域互补性）**：微调版 `FT_Y26m` 显著提升了纯 2D 检测（单模 `F1 0.7561`，`WBF 50/50` 更达 **`0.7707`**, **`+3.40 pp`** vs `YOLO11m`）；但因与 `YOLO11m` 共享同一 `KITTI train (5,277 fr)`，误差分布高度相关。相比之下，**COCO 预训练 `YOLO26m` 提供更高的跨域召回多样性（`R=85.2%`），多余 2D 假阳性由 LiDAR 3D 提案天然滤除**，因此下游 3D 路由仍保持 **`Y11m + COCO_Y26m RescueUnion`**。
+
+### 3.10 细粒度第五架构 `Painted Part-A²-Free`（`0.05m` `stride=1` 稀疏 UNet）训练与 `5-Arch 16-Way` 新冠军验证
+
+- **体素分辨率审计与瓶颈定位**：原 4 架构中，`Voxel R-CNN`、`PV-RCNN`、`CenterPoint` 虽使用 `VOXEL_SIZE=[0.05, 0.05, 0.1]`，但均经 `VoxelBackBone8x` 下采样 `stride=8`（末端网格 `0.40 m`，约占成人肩宽 `0.50 m` 的 `80%`），`PointPillars` 为 `0.12 m × stride=2 = 0.24 m` 柱体，均缺乏全分辨率部件特征，导致 `52%` 行人漏检源于 3D 提案缺失、`55.7%` FP 源于 3D 框定位偏差。
+- **`Painted Part-A²-Free` 设计与 80 轮收敛**（[painted_parta2_free_3class_u1.yaml](file:///c:/Users/27676/OneDrive/桌面/Song-Windows-Training/configs/painted_parta2_free_3class_u1.yaml)，魔搭 `NVIDIA A10 24 GB`，严格仅用 `KITTI train 5,277 fr` 8 维 U1 Painted 点云，`UNetV2` 稀疏 3D UNet 逐体素上采样回 **`stride=1` (`0.05m`)** + `PointIntraPartOffsetHead` 内部相对位置回归 + `PartA2FCHead (7×7×7)` 部件感知池化 + `Pedestrian:35 (min_pts=3)`，`bs=4, lr=0.003, seed=666`，满 `80` 轮耗时 `11.04 h`，`nan_skips=0`）：
+  - **单模型纯 3D 行人精度跃升**：Epoch 40 `Ped 49.50%` → Epoch 70 `Ped 53.57%` → **Epoch 80 (`best_val.pth`) `Car 82.90% / Ped 56.07% (BEV 61.88%) / Cyc 80.11% / mAP 73.03%`**（单模纯 3D `Ped` 较此前 4 架构单模上限 `~49.87%` 直接暴涨 **`+6.20 pp`**；`scale=1.05` 等效 `0.0476m` 体素 + `ped_0.20` 单通达 **`59.82%`**；**4-TTA 纯 3D 达 `Ped 60.76% / mAP 76.22%`**，Holdout 4-TTA 纯 3D 更达 **`Ped 63.69% / mAP 76.77%`**）。
+  - **3D 提案互补性实证（Val `1,222` 个 Moderate 行人真值）**：原 `4-Arch 12-Way` 覆盖 `976` 个（`79.87%`）、完全漏失 `246` 个（`IoU < 0.50`）；**`Part-A²-Free 4-TTA` 直接命中了这 `246` 个盲区真值中的 `66` 个（`26.8%`）**，将 5 架构 WBF 召回天花板推升至 `984`（`80.52%`）。
+- **严格 `Val-only (1,218 fr, FP ≤ 244)` 消融与选型**（[eval_kitti_5arch_val_ablation.py](file:///c:/Users/27676/OneDrive/桌面/Song-Windows-Training/tools/eval_kitti_5arch_val_ablation.py)，[kitti_5arch_parta2_val_ablation.json](file:///c:/Users/27676/OneDrive/桌面/Song-Windows-Training/docs/kitti_5arch_parta2_val_ablation.json)）：
+  - 全部 7 组简洁 5 架构组合均超越 `86.30%`，且同时拉高 `Car (91.14 → 91.27%)` 与 `Cyclist (88.91 → 89.27%)`。
+  - **为什么冻结 4-Arch `refiner.pt` 优于重训 5-Arch 精修器（`79.30%` vs `78.72%`）**：`Part-A²-Free` 在 `5,277` 帧 `train` 上启用了 `Pedestrian:35` 高密度采样，其在 `880` 帧训练子集上的提案残差显著小于未见 `Val` 集；沿用未见过 `Part-A²` 训练拟合偏差的冻结 `refiner.pt` 避免了样本内乐观偏置。
+- **单次参数全冻结 `Holdout (986 fr)` `2×2` 正交验证**（[eval_kitti_5arch_holdout_once.py](file:///c:/Users/27676/OneDrive/桌面/Song-Windows-Training/tools/eval_kitti_5arch_holdout_once.py)，[kitti_5arch_parta2_holdout_once.json](file:///c:/Users/27676/OneDrive/桌面/Song-Windows-Training/docs/kitti_5arch_parta2_holdout_once.json)，零调参）：
+
+| 数据集与方案 | 3D `Car` | 3D `Ped` | 3D `Cyc` | 3D `mAP` | Ped `TP / FP / FN` | Ped `P / R / F1` |
+|---|---:|---:|---:|---:|---|---|
+| **Val** 旧基线 `4-Arch 12-Way + Y11m` (`cw=0.0, th=0.95`) | `91.14` | `78.29` | `88.91` | `86.11%` | `928 / 216 / 294` | `81.12% / 75.94% / 0.7844` |
+| **Val** 上一版冠军 `4-Arch 12-Way + RescueUnion` (`cw=0.5, th=1.125`) | `91.14` | `78.83` | `88.91` | `86.30%` | `957 / 225 / 265` | `80.96% / 78.31% / 0.7962` |
+| **Val** `Part-A²-Free 4-TTA` 单架构 + `RescueUnion` (`cw=0.5`) | `86.09` | `75.76` | `85.57` | `82.47%` | `919 / 227 / 303` | `80.19% / 75.20% / 0.7762` |
+| **Val** `5-Arch 16-Way (w25) + Y11m` (`cw=0.0, th=0.95`) | `91.27` | `78.66` | `89.27` | `86.40%` | `942 / 241 / 280` | `79.63% / 77.09% / 0.7834` |
+| **★ Val 胜出**：`5-Arch 16-Way (w25) + RescueUnion` (`cw=0.5, th=1.125`) | **`91.27`** | **`79.30`** | **`89.27`** | **`86.61%`** | **`967 / 241 / 255`** | `80.05% /` **`79.13%`** `/ 0.7959` |
+| **Holdout** 旧基线 `4-Arch 12-Way + Y11m` (冻结 `th=0.95`) | `89.77` | `67.19` | `82.84` | `79.93%` | `629 / 236 / 346` | `72.72% / 64.51% / 0.6837` |
+| **Holdout** 上一版冠军 `4-Arch 12-Way + RescueUnion` (冻结 `th=1.125`) | `89.77` | `68.46` | `82.84` | `80.36%` | `649 / 227 / 326` | `74.09% / 66.56% / 0.7012` |
+| **Holdout** `5-Arch 16-Way (w25) + Y11m` (冻结 `th=0.95`) | `89.81` | `69.00` | `83.77` | `80.86%` | `658 / 235 / 317` | `73.68% / 67.49% / 0.7045` |
+| **★ Holdout 新冠军**：`5-Arch 16-Way (w25) + RescueUnion` (冻结 `th=1.125`) | **`89.81`** (`+0.04`) | **`70.07`** (**`+1.61`**) | **`83.77`** (**`+0.93`**) | **`81.22%`** (**`+0.86`**) | **`664 / 237 / 311`** (`+15 TP, -15 FN`) | `73.70% /` **`68.10% / 0.7079`** (**`+0.67 pp`**) |
 
 ---
 
 ## 4. 现存局限与下一步计划（诚实披露）
 
 1. **端侧算力与显存边界**：RTX 3050 Laptop 仅 `4 GB` VRAM，`da3_metric_large`（334M ViT-L，约 `1.34 GB` FP32 权重）在同时驻留 `YOLO26 + SegFormer` 时余量偏紧；`mvda_small` 在无 `xformers` 环境下显存升至 `1.24 GB`、速度降至 `1.46 FPS` 且存在训练免微调 streaming 低频漂移。
-2. **实时性距离车载 30 FPS 仍有差距**：当前 `realtime` 含编码与导出约 `1.67–2.73 FPS`（稳态纯推理约 `4.9–6.4 FPS`），尚未导出 TensorRT / ONNX FP16 引擎。
+2. **实时性距离车载 30 FPS 仍有差距**：当前 `realtime` 含编码与导出约 `1.67–4.87 FPS`（稳态纯推理约 `4.9–6.4 FPS`），尚未导出 TensorRT / ONNX FP16 引擎。
 3. **极端工况与跨场景泛化**：北京片段为多场景拼接视频，`f23` 侧窗反光三轮车仍依赖检测器泛化；夜间强眩光（对向远光灯）、湿滑路面镜面反光及隧道急剧亮度切换仍存在漏检/误检；几何启发式引擎盖过滤在极低机位/超近距横向截断车尾场景需依赖可配置开关（如 `kitti_locked` 默认关闭）。
 4. **评估口径透明说明**：
-   - 本机 WSL2 未安装 `pytest`，单元测试以独立脚本入口运行（`41/41 PASSED`）。
-   - `986` 帧 KITTI Holdout 曾于早期评估 `Plan B/U1`，但在 4 架构训练与调参阶段完全冻结未触碰；KITTI Tracking 21 条序列已核验 100% 与 KITTI Object 重叠，未作独立测试集。
-   - 车道线 `SegFormer-B2/B4/B5` 训练含 `curb21` 负样本；`AGG_22FR`（22 帧）与 `ind12_codex`（12 帧）均为按驾驶序列严格隔离的未见盲测帧。
+   - 本机 WSL2 未安装 `pytest`，单元测试以独立脚本入口运行（**`50/50 PASSED`**：OpenPCDet 3D 检测 `6/6` + 视频与车道线回归 `44/44`）。
+   - `986` 帧 KITTI Holdout 曾于早期评估 `Plan B/U1`，但在 5 架构训练、WBF 权重与阈值锁定阶段完全冻结未触碰，仅对 Val 胜出方案做单次参数冻结交叉验证；KITTI Tracking 21 条序列已核验 100% 与 KITTI Object 重叠，未作独立测试集。
+   - 车道线 `SegFormer-B2/B4/B5` 与 `UPerNet-ConvNeXt-Base` 训练含 `curb21` 负样本；`AGG_22FR`（22 帧）与 `ind12_codex`（12 帧）均为按驾驶序列严格隔离的未见盲测帧。
 5. **1 月 10 日开题后下一步计划**：
-   - **车道线继续突破（Stage 10 后续）**：已完成 `UPerNet-ConvNeXt-Base`（无 `CULane` 版）10 轮训练与盲测，验证了纯 CNN 与 Transformer 的互补性（`S9+CNX_veto` 精确率 `0.848`、`ind12_codex 0.7568`）；下一步若重开 Stage 10，需先在离线/高速镜像补齐 `CULane 1,200` 难例样本并做温度校准，再冲刺 `AGG_22FR > 0.7500`。
-   - **推理加速**：针对 `YOLO26s` + `SegFormer-B2/B4` + `DA2-Metric-S` 尝试 TensorRT/ONNX FP16 量化与异步流水线，冲刺 `15–25 FPS`。
+   - **推理加速**：针对 `YOLO26s` + `SegFormer-B4` + `DA2-Metric-S` 尝试 TensorRT/ONNX FP16 量化与异步流水线，冲刺 `15–25 FPS`。
    - **真实长视频验收**：使用用户实拍中文连续行车视频（含昼夜切换、拥堵跟车、匝道弯道）完成完整演示录屏与定性/定量案例集。
-   - **论文定稿**：将本表与 [temporal_depth_benchmark_report.md](file:///c:/Users/27676/OneDrive/桌面/Song-Windows-Training/docs/temporal_depth_benchmark_report.md) 同步并入毕设正文实验章节与消融图表。
+   - **论文定稿**：将本表、[perception_experiments_summary.md](file:///c:/Users/27676/OneDrive/桌面/Song-Windows-Training/writing/thesis/perception_experiments_summary.md) 与 [temporal_depth_benchmark_report.md](file:///c:/Users/27676/OneDrive/桌面/Song-Windows-Training/docs/temporal_depth_benchmark_report.md) 同步并入毕设正文实验章节与消融图表。

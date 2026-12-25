@@ -61,8 +61,10 @@ def load_voxel_rcnn_configs(config_yaml: Path, data_root: Path) -> tuple[dict, d
         )
 
     model_cfg = copy.deepcopy(cfg['MODEL'])
-    if model_cfg.get('NAME') not in ('VoxelRCNN', 'PVRCNN', 'CenterPoint'):
-        raise ValueError(f"Expected MODEL.NAME in ('VoxelRCNN', 'PVRCNN', 'CenterPoint'), got {model_cfg.get('NAME')!r}")
+    if model_cfg.get('NAME') not in ('VoxelRCNN', 'PVRCNN', 'CenterPoint', 'PartA2Net'):
+        raise ValueError(
+            f"Expected MODEL.NAME in ('VoxelRCNN', 'PVRCNN', 'CenterPoint', 'PartA2Net'), got {model_cfg.get('NAME')!r}"
+        )
 
     opt_cfg = copy.deepcopy(cfg.get('OPTIMIZATION', {}))
     return ds_cfg, model_cfg, opt_cfg

@@ -23,7 +23,10 @@ class PartA2Net(Detector3DTemplate):
 
     def get_training_loss(self):
         disp_dict = {}
-        loss_rpn, tb_dict = self.dense_head.get_loss()
+        tb_dict = {}
+        loss_rpn = 0
+        if self.dense_head is not None:
+            loss_rpn, tb_dict = self.dense_head.get_loss()
         loss_point, tb_dict = self.point_head.get_loss(tb_dict)
         loss_rcnn, tb_dict = self.roi_head.get_loss(tb_dict)
 
