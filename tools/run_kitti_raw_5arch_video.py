@@ -35,7 +35,7 @@ for _p in (ROOT, ROOT / 'tools', ROOT / 'external/OpenPCDet'):
         sys.path.insert(0, str(_p))
 
 from src.models.coco_road_adapter import COCO_ROAD_IDS, map_coco_to_song_classes
-from src.models.lane_adaptive import AdaptiveLaneDetector
+from src.models.lane_adaptive import classify_lighting
 from src.models.monocular_3d_lift import (
     CIPVRiskEstimator,
     CLASSES,
@@ -48,6 +48,11 @@ from src.models.video_perception_engine import (
     place_label_box,
     render_reality_view_html,
     resolve_yolo26_weights,
+)
+from tools.export_champion_demo import (
+    _run_day_lanes_staged,
+    draw_kitti_3d_boxes_and_lanes,
+    encode_kitti_lidar_colored_b64,
 )
 
 LOCK_YAML = ROOT / 'configs/ensemble_5arch_16way_lock.yaml'
@@ -908,7 +913,9 @@ def run_pipeline(args) -> dict:
     car_th = float(DISPLAY_THRESHOLDS['Car'])
     cyc_th = float(DISPLAY_THRESHOLDS['Cyclist'])
 
-    lane_detector = AdaptiveLaneDetector()
+    # Stage D.1: Run Stage 10 6-model daytime lane ensemble serially (VRAM-safe) before final render loop
+    raw_imgs_stage_d = [cv2.imread(str(ds_root / 'training/image_2' / f'{fid}.png')) for fid in fids]
+    lane_dicts_stage10, lane_label_stage10, _ = _run_day_lanes_staged(raw_imgs_stage_d, device='cuda' if torch.cuda.is_available() else 'cpu')
     lane_smoother = LaneTemporalSmoother(enabled=True, coast_frames=3)
     tracker = Lidar3DBEVTracker(coast_frames=2)
     cipv_estimator = CIPVRiskEstimator(fps=10.0)
@@ -916,7 +923,7 @@ def run_pipeline(args) -> dict:
 
     video_p = out_dir / 'annotated.mp4'
     preview_p = out_dir / 'preview_frames.jpg'
-    html_p = out_dir / 'reality_view.html'
+    html_p = out_dir / 'reality_view_fsd_v15.html'
     jsonl_p = out_dir / 'frames.jsonl'
     summary_p = out_dir / 'summary.json'
 
@@ -926,6 +933,8 @@ def run_pipeline(args) -> dict:
     class_totals = Counter({c: 0 for c in CLASSES})
     unique_tracks_by_cls = {c: set() for c in CLASSES}
     lane_seg_total = 0
+    frames_with_lanes = 0
+    lidar_pt_counts: list[int] = []
     cipv_frames = 0
     caution_frames = 0
     warning_frames = 0
@@ -933,11 +942,13 @@ def run_pipeline(args) -> dict:
 
     try:
         with jsonl_p.open('w', encoding='utf-8') as f_jsonl:
-            for idx, (fid, row_b, row_a, inf) in enumerate(zip(fids, fused_base, fused_alt, infos, strict=True)):
-                img = cv2.imread(str(ds_root / 'training/image_2' / f'{fid}.png'))
+            for idx, (fid, img, lns_s10, row_b, row_a, inf) in enumerate(
+                zip(fids, raw_imgs_stage_d, lane_dicts_stage10, fused_base, fused_alt, infos, strict=True)
+            ):
                 h, w = img.shape[:2]
                 img_shape = inf['image']['image_shape']
-                pts_raw = np.fromfile(str(ds_root / 'training/velodyne' / f'{fid}.bin'), dtype=np.float32).reshape(-1, 4)
+                bin_path = ds_root / 'training/velodyne' / f'{fid}.bin'
+                pts_raw = np.fromfile(str(bin_path), dtype=np.float32).reshape(-1, 4)
 
                 ev_base = camera_overlap(row_b['bbox'], row_b['name'], base_cam_frames[fid], score_weighted=True)
                 frame_dets = []
@@ -1005,13 +1016,14 @@ def run_pipeline(args) -> dict:
                                 })
 
                 tracked_objs, objects_3d = tracker.update(frame_dets)
-                work_img = cv2.resize(img, (960, 540), interpolation=cv2.INTER_AREA)
-                lane_res = lane_detector.detect(work_img)
+                light = classify_lighting(img)
                 raw_lanes_3d, raw_lanes_2d = project_lanes_calibrated(
-                    lane_res['lines'], cal_shared, np.array([w / 960.0, h / 540.0], dtype=np.float64)
+                    lns_s10, cal_shared, np.array([1.0, 1.0], dtype=np.float64)
                 )
                 lanes_3d = lane_smoother.update(raw_lanes_3d, lanes_2d=raw_lanes_2d)
                 lanes_2d_draw = list(raw_lanes_2d) + list(lane_smoother.last_coasted_lanes_2d)
+                if lanes_3d:
+                    frames_with_lanes += 1
                 ego_path = estimate_ego_path(lanes_3d, prev_path)
                 prev_path = ego_path
 
@@ -1024,7 +1036,7 @@ def run_pipeline(args) -> dict:
                         warning_frames += 1
 
                 annotated = draw_lidar_3d_frame(
-                    img, tracked_objs, lanes_2d_draw, cal_shared, lane_res['lighting'],
+                    img, tracked_objs, lanes_2d_draw, cal_shared, light,
                     drive_name, idx, len(fids), cipv,
                 )
                 if writer is None:
@@ -1033,11 +1045,36 @@ def run_pipeline(args) -> dict:
                 if len(rendered_frames_bgr) < len(fids):
                     rendered_frames_bgr.append(annotated)
 
-                pip_w = min(640, w)
+                # FSD v15 crisp 960px thin-wireframe 3D PiP + 6,000-pt true-color LiDAR (clean unannotated img)
+                boxes_for_fsd = [o['box_lidar'].tolist() for o in tracked_objs]
+                cipv_tid = cipv.get('track_id') if cipv.get('has_cipv') else None
+                pip_canvas, _ = draw_kitti_3d_boxes_and_lanes(
+                    img,
+                    boxes_for_fsd,
+                    objects_3d,
+                    inf['calib'],
+                    lanes_2d=lanes_2d_draw,
+                    cipv_track_id=cipv_tid,
+                )
+                pip_w = min(960, w)
                 pip_h = max(1, int(round(h * pip_w / w)))
-                pip = cv2.resize(annotated, (pip_w, pip_h), interpolation=cv2.INTER_AREA)
-                _, jpg_buf = cv2.imencode('.jpg', pip, [int(cv2.IMWRITE_JPEG_QUALITY), 76])
+                pip = cv2.resize(pip_canvas, (pip_w, pip_h), interpolation=cv2.INTER_AREA)
+                _, jpg_buf = cv2.imencode('.jpg', pip, [int(cv2.IMWRITE_JPEG_QUALITY), 84])
                 jpg_b64 = base64.b64encode(jpg_buf).decode('ascii')
+
+                lidar_b64, lidar_rgb_b64, n_lidar_pts = encode_kitti_lidar_colored_b64(
+                    bin_path,
+                    max_points=6000,
+                    voxel_m=0.18,
+                    ground_voxel_m=0.55,
+                    max_ground_points=1200,
+                    scale=100.0,
+                    seed=idx,
+                    calib=inf['calib'],
+                    image_bgr=img,
+                    boxes_lidar=boxes_for_fsd,
+                )
+                lidar_pt_counts.append(n_lidar_pts)
 
                 frame_cls_cnt = Counter(o['class'] for o in tracked_objs)
                 class_totals.update(frame_cls_cnt)
@@ -1062,11 +1099,14 @@ def run_pipeline(args) -> dict:
                     'lanes': lanes_3d,
                     'ego_path': ego_path,
                     'cipv': cipv,
-                    'lighting': lane_res['lighting'],
-                    'route': lane_res.get('route', 'adaptive'),
+                    'lighting': light,
+                    'route': 'stage10_kitti',
                     'depth_active': True,
                     'counts': {c: int(frame_cls_cnt.get(c, 0)) for c in CLASSES},
                     'image': jpg_b64,
+                    'lidar_pts_b64': lidar_b64,
+                    'lidar_rgb_b64': lidar_rgb_b64,
+                    'lidar_scale': 100.0,
                 })
 
                 if (idx + 1) % 30 == 0 or (idx + 1) == len(fids):
@@ -1080,9 +1120,10 @@ def run_pipeline(args) -> dict:
     elapsed_s = round(time.perf_counter() - t_all, 2)
 
     model_info = {
+        'mode': 'kitti_lidar_5arch',
         'object_model': '5-Arch 16-Way LiDAR WBF + RescueUnion',
-        'lane_model': 'Stage 9 AdaptiveLaneDetector 5-model (0.7500 day / 0.7532 night)',
-        'depth_model': 'Velodyne HDL-64E True 3D LiDAR',
+        'lane_model': lane_label_stage10,
+        'depth_model': 'Velodyne HDL-64E True 3D LiDAR (6000pt RGB)',
     }
     packet = {
         'drive': drive_name,
@@ -1096,7 +1137,7 @@ def run_pipeline(args) -> dict:
     html_p.write_text(render_reality_view_html(packet), encoding='utf-8')
 
     summary = {
-        'schema': 'song_kitti_raw_5arch_16way_video_v1',
+        'schema': 'song_kitti_raw_5arch_16way_video_v2_fsd_v15',
         'drive': drive_name,
         'frames': len(fids),
         'frame_range': [sel_stems[0], sel_stems[-1]],
@@ -1105,7 +1146,10 @@ def run_pipeline(args) -> dict:
         'thresholds': DISPLAY_THRESHOLDS,
         'total_box_detections': {c: int(class_totals.get(c, 0)) for c in CLASSES},
         'unique_3d_tracks': {c: len(unique_tracks_by_cls[c]) for c in CLASSES},
+        'frames_with_lanes': int(frames_with_lanes),
+        'lane_frame_ratio': round(frames_with_lanes / max(1, len(fids)), 4),
         'avg_lanes_3d_per_frame': round(lane_seg_total / max(1, len(fids)), 2),
+        'avg_lidar_points': round(sum(lidar_pt_counts) / max(1, len(lidar_pt_counts)), 1),
         'cipv_frames': int(cipv_frames),
         'caution_frames': int(caution_frames),
         'warning_frames': int(warning_frames),
@@ -1115,7 +1159,7 @@ def run_pipeline(args) -> dict:
         'files': {
             'annotated_mp4': str(video_p),
             'preview_frames_jpg': str(preview_p),
-            'reality_view_html': str(html_p),
+            'reality_view_fsd_v15_html': str(html_p),
             'frames_jsonl': str(jsonl_p),
         },
     }
