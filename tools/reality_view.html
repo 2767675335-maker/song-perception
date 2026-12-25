@@ -20,7 +20,7 @@ body { margin: 0; background: #04070a; overflow: hidden; }
 
 #vignette { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: radial-gradient(ellipse at 50% 46%, rgba(0,0,0,0) 52%, rgba(0,0,0,.34) 100%), linear-gradient(180deg, rgba(0,0,0,.18) 0%, rgba(0,0,0,0) 16%, rgba(0,0,0,0) 74%, rgba(0,0,0,.36) 100%); }
 
-.topbar { position: absolute; left: 14px; top: 12px; z-index: 7; display: flex; align-items: center; gap: 9px; margin: 0; padding: 5px 12px 5px 11px; border-radius: 999px; max-width: calc(100vw - 28px); flex-wrap: nowrap; overflow: hidden; }
+.topbar { position: absolute; left: 14px; top: 12px; z-index: 8; display: flex; align-items: center; gap: 9px; margin: 0; padding: 5px 12px 5px 11px; border-radius: 999px; max-width: calc(100vw - 28px); flex-wrap: nowrap; overflow: hidden; }
 .brand-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .brand { color: #38bdf8; font: 750 11px ui-monospace, monospace; letter-spacing: .16em; white-space: nowrap; }
 h1 { margin: 0; font-size: 12.5px; line-height: 1.25; font-weight: 600; white-space: nowrap; color: #e8f4fb; }
@@ -60,17 +60,21 @@ h1 { margin: 0; font-size: 12.5px; line-height: 1.25; font-weight: 600; white-sp
 .cipv-metric { display: inline-flex; align-items: baseline; gap: 4px; color: #9db9c9; font-size: 9px; letter-spacing: .06em; }
 .cipv-metric b { font-size: 11px; }
 
-/* PIP */
-.pip { position: absolute; right: 14px; top: 12px; width: min(24%, 300px); margin: 0; border-radius: 14px; overflow: hidden; border: 1px solid rgba(148,197,220,.2); background: rgba(8,13,19,.46); box-shadow: 0 14px 34px rgba(0,0,0,.5); transition: width .22s ease, opacity .2s ease, transform .2s ease; z-index: 7; backdrop-filter: blur(16px); }
-.pip.expanded { width: min(50%, 600px); }
-.pip.hidden { opacity: 0; pointer-events: none; transform: translateY(-6px); }
-.pip img { display: block; width: 100%; height: auto; background: #0a1018; cursor: pointer; }
+/* PIP (draggable floating card over 100% fullscreen 3D Canvas) */
+.pip { position: absolute; right: 16px; top: 64px; width: min(27vw, 380px); margin: 0; border-radius: 14px; overflow: hidden; border: 1px solid rgba(148,197,220,.22); background: rgba(8,13,19,.52); box-shadow: 0 14px 34px rgba(0,0,0,.5); transition: width .22s ease, opacity .2s ease; z-index: 7; backdrop-filter: blur(16px); cursor: grab; touch-action: none; user-select: none; }
+.pip.dragging { cursor: grabbing; transition: none; }
+.pip.expanded { width: min(54vw, 720px); max-height: calc(100vh - 110px); }
+.pip.hidden { display: none; }
+.pip img { display: block; width: 100%; height: auto; background: #0a1018; cursor: grab; -webkit-user-drag: none; user-select: none; }
+.pip.expanded img { max-height: calc(100vh - 138px); object-fit: contain; }
 .pip-empty { display: none; padding: 26px 10px; text-align: center; font: 600 10px ui-monospace, monospace; letter-spacing: .12em; color: #7c97a8; background: rgba(8,13,19,.5); }
 .pip.no-img img { display: none; }
 .pip.no-img .pip-empty { display: block; }
-.pip-cap { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 4px 8px; font-size: 9.5px; color: #d5e5ee; background: rgba(7,12,17,.42); font-family: ui-monospace, monospace; letter-spacing: .04em; }
+.pip-cap { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 4px 8px; font-size: 9.5px; color: #d5e5ee; background: rgba(7,12,17,.58); font-family: ui-monospace, monospace; letter-spacing: .04em; }
+.pip-actions { display: inline-flex; align-items: center; gap: 4px; }
 .pip-cap button { background: none; border: 1px solid rgba(148,197,220,.28); color: #bfe4f5; border-radius: 7px; font-size: 9px; padding: 1px 6px; cursor: pointer; font-family: inherit; }
 .pip-cap button:hover { background: rgba(56,189,248,.22); }
+.pip-show-btn { position: absolute; right: 16px; top: 12px; z-index: 8; }
 
 /* Floating CIPV 3D tag */
 .cipv-tag { position: absolute; left: 0; top: 0; z-index: 4; pointer-events: none; transform: translate(-50%, -130%); padding: 4px 9px; border-radius: 9px; font: 700 10px ui-monospace, monospace; color: #fff; background: rgba(9,15,22,.58); border: 1px solid rgba(56,189,248,.4); backdrop-filter: blur(10px); white-space: nowrap; opacity: 0; transition: opacity .18s ease; }
@@ -116,22 +120,37 @@ h1 { margin: 0; font-size: 12.5px; line-height: 1.25; font-weight: 600; white-sp
 </head>
 <body>
 <main class="shell">
-  <section class="stage">
+  <section id="stageBox" class="stage">
+    <div class="topbar glass">
+      <div class="brand-row">
+        <span class="brand">SONG FSD</span>
+        <h1>三维实景感知 · Reality View</h1>
+      </div>
+      <div class="pills">
+        <span id="seqPill" class="pill">--</span>
+        <span id="modePill" class="pill hq">3D WebGL</span>
+        <span id="depthPill" class="pill depth">IPM</span>
+        <span id="lightPill" class="pill day">DAY</span>
+        <a id="studioLink" class="nav-link" href="/" hidden>返回工作台</a>
+      </div>
+    </div>
+
+    <button id="pipShowBtn" class="btn round glass pip-show-btn" type="button" hidden>▣ 显示实景</button>
+
+    <figure id="pipBox" class="pip" title="按住可拖拽移动 · 点击切换放大/缩小">
+      <img id="front" alt="前视实景叠加画面">
+      <div id="pipEmpty" class="pip-empty">无实景画面 · NO CAMERA</div>
+      <figcaption class="pip-cap">
+        <span>前视实景 · <span id="pipRoute">lane</span></span>
+        <span class="pip-actions">
+          <button id="pipToggle" type="button">放大</button>
+          <button id="pipHide" type="button">隐藏</button>
+        </span>
+      </figcaption>
+    </figure>
+
     <div id="glWrap" aria-label="Tesla FSD 风格 Three.js 三维追尾视图">
       <div id="vignette"></div>
-      <div class="topbar glass">
-        <div class="brand-row">
-          <span class="brand">SONG FSD</span>
-          <h1>三维实景感知 · Reality View</h1>
-        </div>
-        <div class="pills">
-          <span id="seqPill" class="pill">--</span>
-          <span id="modePill" class="pill hq">3D WebGL</span>
-          <span id="depthPill" class="pill depth">IPM</span>
-          <span id="lightPill" class="pill day">DAY</span>
-          <a id="studioLink" class="nav-link" href="/" hidden>返回工作台</a>
-        </div>
-      </div>
 
       <div class="telemetry">
         <div class="tele-main glass">
@@ -157,58 +176,51 @@ h1 { margin: 0; font-size: 12.5px; line-height: 1.25; font-weight: 600; white-sp
       </div>
 
       <div id="cipvTag" class="cipv-tag" aria-hidden="true">CIPV</div>
+    </div>
 
-      <figure id="pipBox" class="pip" title="点击放大/缩小原画面">
-        <img id="front" alt="前视实景叠加画面">
-        <div id="pipEmpty" class="pip-empty">无实景画面 · NO CAMERA</div>
-        <figcaption class="pip-cap">
-          <span>前视实景 · <span id="pipRoute">lane</span></span>
-          <button id="pipToggle" type="button">放大</button>
-        </figcaption>
-      </figure>
-
-      <div id="settingsPanel" class="settings-panel glass">
-        <span class="settings-title">图层 / 设置</span>
-        <div class="settings-row">
-          <button id="tgPip" class="toggle-chip on" type="button"><i>▣</i>PiP 画中画</button>
-          <button id="tgTrails" class="toggle-chip on" type="button"><i>〰</i>轨迹尾迹</button>
-          <button id="tgEnv" class="toggle-chip on" type="button"><i>▤</i>远景环境</button>
-          <button id="tgTheme" class="toggle-chip" type="button"><i>◐</i>主题: 自动</button>
-        </div>
-        <div class="stats">
-          <span><i class="dot" style="background:#38bdf8"></i>本车</span>
-          <span><i class="dot" style="background:#70c2f2"></i>车 <b id="stCar">0</b></span>
-          <span><i class="dot" style="background:#ffb85c"></i>人 <b id="stPed">0</b></span>
-          <span><i class="dot" style="background:#d2a8ff"></i>骑 <b id="stCyc">0</b></span>
-          <span><i class="dot" style="background:#f8e6a0"></i>线 <b id="stLane">0</b></span>
-        </div>
-        <a id="dlVideo" class="dl" href="annotated.mp4" download>下载标注视频</a>
-        <span class="settings-hint">拖拽旋转 · 滚轮缩放 · 双击重置</span>
+    <div id="settingsPanel" class="settings-panel glass">
+      <span class="settings-title">图层 / 设置</span>
+      <div class="settings-row">
+        <button id="tgPip" class="toggle-chip on" type="button"><i>▣</i>PiP 画中画</button>
+        <button id="tgRealEnv" class="toggle-chip on" type="button"><i>✦</i>真实环境点云</button>
+        <button id="tgCloudColor" class="toggle-chip on" type="button"><i>◈</i>点云: 真彩</button>
+        <button id="tgTrails" class="toggle-chip" type="button"><i>〰</i>轨迹尾迹</button>
+        <button id="tgEnv" class="toggle-chip" type="button"><i>▤</i>虚拟布景</button>
+        <button id="tgTheme" class="toggle-chip" type="button"><i>◐</i>主题: 自动</button>
       </div>
-
-      <div class="dock glass">
-        <button id="play" class="btn round" type="button">播放</button>
-        <input id="seek" type="range" min="0" value="0" aria-label="时间轴">
-        <output id="counter" for="seek">0 / 0</output>
-        <div class="seg" role="group" aria-label="倍速">
-          <button type="button" data-speed="0.5">0.5×</button>
-          <button type="button" data-speed="1" class="active">1×</button>
-          <button type="button" data-speed="2">2×</button>
-        </div>
-        <div class="seg" role="group" aria-label="视角">
-          <button id="btnChase" class="active" type="button">FSD 追尾</button>
-          <button id="btnBev" type="button">BEV 俯视</button>
-          <button id="btnFree" type="button">自由视角</button>
-          <button id="btnReset" type="button">重置</button>
-        </div>
-        <div class="seg" role="group" aria-label="视觉主题">
-          <button id="thAuto" class="active" type="button">自动</button>
-          <button id="thDay" type="button">白天</button>
-          <button id="thDusk" type="button">黄昏</button>
-          <button id="thNight" type="button">夜晚</button>
-        </div>
-        <button id="btnSettings" class="btn round" type="button" title="图层与设置">⚙ 图层</button>
+      <div class="stats">
+        <span><i class="dot" style="background:#38bdf8"></i>本车</span>
+        <span><i class="dot" style="background:#70c2f2"></i>车 <b id="stCar">0</b></span>
+        <span><i class="dot" style="background:#ffb85c"></i>人 <b id="stPed">0</b></span>
+        <span><i class="dot" style="background:#d2a8ff"></i>骑 <b id="stCyc">0</b></span>
+        <span><i class="dot" style="background:#f8e6a0"></i>线 <b id="stLane">0</b></span>
       </div>
+      <a id="dlVideo" class="dl" href="annotated.mp4" download>下载标注视频</a>
+      <span class="settings-hint">拖拽旋转 · 滚轮缩放 · 双击重置</span>
+    </div>
+
+    <div class="dock glass">
+      <button id="play" class="btn round" type="button">播放</button>
+      <input id="seek" type="range" min="0" value="0" aria-label="时间轴">
+      <output id="counter" for="seek">0 / 0</output>
+      <div class="seg" role="group" aria-label="倍速">
+        <button type="button" data-speed="0.5">0.5×</button>
+        <button type="button" data-speed="1" class="active">1×</button>
+        <button type="button" data-speed="2">2×</button>
+      </div>
+      <div class="seg" role="group" aria-label="视角">
+        <button id="btnChase" class="active" type="button">FSD 追尾</button>
+        <button id="btnBev" type="button">BEV 俯视</button>
+        <button id="btnFree" type="button">自由视角</button>
+        <button id="btnReset" type="button">重置</button>
+      </div>
+      <div class="seg" role="group" aria-label="视觉主题">
+        <button id="thAuto" class="active" type="button">自动</button>
+        <button id="thDay" type="button">白天</button>
+        <button id="thDusk" type="button">黄昏</button>
+        <button id="thNight" type="button">夜晚</button>
+      </div>
+      <button id="btnSettings" class="btn round" type="button" title="图层与设置">⚙ 图层</button>
     </div>
   </section>
 </main>
@@ -219,6 +231,7 @@ h1 { margin: 0; font-size: 12.5px; line-height: 1.25; font-weight: 600; white-sp
 const replay = JSON.parse(document.getElementById("packet").textContent);
 // Tolerate legacy / partial packets: never let a missing frame list crash the loop.
 if (!Array.isArray(replay.frames)) replay.frames = [];
+const stageBox = document.getElementById("stageBox");
 const glWrap = document.getElementById("glWrap");
 const front = document.getElementById("front");
 const seek = document.getElementById("seek");
@@ -228,6 +241,8 @@ const lightPill = document.getElementById("lightPill");
 const depthPill = document.getElementById("depthPill");
 const pipRoute = document.getElementById("pipRoute");
 const pipBox = document.getElementById("pipBox");
+const pipShowBtn = document.getElementById("pipShowBtn");
+let pipExpanded = false;
 const cipvTag = document.getElementById("cipvTag");
 const fpsVal = document.getElementById("fpsVal");
 const frameVal = document.getElementById("frameVal");
@@ -240,16 +255,35 @@ const teleTime = document.getElementById("teleTime");
 if (window.location.pathname.startsWith("/replay")) {
   document.getElementById("studioLink").hidden = false;
   document.getElementById("dlVideo").href = "/replay/song-kitti-reality-view.webm";
-} else if (replay.source !== "monocular_video") {
+} else if (replay.source !== "monocular_video" && replay.source !== "champion_offline" && replay.source !== "kitti_lidar_5arch") {
   document.getElementById("dlVideo").href = "song-kitti-reality-view.webm";
 }
 document.getElementById("seqPill").textContent = (replay.drive || "video").replace("_sync", "");
 const mi = replay.model_info || {};
+const modeKey = replay.mode || mi.mode || "";
+function shortObjTag(s) {
+  if (!s) return "YOLO26m";
+  return String(s).split("@")[0].trim() || "YOLO26m";
+}
+function shortLaneTag(s) {
+  const raw = String(s || "");
+  if (raw.includes("Stage10")) return "Stage10";
+  if (raw.includes("Stage9")) return "Stage9";
+  if (raw.toLowerCase().includes("clrernet")) return "CLRerNet";
+  return raw ? raw.split(" ")[0].slice(0, 12) : "Lanes";
+}
 document.getElementById("modePill").textContent =
-  replay.mode === "realtime" ? `REALTIME · ${mi.object_model || "YOLO26s"}`
-  : replay.mode === "high_quality" ? `HQ 0.7500 · ${mi.object_model || "YOLO26m"}`
-  : "KITTI 3D · 4-Arch 12-Way";
-depthPill.textContent = (mi.depth_model || "").includes("Depth") ? "DEPTH-M" : "IPM";
+  modeKey === "champion_offline" ? `CHAMPION · ${shortObjTag(mi.object_model)} + ${shortLaneTag(mi.lane_model)}`
+  : modeKey === "kitti_lidar_5arch" ? "KITTI 3D · 5-Arch 16-Way"
+  : modeKey === "kitti_lidar_champion" ? "KITTI 3D · 4-Arch 12-Way"
+  : modeKey === "realtime" ? `REALTIME · ${mi.object_model || "YOLO26s"}`
+  : modeKey === "high_quality" ? `HQ 0.7500 · ${mi.object_model || "YOLO26m"}`
+  : (mi.object_model ? `3D · ${mi.object_model}` : "3D WebGL");
+const depthLabelRaw = String(mi.depth_model || "");
+depthPill.textContent =
+  (modeKey === "kitti_lidar_champion" || modeKey === "kitti_lidar_5arch") ? "LIDAR 3D"
+  : (depthLabelRaw.includes("Depth") || depthLabelRaw.toLowerCase().includes("da2")) ? "DEPTH-M"
+  : "IPM";
 
 let frameIndex = 0, timer = null, viewMode = "chase";
 // Chase / top-down / orbit rigs: each preset orbits the car from a fixed offset and
@@ -264,7 +298,8 @@ let camCur = { yaw: 0.0, pitch: 0.235, dist: 17.2 };
 let dragging = false, lx = 0, ly = 0;
 let playbackSpeed = 1;
 let themePref = "auto";
-let showPip = true, showTrails = true, showEnv = true;
+let showPip = true, showTrails = false, showRealEnv = true, showFakeEnv = false;
+let cloudColorMode = "rgb";
 
 function setPreset(name) {
   viewMode = name;
@@ -278,7 +313,7 @@ document.getElementById("btnChase").onclick = () => setPreset("chase");
 document.getElementById("btnBev").onclick = () => setPreset("bev");
 document.getElementById("btnFree").onclick = () => setPreset("free");
 document.getElementById("btnReset").onclick = () => setPreset("chase");
-glWrap.addEventListener("pointerdown", e => { dragging = true; lx = e.clientX; ly = e.clientY; glWrap.setPointerCapture(e.pointerId); });
+glWrap.addEventListener("pointerdown", e => { if (e.target.tagName !== "CANVAS") return; dragging = true; lx = e.clientX; ly = e.clientY; glWrap.setPointerCapture(e.pointerId); });
 glWrap.addEventListener("pointermove", e => {
   if (!dragging) return;
   const maxYaw = viewMode === "free" ? Math.PI : 1.45;
@@ -289,8 +324,9 @@ glWrap.addEventListener("pointermove", e => {
   if (!useWebGL) renderFrame(frameIndex);
 });
 glWrap.addEventListener("pointerup", () => { dragging = false; });
-glWrap.addEventListener("dblclick", () => setPreset("chase"));
+glWrap.addEventListener("dblclick", e => { if (e.target.tagName !== "CANVAS") return; setPreset("chase"); });
 glWrap.addEventListener("wheel", e => {
+  if (e.target.tagName !== "CANVAS") return;
   e.preventDefault();
   const maxD = viewMode === "free" ? 68 : 48;
   camTarget.dist = Math.max(6, Math.min(maxD, camTarget.dist + e.deltaY * 0.025));
@@ -325,6 +361,14 @@ let laneGlowMat, laneCoreMat, pathOuterMat, pathCoreMat, trailMat, cipvRingMat;
 let activeCipvKey = null, activeRiskLevel = "safe";
 let isPlaying = false, playCursor = 0, lastAnimMs = 0;
 let vehicleSerial = 0, envTravel = 0, carX = 0, fpsAccum = 0, fpsCount = 0, fpsClock = 0;
+const ENV_CLOUD_MAX_PTS = 128 * 72;
+let envCloudGroup = null, envPointsGeo = null, envPointsMat = null, envPoints = null;
+let envPosArr = null, envColRgbArr = null, envColHeightArr = null;
+let envPosAttr = null, envColRgbAttr = null, envColHeightAttr = null;
+let envDepthCanvas = null, envDepthCtx = null, envRgbCanvas = null, envRgbCtx = null;
+let envDepthImg = null, envRgbImg = null, envLoadToken = 0, lastEnvCloudIdx = -1;
+let envLidarBuf = null, envLidarU8 = null, envLidarI16 = null, envLidarRgbU8 = null;
+let envCloudAnchorX = 0, envCloudAnchorTravel = 0;
 
 /* ------------------------------------------------------------------ *
  * Procedural textures (100% offline CanvasTexture — no external URLs)
@@ -757,8 +801,8 @@ function makeVehicleMesh(b, l, t, isEgo, isHeavy) {
     envMapIntensity: 1.2,
   });
   const glassMat = new THREE.MeshPhysicalMaterial({
-    color: 0x05090f, metalness: 0.35, roughness: 0.035, clearcoat: 1.0, clearcoatRoughness: 0.015,
-    transparent: false, envMapIntensity: 2.1,
+    color: 0x05090f, metalness: 0.35, roughness: 0.08, clearcoat: 1.0, clearcoatRoughness: 0.015,
+    transparent: false, envMapIntensity: 0.75,
   });
   const wheelMat = new THREE.MeshStandardMaterial({ color: 0x0a0c0f, roughness: 0.94, metalness: 0.1 });
   const rimMat = new THREE.MeshStandardMaterial({ color: 0xa9b4bf, roughness: 0.28, metalness: 0.94 });
@@ -785,26 +829,45 @@ function makeVehicleMesh(b, l, t, isEgo, isHeavy) {
     const diffuser = new THREE.Mesh(new THREE.BoxGeometry(b * 0.84, t * 0.08, 0.08), trimMat);
     diffuser.position.set(0, 0.2 * t, l * 0.495); g.add(diffuser);
 
-    // Windshield & rear glass (tilted dark reflective panels)
+    // Windshield, panoramic roof glass & rear glass (offset +0.072 outward past bevelSize: 0.06)
+    const bevelOut = 0.072;
     const wsA = [-0.24 * l, 0.50 * t], wsB = [-0.105 * l, 0.715 * t];
     const wsLen = Math.hypot(wsB[0] - wsA[0], wsB[1] - wsA[1]);
-    const ws = new THREE.Mesh(new THREE.BoxGeometry(b * 0.68, 0.022, wsLen * 0.96), glassMat);
-    ws.position.set(0, (wsA[1] + wsB[1]) / 2, (wsA[0] + wsB[0]) / 2);
+    const wsNz = -(wsB[1] - wsA[1]) / wsLen, wsNy = (wsB[0] - wsA[0]) / wsLen;
+    const ws = new THREE.Mesh(new THREE.BoxGeometry(b * 0.68, 0.022, wsLen * 0.98), glassMat);
+    ws.position.set(0, (wsA[1] + wsB[1]) / 2 + wsNy * bevelOut, (wsA[0] + wsB[0]) / 2 + wsNz * bevelOut);
     ws.rotation.x = Math.atan2(-(wsB[1] - wsA[1]), wsB[0] - wsA[0]);
     g.add(ws);
+
     const rwA = [0.095 * l, 0.735 * t], rwB = [0.235 * l, 0.555 * t];
     const rwLen = Math.hypot(rwB[0] - rwA[0], rwB[1] - rwA[1]);
-    const rw = new THREE.Mesh(new THREE.BoxGeometry(b * 0.62, 0.022, rwLen * 0.92), glassMat);
-    rw.position.set(0, (rwA[1] + rwB[1]) / 2, (rwA[0] + rwB[0]) / 2);
+    const rwNz = -(rwB[1] - rwA[1]) / rwLen, rwNy = (rwB[0] - rwA[0]) / rwLen;
+    const rw = new THREE.Mesh(new THREE.BoxGeometry(b * 0.62, 0.022, rwLen * 0.96), glassMat);
+    rw.position.set(0, (rwA[1] + rwB[1]) / 2 + rwNy * bevelOut, (rwA[0] + rwB[0]) / 2 + rwNz * bevelOut);
     rw.rotation.x = Math.atan2(-(rwB[1] - rwA[1]), rwB[0] - rwA[0]);
     g.add(rw);
 
-    // Side windows (slightly proud of the tapered body)
+    // Tesla-style panoramic glass roof connecting wsB -> rwA
+    const rfLen = Math.hypot(rwA[0] - wsB[0], rwA[1] - wsB[1]);
+    const rfNz = -(rwA[1] - wsB[1]) / rfLen, rfNy = (rwA[0] - wsB[0]) / rfLen;
+    const roofGlass = new THREE.Mesh(new THREE.BoxGeometry(b * 0.65, 0.022, rfLen * 1.06), glassMat);
+    roofGlass.position.set(0, (wsB[1] + rwA[1]) / 2 + rfNy * bevelOut, (wsB[0] + rwA[0]) / 2 + rfNz * bevelOut);
+    roofGlass.rotation.x = Math.atan2(-(rwA[1] - wsB[1]), rwA[0] - wsB[0]);
+    g.add(roofGlass);
+
+    // Side windows (flush and slightly proud of the tumblehome-narrowed cabin sides)
+    const swTilt = Math.atan2(0.17 * (b * 0.5), 0.22 * t);
     for (const sx of [-1, 1]) {
-      const sw = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.145 * t, l * 0.30), glassMat);
-      sw.position.set(sx * (b * 0.475), 0.625 * t, 0.065 * l);
+      const sw = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.155 * t, l * 0.31), glassMat);
+      sw.position.set(sx * (0.5 * b * (1 - 0.17 * 0.48) + 0.014), 0.625 * t, -0.005 * l);
+      sw.rotation.z = sx * swTilt;
       g.add(sw);
     }
+
+    // Rear license-plate recess (proud of bevelSize: 0.06 rear shell for depth)
+    const plateRecess = new THREE.Mesh(new THREE.BoxGeometry(b * 0.28, t * 0.095, 0.025), trimMat);
+    plateRecess.position.set(0, 0.34 * t, l * 0.5 + 0.062);
+    g.add(plateRecess);
     // Side mirrors
     for (const sx of [-1, 1]) {
       const mir = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.08, 0.11), bodyMat);
@@ -1286,11 +1349,12 @@ function initWebGL() {
   const road = new THREE.Mesh(new THREE.PlaneGeometry(22, ROAD_LEN), roadMat);
   road.rotation.x = -Math.PI / 2; road.position.set(0, 0, -ROAD_CENTER); road.receiveShadow = true; worldGroup.add(road);
 
-  // Curbs (slightly raised, softly lit)
+  // Curbs & edge lines (attached to fake envGroup so default view stays clean)
+  const fakeRoadDetails = [];
   const curbMat = new THREE.MeshStandardMaterial({ color: 0x6b747d, roughness: 0.85 });
   for (const side of [-1, 1]) {
     const curb = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.16, ROAD_LEN), curbMat);
-    curb.position.set(side * 11.2, 0.06, -ROAD_CENTER); curb.receiveShadow = true; worldGroup.add(curb);
+    curb.position.set(side * 11.2, 0.06, -ROAD_CENTER); curb.receiveShadow = true; fakeRoadDetails.push(curb);
   }
 
   // Road edges & distance markers (every 10 m, fixed in the world like expansion joints)
@@ -1310,7 +1374,7 @@ function initWebGL() {
   const edgeMat = new THREE.MeshBasicMaterial({ color: 0xdfe8ef, transparent: true, opacity: 0.42 });
   for (const side of [-11, 11]) {
     const edge = new THREE.Mesh(new THREE.PlaneGeometry(0.14, ROAD_LEN), edgeMat);
-    edge.rotation.x = -Math.PI / 2; edge.position.set(side, 0.012, -ROAD_CENTER); worldGroup.add(edge);
+    edge.rotation.x = -Math.PI / 2; edge.position.set(side, 0.012, -ROAD_CENTER); fakeRoadDetails.push(edge);
   }
 
   // Sky-reflection environment maps (PMREM) for the three themes
@@ -1318,26 +1382,119 @@ function initWebGL() {
   envMaps.dusk = buildEnvMap("dusk");
   envMaps.night = buildEnvMap("night");
 
-  // Ego vehicle + soft headlight beam
+  // Ego vehicle + restrained ground-hugging headlight glow (never occludes lead cars)
   egoGroup = makeVehicleMesh(1.86, 4.45, 1.50, true, false);
   scene.add(egoGroup);
-  const coneGeo = new THREE.ConeGeometry(4.2, 24, 20, 1, true);
-  coneGeo.rotateX(Math.PI / 2);
-  headCones = new THREE.Mesh(coneGeo, new THREE.MeshBasicMaterial({ color: 0xcbeeff, transparent: true, opacity: 0.06, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
-  headCones.position.set(0, 0.28, -14.2);
+  const coneGeo = new THREE.PlaneGeometry(5.6, 18);
+  coneGeo.rotateX(-Math.PI / 2);
+  headCones = new THREE.Mesh(coneGeo, new THREE.MeshBasicMaterial({ map: glowTex, color: 0xcbeeff, transparent: true, opacity: 0.0, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+  headCones.position.set(0, 0.028, -10.5);
   scene.add(headCones);
 
   entityGroup = new THREE.Group();        // ego-relative actors: rides at (carX, 0, -travel)
   laneGroup = new THREE.Group();          // ego-relative FSD corridor, CIPV ring & chevrons
   laneWorldGroup = new THREE.Group();     // world-anchored lane markings (never move)
   trailGroup = new THREE.Group();         // world-anchored object trails
+  trailGroup.visible = showTrails;
   scene.add(laneWorldGroup);
   scene.add(laneGroup);
   scene.add(trailGroup);
   scene.add(entityGroup);
 
   buildEnvironment();
-  layoutEnv(0);
+  for (const dMesh of fakeRoadDetails) envGroup.add(dMesh);
+  envGroup.visible = showFakeEnv;
+  if (showFakeEnv) layoutEnv(0);
+
+  // Pre-allocated zero-allocation 3D environment point cloud pool (RGB-D / LiDAR)
+  envCloudGroup = new THREE.Group();
+  envCloudGroup.visible = showRealEnv;
+  scene.add(envCloudGroup);
+  envPosArr = new Float32Array(ENV_CLOUD_MAX_PTS * 3);
+  envColRgbArr = new Float32Array(ENV_CLOUD_MAX_PTS * 3);
+  envColHeightArr = new Float32Array(ENV_CLOUD_MAX_PTS * 3);
+  envPointsGeo = new THREE.BufferGeometry();
+  envPosAttr = new THREE.BufferAttribute(envPosArr, 3);
+  envColRgbAttr = new THREE.BufferAttribute(envColRgbArr, 3);
+  envColHeightAttr = new THREE.BufferAttribute(envColHeightArr, 3);
+  envPointsGeo.setAttribute("position", envPosAttr);
+  envPointsGeo.setAttribute("aColorRgb", envColRgbAttr);
+  envPointsGeo.setAttribute("aColorHeight", envColHeightAttr);
+  envPointsGeo.setDrawRange(0, 0);
+  envPointsMat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: true,
+    depthTest: true,
+    uniforms: {
+      uColorMix: { value: cloudColorMode === "height" ? 1.0 : 0.0 },
+      uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) },
+      uAdaptiveMode: { value: 1.0 },
+      uPointScale: { value: 1.0 },
+      uMinPx: { value: 2.2 },
+      uMaxPx: { value: 18.0 },
+      uOpacity: { value: 0.92 },
+      uFogColor: { value: new THREE.Color(0x10202e) },
+      uFogDensity: { value: 0.008 },
+    },
+    vertexShader: [
+      "attribute vec3 aColorRgb;",
+      "attribute vec3 aColorHeight;",
+      "uniform float uColorMix;",
+      "uniform float uPixelRatio;",
+      "uniform float uAdaptiveMode;",
+      "uniform float uPointScale;",
+      "uniform float uMinPx;",
+      "uniform float uMaxPx;",
+      "varying vec3 vColor;",
+      "varying float vAlpha;",
+      "varying float vFogDepth;",
+      "void main() {",
+      "  vec4 mvPos = modelViewMatrix * vec4(position, 1.0);",
+      "  float camDist = max(1.0, -mvPos.z);",
+      "  float fwdDist = max(0.0, -position.z);",
+      "  float worldSize = uAdaptiveMode > 0.5 ? clamp(0.10 + fwdDist * 0.0115, 0.16, 0.92) * uPointScale : 0.165 * uPointScale;",
+      "  gl_PointSize = clamp((worldSize * 540.0 * uPixelRatio) / camDist, uMinPx * uPixelRatio, uMaxPx * uPixelRatio);",
+      "  float laneFade = (position.y < 0.24 && uAdaptiveMode > 0.5) ? smoothstep(5.5, 9.0, abs(position.x)) : 1.0;",
+      "  float farFade = 1.0 - smoothstep(58.0, 86.0, fwdDist);",
+      "  vColor = mix(aColorRgb, aColorHeight, uColorMix);",
+      "  vAlpha = mix(0.35, 1.0, laneFade) * farFade;",
+      "  vFogDepth = -mvPos.z;",
+      "  gl_Position = projectionMatrix * mvPos;",
+      "}",
+    ].join("\n"),
+    fragmentShader: [
+      "uniform float uOpacity;",
+      "uniform vec3 uFogColor;",
+      "uniform float uFogDensity;",
+      "varying vec3 vColor;",
+      "varying float vAlpha;",
+      "varying float vFogDepth;",
+      "void main() {",
+      "  vec2 c = gl_PointCoord - vec2(0.5);",
+      "  float r2 = dot(c, c);",
+      "  if (r2 > 0.25) discard;",
+      "  float disc = smoothstep(0.25, 0.04, r2);",
+      "  float alpha = disc * vAlpha * uOpacity;",
+      "  if (alpha < 0.04) discard;",
+      "  float fogFactor = 1.0 - exp(-uFogDensity * uFogDensity * vFogDepth * vFogDepth);",
+      "  vec3 col = mix(vColor, uFogColor, clamp(fogFactor, 0.0, 1.0));",
+      "  gl_FragColor = vec4(col, alpha);",
+      "}",
+    ].join("\n"),
+  });
+  envPoints = new THREE.Points(envPointsGeo, envPointsMat);
+  envPoints.frustumCulled = false;
+  envCloudGroup.add(envPoints);
+  envDepthCanvas = makeCanvas(128, 72);
+  envDepthCtx = envDepthCanvas.getContext("2d", { willReadFrequently: true });
+  envRgbCanvas = makeCanvas(128, 72);
+  envRgbCtx = envRgbCanvas.getContext("2d", { willReadFrequently: true });
+  envDepthImg = new Image();
+  envRgbImg = new Image();
+  envLidarBuf = new ArrayBuffer(ENV_CLOUD_MAX_PTS * 6);
+  envLidarU8 = new Uint8Array(envLidarBuf);
+  envLidarI16 = new Int16Array(envLidarBuf);
+  envLidarRgbU8 = new Uint8Array(ENV_CLOUD_MAX_PTS * 3);
 
   laneGlowMat = new THREE.MeshBasicMaterial({ color: 0xf2d372, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
   laneCoreMat = new THREE.MeshBasicMaterial({ map: paintTex, color: 0xf7e7ac, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false, toneMapped: false });
@@ -1369,6 +1526,19 @@ function initWebGL() {
     chevronPool.push(chev);
   }
 
+  function syncGroundStyle(theme) {
+    const t = theme || currentTheme || "day";
+    if (!groundMat || !roadMat) return;
+    if (showFakeEnv) {
+      groundMat.color.setHex(t === "night" ? 0x0a1114 : t === "dusk" ? 0x1c1a1b : 0x1d2722);
+      roadMat.color.setHex(0xffffff);
+    } else {
+      groundMat.color.setHex(t === "night" ? 0x060a10 : t === "dusk" ? 0x13131b : 0x101720);
+      roadMat.color.setHex(t === "night" ? 0x2d3540 : t === "dusk" ? 0x46505c : 0x5c6876);
+    }
+  }
+  window.__syncGroundStyle = syncGroundStyle;
+
   // Apply themes (PMREM env, fog, sky, lighting, emissive lamps, road roughness)
   applyTheme = function (theme) {
     if (!THEMES[theme] || theme === currentTheme) return;
@@ -1383,6 +1553,10 @@ function initWebGL() {
     scene.background.setHex(cfg.fog);
     fog.color.setHex(cfg.fog);
     fog.density = cfg.fogDensity;
+    if (envPointsMat && envPointsMat.uniforms) {
+      envPointsMat.uniforms.uFogColor.value.setHex(cfg.fog);
+      envPointsMat.uniforms.uFogDensity.value = cfg.fogDensity;
+    }
     hemi.color.setHex(cfg.hemiSky); hemi.groundColor.setHex(cfg.hemiGround); hemi.intensity = cfg.hemiInt;
     sunLight.color.setHex(cfg.sunColor); sunLight.intensity = cfg.sunInt;
     sunOffset.x = cfg.sunPos[0]; sunOffset.y = cfg.sunPos[1]; sunOffset.z = cfg.sunPos[2];
@@ -1390,13 +1564,13 @@ function initWebGL() {
     renderer.toneMappingExposure = cfg.exposure;
     roadMat.roughness = cfg.roadRough;
     roadMat.envMapIntensity = cfg.envInt * 0.6;
-    groundMat.color.setHex(theme === "night" ? 0x0a1114 : theme === "dusk" ? 0x1c1a1b : 0x1d2722);
+    syncGroundStyle(theme);
     scene.environment = envMaps[theme] || null;
     buildingMat.emissiveIntensity = cfg.buildingEmissive;
     if (treeCanopyMat) treeCanopyMat.color.setHex(cfg.tree || 0x2c3b33);
     if (lampGlowMat) lampGlowMat.color.setHex(cfg.lampColor);
     for (const chev of chevronPool) chev.material.color.setHex(cfg.chevron);
-    headCones.material.opacity = theme === "night" ? 0.15 : theme === "dusk" ? 0.1 : 0.045;
+    headCones.material.opacity = theme === "night" ? 0.08 : theme === "dusk" ? 0.035 : 0.0;
     const bodyMats = [];
     entityGroup.traverse(o => { if (o.isMesh && o.material && o.material.isMeshPhysicalMaterial) bodyMats.push(o.material); });
     for (const m of bodyMats) m.envMapIntensity = 0.25 + cfg.envInt;
@@ -1407,10 +1581,26 @@ function initWebGL() {
     });
   };
 
+  function syncViewportSize() {
+    if (!renderer || !camera) return;
+    const w = Math.max(1, glWrap.clientWidth || 1280);
+    const h = Math.max(1, glWrap.clientHeight || 720);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h);
+    if (envPointsMat && envPointsMat.uniforms) {
+      envPointsMat.uniforms.uPixelRatio.value = Math.min(window.devicePixelRatio || 1, 2);
+    }
+  }
+  window.__syncViewportSize = syncViewportSize;
   window.addEventListener("resize", () => {
-    const w = glWrap.clientWidth || 1280, h = glWrap.clientHeight || 720;
-    camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h);
+    syncViewportSize();
+    if (typeof clampPipToViewport === "function") clampPipToViewport();
   });
+  if (typeof ResizeObserver !== "undefined") {
+    new ResizeObserver(syncViewportSize).observe(glWrap);
+  }
+  front.addEventListener("load", () => { if (pipExpanded) syncViewportSize(); });
 
   lastAnimMs = performance.now();
   fpsClock = lastAnimMs;
@@ -1462,12 +1652,10 @@ function initWebGL() {
     const speed01 = Math.min(1.6, travelRate / 13.5);
     const vib = speed01 * speed01;
 
-    // World-static road: lane tracks stay anchored; only recycle what has fallen out of view
-    trimLaneTracks(envTravel - 32);
-    syncLaneRibbons();
+    // Per-frame ego-anchored lanes: no cross-frame hard stitching against fixed 13.5 m/s
     if (envTravel !== lastEnvTravel) {
       lastEnvTravel = envTravel;
-      layoutEnv(envTravel);
+      if (showFakeEnv) layoutEnv(envTravel);
     }
 
     // Suspension: steering follows the corridor, body rolls out of the turn, world road joints pass under
@@ -1489,9 +1677,11 @@ function initWebGL() {
       egoGroup.rotation.set(egoPitch + vPitch, egoSteer * 0.62, egoRoll + vRoll);
       spinWheels(egoGroup, travelRate, dt);
     }
-    if (headCones) { headCones.position.set(carX, 0.28 + heave, -envTravel - 14.2); headCones.rotation.z = (egoRoll + vRoll) * 0.5; }
+    if (headCones) headCones.position.set(carX, 0.028, -envTravel - 10.5);
     if (entityGroup) entityGroup.position.set(carX, 0, -envTravel);
     if (laneGroup) laneGroup.position.set(carX, 0, -envTravel);
+    if (laneWorldGroup) laneWorldGroup.position.set(carX, 0, -envTravel);
+    if (envCloudGroup) envCloudGroup.position.set(envCloudAnchorX, 0, -envCloudAnchorTravel);
     if (sunLight) {
       sunLight.position.set(carX + sunOffset.x, sunOffset.y, -envTravel + sunOffset.z);
       sunLight.target.position.set(carX, 0, -envTravel - 18);
@@ -1902,10 +2092,239 @@ function syncLaneRibbons() {
   }
 }
 
+function sanitizeLaneSegment(seg, cx) {
+  if (!Array.isArray(seg) || seg.length < 2) return null;
+  const raw = [];
+  for (let i = 0; i < seg.length; i++) {
+    const p = seg[i];
+    if (!p || p.length < 2) continue;
+    const x = Number(p[0]), z = Number(p[1]);
+    if (!Number.isFinite(x) || !Number.isFinite(z)) continue;
+    if (z < 1.5 || z > 68) continue;
+    if (Math.abs(cx + x) > 10.6) continue;
+    raw.push([x, z]);
+  }
+  if (raw.length < 2) return null;
+  raw.sort((a, b) => a[1] - b[1]);
+  const dedup = [raw[0]];
+  for (let i = 1; i < raw.length; i++) {
+    if (raw[i][1] - dedup[dedup.length - 1][1] >= 0.25) dedup.push(raw[i]);
+  }
+  if (dedup.length < 2 || dedup[dedup.length - 1][1] - dedup[0][1] < 1.0) return null;
+  // Two passes of 3-point weighted moving average on lateral x (keep endpoints anchored)
+  let pts = dedup;
+  for (let pass = 0; pass < 2; pass++) {
+    const next = [pts[0]];
+    for (let i = 1; i < pts.length - 1; i++) {
+      next.push([0.25 * pts[i - 1][0] + 0.5 * pts[i][0] + 0.25 * pts[i + 1][0], pts[i][1]]);
+    }
+    next.push(pts[pts.length - 1]);
+    pts = next;
+  }
+  return pts;
+}
+
+function getLanePairAt(index) {
+  if (index < laneRibbonPool.length) return laneRibbonPool[index];
+  const glowMesh = makePooledRibbon(laneGlowMat);
+  const coreMesh = makePooledRibbon(laneCoreMat);
+  laneWorldGroup.add(glowMesh);
+  laneWorldGroup.add(coreMesh);
+  const pair = { glowMesh, coreMesh };
+  laneRibbonPool.push(pair);
+  return pair;
+}
+
 function updateLanePool(lanes, isNight, idx) {
   laneGlowMat.color.setHex(isNight ? 0x7cb8ff : 0xf2d372);
   laneCoreMat.color.setHex(isNight ? 0xeaf4ff : 0xf7e7ac);
-  accumulateLaneTracks(lanes || [], carXForFrame(idx), idx * (13.5 / (replay.fps || 10)));
+  const cx = carXForFrame(idx);
+  const list = Array.isArray(lanes) ? lanes : [];
+  const MAX_RIBBONS = 32;
+  let used = 0;
+  for (let i = 0; i < list.length && used < MAX_RIBBONS; i++) {
+    const pts = sanitizeLaneSegment(list[i], cx);
+    if (!pts) continue;
+    const pair = getLanePairAt(used);
+    updateRibbonGeometry(pair.glowMesh, pts, 0.22, 0.025);
+    updateRibbonGeometry(pair.coreMesh, pts, 0.075, 0.032);
+    pair.glowMesh.visible = true;
+    pair.coreMesh.visible = true;
+    used++;
+  }
+  for (let i = used; i < laneRibbonPool.length; i++) {
+    laneRibbonPool[i].glowMesh.visible = false;
+    laneRibbonPool[i].coreMesh.visible = false;
+  }
+}
+
+function setHeightColor(arr, offset, y) {
+  // Cool slate-blue on ground -> cyan (0.25-1.2m) -> emerald/gold (1.2-2.5m) -> orange (>2.5m)
+  if (y < 0.25) {
+    arr[offset] = 0.22; arr[offset + 1] = 0.34; arr[offset + 2] = 0.50;
+  } else if (y < 1.2) {
+    const t = (y - 0.25) / 0.95;
+    arr[offset] = 0.14 + 0.04 * t; arr[offset + 1] = 0.62 + 0.32 * t; arr[offset + 2] = 0.88 + 0.10 * t;
+  } else if (y < 2.5) {
+    const t = (y - 1.2) / 1.3;
+    arr[offset] = 0.18 + 0.72 * t; arr[offset + 1] = 0.86 - 0.04 * t; arr[offset + 2] = 0.66 - 0.42 * t;
+  } else {
+    const t = Math.min(1, (y - 2.5) / 2.2);
+    arr[offset] = 0.95; arr[offset + 1] = 0.64 - 0.28 * t; arr[offset + 2] = 0.20 - 0.06 * t;
+  }
+}
+
+function updateEnvPointCloud(fr, idx) {
+  if (!useWebGL || !envPointsGeo || !fr || idx === lastEnvCloudIdx) return;
+  lastEnvCloudIdx = idx;
+  const capX = carXForFrame(idx);
+  const capT = idx * (13.5 / (replay.fps || 10));
+  if (typeof fr.lidar_pts_b64 === "string" && fr.lidar_pts_b64.length > 0) {
+    envLoadToken++;
+    let bin;
+    try { bin = atob(fr.lidar_pts_b64); } catch (_) { envPointsGeo.setDrawRange(0, 0); return; }
+    const nBytes = Math.min(bin.length, ENV_CLOUD_MAX_PTS * 6);
+    for (let i = 0; i < nBytes; i++) envLidarU8[i] = bin.charCodeAt(i);
+    const nPts = Math.min(ENV_CLOUD_MAX_PTS, Math.floor(nBytes / 6));
+    const invScale = 1.0 / (Number(fr.lidar_scale) || 100.0);
+    let hasRgb = false;
+    if (typeof fr.lidar_rgb_b64 === "string" && fr.lidar_rgb_b64.length > 0) {
+      try {
+        const rbin = atob(fr.lidar_rgb_b64);
+        const rn = Math.min(rbin.length, nPts * 3);
+        if (rn >= nPts * 3) {
+          for (let i = 0; i < rn; i++) envLidarRgbU8[i] = rbin.charCodeAt(i);
+          hasRgb = true;
+        }
+      } catch (_) { hasRgb = false; }
+    }
+    for (let i = 0; i < nPts; i++) {
+      const o = i * 3;
+      const xr = envLidarI16[o] * invScale;
+      const yu = envLidarI16[o + 1] * invScale;
+      const zf = envLidarI16[o + 2] * invScale;
+      envPosArr[o] = xr;
+      envPosArr[o + 1] = Math.max(0.02, yu);
+      envPosArr[o + 2] = -zf;
+      setHeightColor(envColHeightArr, o, yu);
+      if (hasRgb) {
+        envColRgbArr[o] = envLidarRgbU8[o] / 255.0;
+        envColRgbArr[o + 1] = envLidarRgbU8[o + 1] / 255.0;
+        envColRgbArr[o + 2] = envLidarRgbU8[o + 2] / 255.0;
+      } else {
+        envColRgbArr[o] = envColHeightArr[o];
+        envColRgbArr[o + 1] = envColHeightArr[o + 1];
+        envColRgbArr[o + 2] = envColHeightArr[o + 2];
+      }
+    }
+    envCloudAnchorX = capX;
+    envCloudAnchorTravel = capT;
+    if (envPointsMat && envPointsMat.uniforms) {
+      envPointsMat.uniforms.uAdaptiveMode.value = 0.0;
+      envPointsMat.uniforms.uPointScale.value = 1.0;
+      envPointsMat.uniforms.uMinPx.value = 2.0;
+      envPointsMat.uniforms.uMaxPx.value = 11.0;
+      envPointsMat.uniforms.uOpacity.value = 0.94;
+    }
+    envPosAttr.needsUpdate = true;
+    envColRgbAttr.needsUpdate = true;
+    envColHeightAttr.needsUpdate = true;
+    envPointsGeo.setDrawRange(0, nPts);
+    return;
+  }
+  if (typeof fr.env_depth_b64 === "string" && fr.env_depth_b64.length > 0) {
+    const tok = ++envLoadToken;
+    const grid = Array.isArray(fr.env_grid) && fr.env_grid.length === 2 ? fr.env_grid : [128, 72];
+    const gw = Math.max(1, Math.min(128, Number(grid[0]) || 128));
+    const gh = Math.max(1, Math.min(72, Number(grid[1]) || 72));
+    const zr = Array.isArray(fr.z_range) && fr.z_range.length === 2 ? fr.z_range : [2.8, 85.0];
+    const zMin = Number(zr[0]) || 2.8, zMax = Number(zr[1]) || 85.0;
+    const cam = replay.env_cam || {};
+    const fovDeg = Number(cam.fov_deg) || 62.0;
+    const camH = Number(cam.cam_h) || 1.45;
+    const horizon = Number(cam.horizon) || 0.44;
+    const aspect = Number(cam.aspect) || (16 / 9);
+    const fNormX = 0.5 / Math.tan((fovDeg * 0.5) * Math.PI / 180);
+    const ratio = zMax / zMin;
+    // Prefer clean unannotated RGB frame so 2D boxes/text never bleed into 3D point cloud colors
+    const rgbB64 = (typeof fr.env_rgb_b64 === "string" && fr.env_rgb_b64.length > 0) ? fr.env_rgb_b64 : fr.image;
+    const hasRgb = typeof rgbB64 === "string" && rgbB64.length > 0;
+    let depthReady = false, rgbReady = !hasRgb;
+
+    const flush = () => {
+      if (tok !== envLoadToken || !depthReady || !rgbReady) return;
+      if (envDepthCanvas.width !== gw || envDepthCanvas.height !== gh) {
+        envDepthCanvas.width = gw; envDepthCanvas.height = gh;
+      }
+      envDepthCtx.clearRect(0, 0, gw, gh);
+      envDepthCtx.drawImage(envDepthImg, 0, 0, gw, gh);
+      const dData = envDepthCtx.getImageData(0, 0, gw, gh).data;
+      let rData = null;
+      if (hasRgb) {
+        if (envRgbCanvas.width !== gw || envRgbCanvas.height !== gh) {
+          envRgbCanvas.width = gw; envRgbCanvas.height = gh;
+        }
+        envRgbCtx.clearRect(0, 0, gw, gh);
+        envRgbCtx.drawImage(envRgbImg, 0, 0, gw, gh);
+        rData = envRgbCtx.getImageData(0, 0, gw, gh).data;
+      }
+      let count = 0;
+      for (let gy = 0; gy < gh && count < ENV_CLOUD_MAX_PTS; gy++) {
+        const vNorm = (gy + 0.5) / gh;
+        const yScale = (vNorm - horizon) / (fNormX * aspect);
+        for (let gx = 0; gx < gw && count < ENV_CLOUD_MAX_PTS; gx++) {
+          const p4 = (gy * gw + gx) * 4;
+          const q = dData[p4];
+          if (q === 0) continue;
+          const z = zMin * Math.pow(ratio, (q - 1) / 254.0);
+          const uNorm = (gx + 0.5) / gw;
+          const xr = ((uNorm - 0.5) / fNormX) * z;
+          const yu = camH - yScale * z;
+          if (yu < -0.6 || yu > 18.0 || Math.abs(xr) > 52.0) continue;
+          const o = count * 3;
+          envPosArr[o] = xr;
+          envPosArr[o + 1] = Math.max(0.03, yu);
+          envPosArr[o + 2] = -z;
+          setHeightColor(envColHeightArr, o, yu);
+          if (rData) {
+            envColRgbArr[o] = rData[p4] / 255.0;
+            envColRgbArr[o + 1] = rData[p4 + 1] / 255.0;
+            envColRgbArr[o + 2] = rData[p4 + 2] / 255.0;
+          } else {
+            envColRgbArr[o] = envColHeightArr[o];
+            envColRgbArr[o + 1] = envColHeightArr[o + 1];
+            envColRgbArr[o + 2] = envColHeightArr[o + 2];
+          }
+          count++;
+        }
+      }
+      envCloudAnchorX = capX;
+      envCloudAnchorTravel = capT;
+      if (envPointsMat && envPointsMat.uniforms) {
+        envPointsMat.uniforms.uAdaptiveMode.value = 1.0;
+        envPointsMat.uniforms.uPointScale.value = 1.0;
+        envPointsMat.uniforms.uMinPx.value = 2.2;
+        envPointsMat.uniforms.uMaxPx.value = 18.0;
+        envPointsMat.uniforms.uOpacity.value = 0.92;
+      }
+      envPosAttr.needsUpdate = true;
+      envColRgbAttr.needsUpdate = true;
+      envColHeightAttr.needsUpdate = true;
+      envPointsGeo.setDrawRange(0, count);
+    };
+
+    envDepthImg.onload = () => { depthReady = true; flush(); };
+    envDepthImg.onerror = () => { if (tok === envLoadToken) envPointsGeo.setDrawRange(0, 0); };
+    envDepthImg.src = "data:image/png;base64," + fr.env_depth_b64;
+    if (hasRgb) {
+      envRgbImg.onload = () => { rgbReady = true; flush(); };
+      envRgbImg.onerror = () => { rgbReady = true; flush(); };
+      envRgbImg.src = "data:image/jpeg;base64," + rgbB64;
+    }
+    return;
+  }
+  envLoadToken++;
+  envPointsGeo.setDrawRange(0, 0);
 }
 
 function syncHud(idx) {
@@ -1925,6 +2344,7 @@ function syncHud(idx) {
   if (useWebGL) {
     applyTheme(theme);
     updateLanePool(fr.lanes, theme !== "day", frameIndex);
+    updateEnvPointCloud(fr, frameIndex);
   }
   const imgSrc = (typeof fr.image === "string" && fr.image.length > 0) ? "data:image/jpeg;base64," + fr.image : "";
   if (imgSrc) {
@@ -1938,7 +2358,9 @@ function syncHud(idx) {
   lightPill.textContent = label;
   lightPill.className = "pill " + theme;
   if (themeVal) themeVal.textContent = label;
-  if (typeof fr.depth_active === "boolean") depthPill.textContent = fr.depth_active ? "DEPTH-M" : "IPM";
+  if (typeof fr.depth_active === "boolean") {
+    depthPill.textContent = (modeKey === "kitti_lidar_champion" || modeKey === "kitti_lidar_5arch") ? "LIDAR 3D" : (fr.depth_active ? "DEPTH-M" : "IPM");
+  }
   pipRoute.textContent = fr.route || "3d";
   document.getElementById("stCar").textContent = nCar;
   document.getElementById("stPed").textContent = nPed;
@@ -2052,13 +2474,108 @@ btnSettings.addEventListener("click", e => {
   settingsPanel.classList.toggle("open");
 });
 settingsPanel.addEventListener("click", e => e.stopPropagation());
-glWrap.addEventListener("pointerdown", () => settingsPanel.classList.remove("open"));
+glWrap.addEventListener("pointerdown", e => { if (e.target.tagName !== "CANVAS") return; settingsPanel.classList.remove("open"); });
 
-// Layer toggles
-document.getElementById("tgPip").onclick = e => {
-  showPip = !showPip;
+// Layer toggles & draggable floating PiP state (3D stays 100% fullscreen)
+let pipCustomPos = false, pipDragging = false, pipDragged = false;
+let pipDragStartX = 0, pipDragStartY = 0, pipOrigLeft = 0, pipOrigTop = 0;
+
+function clampPipToViewport() {
+  if (!pipCustomPos || !showPip || !pipBox) return;
+  const maxL = Math.max(8, window.innerWidth - (pipBox.offsetWidth || 320) - 8);
+  const maxT = Math.max(8, window.innerHeight - (pipBox.offsetHeight || 160) - 8);
+  const curL = parseFloat(pipBox.style.left);
+  const curT = parseFloat(pipBox.style.top);
+  const l = Number.isFinite(curL) ? Math.max(8, Math.min(maxL, curL)) : maxL;
+  const t = Number.isFinite(curT) ? Math.max(8, Math.min(maxT, curT)) : 64;
+  pipBox.style.left = l + "px";
+  pipBox.style.top = t + "px";
+}
+
+function setPipExpanded(next) {
+  pipExpanded = Boolean(next) && showPip;
+  pipBox.classList.toggle("expanded", pipExpanded);
+  const toggleBtn = document.getElementById("pipToggle");
+  if (toggleBtn) toggleBtn.textContent = pipExpanded ? "缩小" : "放大";
+  clampPipToViewport();
+  setTimeout(clampPipToViewport, 240);
+}
+function setPipVisible(next) {
+  showPip = Boolean(next);
+  if (!showPip && pipExpanded) {
+    pipExpanded = false;
+    pipBox.classList.remove("expanded");
+    const toggleBtn = document.getElementById("pipToggle");
+    if (toggleBtn) toggleBtn.textContent = "放大";
+  }
   pipBox.classList.toggle("hidden", !showPip);
-  e.currentTarget.classList.toggle("on", showPip);
+  if (pipShowBtn) pipShowBtn.hidden = showPip;
+  const tgPipBtn = document.getElementById("tgPip");
+  if (tgPipBtn) tgPipBtn.classList.toggle("on", showPip);
+  if (showPip) clampPipToViewport();
+}
+
+pipBox.addEventListener("pointerdown", e => {
+  if (e.target && e.target.closest("button")) return;
+  pipDragging = true;
+  pipDragged = false;
+  pipDragStartX = e.clientX;
+  pipDragStartY = e.clientY;
+  const rect = pipBox.getBoundingClientRect();
+  pipOrigLeft = rect.left;
+  pipOrigTop = rect.top;
+  pipBox.classList.add("dragging");
+  try { pipBox.setPointerCapture(e.pointerId); } catch (_) {}
+});
+pipBox.addEventListener("pointermove", e => {
+  if (!pipDragging) return;
+  const dx = e.clientX - pipDragStartX;
+  const dy = e.clientY - pipDragStartY;
+  if (!pipDragged && Math.hypot(dx, dy) > 4) {
+    pipDragged = true;
+    pipCustomPos = true;
+    pipBox.style.right = "auto";
+  }
+  if (pipDragged) {
+    const maxL = Math.max(8, window.innerWidth - (pipBox.offsetWidth || 320) - 8);
+    const maxT = Math.max(8, window.innerHeight - (pipBox.offsetHeight || 160) - 8);
+    pipBox.style.left = Math.max(8, Math.min(maxL, pipOrigLeft + dx)) + "px";
+    pipBox.style.top = Math.max(8, Math.min(maxT, pipOrigTop + dy)) + "px";
+  }
+});
+function endPipDrag(e) {
+  if (!pipDragging) return;
+  pipDragging = false;
+  pipBox.classList.remove("dragging");
+  try { pipBox.releasePointerCapture(e.pointerId); } catch (_) {}
+}
+pipBox.addEventListener("pointerup", endPipDrag);
+pipBox.addEventListener("pointercancel", endPipDrag);
+pipBox.addEventListener("transitionend", clampPipToViewport);
+
+document.getElementById("tgPip").onclick = () => setPipVisible(!showPip);
+document.getElementById("pipHide").onclick = e => {
+  e.stopPropagation();
+  setPipVisible(false);
+};
+if (pipShowBtn) {
+  pipShowBtn.onclick = e => {
+    e.stopPropagation();
+    setPipVisible(true);
+  };
+}
+document.getElementById("tgRealEnv").onclick = e => {
+  showRealEnv = !showRealEnv;
+  if (useWebGL && envCloudGroup) envCloudGroup.visible = showRealEnv;
+  e.currentTarget.classList.toggle("on", showRealEnv);
+};
+document.getElementById("tgCloudColor").onclick = e => {
+  cloudColorMode = cloudColorMode === "rgb" ? "height" : "rgb";
+  if (useWebGL && envPointsMat && envPointsMat.uniforms) {
+    envPointsMat.uniforms.uColorMix.value = cloudColorMode === "height" ? 1.0 : 0.0;
+  }
+  e.currentTarget.classList.toggle("on", cloudColorMode === "rgb");
+  e.currentTarget.innerHTML = cloudColorMode === "rgb" ? "<i>◈</i>点云: 真彩" : "<i>◈</i>点云: 高度";
 };
 document.getElementById("tgTrails").onclick = e => {
   showTrails = !showTrails;
@@ -2066,19 +2583,22 @@ document.getElementById("tgTrails").onclick = e => {
   e.currentTarget.classList.toggle("on", showTrails);
 };
 document.getElementById("tgEnv").onclick = e => {
-  showEnv = !showEnv;
-  if (useWebGL) envGroup.visible = showEnv;
-  e.currentTarget.classList.toggle("on", showEnv);
+  showFakeEnv = !showFakeEnv;
+  if (useWebGL && envGroup) {
+    envGroup.visible = showFakeEnv;
+    if (showFakeEnv) layoutEnv(envTravel);
+    if (typeof window.__syncGroundStyle === "function") window.__syncGroundStyle(currentTheme);
+  }
+  e.currentTarget.classList.toggle("on", showFakeEnv);
 };
 document.getElementById("pipToggle").onclick = e => {
   e.stopPropagation();
-  const expanded = pipBox.classList.toggle("expanded");
-  e.currentTarget.textContent = expanded ? "缩小" : "放大";
+  setPipExpanded(!pipExpanded);
 };
-pipBox.onclick = () => {
-  const expanded = pipBox.classList.toggle("expanded");
-  const btn = document.getElementById("pipToggle");
-  if (btn) btn.textContent = expanded ? "缩小" : "放大";
+pipBox.onclick = e => {
+  if (e.target && e.target.tagName === "BUTTON") return;
+  if (pipDragged) { pipDragged = false; return; }
+  setPipExpanded(!pipExpanded);
 };
 
 const firstRich = (replay.frames || []).findIndex(f => (f.lanes || []).length && (f.objects || []).length);
