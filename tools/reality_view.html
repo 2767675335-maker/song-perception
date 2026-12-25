@@ -121,6 +121,8 @@ const pipBox = document.getElementById("pipBox");
 if (window.location.pathname.startsWith("/replay")) {
   document.getElementById("studioLink").hidden = false;
   document.getElementById("dlVideo").href = "/replay/song-kitti-reality-view.webm";
+} else if (replay.video_file) {
+  document.getElementById("dlVideo").href = replay.video_file;
 } else if (replay.source !== "monocular_video") {
   document.getElementById("dlVideo").href = "song-kitti-reality-view.webm";
 }
@@ -129,8 +131,11 @@ const mi = replay.model_info || {};
 document.getElementById("modePill").textContent =
   replay.mode === "realtime" ? `REALTIME · ${mi.object_model || "YOLO26s"}`
   : replay.mode === "high_quality" ? `HQ 0.7500 · ${mi.object_model || "YOLO26m"}`
-  : "KITTI 3D · 4-Arch 12-Way";
-depthPill.textContent = (mi.depth_model || "").includes("Depth") ? "DEPTH-M" : "IPM";
+  : (mi.object_model || "KITTI 3D · 5-Arch 16-Way");
+depthPill.textContent =
+  (mi.depth_model || "").includes("LiDAR") ? "64E-LiDAR"
+  : (mi.depth_model || "").includes("Depth") ? "DEPTH-M"
+  : "IPM";
 pipBox.onclick = () => pipBox.classList.toggle("expanded");
 
 let frameIndex = 0, timer = null, viewMode = "chase";
