@@ -15,8 +15,13 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 DATA = ROOT / 'data/processed/kitti_three_class_seed666'
+PREDICTIONS_5ARCH = ROOT / 'outputs/three_class/upgrade_v2/ensemble_5arch_parta2_val_selected/val_joint_0.01.pkl'
 PREDICTIONS_4ARCH = ROOT / 'outputs/three_class/upgrade_v2/ensemble_4arch_12way_cp70_cp60_perclass_route/val_joint_0.01.pkl'
-PREDICTIONS = PREDICTIONS_4ARCH if PREDICTIONS_4ARCH.is_file() else ROOT / 'outputs/three_class/upgrade_v2/reeval_ped_gap/onehot_ep40_amp.dets.pkl'
+PREDICTIONS = (
+    PREDICTIONS_5ARCH
+    if PREDICTIONS_5ARCH.is_file()
+    else (PREDICTIONS_4ARCH if PREDICTIONS_4ARCH.is_file() else ROOT / 'outputs/three_class/upgrade_v2/reeval_ped_gap/onehot_ep40_amp.dets.pkl')
+)
 MAPPING = ROOT / 'outputs/sequence_audit/current_split/frame_mapping.csv'
 DRIVE = '2011_09_26_drive_0009_sync'
 GROUND_Z = -1.73
