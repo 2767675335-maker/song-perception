@@ -12,6 +12,7 @@ env/
 data/raw/
 data/cleaned/
 data/processed/
+data/demo_videos/
 outputs/
 checkpoints/
 *.pth
