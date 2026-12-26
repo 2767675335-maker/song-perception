@@ -307,15 +307,16 @@ def run_stage_eval_val(args: argparse.Namespace):
     ev['image_box_overlap'] = numba.njit(ev['image_box_overlap'])
     ev['compute_statistics_jit'] = numba.njit(ev['compute_statistics_jit'])
     stats_fn = ev['compute_statistics_jit']
+    sweep_fn = ref_mod._get_sweep_fn(stats_fn)
+    thresholds_arr = np.arange(0.35, 2.26, 0.025, dtype=np.float64)
 
     def eval_th(frames):
-        filt = [(m[0][m[2][:, -1] >= 0], m[1], m[2][m[2][:, -1] >= 0], m[3], m[4][m[2][:, -1] >= 0], *m[5:]) for m, _ in frames]
-        th_rows = []
-        for th in np.arange(0.35, 2.26, 0.025):
-            tot = np.sum([stats_fn(*e, float(th), True)[:3] for e in filt], axis=0)
-            th_rows.append((float(th), int(tot[0]), int(tot[1])))
+        filt = [(m[0][m[2][:, -1] >= 0], m[1], m[2][m[2][:, -1] >= 0], m[3], m[4][m[2][:, -1] >= 0], m[5]) for m, _ in frames]
+        packed = ref_mod.pack_eval_frames(filt)
+        tps, fps, _ = sweep_fn(*packed, thresholds_arr)
+        th_rows = [(float(th), int(tp), int(fp)) for th, tp, fp in zip(thresholds_arr, tps, fps)]
         ch = select_best_threshold_under_fp(th_rows, max_fp=244)
-        return ch, ref_mod.summarize(frames, ev, ch)
+        return ch, ref_mod.summarize(frames, ev, ch, packed=packed)
 
     val_infos = pickle.loads((args.data_root / 'kitti_infos_val.pkl').read_bytes())
     val_base = pickle.loads((args.out_dir / 'val_joint_0.01.pkl').read_bytes())
@@ -361,12 +362,15 @@ def run_stage_eval_val(args: argparse.Namespace):
         pre.append((info, raw, sel, sc, idxs, fitted, gt, np.column_stack((gt['bbox'], gt['alpha']))))
 
     grid = {}
-    for bf_name, bf_blend in (('none', 0.0), ('center', 0.6), ('center', 1.0)):
-        for lb, wb in product((1.0, 0.5, 0.0), (1.0, 0.5, 0.0)):
+    for lb, wb in product((1.0, 0.5, 0.0), (1.0, 0.5, 0.0)):
+        resized_pre = [
+            (info, eth_mod.resize_pedestrians(raw, info, dims, (0.0, wb, lb)), sel, sc, idxs, fitted, gt, gt_data)
+            for info, raw, sel, sc, idxs, fitted, gt, gt_data in pre
+        ]
+        for bf_name, bf_blend in (('none', 0.0), ('center', 0.6), ('center', 1.0)):
             key = f'{bf_name}_{bf_blend:.1f}_L{lb}_W{wb}'
             frames_k = []
-            for info, raw, sel, sc, idxs, fitted, gt, gt_data in pre:
-                adj = eth_mod.resize_pedestrians(raw, info, dims, (0.0, wb, lb))
+            for info, adj, sel, sc, idxs, fitted, gt, gt_data in resized_pre:
                 if bf_blend > 0.0 and fitted is not None:
                     corr = adj['boxes_lidar'][idxs].copy()
                     corr[:, :3] += bf_blend * (fitted[:, :3] - corr[:, :3])

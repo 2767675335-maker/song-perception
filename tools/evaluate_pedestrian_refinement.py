@@ -15,7 +15,14 @@ from torch import nn
 from torch.nn import functional as F
 
 from analyze_three_class_pedestrians import PREDICTIONS, ap_r40, camera_boxes, training_dimensions
-from analyze_vehicle_results import functions, overlaps
+from analyze_vehicle_results import (
+    boxes3d_kitti_camera_to_imageboxes,
+    boxes3d_lidar_to_kitti_camera,
+    functions,
+    load_calibration,
+    overlaps,
+    resolve_kitti_training_file,
+)
 from audit_perception_precision import camera_overlap, image_box_ious, summary
 from build_perception_demo import WEIGHTS
 from evaluate_added_pedestrians import SOURCE, merge_frame
@@ -45,37 +52,183 @@ def coordinate_system(box):
     return np.array([[cosine, -sine, 0], [sine, cosine, 0], [0, 0, 1]])
 
 
+@numba.njit(cache=True)
+def _quantile_sorted_1d(arr, n, q):
+    if n == 1:
+        return arr[0]
+    pos = q * (n - 1)
+    lo = int(np.floor(pos))
+    hi = int(np.ceil(pos))
+    frac = pos - lo
+    return arr[lo] * (1.0 - frac) + arr[hi] * frac
+
+
+@numba.njit(cache=True)
+def _hist_bin_8(val, lim, inv_2l):
+    step = 2.0 * lim / 8.0
+    b = int((val + lim) * inv_2l)
+    if b < 0:
+        return 0
+    if b > 7:
+        return 7
+    # Match np.linspace(-lim, lim, 9) boundary semantics (half-open [e[b], e[b+1]), last closed)
+    if b < 7 and val >= (-lim + (b + 1) * step):
+        b += 1
+    elif b > 0 and val < (-lim + b * step):
+        b -= 1
+    return b
+
+
+@numba.njit(cache=True)
+def _point_features_njit(sub_xyz, sub_int, boxes, radii, scores, size_bias):
+    m = boxes.shape[0]
+    n_pts = sub_xyz.shape[0]
+    out = np.zeros((m, POINT_FEATURE_COUNT), dtype=np.float32)
+    qs = np.array([0.05, 0.20, 0.50, 0.80, 0.95], dtype=np.float64)
+
+    for bi in range(m):
+        bx = boxes[bi, 0]
+        by = boxes[bi, 1]
+        bz = boxes[bi, 2]
+        dx = boxes[bi, 3]
+        dy = boxes[bi, 4]
+        dz = boxes[bi, 5]
+        yaw = boxes[bi, 6]
+        r2 = radii[bi] * radii[bi]
+
+        c = np.cos(yaw)
+        s = np.sin(yaw)
+
+        lim0 = max(dx * 0.5 + 0.38, 0.64)
+        lim1 = max(dy * 0.5 + 0.38, 0.64)
+        lim2 = max(dz * 0.5 + 0.38, 1.10)
+        in0 = dx * 0.5 + 0.09
+        in1 = dy * 0.5 + 0.09
+        in2 = dz * 0.5 + 0.09
+
+        cnt_near = 0
+        cnt_inner = 0
+        for pi in range(n_pts):
+            px = sub_xyz[pi, 0] - bx
+            py = sub_xyz[pi, 1] - by
+            pz = sub_xyz[pi, 2] - bz
+            if px * px + py * py + pz * pz <= r2:
+                lx = px * c + py * s
+                ly = -px * s + py * c
+                lz = pz
+                if abs(lx) <= lim0 and abs(ly) <= lim1 and abs(lz) <= lim2:
+                    cnt_near += 1
+                    if abs(lx) <= in0 and abs(ly) <= in1 and abs(lz) <= in2:
+                        cnt_inner += 1
+
+        near_lx = np.empty(cnt_near, dtype=np.float64)
+        near_ly = np.empty(cnt_near, dtype=np.float64)
+        near_lz = np.empty(cnt_near, dtype=np.float64)
+        near_int_sum = 0.0
+
+        in_lx = np.empty(cnt_inner, dtype=np.float64)
+        in_ly = np.empty(cnt_inner, dtype=np.float64)
+        in_lz = np.empty(cnt_inner, dtype=np.float64)
+        in_int_sum = 0.0
+
+        inv_2l0 = 8.0 / (2.0 * lim0)
+        inv_2l1 = 8.0 / (2.0 * lim1)
+        inv_2l2 = 8.0 / (2.0 * lim2)
+
+        ni = 0
+        ii = 0
+        for pi in range(n_pts):
+            px = sub_xyz[pi, 0] - bx
+            py = sub_xyz[pi, 1] - by
+            pz = sub_xyz[pi, 2] - bz
+            if px * px + py * py + pz * pz <= r2:
+                lx = px * c + py * s
+                ly = -px * s + py * c
+                lz = pz
+                if abs(lx) <= lim0 and abs(ly) <= lim1 and abs(lz) <= lim2:
+                    near_lx[ni] = lx
+                    near_ly[ni] = ly
+                    near_lz[ni] = lz
+                    ival = sub_int[pi]
+                    near_int_sum += ival
+                    ni += 1
+
+                    bz_bin = _hist_bin_8(lz, lim2, inv_2l2)
+                    bx_bin = _hist_bin_8(lx, lim0, inv_2l0)
+                    out[bi, bx_bin * 8 + bz_bin] += 1.0
+                    by_bin = _hist_bin_8(ly, lim1, inv_2l1)
+                    out[bi, 64 + by_bin * 8 + bz_bin] += 1.0
+
+                    if abs(lx) <= in0 and abs(ly) <= in1 and abs(lz) <= in2:
+                        in_lx[ii] = lx
+                        in_ly[ii] = ly
+                        in_lz[ii] = lz
+                        in_int_sum += ival
+                        ii += 1
+
+        for k in range(128):
+            out[bi, k] = np.log1p(out[bi, k])
+
+        out[bi, 128] = np.log1p(float(cnt_near))
+        if cnt_near > 0:
+            out[bi, 129] = near_int_sum / cnt_near
+            near_lx.sort()
+            near_ly.sort()
+            near_lz.sort()
+            for qi in range(5):
+                q = qs[qi]
+                out[bi, 130 + qi * 3 + 0] = _quantile_sorted_1d(near_lx, cnt_near, q)
+                out[bi, 130 + qi * 3 + 1] = _quantile_sorted_1d(near_ly, cnt_near, q)
+                out[bi, 130 + qi * 3 + 2] = _quantile_sorted_1d(near_lz, cnt_near, q)
+
+        out[bi, 145] = np.log1p(float(cnt_inner))
+        if cnt_inner > 0:
+            out[bi, 146] = in_int_sum / cnt_inner
+            in_lx.sort()
+            in_ly.sort()
+            in_lz.sort()
+            for qi in range(5):
+                q = qs[qi]
+                out[bi, 147 + qi * 3 + 0] = _quantile_sorted_1d(in_lx, cnt_inner, q)
+                out[bi, 147 + qi * 3 + 1] = _quantile_sorted_1d(in_ly, cnt_inner, q)
+                out[bi, 147 + qi * 3 + 2] = _quantile_sorted_1d(in_lz, cnt_inner, q)
+
+        out[bi, 162] = np.log(dx / size_bias[0])
+        out[bi, 163] = np.log(dy / size_bias[1])
+        out[bi, 164] = np.log(dz / size_bias[2])
+        out[bi, 165] = np.hypot(bx, by) / 40.0
+        out[bi, 166] = np.arctan2(by, bx)
+        out[bi, 167] = c
+        out[bi, 168] = s
+        out[bi, 169] = scores[bi]
+    return out
+
+
 def point_features(points, boxes, scores):
     """Describe each proposal in its local coordinate system at two scales."""
     if len(boxes) == 0:
-        return np.empty((0, POINT_FEATURE_COUNT), dtype=np.float32)
-    from scipy.spatial import cKDTree
+        return np.zeros((0, POINT_FEATURE_COUNT), dtype=np.float32)
 
-    spatial = cKDTree(points[:, :3])
-    radii = np.clip(np.linalg.norm(boxes[:, 3:6]/2, axis=1)+.95, 1.7, 2.9)
-    crops = spatial.query_ball_point(boxes[:, :3], radii)
-    rows = []
-    for ids, box, score in zip(crops, boxes, scores, strict=True):
-        local = (points[ids, :3]-box[:3]) @ coordinate_system(box)
-        intensity = points[ids, 3]
-        # The wider local crop recovers points just outside an undersized proposal.
-        limits = np.maximum(box[3:6]/2+.38, [.64, .64, 1.1])
-        nearby = (abs(local) <= limits).all(axis=1)
-        grid = np.stack([
-            np.histogram2d(local[nearby, axis], local[nearby, 2], bins=(8, 8),
-                           range=((-limits[axis], limits[axis]), (-limits[2], limits[2])))[0].ravel()
-            for axis in (0, 1)
-        ])
-        samples = []
-        for selected in (nearby, (abs(local) <= box[3:6]/2+.09).all(axis=1)):
-            data = local[selected]
-            quantiles = np.quantile(data, [.05, .20, .5, .80, .95], axis=0).ravel() if len(data) else np.zeros(15)
-            reflectance = intensity[selected].mean() if len(data) else 0.
-            samples.extend([np.log1p(len(data)), reflectance, *quantiles])
-        rows.append(np.r_[np.log1p(grid.ravel()), samples, np.log(box[3:6]/SIZE_BIAS),
-                         np.linalg.norm(box[:2])/40, np.arctan2(box[1], box[0]),
-                         np.cos(box[6]), np.sin(box[6]), score])
-    return np.asarray(rows, dtype=np.float32)
+    boxes_f64 = np.ascontiguousarray(boxes, dtype=np.float64)
+    scores_f64 = np.ascontiguousarray(scores, dtype=np.float64)
+    radii = np.clip(np.linalg.norm(boxes_f64[:, 3:6] / 2.0, axis=1) + 0.95, 1.7, 2.9)
+    if len(points):
+        lo = (boxes_f64[:, :3] - radii[:, None]).min(axis=0)
+        hi = (boxes_f64[:, :3] + radii[:, None]).max(axis=0)
+        xyz = points[:, :3]
+        keep = (
+            (xyz[:, 0] >= lo[0]) & (xyz[:, 0] <= hi[0])
+            & (xyz[:, 1] >= lo[1]) & (xyz[:, 1] <= hi[1])
+            & (xyz[:, 2] >= lo[2]) & (xyz[:, 2] <= hi[2])
+        )
+        sub_pts = points[keep]
+        sub_xyz = np.ascontiguousarray(sub_pts[:, :3], dtype=np.float64)
+        sub_int = np.ascontiguousarray(sub_pts[:, 3], dtype=np.float64)
+    else:
+        sub_xyz = np.zeros((0, 3), dtype=np.float64)
+        sub_int = np.zeros((0,), dtype=np.float64)
+
+    return _point_features_njit(sub_xyz, sub_int, boxes_f64, radii, scores_f64, SIZE_BIAS)
 
 
 def encode_repair(box, target):
@@ -93,15 +246,13 @@ def decode_repairs(boxes, deltas, strength):
 
 def projected_camera_row(row, indices, boxes, info):
     """Recompute all coordinate representations for changed pedestrian rows."""
-    from pcdet.utils import box_utils
-
     result = {**row}
-    calib = module.Calibration(str(DATA/'training/calib'/f"{row['frame_id']}.txt"))
-    camera = box_utils.boxes3d_lidar_to_kitti_camera(boxes.copy(), calib)
+    calib = load_calibration(row['frame_id'], DATA)
+    camera = boxes3d_lidar_to_kitti_camera(boxes.copy(), calib)
     for name, values in (
         ('boxes_lidar', boxes), ('location', camera[:, :3]), ('dimensions', camera[:, 3:6]),
         ('rotation_y', camera[:, 6]),
-        ('bbox', box_utils.boxes3d_kitti_camera_to_imageboxes(camera, calib, info['image']['image_shape'])),
+        ('bbox', boxes3d_kitti_camera_to_imageboxes(camera, calib, info['image']['image_shape'])),
         ('alpha', -np.arctan2(-boxes[:, 1], boxes[:, 0])+camera[:, 6]),
     ):
         result[name] = row[name].copy()
@@ -115,7 +266,7 @@ def dataset_features(entries):
         mask = row['name'] == PED
         boxes = row['boxes_lidar'][mask]
         if len(boxes):
-            point_file = DATA/'training/velodyne'/f"{row['frame_id']}.bin"
+            point_file = resolve_kitti_training_file(DATA, 'velodyne', f"{row['frame_id']}.bin")
             points = np.fromfile(point_file, dtype=np.float32).reshape(-1, 4)
             data.append(point_features(points, boxes, row['score'][mask]))
         else:
@@ -436,9 +587,22 @@ def surface_boxes(row, indices, camera_boxes, calib, points, policy, lateral_ble
     """Estimate the box center from foreground points and the camera rays through the person."""
     blend, front_offset, size = policy
     boxes = row['boxes_lidar'][indices].copy()
+    if not len(boxes):
+        return boxes
+    if len(points):
+        lo = boxes[:, :3].min(axis=0) - np.array([1.3, 1.3, 1.25])
+        hi = boxes[:, :3].max(axis=0) + np.array([1.3, 1.3, 1.25])
+        xyz = points[:, :3]
+        sub_xyz = xyz[
+            (xyz[:, 0] >= lo[0]) & (xyz[:, 0] <= hi[0])
+            & (xyz[:, 1] >= lo[1]) & (xyz[:, 1] <= hi[1])
+            & (xyz[:, 2] >= lo[2]) & (xyz[:, 2] <= hi[2])
+        ]
+    else:
+        sub_xyz = np.zeros((0, 3), dtype=np.float32)
     for box, original, image_box in zip(boxes, row['location'][indices], camera_boxes, strict=True):
-        near = (abs(points[:, :3]-box[:3]) <= [1.3, 1.3, 1.25]).all(axis=1)
-        camera_points = calib.lidar_to_rect(points[near, :3])
+        near = (abs(sub_xyz-box[:3]) <= [1.3, 1.3, 1.25]).all(axis=1)
+        camera_points = calib.lidar_to_rect(sub_xyz[near])
         if len(camera_points) < 5:
             continue
         pixels, _ = calib.rect_to_img(camera_points)
@@ -549,7 +713,7 @@ def apply_surface(row, indices, points, camera, info, policy, silhouette=None):
     selected, image_boxes = matched_camera_boxes(row, indices, camera, minimum_overlap)
     if not len(selected):
         return row, selected
-    calib = module.Calibration(str(DATA/'training/calib'/f'{row["frame_id"]}.txt'))
+    calib = load_calibration(row['frame_id'], DATA)
     if silhouette is None:
         boxes = surface_boxes(row, selected, image_boxes, calib, points, (blend, offset, 1.))
     else:
@@ -562,16 +726,113 @@ def apply_surface(row, indices, points, camera, info, policy, silhouette=None):
     return projected_camera_row(row, selected, boxes[changed], info), selected
 
 
-def summarize(frames, evaluator, threshold):
+_SWEEP_CACHE = {}
+
+
+def _get_sweep_fn(stats_fn):
+    fn = _SWEEP_CACHE.get(id(stats_fn))
+    if fn is not None:
+        return fn
+
+    @numba.njit(parallel=True)
+    def _sweep(
+        ov_flat, gt_flat, dt_flat, ig_flat, id_flat, dc_flat,
+        ov_starts, gt_starts, gt_ends, dt_starts, dt_ends, dc_starts, dc_ends,
+        thresholds,
+    ):
+        n_th = len(thresholds)
+        n_frames = len(gt_starts)
+        tps = np.zeros(n_th, dtype=np.int64)
+        fps = np.zeros(n_th, dtype=np.int64)
+        fns = np.zeros(n_th, dtype=np.int64)
+        for ti in numba.prange(n_th):
+            th = thresholds[ti]
+            tp_acc = 0
+            fp_acc = 0
+            fn_acc = 0
+            for fi in range(n_frames):
+                gs, ge = gt_starts[fi], gt_ends[fi]
+                ds, de = dt_starts[fi], dt_ends[fi]
+                dcs, dce = dc_starts[fi], dc_ends[fi]
+                os = ov_starts[fi]
+                gn = ge - gs
+                dn = de - ds
+                ov = ov_flat[os:os + dn * gn].reshape((dn, gn))
+                tp, fp, fn, _, _ = stats_fn(
+                    ov, gt_flat[gs:ge], dt_flat[ds:de],
+                    ig_flat[gs:ge], id_flat[ds:de], dc_flat[dcs:dce],
+                    2, 0.5, th, True,
+                )
+                tp_acc += tp
+                fp_acc += fp
+                fn_acc += fn
+            tps[ti] = tp_acc
+            fps[ti] = fp_acc
+            fns[ti] = fn_acc
+        return tps, fps, fns
+
+    _SWEEP_CACHE[id(stats_fn)] = _sweep
+    return _sweep
+
+
+def pack_eval_frames(filtered):
+    """Pack per-frame KITTI match tuples into contiguous arrays for parallel Numba threshold sweeps."""
+    n_f = len(filtered)
+    gt_starts = np.empty(n_f, dtype=np.int64)
+    gt_ends = np.empty(n_f, dtype=np.int64)
+    dt_starts = np.empty(n_f, dtype=np.int64)
+    dt_ends = np.empty(n_f, dtype=np.int64)
+    dc_starts = np.empty(n_f, dtype=np.int64)
+    dc_ends = np.empty(n_f, dtype=np.int64)
+    ov_starts = np.empty(n_f, dtype=np.int64)
+    g_off = d_off = dc_off = ov_off = 0
+    for i, e in enumerate(filtered):
+        gn, dn, dcn = len(e[1]), len(e[2]), len(e[5])
+        gt_starts[i], gt_ends[i] = g_off, g_off + gn
+        dt_starts[i], dt_ends[i] = d_off, d_off + dn
+        dc_starts[i], dc_ends[i] = dc_off, dc_off + dcn
+        ov_starts[i] = ov_off
+        g_off += gn
+        d_off += dn
+        dc_off += dcn
+        ov_off += dn * gn
+    return (
+        np.concatenate([e[0].ravel() for e in filtered]) if ov_off else np.empty(0, dtype=np.float64),
+        np.concatenate([e[1] for e in filtered]) if g_off else np.empty((0, 5), dtype=np.float64),
+        np.concatenate([e[2] for e in filtered]) if d_off else np.empty((0, 6), dtype=np.float64),
+        np.concatenate([e[3] for e in filtered]) if g_off else np.empty(0, dtype=np.int64),
+        np.concatenate([e[4] for e in filtered]) if d_off else np.empty(0, dtype=np.int64),
+        np.concatenate([e[5] for e in filtered]) if dc_off else np.empty((0, 4), dtype=np.float64),
+        ov_starts, gt_starts, gt_ends, dt_starts, dt_ends, dc_starts, dc_ends,
+    )
+
+
+def summarize(frames, evaluator, threshold, *, packed=None):
     matches, counts = zip(*frames, strict=True)
     statistics = evaluator['compute_statistics_jit']
     # Keep removed proposals below all thresholds, including AP ranking.
     filtered = [(match[0][match[2][:, -1] >= 0], match[1], match[2][match[2][:, -1] >= 0],
                  match[3], match[4][match[2][:, -1] >= 0], *match[5:]) for match in matches]
-    totals = np.sum([statistics(*match, threshold, True)[:3] for match in filtered], axis=0)
+    if packed is None:
+        packed = pack_eval_frames(filtered)
+    sweep_fn = _get_sweep_fn(statistics)
+    tps, fps, fns = sweep_fn(*packed, np.array([float(threshold)], dtype=np.float64))
+    totals = np.array([int(tps[0]), int(fps[0]), int(fns[0])], dtype=np.int64)
     result = summary(totals)
     result['f1'] = 2*result['tp']/max(1, 2*result['tp']+result['fp']+result['fn'])
-    result['3d_ap_r40_percent'] = ap_r40(filtered, sum(counts), evaluator)
+    eligible = sum(counts)
+    if eligible == 0:
+        result['3d_ap_r40_percent'] = None
+    else:
+        scores = np.concatenate([statistics(*frame)[4] for frame in filtered])
+        ap_thresholds = np.asarray(evaluator['get_thresholds'](scores, eligible), dtype=np.float64)
+        precision = np.zeros(41)
+        if len(ap_thresholds):
+            ap_tps, ap_fps, _ = sweep_fn(*packed, ap_thresholds)
+            denom = ap_tps + ap_fps
+            precision[:len(ap_thresholds)] = np.where(denom > 0, ap_tps / np.maximum(denom, 1), 0.0)
+        interpolated = np.maximum.accumulate(precision[::-1])[::-1]
+        result['3d_ap_r40_percent'] = float(evaluator['get_mAP_R40'](interpolated))
     return result
 
 
