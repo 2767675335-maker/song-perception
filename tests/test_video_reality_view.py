@@ -548,6 +548,138 @@ def test_lane_temporal_fusion_disabled_passthrough_and_cache_cap():
     assert eng_off.enable_lane_temporal_fusion is False and eng_off.model_info()['lane_coast_frames'] == 0
 
 
+def test_encode_realtime_env_rgbd_masks_sky_hood_and_dynamic_boxes():
+    import base64
+    import cv2
+    from src.models.video_perception_engine import encode_realtime_env_rgbd
+
+    frame = np.full((360, 640, 3), 120, dtype=np.uint8)
+    depth = np.full((360, 640), 18.0, dtype=np.float32)
+    # Inject a sharp flying-pixel depth jump edge in the middle road band
+    depth[180:220, 320:] = 42.0
+    objs = [{'class': 'Car', 'confidence': 0.9, 'bbox_xyxy': [100, 160, 220, 280]}]
+
+    d_b64, r_b64 = encode_realtime_env_rgbd(frame, depth, objs, grid_size=(128, 72), z_range=(2.8, 85.0))
+    assert d_b64 and r_b64
+    d_img = cv2.imdecode(np.frombuffer(base64.b64decode(d_b64), dtype=np.uint8), cv2.IMREAD_UNCHANGED)
+    r_img = cv2.imdecode(np.frombuffer(base64.b64decode(r_b64), dtype=np.uint8), cv2.IMREAD_COLOR)
+    assert d_img.shape == (72, 128) and d_img.dtype == np.uint8
+    assert r_img.shape == (72, 128, 3)
+    # Sky top band and ego-hood bottom band must be masked out (0)
+    assert int(d_img[:int(0.22 * 72), :].max()) == 0
+    assert int(d_img[int(0.92 * 72):, :].max()) == 0
+    # Dynamic car box interior must be masked out (0)
+    assert int(d_img[34:54, 22:42].max()) == 0
+    # Static road area far from car/edge must hold valid quantized depth in [1, 255]
+    assert int(d_img[56, 8]) >= 1
+
+
+def test_lane_interval_refresh_on_scene_cut_and_lighting_flip():
+    from unittest.mock import patch
+    from src.models.video_perception_engine import DualModeVideoPerception
+
+    frames = [
+        np.full((180, 320, 3), 180, dtype=np.uint8),  # f0: day -> refresh
+        np.full((180, 320, 3), 182, dtype=np.uint8),  # f1: day -> skip (interval=2)
+        np.full((180, 320, 3), 183, dtype=np.uint8),  # f2: day -> refresh (idx % 2 == 0)
+        np.full((180, 320, 3), 15, dtype=np.uint8),   # f3: night flip + hard cut -> force refresh
+    ]
+
+    class _FakeCap:
+        def __init__(self):
+            self.i = 0
+
+        def isOpened(self):
+            return True
+
+        def get(self, _prop):
+            return 10.0
+
+        def read(self):
+            if self.i >= len(frames):
+                return False, None
+            f = frames[self.i]
+            self.i += 1
+            return True, f
+
+        def release(self):
+            pass
+
+    eng = DualModeVideoPerception(mode='realtime', device='cpu', lane_interval=2, enable_env_cloud=False)
+    eng._loaded = True
+    lane_calls = []
+
+    def _fake_detect_lanes(fr):
+        lane_calls.append(int(fr.mean()))
+        is_n = float(fr.mean()) < 60.0
+        return {'lines': [{'points': [[100, 170], [140, 110]], 'score': 0.9}], 'route': 'clrernet' if is_n else 'segformer_b4', 'lighting': {'is_night': is_n}}
+
+    with patch('cv2.VideoCapture', return_value=_FakeCap()), \
+         patch.object(eng, 'detect_objects', return_value=[]), \
+         patch.object(eng, 'detect_lanes', side_effect=_fake_detect_lanes), \
+         patch.object(eng, 'infer_depth', return_value=None):
+        outs = list(eng.iter_process_video('dummy.mp4'))
+
+    assert len(outs) == 4
+    assert [o['lane_refreshed'] for o in outs] == [True, False, True, True]
+    assert len(lane_calls) == 3 and lane_calls[-1] == 15
+
+
+def test_roi_lane_draw_and_async_reader_parity():
+    from src.models.video_perception_engine import _AsyncVideoReader, draw_annotated_frame
+
+    img = np.full((360, 640, 3), 40, dtype=np.uint8)
+    lanes = [{'points': [[200, 350], [280, 220], [310, 180]]}]
+    out = draw_annotated_frame(img, [], lanes, {'is_night': False}, 30.0, 'realtime', detector_label='YOLO26s')
+    assert out.shape == img.shape and out.dtype == np.uint8
+    # Pixels far outside the lane ROI and HUD must remain untouched
+    assert np.array_equal(out[300, 580], img[300, 580])
+    assert not np.array_equal(out[220, 280], img[220, 280])
+
+    # Verify _AsyncVideoReader returns exact frame count and respects max_frames
+    class _SeqCap:
+        def __init__(self, n):
+            self.n = n
+            self.k = 0
+
+        def read(self):
+            if self.k >= self.n:
+                return False, None
+            f = np.full((16, 16, 3), self.k, dtype=np.uint8)
+            self.k += 1
+            return True, f
+
+    reader = _AsyncVideoReader(_SeqCap(10), max_frames=6, queue_size=3)
+    got = []
+    try:
+        while True:
+            ok, fr = reader.read()
+            if not ok:
+                break
+            got.append(int(fr[0, 0, 0]))
+    finally:
+        reader.close()
+    assert got == [0, 1, 2, 3, 4, 5], got
+
+
+def test_reality_view_v15_risk_track_minimap_and_shortcuts():
+    tpl = (ROOT / 'tools/reality_view.html').read_text(encoding='utf-8')
+    for token in (
+        'id="riskTrack"',
+        'id="miniMapWrap"',
+        'id="miniMap"',
+        'id="tgMiniMap"',
+        'populateRiskMarkers',
+        'drawMiniMap',
+        'setMiniMapVisible',
+        'addEventListener("keydown"',
+        'ArrowLeft',
+        'ArrowRight',
+    ):
+        assert token in tpl, f'Missing FSD v15 UI token: {token}'
+    assert 'clearDynamic' not in tpl
+
+
 if __name__ == '__main__':
     test_monocular_ground_projector_box_and_lanes()
     test_simple_bev_tracker_persistence_and_smoothing()
@@ -571,4 +703,8 @@ if __name__ == '__main__':
     test_lane_temporal_fusion_ema_reduces_lateral_jitter()
     test_lane_temporal_fusion_glare_coasting_and_expiry()
     test_lane_temporal_fusion_disabled_passthrough_and_cache_cap()
-    print('ALL 22 test_video_reality_view tests PASSED')
+    test_encode_realtime_env_rgbd_masks_sky_hood_and_dynamic_boxes()
+    test_lane_interval_refresh_on_scene_cut_and_lighting_flip()
+    test_roi_lane_draw_and_async_reader_parity()
+    test_reality_view_v15_risk_track_minimap_and_shortcuts()
+    print('ALL 26 test_video_reality_view tests PASSED')

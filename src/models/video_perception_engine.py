@@ -6,7 +6,9 @@ from collections import Counter
 import json
 import os
 from pathlib import Path
+import queue
 import sys
+import threading
 import time
 
 import cv2
@@ -144,6 +146,179 @@ def place_label_box(
     return (x1, best_y, x2, best_y + bh)
 
 
+def encode_realtime_env_rgbd(
+    frame_bgr: np.ndarray,
+    depth_map: np.ndarray,
+    objects_2d: list[dict],
+    *,
+    grid_size: tuple[int, int] = (128, 72),
+    z_range: tuple[float, float] = (2.8, 85.0),
+) -> tuple[str, str]:
+    """Encode a clean RGB-D environment point cloud grid into `(env_depth_b64, env_rgb_b64)`.
+
+    Masks sky top band, ego-hood bottom band, dynamic 2D object boxes (6% margin),
+    and sharp flying-pixel depth discontinuities. Log-quantizes depth into [1, 255]
+    with 0 reserved for invalid pixels.
+    """
+    gw, gh = int(grid_size[0]), int(grid_size[1])
+    z_min, z_max = float(z_range[0]), float(z_range[1])
+    if gw <= 0 or gh <= 0 or z_max <= z_min or z_min <= 0.0:
+        return '', ''
+
+    d_grid = cv2.resize(np.asarray(depth_map, dtype=np.float32), (gw, gh), interpolation=cv2.INTER_NEAREST)
+    rgb_grid = cv2.resize(frame_bgr, (gw, gh), interpolation=cv2.INTER_AREA)
+
+    valid = np.isfinite(d_grid) & (d_grid >= z_min) & (d_grid <= z_max)
+    sky_rows = int(0.22 * gh)
+    hood_rows = int(0.92 * gh)
+    if sky_rows > 0:
+        valid[:sky_rows, :] = False
+    if hood_rows < gh:
+        valid[hood_rows:, :] = False
+
+    # Suppress dynamic foreground boxes so vehicles/pedestrians don't double-render as static cloud walls
+    oh, ow = frame_bgr.shape[:2]
+    if objects_2d and ow > 0 and oh > 0:
+        for obj in objects_2d:
+            bb = obj.get('bbox_xyxy')
+            if not bb or len(bb) != 4:
+                continue
+            bx1, by1, bx2, by2 = (float(v) for v in bb)
+            bw, bh = max(0.0, bx2 - bx1), max(0.0, by2 - by1)
+            gx1 = max(0, int(np.floor(((bx1 - 0.06 * bw) / ow) * gw)))
+            gy1 = max(0, int(np.floor(((by1 - 0.06 * bh) / oh) * gh)))
+            gx2 = min(gw, int(np.ceil(((bx2 + 0.06 * bw) / ow) * gw)))
+            gy2 = min(gh, int(np.ceil(((by2 + 0.06 * bh) / oh) * gh)))
+            if gx2 > gx1 and gy2 > gy1:
+                valid[gy1:gy2, gx1:gx2] = False
+
+    # Suppress flying-pixel edge jumps between adjacent depth cells
+    z_safe = np.maximum(d_grid, 0.5)
+    dx = np.zeros_like(d_grid)
+    dy = np.zeros_like(d_grid)
+    dx[:, 1:] = np.abs(d_grid[:, 1:] - d_grid[:, :-1])
+    dx[:, :-1] = np.maximum(dx[:, :-1], dx[:, 1:])
+    dy[1:, :] = np.abs(d_grid[1:, :] - d_grid[:-1, :])
+    dy[:-1, :] = np.maximum(dy[:-1, :], dy[1:, :])
+    edge_ratio = np.maximum(dx, dy) / z_safe
+    valid &= edge_ratio <= 0.14
+
+    q_u8 = np.zeros((gh, gw), dtype=np.uint8)
+    if np.any(valid):
+        log_denom = float(np.log(z_max / z_min))
+        norm = np.log(np.clip(d_grid[valid], z_min, z_max) / z_min) / log_denom
+        q_u8[valid] = np.rint(1.0 + 254.0 * norm).clip(1, 255).astype(np.uint8)
+
+    ok_d, buf_d = cv2.imencode('.png', q_u8)
+    ok_r, buf_r = cv2.imencode('.jpg', rgb_grid, [int(cv2.IMWRITE_JPEG_QUALITY), 76])
+    d_b64 = base64.b64encode(buf_d).decode('ascii') if ok_d else ''
+    r_b64 = base64.b64encode(buf_r).decode('ascii') if ok_r else ''
+    return d_b64, r_b64
+
+
+class _AsyncVideoReader:
+    """Bounded background thread frame prefetcher for cv2.VideoCapture."""
+
+    def __init__(self, cap, max_frames: int | None = None, queue_size: int = 4):
+        self._cap = cap
+        self._max_frames = max_frames
+        self._queue: queue.Queue = queue.Queue(maxsize=max(1, int(queue_size)))
+        self._stop = threading.Event()
+        self._error: BaseException | None = None
+        self._thread = threading.Thread(target=self._run, name='song_async_video_reader', daemon=True)
+        self._thread.start()
+
+    def _run(self) -> None:
+        count = 0
+        try:
+            while not self._stop.is_set():
+                if self._max_frames is not None and count >= self._max_frames:
+                    break
+                ok, frame = self._cap.read()
+                if not ok:
+                    break
+                count += 1
+                while not self._stop.is_set():
+                    try:
+                        self._queue.put(frame, timeout=0.05)
+                        break
+                    except queue.Full:
+                        continue
+        except BaseException as exc:
+            self._error = exc
+        finally:
+            while not self._stop.is_set():
+                try:
+                    self._queue.put(None, timeout=0.05)
+                    break
+                except queue.Full:
+                    continue
+
+    def read(self) -> tuple[bool, np.ndarray | None]:
+        item = self._queue.get()
+        if item is None:
+            if self._error is not None:
+                raise self._error
+            return False, None
+        return True, item
+
+    def close(self) -> None:
+        self._stop.set()
+        while True:
+            try:
+                self._queue.get_nowait()
+            except queue.Empty:
+                break
+        if self._thread.is_alive():
+            self._thread.join(timeout=2.0)
+
+
+class _AsyncBundleWriter:
+    """Bounded background writer overlapping MP4 encoding & JSONL flush with GPU inference."""
+
+    def __init__(self, video_p: Path, jsonl_p: Path, fps_out: float, size_out: tuple[int, int], queue_size: int = 8):
+        self._video_p = video_p
+        self._jsonl_p = jsonl_p
+        self._fps_out = fps_out
+        self._size_out = size_out
+        self._queue: queue.Queue = queue.Queue(maxsize=max(1, int(queue_size)))
+        self._error: BaseException | None = None
+        self._thread = threading.Thread(target=self._run, name='song_async_bundle_writer', daemon=True)
+        self._thread.start()
+
+    def _run(self) -> None:
+        writer = None
+        try:
+            writer = cv2.VideoWriter(str(self._video_p), cv2.VideoWriter_fourcc(*'mp4v'), self._fps_out, self._size_out)
+            if not writer.isOpened():
+                raise OSError(f'OpenCV 无法创建输出视频：{self._video_p}')
+            with self._jsonl_p.open('w', encoding='utf-8') as f_jsonl:
+                while True:
+                    item = self._queue.get()
+                    if item is None:
+                        break
+                    ann_bgr, line_str = item
+                    writer.write(ann_bgr)
+                    f_jsonl.write(line_str)
+        except BaseException as exc:
+            self._error = exc
+        finally:
+            if writer is not None:
+                writer.release()
+
+    def write(self, ann_bgr: np.ndarray, line_str: str) -> None:
+        if self._error is not None:
+            raise self._error
+        self._queue.put((ann_bgr, line_str))
+
+    def close(self) -> None:
+        if self._thread.is_alive():
+            self._queue.put(None)
+            self._thread.join(timeout=30.0)
+        if self._error is not None:
+            raise self._error
+
+
 def draw_annotated_frame(
     frame_bgr: np.ndarray,
     objects: list[dict],
@@ -157,17 +332,36 @@ def draw_annotated_frame(
     cipv: dict | None = None,
 ) -> np.ndarray:
     overlay = frame_bgr.copy()
-    glow = frame_bgr.copy()
     canvas_h, canvas_w = overlay.shape[:2]
 
+    polylines: list[np.ndarray] = []
+    min_x, min_y = canvas_w, canvas_h
+    max_x, max_y = 0, 0
     for line in lanes:
         pts_raw = line['points'] if isinstance(line, dict) else line
         if len(pts_raw) < 2:
             continue
         arr = np.rint(np.asarray(pts_raw, dtype=np.float32)).astype(np.int32)
-        cv2.polylines(glow, [arr], False, (255, 224, 96), 8, cv2.LINE_AA)
-        cv2.polylines(overlay, [arr], False, (255, 245, 195), 2, cv2.LINE_AA)
-    cv2.addWeighted(glow, 0.35, overlay, 0.65, 0.0, overlay)
+        polylines.append(arr)
+        min_x = min(min_x, int(arr[:, 0].min()))
+        min_y = min(min_y, int(arr[:, 1].min()))
+        max_x = max(max_x, int(arr[:, 0].max()))
+        max_y = max(max_y, int(arr[:, 1].max()))
+
+    if polylines:
+        pad = 10
+        rx0 = max(0, min_x - pad)
+        ry0 = max(0, min_y - pad)
+        rx1 = min(canvas_w, max_x + pad + 1)
+        ry1 = min(canvas_h, max_y + pad + 1)
+        if rx1 > rx0 and ry1 > ry0:
+            roi = overlay[ry0:ry1, rx0:rx1]
+            glow_roi = roi.copy()
+            offset = np.array([rx0, ry0], dtype=np.int32)
+            shifted = [pl - offset for pl in polylines]
+            cv2.polylines(glow_roi, shifted, False, (255, 224, 96), 8, cv2.LINE_AA)
+            cv2.polylines(roi, shifted, False, (255, 245, 195), 2, cv2.LINE_AA)
+            cv2.addWeighted(glow_roi, 0.35, roi, 0.65, 0.0, roi)
 
     mode_txt = 'REALTIME' if mode == 'realtime' else 'HQ-0.7500'
     light_txt = 'NIGHT' if lighting.get('is_night') else 'DAY'
@@ -340,6 +534,8 @@ class DualModeVideoPerception:
         filter_ego_hood: bool | None = None,
         enable_lane_temporal_fusion: bool = True,
         lane_coast_frames: int = 3,
+        lane_interval: int | None = None,
+        enable_env_cloud: bool = True,
     ):
         if mode not in ('realtime', 'high_quality'):
             raise ValueError(f'Unsupported mode: {mode}')
@@ -361,6 +557,11 @@ class DualModeVideoPerception:
         self.coast_frames = max(0, int(coast_frames))
         self.enable_lane_temporal_fusion = bool(enable_lane_temporal_fusion)
         self.lane_coast_frames = max(0, int(lane_coast_frames))
+        if lane_interval is None:
+            self.lane_interval = 2 if (mode == 'realtime' and self.enable_lane_temporal_fusion) else 1
+        else:
+            self.lane_interval = max(1, int(lane_interval))
+        self.enable_env_cloud = bool(enable_env_cloud)
         # Auto-enable hood reflection filter for dashcam profile; default off for roof-mounted KITTI.
         self.filter_ego_hood = (detector_profile == 'china_general') if filter_ego_hood is None else bool(filter_ego_hood)
         if depth_interval is None:
@@ -398,6 +599,8 @@ class DualModeVideoPerception:
         from ultralytics import YOLO
 
         use_half = self.device == 'cuda'
+        if self.device == 'cuda' and torch.cuda.is_available():
+            torch.backends.cudnn.benchmark = True
 
         # 1. Object Detector
         y26_path = resolve_yolo26_weights('s' if self.mode == 'realtime' else 'm') if self.detector_profile == 'china_general' else None
@@ -600,6 +803,8 @@ class DualModeVideoPerception:
             'coast_frames': self.coast_frames if self.enable_temporal_filter else 0,
             'lane_temporal_fusion': self.enable_lane_temporal_fusion,
             'lane_coast_frames': self.lane_coast_frames if self.enable_lane_temporal_fusion else 0,
+            'lane_interval': self.lane_interval,
+            'enable_env_cloud': self.enable_env_cloud,
             'ego_hood_filter': self.filter_ego_hood,
             'device': self.device,
         }
@@ -725,6 +930,7 @@ class DualModeVideoPerception:
         cap = cv2.VideoCapture(str(source_path))
         if not cap.isOpened():
             raise ValueError(f'无法读取视频：{source_path}')
+        reader = None
         try:
             fps = float(cap.get(cv2.CAP_PROP_FPS) or 15.0)
             if not np.isfinite(fps) or fps <= 0:
@@ -732,8 +938,9 @@ class DualModeVideoPerception:
             total_raw = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
             total = min(total_raw, max_frames) if (max_frames and total_raw > 0) else (max_frames or total_raw or None)
 
-            ok, frame = cap.read()
-            if not ok:
+            reader = _AsyncVideoReader(cap, max_frames=max_frames, queue_size=4)
+            ok, frame = reader.read()
+            if not ok or frame is None:
                 raise ValueError('视频没有可解码的画面。')
             h, w = frame.shape[:2]
             import torch
@@ -753,21 +960,43 @@ class DualModeVideoPerception:
             )
             prev_path = None
             prev_thumb = None
+            last_lane_res: dict | None = None
+            last_lane_is_night: bool | None = None
             t_start = time.perf_counter()
             idx = 0
 
-            while ok:
+            while ok and frame is not None:
                 t0 = time.perf_counter()
                 cur_thumb = cv2.resize(cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY), (32, 18)).astype(np.float32)
-                if prev_thumb is not None and float(np.mean(np.abs(cur_thumb - prev_thumb))) > 28.0:
+                scene_cut = prev_thumb is not None and float(np.mean(np.abs(cur_thumb - prev_thumb))) > 28.0
+                if scene_cut:
                     # Hard scene cut (e.g., spliced clips): flush stale lane tracks so old lanes never bleed over new scenes.
                     lane_smoother.reset()
                     prev_path = None
+                    last_lane_res = None
                 prev_thumb = cur_thumb
                 raw_objects_2d = self.detect_objects(frame)
                 objects_2d, hood_dropped = hood_filter.filter_frame(raw_objects_2d, w, h)
-                lane_res = self.detect_lanes(frame)
+                cur_lighting = classify_lighting(frame)
+                lighting_flip = last_lane_is_night is not None and bool(cur_lighting['is_night']) != last_lane_is_night
+                need_lane = (
+                    last_lane_res is None
+                    or scene_cut
+                    or lighting_flip
+                    or self.lane_interval <= 1
+                    or (idx % self.lane_interval == 0)
+                )
+                if need_lane:
+                    lane_res = self.detect_lanes(frame)
+                    last_lane_res = lane_res
+                    last_lane_is_night = bool(lane_res['lighting'].get('is_night'))
+                else:
+                    lane_res = last_lane_res
                 depth_map = self.infer_depth(frame, frame_index=idx)
+                env_depth_b64 = ''
+                env_rgb_b64 = ''
+                if self.enable_env_cloud and depth_map is not None:
+                    env_depth_b64, env_rgb_b64 = encode_realtime_env_rgbd(frame, depth_map, objects_2d)
                 lanes_2d = [ln['points'] if isinstance(ln, dict) else ln for ln in lane_res['lines']]
                 objects_3d = tracker.update(objects_2d, projector, depth_map=depth_map)
                 raw_lanes_3d = []
@@ -816,7 +1045,7 @@ class DualModeVideoPerception:
 
                 vis_objs = [o for o in objects_2d if o.get('track_id') is not None or float(o.get('confidence', 0.0)) >= 0.25]
                 frame_counts = Counter(o['class'] for o in vis_objs)
-                yield {
+                out_item = {
                     'frame_index': idx,
                     'total_frames': total,
                     'fps': round(fps, 3),
@@ -839,14 +1068,23 @@ class DualModeVideoPerception:
                     'cipv_history_size': len(cipv_estimator._history),
                     'lane_tracks_active': len(lane_smoother._tracks),
                     'lanes_coasted': int(lane_smoother.last_coasted_count),
+                    'lane_refreshed': bool(need_lane),
                     'counts': {c: int(frame_counts.get(c, 0)) for c in CLASSES},
                     'mode': self.mode,
                 }
+                if env_depth_b64:
+                    out_item['env_depth_b64'] = env_depth_b64
+                    out_item['env_rgb_b64'] = env_rgb_b64
+                    out_item['env_grid'] = [128, 72]
+                    out_item['z_range'] = [2.8, 85.0]
+                yield out_item
                 idx += 1
                 if max_frames is not None and idx >= max_frames:
                     break
-                ok, frame = cap.read()
+                ok, frame = reader.read()
         finally:
+            if reader is not None:
+                reader.close()
             import torch
 
             if self.device == 'cuda' and torch.cuda.is_available():
@@ -889,65 +1127,68 @@ class DualModeVideoPerception:
         t_start = time.perf_counter()
 
         try:
-            with jsonl_p.open('w', encoding='utf-8') as f_jsonl:
-                for item in self.iter_process_video(source_p, max_frames=max_frames):
-                    ann = item['annotated_bgr']
-                    h, w = ann.shape[:2]
-                    if writer is None:
-                        fps_out = float(item['fps'] or 15.0)
-                        size_out = (w, h)
-                        writer = cv2.VideoWriter(str(video_p), cv2.VideoWriter_fourcc(*'mp4v'), fps_out, size_out)
-                        if not writer.isOpened():
-                            raise OSError(f'OpenCV 无法创建输出视频：{video_p}')
-                    writer.write(ann)
-                    n_frames += 1
-                    seen.update(item['counts'])
-                    lane_total += len(item['lanes_2d'])
-                    hood_dropped_total += int(item.get('ego_hood_dropped', 0))
-                    cipv_obj = item.get('cipv') or {}
-                    if cipv_obj.get('has_cipv'):
-                        cipv_frames += 1
-                        if cipv_obj.get('risk_level') == 'caution':
-                            caution_frames += 1
-                        elif cipv_obj.get('risk_level') == 'warning':
-                            warning_frames += 1
-                    max_active_tracks = max(max_active_tracks, int(item.get('active_tracks', 0)))
-                    max_cipv_history = max(max_cipv_history, int(item.get('cipv_history_size', 0)))
-                    max_lane_tracks = max(max_lane_tracks, int(item.get('lane_tracks_active', 0)))
-                    lanes_coasted_total += int(item.get('lanes_coasted', 0))
-                    f_jsonl.write(json.dumps({
-                        'frame_index': item['frame_index'],
-                        'timestamp_s': item['timestamp_s'],
-                        'frame_ms': item['frame_ms'],
-                        'route': item['route'],
-                        'depth_active': item['depth_active'],
-                        'ego_hood_dropped': item.get('ego_hood_dropped', 0),
-                        'lighting': item['lighting'],
-                        'objects_2d': item['objects_2d'],
-                        'objects_3d': item['objects_3d'],
-                        'lanes_2d': item['lanes_2d'],
-                        'lanes_3d': item['lanes_3d'],
-                        'ego_path': item['ego_path'],
-                        'cipv': cipv_obj,
-                    }, ensure_ascii=False) + '\n')
-                    replay_frames.append({
-                        'id': f"{item['frame_index']:06d}",
-                        'raw': item['frame_index'],
-                        'objects': item['objects_3d'],
-                        'lanes': item['lanes_3d'],
-                        'ego_path': item['ego_path'],
-                        'cipv': cipv_obj,
-                        'lighting': item['lighting'],
-                        'route': item['route'],
-                        'depth_active': item['depth_active'],
-                        'counts': item['counts'],
-                        'image': item['annotated_jpeg_b64'],
-                    })
-                    if progress_cb is not None:
-                        progress_cb(item, dict(seen), lane_total)
+            for item in self.iter_process_video(source_p, max_frames=max_frames):
+                ann = item['annotated_bgr']
+                h, w = ann.shape[:2]
+                if writer is None:
+                    fps_out = float(item['fps'] or 15.0)
+                    size_out = (w, h)
+                    writer = _AsyncBundleWriter(video_p, jsonl_p, fps_out, size_out, queue_size=8)
+                n_frames += 1
+                seen.update(item['counts'])
+                lane_total += len(item['lanes_2d'])
+                hood_dropped_total += int(item.get('ego_hood_dropped', 0))
+                cipv_obj = item.get('cipv') or {}
+                if cipv_obj.get('has_cipv'):
+                    cipv_frames += 1
+                    if cipv_obj.get('risk_level') == 'caution':
+                        caution_frames += 1
+                    elif cipv_obj.get('risk_level') == 'warning':
+                        warning_frames += 1
+                max_active_tracks = max(max_active_tracks, int(item.get('active_tracks', 0)))
+                max_cipv_history = max(max_cipv_history, int(item.get('cipv_history_size', 0)))
+                max_lane_tracks = max(max_lane_tracks, int(item.get('lane_tracks_active', 0)))
+                lanes_coasted_total += int(item.get('lanes_coasted', 0))
+                line_str = json.dumps({
+                    'frame_index': item['frame_index'],
+                    'timestamp_s': item['timestamp_s'],
+                    'frame_ms': item['frame_ms'],
+                    'route': item['route'],
+                    'depth_active': item['depth_active'],
+                    'ego_hood_dropped': item.get('ego_hood_dropped', 0),
+                    'lighting': item['lighting'],
+                    'objects_2d': item['objects_2d'],
+                    'objects_3d': item['objects_3d'],
+                    'lanes_2d': item['lanes_2d'],
+                    'lanes_3d': item['lanes_3d'],
+                    'ego_path': item['ego_path'],
+                    'cipv': cipv_obj,
+                }, ensure_ascii=False) + '\n'
+                writer.write(ann, line_str)
+                frame_entry = {
+                    'id': f"{item['frame_index']:06d}",
+                    'raw': item['frame_index'],
+                    'objects': item['objects_3d'],
+                    'lanes': item['lanes_3d'],
+                    'ego_path': item['ego_path'],
+                    'cipv': cipv_obj,
+                    'lighting': item['lighting'],
+                    'route': item['route'],
+                    'depth_active': item['depth_active'],
+                    'counts': item['counts'],
+                    'image': item['annotated_jpeg_b64'],
+                }
+                if item.get('env_depth_b64'):
+                    frame_entry['env_depth_b64'] = item['env_depth_b64']
+                    frame_entry['env_rgb_b64'] = item.get('env_rgb_b64', '')
+                    frame_entry['env_grid'] = item.get('env_grid', [128, 72])
+                    frame_entry['z_range'] = item.get('z_range', [2.8, 85.0])
+                replay_frames.append(frame_entry)
+                if progress_cb is not None:
+                    progress_cb(item, dict(seen), lane_total)
         finally:
             if writer is not None:
-                writer.release()
+                writer.close()
 
         duration = max(1e-6, time.perf_counter() - t_start)
         summary = {
@@ -963,6 +1204,8 @@ class DualModeVideoPerception:
             'coast_frames': self.coast_frames if self.enable_temporal_filter else 0,
             'lane_temporal_fusion': self.enable_lane_temporal_fusion,
             'lane_coast_frames': self.lane_coast_frames if self.enable_lane_temporal_fusion else 0,
+            'lane_interval': self.lane_interval,
+            'enable_env_cloud': self.enable_env_cloud,
             'lanes_coasted_total': int(lanes_coasted_total),
             'max_lane_tracks': int(max_lane_tracks),
             'ego_hood_filter': self.filter_ego_hood,
@@ -985,12 +1228,14 @@ class DualModeVideoPerception:
         summary_p.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
 
         if REALITY_TEMPLATE.is_file():
+            aspect = round(size_out[0] / max(1, size_out[1]), 4) if size_out else round(16.0 / 9.0, 4)
             packet = {
                 'drive': source_p.stem,
                 'source': 'monocular_video',
                 'mode': self.mode,
                 'model_info': summary['model_info'],
                 'fps': round(fps_out, 2),
+                'env_cam': {'fov_deg': 62.0, 'cam_h': 1.45, 'horizon': 0.44, 'aspect': aspect},
                 'frames': replay_frames,
             }
             html_p.write_text(render_reality_view_html(packet), encoding='utf-8')
