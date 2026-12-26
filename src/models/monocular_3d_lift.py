@@ -575,21 +575,46 @@ class CIPVRiskEstimator:
 
             prev = self._history.get(tid)
             rel_speed: float | None = None
+            vx_rel: float | None = None
             if prev is not None:
                 df = fi - int(prev['frame_index'])
                 dt_s = df / self.fps if df > 0 else 0.0
                 if dt_s >= 1e-3:
                     v_inst = max(-40.0, min(40.0, (z_m - float(prev['z'])) / dt_s))
+                    vx_inst = max(-25.0, min(25.0, (x_m - float(prev.get('x', x_m))) / dt_s))
                     prev_v = prev.get('v_rel')
+                    prev_vx = prev.get('vx_rel')
                     rel_speed = (
                         (1.0 - self.speed_ema_alpha) * float(prev_v) + self.speed_ema_alpha * v_inst
                         if prev_v is not None
                         else v_inst
                     )
+                    vx_rel = (
+                        (1.0 - self.speed_ema_alpha) * float(prev_vx) + self.speed_ema_alpha * vx_inst
+                        if prev_vx is not None
+                        else vx_inst
+                    )
                     rel_speed = round(float(rel_speed), 2)
+                    vx_rel = round(float(vx_rel), 2)
                 else:
                     rel_speed = prev.get('v_rel')
-            self._history[tid] = {'frame_index': fi, 'z': z_m, 'v_rel': rel_speed}
+                    vx_rel = prev.get('vx_rel')
+            self._history[tid] = {'frame_index': fi, 'x': x_m, 'z': z_m, 'v_rel': rel_speed, 'vx_rel': vx_rel}
+
+            yaw = float(row[6]) if len(row) >= 7 else 0.0
+            lane_cx = _interp_path_center_x(ego_path, z_m)
+            lat_off = abs(x_m - lane_cx)
+            # Classify motion: oncoming vs same-direction vs roadside parked
+            motion_state = 'unknown'
+            if rel_speed is not None:
+                if abs(yaw) > 2.15 and rel_speed < -6.0:
+                    motion_state = 'oncoming'
+                elif rel_speed > -3.5:
+                    motion_state = 'same_dir'
+                elif lat_off > 1.15 and (vx_rel is None or abs(vx_rel) < 0.65):
+                    motion_state = 'parked'
+                else:
+                    motion_state = 'moving'
 
             ttc_s, risk = compute_ttc_and_risk(dist_m, rel_speed)
             cls_name = CLASSES[cat_idx] if 0 <= cat_idx < len(CLASSES) else 'Car'
@@ -601,14 +626,17 @@ class CIPVRiskEstimator:
                 'z_m': round(z_m, 2),
                 'distance_m': dist_m,
                 'rel_speed_mps': rel_speed,
+                'vx_rel_mps': vx_rel,
+                'motion_state': motion_state,
                 'ttc_s': ttc_s,
                 'risk_level': risk,
             }
             per_track[tid] = info
 
-            lane_cx = _interp_path_center_x(ego_path, z_m)
             half_corridor = self.lane_half_width_m + 0.35 * max(0.5, breadth_m)
-            if 2.0 <= z_m <= self.max_cipv_dist_m and abs(x_m - lane_cx) <= half_corridor:
+            # Suppress false CAUTION from narrow-street curbside parked cars on the outer corridor fringe
+            is_roadside_parked = (motion_state == 'parked' and lat_off > 1.15)
+            if (not is_roadside_parked) and 2.0 <= z_m <= self.max_cipv_dist_m and lat_off <= half_corridor:
                 if cipv_candidate is None or z_m < cipv_candidate[0]:
                     cipv_candidate = (z_m, info)
 
