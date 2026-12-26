@@ -62,8 +62,15 @@ h1 { margin: 0; font-size: 12.5px; line-height: 1.25; font-weight: 600; white-sp
 
 /* PIP (draggable floating card over 100% fullscreen 3D Canvas) */
 .pip { position: absolute; right: 16px; top: 64px; width: min(27vw, 380px); margin: 0; border-radius: 14px; overflow: hidden; border: 1px solid rgba(148,197,220,.22); background: rgba(8,13,19,.52); box-shadow: 0 14px 34px rgba(0,0,0,.5); transition: width .22s ease, opacity .2s ease; z-index: 7; backdrop-filter: blur(16px); cursor: grab; touch-action: none; user-select: none; }
-.pip.dragging { cursor: grabbing; transition: none; }
+.pip.dragging, .pip.resizing { cursor: grabbing; transition: none; }
 .pip.expanded { width: min(54vw, 720px); max-height: calc(100vh - 110px); }
+.pip-resize { position: absolute; bottom: 0; width: 18px; height: 18px; z-index: 9; touch-action: none; }
+.pip-resize.bl { left: 0; cursor: nesw-resize; }
+.pip-resize.br { right: 0; cursor: nwse-resize; }
+.pip-resize::after { content: ""; position: absolute; bottom: 4px; width: 8px; height: 8px; border-bottom: 2px solid rgba(191,228,245,.55); opacity: .65; transition: opacity .15s ease, border-color .15s ease; }
+.pip-resize.bl::after { left: 4px; border-left: 2px solid rgba(191,228,245,.55); border-bottom-left-radius: 2px; }
+.pip-resize.br::after { right: 4px; border-right: 2px solid rgba(191,228,245,.55); border-bottom-right-radius: 2px; }
+.pip-resize:hover::after { opacity: 1; border-color: #38bdf8; }
 .pip.hidden { display: none; }
 .pip img { display: block; width: 100%; height: auto; background: #0a1018; cursor: grab; -webkit-user-drag: none; user-select: none; }
 .pip.expanded img { max-height: calc(100vh - 138px); object-fit: contain; }
@@ -137,7 +144,7 @@ h1 { margin: 0; font-size: 12.5px; line-height: 1.25; font-weight: 600; white-sp
 
     <button id="pipShowBtn" class="btn round glass pip-show-btn" type="button" hidden>▣ 显示实景</button>
 
-    <figure id="pipBox" class="pip" title="按住可拖拽移动 · 点击切换放大/缩小">
+    <figure id="pipBox" class="pip" title="按住可拖拽移动 · 拖拽左下/右下角可自由缩放">
       <img id="front" alt="前视实景叠加画面">
       <div id="pipEmpty" class="pip-empty">无实景画面 · NO CAMERA</div>
       <figcaption class="pip-cap">
@@ -147,6 +154,8 @@ h1 { margin: 0; font-size: 12.5px; line-height: 1.25; font-weight: 600; white-sp
           <button id="pipHide" type="button">隐藏</button>
         </span>
       </figcaption>
+      <span class="pip-resize bl" data-resize="bl" title="拖拽自由缩放"></span>
+      <span class="pip-resize br" data-resize="br" title="拖拽自由缩放"></span>
     </figure>
 
     <div id="glWrap" aria-label="Tesla FSD 风格 Three.js 三维追尾视图">
@@ -184,9 +193,8 @@ h1 { margin: 0; font-size: 12.5px; line-height: 1.25; font-weight: 600; white-sp
         <button id="tgPip" class="toggle-chip on" type="button"><i>▣</i>PiP 画中画</button>
         <button id="tgRealEnv" class="toggle-chip on" type="button"><i>✦</i>真实环境点云</button>
         <button id="tgCloudColor" class="toggle-chip on" type="button"><i>◈</i>点云: 真彩</button>
-        <button id="tgTrails" class="toggle-chip" type="button"><i>〰</i>轨迹尾迹</button>
+        <button id="tgEgoPath" class="toggle-chip on" type="button"><i>➤</i>本车路径</button>
         <button id="tgEnv" class="toggle-chip" type="button"><i>▤</i>虚拟布景</button>
-        <button id="tgTheme" class="toggle-chip" type="button"><i>◐</i>主题: 自动</button>
       </div>
       <div class="stats">
         <span><i class="dot" style="background:#38bdf8"></i>本车</span>
@@ -213,12 +221,6 @@ h1 { margin: 0; font-size: 12.5px; line-height: 1.25; font-weight: 600; white-sp
         <button id="btnBev" type="button">BEV 俯视</button>
         <button id="btnFree" type="button">自由视角</button>
         <button id="btnReset" type="button">重置</button>
-      </div>
-      <div class="seg" role="group" aria-label="视觉主题">
-        <button id="thAuto" class="active" type="button">自动</button>
-        <button id="thDay" type="button">白天</button>
-        <button id="thDusk" type="button">黄昏</button>
-        <button id="thNight" type="button">夜晚</button>
       </div>
       <button id="btnSettings" class="btn round" type="button" title="图层与设置">⚙ 图层</button>
     </div>
@@ -291,16 +293,16 @@ let frameIndex = 0, timer = null, viewMode = "chase";
 // Chase / top-down / orbit rigs: each preset orbits the car from a fixed offset and
 // follows it through the world, so the car stays framed while the road streams past.
 const CAM_PRESETS = {
-  chase: { yaw: 0.0, pitch: 0.235, dist: 17.2 },
+  chase: { yaw: 0.0, pitch: 0.19, dist: 13.8 },
   bev:   { yaw: 0.0, pitch: 1.36, dist: 38.0 },
-  free:  { yaw: 0.52, pitch: 0.48, dist: 21.0 },
+  free:  { yaw: 0.52, pitch: 0.44, dist: 19.5 },
 };
-let camTarget = { yaw: 0.0, pitch: 0.235, dist: 17.2 };
+let camTarget = { yaw: 0.0, pitch: 0.19, dist: 13.8 };
 let camCur = { yaw: 0.0, pitch: 0.235, dist: 17.2 };
 let dragging = false, lx = 0, ly = 0;
 let playbackSpeed = 1;
 let themePref = "auto";
-let showPip = true, showTrails = false, showRealEnv = true, showFakeEnv = false;
+let showPip = true, showTrails = false, showRealEnv = true, showFakeEnv = false, showEgoPath = true;
 let cloudColorMode = "rgb";
 
 function setPreset(name) {
@@ -355,6 +357,7 @@ const TRAIL_MAX_PTS = 12;
 const entityPool = new Map();
 const freePools = { sedan: [], heavy: [], ped: [], cyc: [] };
 const trailFreePool = [];
+let egoSpeedEst = 10.5;
 const laneRibbonPool = [];     // every world lane ribbon pair ever created (glow + core), reused
 const laneRibbonFree = [];     // pairs released by retired lane tracks
 let laneTracks = [];           // world-anchored lane polylines accumulated across frames
@@ -363,7 +366,8 @@ let laneGlowMat, laneCoreMat, pathOuterMat, pathCoreMat, trailMat, cipvRingMat;
 let activeCipvKey = null, activeRiskLevel = "safe";
 let isPlaying = false, playCursor = 0, lastAnimMs = 0;
 let vehicleSerial = 0, envTravel = 0, carX = 0, fpsAccum = 0, fpsCount = 0, fpsClock = 0;
-const ENV_CLOUD_MAX_PTS = 128 * 72;
+const ENV_LIDAR_FRAME_PTS = 6144;
+const ENV_CLOUD_MAX_PTS = ENV_LIDAR_FRAME_PTS * 3;  // 3-frame temporal LiDAR accumulation (~18,000 pts)
 let envCloudGroup = null, envPointsGeo = null, envPointsMat = null, envPoints = null;
 let envPosArr = null, envColRgbArr = null, envColHeightArr = null;
 let envPosAttr = null, envColRgbAttr = null, envColHeightAttr = null;
@@ -425,7 +429,20 @@ function makeAsphaltTextures() {
   const roughMap = new THREE.CanvasTexture(r);
   roughMap.wrapS = roughMap.wrapT = THREE.RepeatWrapping;
   roughMap.anisotropy = colorMap.anisotropy;
-  return { colorMap, roughMap };
+  // Horizontal smooth alpha-feather map so road edges dissolve softly into the ground (no harsh black borders)
+  const fc = makeCanvas(256, 8), fx = fc.getContext("2d");
+  const fg = fx.createLinearGradient(0, 0, 256, 0);
+  fg.addColorStop(0.0, "#000000");
+  fg.addColorStop(0.18, "#888888");
+  fg.addColorStop(0.30, "#ffffff");
+  fg.addColorStop(0.70, "#ffffff");
+  fg.addColorStop(0.82, "#888888");
+  fg.addColorStop(1.0, "#000000");
+  fx.fillStyle = fg; fx.fillRect(0, 0, 256, 8);
+  const featherMap = new THREE.CanvasTexture(fc);
+  featherMap.wrapS = THREE.ClampToEdgeWrapping;
+  featherMap.wrapT = THREE.RepeatWrapping;
+  return { colorMap, roughMap, featherMap };
 }
 function makeGlowTexture(inner, outer) {
   const c = makeCanvas(128, 128), x = c.getContext("2d");
@@ -638,8 +655,8 @@ function updateTrailGeometry(line, pts) {
 
 function riskPalette(level) {
   if (level === "warning") return { outer: 0xef4444, far: 0xff8a8a, core: 0xffd9d9, ring: 0xff4d4f };
-  if (level === "caution") return { outer: 0xf59e0b, far: 0xffd27a, core: 0xfff1c9, ring: 0xfbbf24 };
-  return { outer: 0x1d7dfa, far: 0x00d4ff, core: 0xa8f0ff, ring: 0x34d399 };
+  if (level === "caution") return { outer: 0xf59e0b, far: 0xffd27a, core: 0xfff1c9, ring: 0xf5c542 };
+  return { outer: 0x1680ff, far: 0x38bdf8, core: 0x7dd3fc, ring: 0xf5c542 };
 }
 
 function poolBucketFor(cat, isHeavy) {
@@ -675,16 +692,17 @@ function releaseEntity(entry) {
   }
 }
 
-function applyEntityScale(entry, b, l, t) {
+function applyEntityScale(entry, b, l, t, fadeMult = 1.0) {
+  const fm = Math.max(0.01, Math.min(1.0, fadeMult));
   if (entry.bucket === "sedan") {
-    entry.mesh.scale.set(b / BASE_SEDAN.b, t / BASE_SEDAN.t, l / BASE_SEDAN.l);
+    entry.mesh.scale.set((b / BASE_SEDAN.b) * fm, (t / BASE_SEDAN.t) * fm, (l / BASE_SEDAN.l) * fm);
   } else if (entry.bucket === "heavy") {
-    entry.mesh.scale.set(b / BASE_HEAVY.b, t / BASE_HEAVY.t, l / BASE_HEAVY.l);
+    entry.mesh.scale.set((b / BASE_HEAVY.b) * fm, (t / BASE_HEAVY.t) * fm, (l / BASE_HEAVY.l) * fm);
   } else if (entry.bucket === "ped") {
-    const s = Math.max(0.5, t / BASE_PED.t);
+    const s = Math.max(0.5, t / BASE_PED.t) * fm;
     entry.mesh.scale.set(s, s, s);
   } else {
-    const s = Math.max(0.5, t / BASE_CYC.t);
+    const s = Math.max(0.5, t / BASE_CYC.t) * fm;
     entry.mesh.scale.set(s, s, s);
   }
 }
@@ -796,26 +814,36 @@ function makePooledRibbon(material) {
 function makeVehicleMesh(b, l, t, isEgo, isHeavy) {
   vehicleSerial++;
   const g = new THREE.Group();
-  const palettes = [0x6f93b8, 0x9aa7b2, 0x47637f, 0x7a8b96, 0x52616e];
-  const bodyColor = isEgo ? 0xe9eff3 : (isHeavy ? 0x39444f : palettes[vehicleSerial % palettes.length]);
+  // Natural low-saturation automotive paint palette; pearl white metallic for ego
+  const palettes = [0x8b98a6, 0x5d6c7b, 0xa8b2bc, 0x455362, 0x76838f, 0x939ba3];
+  const bodyColor = isEgo ? 0xf2f6fa : (isHeavy ? 0x3b4652 : palettes[vehicleSerial % palettes.length]);
   const bodyMat = new THREE.MeshPhysicalMaterial({
-    color: bodyColor, metalness: 0.58, roughness: 0.30, clearcoat: 1.0, clearcoatRoughness: 0.06,
-    envMapIntensity: 1.2,
+    color: bodyColor,
+    metalness: isEgo ? 0.44 : 0.62,
+    roughness: isEgo ? 0.22 : 0.28,
+    clearcoat: 1.0,
+    clearcoatRoughness: isEgo ? 0.04 : 0.06,
+    envMapIntensity: isEgo ? 1.38 : 1.18,
   });
   const glassMat = new THREE.MeshPhysicalMaterial({
     color: 0x05090f, metalness: 0.35, roughness: 0.08, clearcoat: 1.0, clearcoatRoughness: 0.015,
-    transparent: false, envMapIntensity: 0.75,
+    transparent: false, envMapIntensity: 0.78,
   });
   const wheelMat = new THREE.MeshStandardMaterial({ color: 0x0a0c0f, roughness: 0.94, metalness: 0.1 });
   const rimMat = new THREE.MeshStandardMaterial({ color: 0xa9b4bf, roughness: 0.28, metalness: 0.94 });
   const trimMat = new THREE.MeshStandardMaterial({ color: 0x12161b, roughness: 0.72, metalness: 0.35 });
 
-  // Soft contact shadow
-  const sh = new THREE.Mesh(
-    new THREE.PlaneGeometry(b * 1.55, l * 1.16),
-    new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: 0.62, depthWrite: false })
+  // Double-layer grounded contact shadow (tight dark underbody core + soft outer penumbra)
+  const shOuter = new THREE.Mesh(
+    new THREE.PlaneGeometry(b * 1.62, l * 1.20),
+    new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: isEgo ? 0.54 : 0.48, depthWrite: false })
   );
-  sh.rotation.x = -Math.PI / 2; sh.position.y = 0.018; g.add(sh);
+  shOuter.rotation.x = -Math.PI / 2; shOuter.position.y = 0.015; g.add(shOuter);
+  const shCore = new THREE.Mesh(
+    new THREE.PlaneGeometry(b * 1.16, l * 1.02),
+    new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: isEgo ? 0.84 : 0.76, depthWrite: false })
+  );
+  shCore.rotation.x = -Math.PI / 2; shCore.position.y = 0.020; g.add(shCore);
 
   const tailMats = [], headMats = [];
   let brakeGlow = null;
@@ -965,42 +993,109 @@ function makeVehicleMesh(b, l, t, isEgo, isHeavy) {
 
 function makePersonMesh(tall, isCyclist) {
   const g = new THREE.Group();
-  const col = isCyclist ? 0xb79cff : 0xffb85c;
-  const accent = isCyclist ? 0x7c5cff : 0xff8f2e;
-  const mat = new THREE.MeshPhysicalMaterial({ color: col, emissive: accent, emissiveIntensity: 0.28, roughness: 0.6, clearcoat: 0.4, clearcoatRoughness: 0.3 });
-  const darkMat = new THREE.MeshStandardMaterial({ color: 0x1b2029, roughness: 0.85 });
-  const skinMat = new THREE.MeshStandardMaterial({ color: 0xd9b28c, roughness: 0.7 });
+  const H = Math.max(1.35, Math.min(2.05, Number(tall) || 1.72));
+  const s = H / 1.72;
+  const jacketMat = new THREE.MeshStandardMaterial({
+    color: isCyclist ? 0x4b74d6 : 0xd8e0ea, roughness: 0.58, metalness: 0.08,
+  });
+  const pantsMat = new THREE.MeshStandardMaterial({ color: 0x353f4e, roughness: 0.82, metalness: 0.04 });
+  const shoeMat = new THREE.MeshStandardMaterial({ color: 0x1b2028, roughness: 0.88 });
+  const skinMat = new THREE.MeshStandardMaterial({ color: 0xdab392, roughness: 0.68 });
+  const hairMat = new THREE.MeshStandardMaterial({ color: 0x242830, roughness: 0.82 });
+  const accentMat = new THREE.MeshStandardMaterial({
+    color: isCyclist ? 0x76b8ff : 0xffa64d, emissive: isCyclist ? 0x2d6bff : 0xff7b1f, emissiveIntensity: 0.25, roughness: 0.45,
+  });
   const sh = new THREE.Mesh(
-    new THREE.PlaneGeometry(isCyclist ? 1.5 : 0.95, isCyclist ? 2.0 : 1.05),
-    new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: 0.6, depthWrite: false })
+    new THREE.PlaneGeometry(isCyclist ? 1.45 : 0.9, isCyclist ? 2.05 : 0.95),
+    new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: 0.64, depthWrite: false })
   );
   sh.rotation.x = -Math.PI / 2; sh.position.y = 0.018; g.add(sh);
 
+  function addLimb(x1, y1, z1, x2, y2, z2, rTop, rBot, mat) {
+    const a = new THREE.Vector3(x1, y1, z1), b = new THREE.Vector3(x2, y2, z2);
+    const dir = new THREE.Vector3().subVectors(b, a);
+    const len = dir.length();
+    if (len < 1e-4) return;
+    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBot, len, 10), mat);
+    mesh.position.copy(a).addScaledVector(dir, 0.5);
+    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+    mesh.castShadow = true;
+    g.add(mesh);
+  }
+
   if (isCyclist) {
-    const wMat = new THREE.MeshStandardMaterial({ color: 0x15181c, roughness: 0.9 });
-    const wGeo = new THREE.TorusGeometry(0.31, 0.05, 8, 20);
-    for (const sz of [-0.55, 0.55]) {
-      const wh = new THREE.Mesh(wGeo, wMat);
-      wh.rotation.y = Math.PI / 2; wh.position.set(0, 0.33, sz); wh.castShadow = true; g.add(wh);
+    const tireMat = new THREE.MeshStandardMaterial({ color: 0x15181e, roughness: 0.9 });
+    const rimMat = new THREE.MeshStandardMaterial({ color: 0xb8c4d2, roughness: 0.35, metalness: 0.75 });
+    const frameMat = new THREE.MeshStandardMaterial({ color: 0x2b3442, roughness: 0.38, metalness: 0.65 });
+    const tireGeo = new THREE.TorusGeometry(0.32, 0.036, 10, 24);
+    const rimGeo = new THREE.TorusGeometry(0.28, 0.014, 8, 22);
+    const spokeGeo = new THREE.CylinderGeometry(0.005, 0.005, 0.56, 6);
+    for (const sz of [-0.56, 0.56]) {
+      const wg = new THREE.Group();
+      wg.position.set(0, 0.34, sz);
+      const tire = new THREE.Mesh(tireGeo, tireMat); tire.rotation.y = Math.PI / 2; tire.castShadow = true; wg.add(tire);
+      const rim = new THREE.Mesh(rimGeo, rimMat); rim.rotation.y = Math.PI / 2; wg.add(rim);
+      for (let k = 0; k < 4; k++) { const sp = new THREE.Mesh(spokeGeo, rimMat); sp.rotation.x = (k * Math.PI) / 4; wg.add(sp); }
+      g.add(wg);
     }
-    const frame = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 1.0), mat);
-    frame.position.set(0, 0.62, 0); g.add(frame);
-    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.04, 0.05), darkMat);
-    bar.position.set(0, 1.02, -0.5); g.add(bar);
-    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.18, tall * 0.34, 4, 10), mat);
-    torso.position.set(0, 0.92 + tall * 0.12, 0.05); torso.rotation.x = -0.28; torso.castShadow = true; g.add(torso);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 12), skinMat);
-    head.position.set(0, tall - 0.14, -0.06); head.castShadow = true; g.add(head);
+    addLimb(0, 0.34, -0.56, 0, 0.96, -0.44, 0.022, 0.022, frameMat);
+    addLimb(0, 0.84, -0.46, 0, 0.78, 0.14, 0.02, 0.02, accentMat);
+    addLimb(0, 0.80, -0.45, 0, 0.36, 0.06, 0.022, 0.022, accentMat);
+    addLimb(0, 0.36, 0.06, 0, 0.88, 0.17, 0.02, 0.02, frameMat);
+    addLimb(0, 0.36, 0.06, 0, 0.34, 0.56, 0.014, 0.014, frameMat);
+    addLimb(0, 0.78, 0.14, 0, 0.34, 0.56, 0.014, 0.014, frameMat);
+    const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.56, 10), frameMat);
+    bar.rotation.z = Math.PI / 2; bar.position.set(0, 0.97, -0.44); g.add(bar);
+    const hipY = 0.96;
+    const pelvis = new THREE.Mesh(new THREE.BoxGeometry(0.27, 0.12, 0.19), pantsMat);
+    pelvis.position.set(0, hipY, 0.18); g.add(pelvis);
+    addLimb(-0.11, hipY - 0.02, 0.16, -0.12, 0.67, -0.05, 0.068, 0.055, pantsMat);
+    addLimb(-0.12, 0.67, -0.05, -0.11, 0.34, 0.03, 0.052, 0.042, pantsMat);
+    addLimb(0.11, hipY - 0.02, 0.16, 0.12, 0.74, -0.08, 0.068, 0.055, pantsMat);
+    addLimb(0.12, 0.74, -0.08, 0.11, 0.44, 0.10, 0.052, 0.042, pantsMat);
+    const torso = new THREE.Mesh(makeTaperedBox(0.32, 0.44 * s, 0.20, 1.18, 1.05), jacketMat);
+    torso.position.set(0, hipY + 0.24 * s, 0.08); torso.rotation.x = -0.36; torso.castShadow = true; g.add(torso);
+    for (const sx of [-1, 1]) {
+      addLimb(sx * 0.18, hipY + 0.39 * s, -0.02, sx * 0.21, 1.14, -0.24, 0.046, 0.038, jacketMat);
+      addLimb(sx * 0.21, 1.14, -0.24, sx * 0.23, 0.98, -0.43, 0.036, 0.030, skinMat);
+    }
+    const headY = hipY + 0.58 * s;
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.108 * s, 16, 14), skinMat);
+    head.position.set(0, headY, -0.06); head.castShadow = true; g.add(head);
+    const helmet = new THREE.Mesh(
+      new THREE.SphereGeometry(0.122 * s, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.58),
+      new THREE.MeshStandardMaterial({ color: 0xeef3f9, roughness: 0.32, metalness: 0.12 })
+    );
+    helmet.position.set(0, headY + 0.015 * s, -0.06); helmet.scale.set(0.96, 0.92, 1.18); g.add(helmet);
   } else {
-    const legGeo = new THREE.CylinderGeometry(0.075, 0.065, 0.72, 8);
-    for (const sx of [-0.11, 0.11]) {
-      const leg = new THREE.Mesh(legGeo, darkMat);
-      leg.position.set(sx, 0.36, 0); g.add(leg);
-    }
-    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.21, tall * 0.44, 4, 10), mat);
-    torso.position.y = 0.72 + tall * 0.26; torso.castShadow = true; g.add(torso);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.165, 14, 12), skinMat);
-    head.position.y = tall - 0.15; head.castShadow = true; g.add(head);
+    const hipY = 0.88 * s;
+    const shoeGeo = new THREE.BoxGeometry(0.095 * s, 0.065 * s, 0.22 * s);
+    const lShoe = new THREE.Mesh(shoeGeo, shoeMat); lShoe.position.set(-0.095 * s, 0.033 * s, -0.09 * s); g.add(lShoe);
+    const rShoe = new THREE.Mesh(shoeGeo, shoeMat); rShoe.position.set(0.095 * s, 0.033 * s, 0.05 * s); g.add(rShoe);
+    addLimb(-0.095 * s, hipY, -0.01 * s, -0.095 * s, 0.46 * s, -0.06 * s, 0.072 * s, 0.058 * s, pantsMat);
+    addLimb(-0.095 * s, 0.46 * s, -0.06 * s, -0.095 * s, 0.06 * s, -0.07 * s, 0.056 * s, 0.044 * s, pantsMat);
+    addLimb(0.095 * s, hipY, 0.01 * s, 0.095 * s, 0.46 * s, 0.03 * s, 0.072 * s, 0.058 * s, pantsMat);
+    addLimb(0.095 * s, 0.46 * s, 0.03 * s, 0.095 * s, 0.06 * s, 0.07 * s, 0.056 * s, 0.044 * s, pantsMat);
+    const pelvis = new THREE.Mesh(new THREE.BoxGeometry(0.28 * s, 0.12 * s, 0.17 * s), pantsMat);
+    pelvis.position.set(0, hipY, 0); g.add(pelvis);
+    const torsoH = 0.46 * s;
+    const torso = new THREE.Mesh(makeTaperedBox(0.30 * s, torsoH, 0.19 * s, 1.24, 1.05), jacketMat);
+    torso.position.set(0, hipY + 0.05 * s + torsoH * 0.5, 0); torso.castShadow = true; g.add(torso);
+    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.088 * s, 0.11 * s, 0.045 * s, 12), accentMat);
+    collar.position.set(0, hipY + 0.05 * s + torsoH + 0.01 * s, 0); g.add(collar);
+    const shY = hipY + 0.05 * s + torsoH - 0.05 * s;
+    addLimb(-0.195 * s, shY, 0, -0.22 * s, 1.09 * s, 0.06 * s, 0.048 * s, 0.040 * s, jacketMat);
+    addLimb(-0.22 * s, 1.09 * s, 0.06 * s, -0.21 * s, 0.84 * s, 0.09 * s, 0.038 * s, 0.031 * s, jacketMat);
+    addLimb(0.195 * s, shY, 0, 0.22 * s, 1.09 * s, -0.06 * s, 0.048 * s, 0.040 * s, jacketMat);
+    addLimb(0.22 * s, 1.09 * s, -0.06 * s, 0.21 * s, 0.84 * s, -0.10 * s, 0.038 * s, 0.031 * s, jacketMat);
+    const neckY = hipY + 0.05 * s + torsoH + 0.065 * s;
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.048 * s, 0.056 * s, 0.08 * s, 10), skinMat);
+    neck.position.set(0, neckY, 0); g.add(neck);
+    const headY = neckY + 0.135 * s;
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.112 * s, 16, 14), skinMat);
+    head.position.set(0, headY, -0.008 * s); head.scale.set(0.92, 1.06, 0.96); head.castShadow = true; g.add(head);
+    const hair = new THREE.Mesh(new THREE.SphereGeometry(0.118 * s, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.56), hairMat);
+    hair.position.set(0, headY + 0.012 * s, 0.005 * s); hair.rotation.x = 0.22; g.add(hair);
   }
   return g;
 }
@@ -1335,23 +1430,23 @@ function initWebGL() {
   worldGroup = new THREE.Group();
   scene.add(worldGroup);
 
-  // Ground shoulder material (grass/earth) with subtle roughness
-  groundMat = new THREE.MeshStandardMaterial({ color: 0x1d2722, roughness: 0.98, metalness: 0.02 });
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(320, 1160), groundMat);
-  ground.rotation.x = -Math.PI / 2; ground.position.set(0, -0.03, -ROAD_CENTER); ground.receiveShadow = true; worldGroup.add(ground);
+  // Seamless atmospheric ground plane + feathered-edge PBR asphalt road (no harsh black side borders)
+  groundMat = new THREE.MeshStandardMaterial({ color: 0x2a333f, roughness: 0.96, metalness: 0.03, envMapIntensity: 0.42 });
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(360, 1160), groundMat);
+  ground.rotation.x = -Math.PI / 2; ground.position.set(0, -0.02, -ROAD_CENTER); ground.receiveShadow = true; worldGroup.add(ground);
 
-  // PBR asphalt road with procedural colour + roughness maps (static: texture offsets never change)
   roadMat = new THREE.MeshStandardMaterial({
-    color: 0xffffff, metalness: 0.08, roughness: 0.95,
-    map: asphaltMaps.colorMap, roughnessMap: asphaltMaps.roughMap,
-    envMapIntensity: 0.55,
+    color: 0xffffff, metalness: 0.06, roughness: 0.92,
+    map: asphaltMaps.colorMap, roughnessMap: asphaltMaps.roughMap, alphaMap: asphaltMaps.featherMap,
+    transparent: true, depthWrite: false, envMapIntensity: 0.58,
   });
-  asphaltMaps.colorMap.repeat.set(1, ROAD_LEN / 17.5);
-  asphaltMaps.roughMap.repeat.set(1, ROAD_LEN / 17.5);
-  const road = new THREE.Mesh(new THREE.PlaneGeometry(22, ROAD_LEN), roadMat);
-  road.rotation.x = -Math.PI / 2; road.position.set(0, 0, -ROAD_CENTER); road.receiveShadow = true; worldGroup.add(road);
+  asphaltMaps.colorMap.repeat.set(1.2, ROAD_LEN / 16.0);
+  asphaltMaps.roughMap.repeat.set(1.2, ROAD_LEN / 16.0);
+  asphaltMaps.featherMap.repeat.set(1, 1);
+  const road = new THREE.Mesh(new THREE.PlaneGeometry(28, ROAD_LEN), roadMat);
+  road.rotation.x = -Math.PI / 2; road.position.set(0, 0.002, -ROAD_CENTER); road.receiveShadow = true; worldGroup.add(road);
 
-  // Curbs & edge lines (attached to fake envGroup so default view stays clean)
+  // Curbs, edge lines & straight ticks (attached to fake envGroup so default view stays clean)
   const fakeRoadDetails = [];
   const curbMat = new THREE.MeshStandardMaterial({ color: 0x6b747d, roughness: 0.85 });
   for (const side of [-1, 1]) {
@@ -1359,7 +1454,6 @@ function initWebGL() {
     curb.position.set(side * 11.2, 0.06, -ROAD_CENTER); curb.receiveShadow = true; fakeRoadDetails.push(curb);
   }
 
-  // Road edges & distance markers (every 10 m, fixed in the world like expansion joints)
   const gridMat = new THREE.MeshBasicMaterial({ color: 0x86aec4, transparent: true, opacity: 0.12, depthWrite: false });
   const tickGeo = new THREE.PlaneGeometry(22, 0.12);
   tickGeo.rotateX(-Math.PI / 2);
@@ -1372,7 +1466,7 @@ function initWebGL() {
   }
   tickMesh.instanceMatrix.needsUpdate = true;
   roadTicks.push(tickMesh);
-  worldGroup.add(tickMesh);
+  fakeRoadDetails.push(tickMesh);
   const edgeMat = new THREE.MeshBasicMaterial({ color: 0xdfe8ef, transparent: true, opacity: 0.42 });
   for (const side of [-11, 11]) {
     const edge = new THREE.Mesh(new THREE.PlaneGeometry(0.14, ROAD_LEN), edgeMat);
@@ -1454,12 +1548,13 @@ function initWebGL() {
       "  vec4 mvPos = modelViewMatrix * vec4(position, 1.0);",
       "  float camDist = max(1.0, -mvPos.z);",
       "  float fwdDist = max(0.0, -position.z);",
-      "  float worldSize = uAdaptiveMode > 0.5 ? clamp(0.10 + fwdDist * 0.0115, 0.16, 0.92) * uPointScale : 0.165 * uPointScale;",
-      "  gl_PointSize = clamp((worldSize * 540.0 * uPixelRatio) / camDist, uMinPx * uPixelRatio, uMaxPx * uPixelRatio);",
+      "  float worldSize = uAdaptiveMode > 0.5 ? clamp(0.14 + fwdDist * 0.013, 0.20, 1.05) * uPointScale : clamp(0.18 + fwdDist * 0.0045, 0.18, 0.44) * uPointScale;",
+      "  gl_PointSize = clamp((worldSize * 560.0 * uPixelRatio) / camDist, uMinPx * uPixelRatio, uMaxPx * uPixelRatio);",
       "  float laneFade = (position.y < 0.24 && uAdaptiveMode > 0.5) ? smoothstep(5.5, 9.0, abs(position.x)) : 1.0;",
-      "  float farFade = 1.0 - smoothstep(58.0, 86.0, fwdDist);",
-      "  vColor = mix(aColorRgb, aColorHeight, uColorMix);",
-      "  vAlpha = mix(0.35, 1.0, laneFade) * farFade;",
+      "  float farFade = 1.0 - smoothstep(56.0, 86.0, fwdDist);",
+      "  vec3 baseCol = mix(aColorRgb, aColorHeight, uColorMix);",
+      "  vColor = clamp(pow(max(baseCol, vec3(0.001)), vec3(0.94)) * 1.07, 0.0, 1.0);",
+      "  vAlpha = mix(0.32, 1.0, laneFade) * farFade;",
       "  vFogDepth = -mvPos.z;",
       "  gl_Position = projectionMatrix * mvPos;",
       "}",
@@ -1475,9 +1570,10 @@ function initWebGL() {
       "  vec2 c = gl_PointCoord - vec2(0.5);",
       "  float r2 = dot(c, c);",
       "  if (r2 > 0.25) discard;",
-      "  float disc = smoothstep(0.25, 0.04, r2);",
-      "  float alpha = disc * vAlpha * uOpacity;",
-      "  if (alpha < 0.04) discard;",
+      "  // Soft Gaussian splat radial falloff for smooth volumetric point continuity",
+      "  float gauss = exp(-r2 * 11.5);",
+      "  float alpha = smoothstep(0.055, 0.92, gauss) * vAlpha * uOpacity;",
+      "  if (alpha < 0.045) discard;",
       "  float fogFactor = 1.0 - exp(-uFogDensity * uFogDensity * vFogDepth * vFogDepth);",
       "  vec3 col = mix(vColor, uFogColor, clamp(fogFactor, 0.0, 1.0));",
       "  gl_FragColor = vec4(col, alpha);",
@@ -1493,10 +1589,10 @@ function initWebGL() {
   envRgbCtx = envRgbCanvas.getContext("2d", { willReadFrequently: true });
   envDepthImg = new Image();
   envRgbImg = new Image();
-  envLidarBuf = new ArrayBuffer(ENV_CLOUD_MAX_PTS * 6);
+  envLidarBuf = new ArrayBuffer(ENV_LIDAR_FRAME_PTS * 6);
   envLidarU8 = new Uint8Array(envLidarBuf);
   envLidarI16 = new Int16Array(envLidarBuf);
-  envLidarRgbU8 = new Uint8Array(ENV_CLOUD_MAX_PTS * 3);
+  envLidarRgbU8 = new Uint8Array(ENV_LIDAR_FRAME_PTS * 3);
 
   laneGlowMat = new THREE.MeshBasicMaterial({ color: 0xf2d372, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
   laneCoreMat = new THREE.MeshBasicMaterial({ map: paintTex, color: 0xf7e7ac, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false, toneMapped: false });
@@ -1689,16 +1785,28 @@ function initWebGL() {
       sunLight.target.position.set(carX, 0, -envTravel - 18);
     }
 
-    // Smooth per-entity lerp toward target position & heading at 60 FPS
+    // Static world-anchored asphalt road: egoGroup & camera travel over it at true 1:1 physical speed
+    // (never counter-scroll asphaltMaps.offset.y, which would cancel ego forward motion!)
+
+    // Smooth per-entity lerp toward target position & heading at 60 FPS + fade-in/out anti-flicker
     const entLerp = 1.0 - Math.exp(-dt * 14.0);
+    const fadeRate = dt * 5.5;
     let cipvShown = false;
     const pulse = 0.5 + 0.5 * Math.sin(now * 0.008);
     const alertLevel = activeRiskLevel;
     const cipvEntry = activeCipvKey ? entityPool.get(activeCipvKey) : null;
+    const toRelease = [];
     entityPool.forEach(entry => {
       entry.curX = lerp(entry.curX, entry.targetX, entLerp);
       entry.curZ = lerp(entry.curZ, entry.targetZ, entLerp);
       entry.curYaw = lerpAngle(entry.curYaw, entry.targetYaw, entLerp);
+      if (entry.dying) {
+        entry.fade = Math.max(0, (entry.fade !== undefined ? entry.fade : 1.0) - fadeRate);
+        if (entry.fade <= 0.02) { toRelease.push(entry); return; }
+      } else {
+        entry.fade = Math.min(1.0, (entry.fade !== undefined ? entry.fade : 1.0) + fadeRate);
+      }
+      applyEntityScale(entry, entry.breadth, entry.len, entry.tall || 1.55, entry.fade);
       entry.mesh.position.set(entry.curX, 0, -entry.curZ);
       entry.mesh.rotation.y = entry.cat === 0 ? -entry.curYaw : 0;
       if (entry.cat === 0 && entry.mesh.userData.wheels) {
@@ -1723,6 +1831,10 @@ function initWebGL() {
         cipvShown = true;
       }
     });
+    for (let i = 0; i < toRelease.length; i++) {
+      releaseEntity(toRelease[i]);
+      entityPool.delete(toRelease[i].key);
+    }
     if (!cipvShown && cipvRingMesh) cipvRingMesh.visible = false;
 
     // Floating CIPV tag projected from 3D position
@@ -1757,19 +1869,18 @@ function initWebGL() {
     camCur.yaw += (camTarget.yaw - camCur.yaw) * camLerp;
     camCur.pitch += (camTarget.pitch - camCur.pitch) * camLerp;
     camCur.dist += (camTarget.dist - camCur.dist) * camLerp;
-    // Follow camera: a spring-damped rig rides with the car in world space. The car stays
-    // framed while the world-anchored road, lane markings and roadside stream past it.
-    camFollowX += (carX - camFollowX) * (1 - Math.exp(-dt * 6.0));
-    camFollowT += (envTravel - camFollowT) * (1 - Math.exp(-dt * 10.0));
-    const camYaw = camCur.yaw + egoSteer * 0.30;
-    const camRoll = egoRoll * 0.55 + vRoll * 0.5;
-    const camBob = vib * 0.005 * Math.sin(envTravel * 2.3 + 0.5) + joint * 0.009;
-    const lookZ = -10.5;
+    // Follow camera: spring-damped low cinematic Tesla FSD rear-chase rig
+    camFollowX += (carX - camFollowX) * (1 - Math.exp(-dt * 5.2));
+    camFollowT += (envTravel - camFollowT) * (1 - Math.exp(-dt * 9.0));
+    const camYaw = camCur.yaw + egoSteer * 0.28;
+    const camRoll = egoRoll * 0.52 + vRoll * 0.45;
+    const camBob = vib * 0.004 * Math.sin(envTravel * 2.3 + 0.5) + joint * 0.007;
+    const lookZ = -12.0;
     const horiz = Math.cos(camCur.pitch) * camCur.dist;
-    const cy = Math.max(1.55, Math.sin(camCur.pitch) * camCur.dist + 0.95);
-    camera.position.set(camFollowX + Math.sin(camYaw) * horiz, cy + heave * 0.5 + camBob, -camFollowT + Math.cos(camYaw) * horiz + lookZ * 0.28);
+    const cy = Math.max(1.35, Math.sin(camCur.pitch) * camCur.dist + 0.85);
+    camera.position.set(camFollowX + Math.sin(camYaw) * horiz, cy + heave * 0.45 + camBob, -camFollowT + Math.cos(camYaw) * horiz + lookZ * 0.24);
     camera.up.set(Math.sin(camRoll), Math.cos(camRoll), 0);
-    camera.lookAt(camFollowX, 0.72, -camFollowT + lookZ);
+    camera.lookAt(camFollowX, 0.78, -camFollowT + lookZ);
     // Speed-dependent field of view (widens slightly as the car picks up speed)
     const fovT = 48 + 3.0 * Math.min(1.0, speed01);
     if (Math.abs(camera.fov - fovT) > 0.02) {
@@ -1829,32 +1940,18 @@ function updateChevrons(pts2d) {
     }
     acc += segLen;
   }
-  // Only rise when curvature / lateral drift is clearly present
-  const first = pts2d[0], last = pts2d[pts2d.length - 1];
-  const dz = Math.max(1e-3, last[1] - first[1]);
-  let maxDev = 0;
-  for (let i = 1; i < pts2d.length - 1; i++) {
-    const k = (pts2d[i][1] - first[1]) / dz;
-    const xLine = lerp(first[0], last[0], k);
-    maxDev = Math.max(maxDev, Math.abs(pts2d[i][0] - xLine));
-  }
-  const trend = Math.abs(last[0] - first[0]);
-  chevronsVisible = (maxDev > 0.28 || trend > 0.75);
-  if (!chevronsVisible) {
-    for (const c of chevronPool) c.visible = false;
-    return;
-  }
+  // Show sleek animated guidance chevrons whenever a valid ego path exists
+  chevronsVisible = samples.length > 0;
   for (let i = 0; i < chevronPool.length; i++) {
     const chev = chevronPool[i];
     if (i < samples.length) {
       const s = samples[i];
       chev.position.set(s.x, 0.062, -s.z);
       chev.rotation.set(-Math.PI / 2, 0, 0);
-      chev.scale.setScalar(1);
-      // orient flat chevron (texture points up = -Z) along heading
+      chev.scale.setScalar(0.82);
       chev.rotation.order = "YXZ";
       chev.rotation.y = s.heading;
-      chev.visible = chevronsVisible;
+      chev.visible = true;
     } else {
       chev.visible = false;
     }
@@ -1875,11 +1972,35 @@ function updateTargetsInterpolated(idxA, idxB, frac, snap) {
     mapB.set(rowTrackKey(objsB[i], i), objsB[i]);
   }
 
+  const fps = Math.max(1.0, Number(replay.fps) || 10.0);
+  const frPrev = idxA > 0 ? replay.frames[idxA - 1] : null;
+  const mapPrev = new Map();
+  if (frPrev && frPrev.objects) {
+    for (let i = 0; i < frPrev.objects.length; i++) mapPrev.set(rowTrackKey(frPrev.objects[i], i), frPrev.objects[i]);
+  }
+  // Estimate ego speed from median closing rate of roadside vehicles (|x| > 2.2m)
+  const closeRates = [];
+  for (let i = 0; i < objsA.length; i++) {
+    const rA = objsA[i];
+    const k = rowTrackKey(rA, i);
+    const rP = mapPrev.get(k);
+    if (rP && Math.abs(rA[1]) > 2.2) {
+      const dz = (rP[2] - rA[2]) * fps;
+      if (dz > 1.5 && dz < 32.0) closeRates.push(dz);
+    }
+  }
+  if (closeRates.length >= 2) {
+    closeRates.sort((a, b) => a - b);
+    const med = closeRates[Math.floor(closeRates.length / 2)];
+    egoSpeedEst = lerp(egoSpeedEst, med, 0.25);
+  }
+
   const seenKeys = new Set();
   for (let i = 0; i < objsA.length; i++) {
     const rowA = objsA[i];
     const key = rowTrackKey(rowA, i);
     const rowB = (frac > 0 && idxB !== idxA) ? mapB.get(key) : null;
+    const rowP = mapPrev.get(key);
     const cat = rowA[0];
     const x = rowB ? lerp(rowA[1], rowB[1], frac) : rowA[1];
     const z = rowB ? lerp(rowA[2], rowB[2], frac) : rowA[2];
@@ -1887,6 +2008,12 @@ function updateTargetsInterpolated(idxA, idxB, frac, snap) {
     const l = rowB ? lerp(rowA[4], rowB[4], frac) : rowA[4];
     const t = rowB ? lerp(rowA[5], rowB[5], frac) : rowA[5];
     const yaw = rowB ? lerpAngle(rowA[6] || 0, rowB[6] || 0, frac) : (rowA[6] || 0);
+    // 2D relative velocity (vx, vz) in m/s from adjacent track observations
+    let instVx = 0, instVz = 0, hasVel = false;
+    if (rowB) { instVx = (rowB[1] - rowA[1]) * fps; instVz = (rowB[2] - rowA[2]) * fps; hasVel = true; }
+    else if (rowP) { instVx = (rowA[1] - rowP[1]) * fps; instVz = (rowA[2] - rowP[2]) * fps; hasVel = true; }
+    instVx = Math.max(-18, Math.min(18, instVx));
+    instVz = Math.max(-35, Math.min(35, instVz));
     const isHeavy = (cat === 0 && l >= 6.5);
     const bucket = poolBucketFor(cat, isHeavy);
 
@@ -1898,9 +2025,11 @@ function updateTargetsInterpolated(idxA, idxB, frac, snap) {
       const trail = acquireTrail();
       entry = {
         key, cat, bucket, mesh, trail, trailPts: [[carX + x, envTravel + z]],
-        breadth: b, len: l,
+        breadth: b, len: l, tall: t,
         curX: x, curZ: z, curYaw: yaw,
         targetX: x, targetZ: z, targetYaw: yaw,
+        vx: hasVel ? instVx : 0, vz: hasVel ? instVz : 0, motion: "parked",
+        fade: snap ? 1.0 : 0.12, dying: false,
         wasAlert: false,
       };
       entityPool.set(key, entry);
@@ -1909,13 +2038,20 @@ function updateTargetsInterpolated(idxA, idxB, frac, snap) {
     } else if (snap) {
       entry.curX = x; entry.curZ = z; entry.curYaw = yaw;
       entry.targetX = x; entry.targetZ = z; entry.targetYaw = yaw;
-      entry.breadth = b; entry.len = l;
+      entry.breadth = b; entry.len = l; entry.tall = t;
+      if (hasVel) { entry.vx = instVx; entry.vz = instVz; }
+      entry.fade = 1.0; entry.dying = false;
       entry.trailPts = [[carX + x, envTravel + z]];
       entry.mesh.position.set(x, 0, -z);
       entry.mesh.rotation.y = cat === 0 ? -yaw : 0;
     } else {
       entry.targetX = x; entry.targetZ = z; entry.targetYaw = yaw;
-      entry.breadth = b; entry.len = l;
+      entry.breadth = b; entry.len = l; entry.tall = t;
+      if (hasVel) {
+        entry.vx = lerp(entry.vx || 0, instVx, 0.35);
+        entry.vz = lerp(entry.vz || 0, instVz, 0.35);
+      }
+      entry.dying = false;
       const lastPt = entry.trailPts[entry.trailPts.length - 1];
       const wx = carX + x, wF = envTravel + z;
       if (!lastPt || Math.hypot(wx - lastPt[0], wF - lastPt[1]) >= 0.35) {
@@ -1923,22 +2059,44 @@ function updateTargetsInterpolated(idxA, idxB, frac, snap) {
         if (entry.trailPts.length > TRAIL_MAX_PTS) entry.trailPts.shift();
       }
     }
+    // Classify vehicle motion in world frame: parked vs same_dir vs oncoming
+    if (cat === 0 && hasVel) {
+      const worldVz = entry.vz + egoSpeedEst;
+      const worldSpd = Math.hypot(entry.vx, worldVz);
+      if (Math.abs(yaw) > 2.1 && entry.vz < -egoSpeedEst - 1.8) entry.motion = "oncoming";
+      else if (worldVz < -2.4) entry.motion = "oncoming";
+      else if (worldSpd >= 2.6 && worldVz >= 2.2) entry.motion = "same_dir";
+      else entry.motion = "parked";
+    } else {
+      entry.motion = "parked";
+    }
     entry.mesh.visible = true;
-    applyEntityScale(entry, b, l, t);
+    applyEntityScale(entry, b, l, t, entry.fade);
     updateTrailGeometry(entry.trail, entry.trailPts);
   }
 
-  // Hide and recycle disappeared track_id meshes without calling dispose()
+  // Smooth fade-out on disappeared track_id during playback; instant release on seek snap
   for (const [key, entry] of entityPool.entries()) {
     if (!seenKeys.has(key)) {
-      releaseEntity(entry);
-      entityPool.delete(key);
+      if (snap) {
+        releaseEntity(entry);
+        entityPool.delete(key);
+      } else {
+        entry.dying = true;
+      }
     }
   }
 
   const cipv = frA.cipv || {};
   activeCipvKey = cipv.has_cipv && cipv.track_id !== null && cipv.track_id !== undefined ? "tid_" + cipv.track_id : null;
   activeRiskLevel = cipv.risk_level || "safe";
+  // Smart CIPV filter: suppress false CAUTION caused by narrow-street curbside parked cars
+  if (activeCipvKey && activeRiskLevel === "caution") {
+    const ce = entityPool.get(activeCipvKey);
+    if (ce && ce.motion === "parked" && Math.abs(ce.targetX) > 1.20) {
+      activeRiskLevel = "safe";
+    }
+  }
   const pal = riskPalette(activeRiskLevel);
 
   // Smoothly interpolate ego driving corridor ribbon (25-40m, capped cleanly near CIPV lead vehicle)
@@ -1959,9 +2117,15 @@ function updateTargetsInterpolated(idxA, idxB, frac, snap) {
     for (let i = 0; i < epCur.length; i++) { if (epCur[i][1] >= 10.0) { ref = epCur[i]; break; } }
     if (ref[1] > 2.5) pathSteer = Math.max(-0.24, Math.min(0.24, Math.atan2(-ref[0], ref[1]) * 1.3));
   }
-  updateRibbonGeometry(pathOuterMesh, epCur, z => Math.max(0.55, 1.05 - z * 0.010), 0.045, true, pal.outer, pal.far, true, 0.95);
-  updateRibbonGeometry(pathCoreMesh, epCur, z => Math.max(0.08, 0.115 - z * 0.0007), 0.052, true, pal.core, pal.far, true, 1.0);
-  updateChevrons(epCur);
+  if (showEgoPath) {
+    updateRibbonGeometry(pathOuterMesh, epCur, z => Math.max(0.68, 1.18 - z * 0.011), 0.044, true, pal.outer, pal.far, true, 0.72);
+    updateRibbonGeometry(pathCoreMesh, epCur, z => Math.max(0.28, 0.56 - z * 0.006), 0.052, true, pal.core, pal.far, true, 0.92);
+    updateChevrons(epCur);
+  } else {
+    if (pathOuterMesh) pathOuterMesh.visible = false;
+    if (pathCoreMesh) pathCoreMesh.visible = false;
+    for (const c of chevronPool) c.visible = false;
+  }
 }
 
 // Midpoint of the adjacent lane-line pair bracketing the ego, sampled ahead of the car.
@@ -2183,55 +2347,95 @@ function updateEnvPointCloud(fr, idx) {
   const capT = idx * (13.5 / (replay.fps || 10));
   if (typeof fr.lidar_pts_b64 === "string" && fr.lidar_pts_b64.length > 0) {
     envLoadToken++;
-    let bin;
-    try { bin = atob(fr.lidar_pts_b64); } catch (_) { envPointsGeo.setDrawRange(0, 0); return; }
-    const nBytes = Math.min(bin.length, ENV_CLOUD_MAX_PTS * 6);
-    for (let i = 0; i < nBytes; i++) envLidarU8[i] = bin.charCodeAt(i);
-    const nPts = Math.min(ENV_CLOUD_MAX_PTS, Math.floor(nBytes / 6));
-    const invScale = 1.0 / (Number(fr.lidar_scale) || 100.0);
-    let hasRgb = false;
-    if (typeof fr.lidar_rgb_b64 === "string" && fr.lidar_rgb_b64.length > 0) {
-      try {
-        const rbin = atob(fr.lidar_rgb_b64);
-        const rn = Math.min(rbin.length, nPts * 3);
-        if (rn >= nPts * 3) {
-          for (let i = 0; i < rn; i++) envLidarRgbU8[i] = rbin.charCodeAt(i);
-          hasRgb = true;
+    // Estimate ego motion step & detect sharp turns to prevent rotational ghosting
+    const fps = Math.max(1.0, Number(replay.fps) || 10.0);
+    let stepDz = Math.max(0.2, Math.min(2.8, egoSpeedEst / fps));
+    let stepDx = 0.0;
+    let sharpTurn = false;
+    if (idx > 0 && replay.frames[idx - 1]) {
+      const oCur = fr.objects || [], oPrv = replay.frames[idx - 1].objects || [];
+      const pMap = new Map();
+      for (let j = 0; j < oPrv.length; j++) pMap.set(rowTrackKey(oPrv[j], j), oPrv[j]);
+      const dxs = [], dzs = [];
+      for (let j = 0; j < oCur.length; j++) {
+        const pr = pMap.get(rowTrackKey(oCur[j], j));
+        if (pr && Math.abs(oCur[j][1]) > 2.0) {
+          dxs.push(oCur[j][1] - pr[1]);
+          dzs.push(pr[2] - oCur[j][2]);
         }
-      } catch (_) { hasRgb = false; }
+      }
+      if (dxs.length >= 2) {
+        dxs.sort((a, b) => a - b); dzs.sort((a, b) => a - b);
+        stepDx = dxs[Math.floor(dxs.length / 2)];
+        const mDz = dzs[Math.floor(dzs.length / 2)];
+        if (mDz > 0.1 && mDz < 3.2) stepDz = mDz;
+        if (Math.abs(stepDx) > 0.28) sharpTurn = true;
+      }
     }
-    for (let i = 0; i < nPts; i++) {
-      const o = i * 3;
-      const xr = envLidarI16[o] * invScale;
-      const yu = envLidarI16[o + 1] * invScale;
-      const zf = envLidarI16[o + 2] * invScale;
-      envPosArr[o] = xr;
-      envPosArr[o + 1] = Math.max(0.02, yu);
-      envPosArr[o + 2] = -zf;
-      setHeightColor(envColHeightArr, o, yu);
-      if (hasRgb) {
-        envColRgbArr[o] = envLidarRgbU8[o] / 255.0;
-        envColRgbArr[o + 1] = envLidarRgbU8[o + 1] / 255.0;
-        envColRgbArr[o + 2] = envLidarRgbU8[o + 2] / 255.0;
-      } else {
-        envColRgbArr[o] = envColHeightArr[o];
-        envColRgbArr[o + 1] = envColHeightArr[o + 1];
-        envColRgbArr[o + 2] = envColHeightArr[o + 2];
+    // Accumulate 3 consecutive frames (~18,000 real true-color LiDAR pts) on straight/gentle roads; 1 frame on sharp turns
+    const accumN = sharpTurn ? 1 : 3;
+    let totalPts = 0;
+    for (let k = 0; k < accumN; k++) {
+      const fIdx = idx - k;
+      if (fIdx < 0) break;
+      const fObj = replay.frames[fIdx];
+      if (!fObj || typeof fObj.lidar_pts_b64 !== "string" || !fObj.lidar_pts_b64.length) continue;
+      let bin;
+      try { bin = atob(fObj.lidar_pts_b64); } catch (_) { continue; }
+      const nBytes = Math.min(bin.length, ENV_LIDAR_FRAME_PTS * 6);
+      for (let i = 0; i < nBytes; i++) envLidarU8[i] = bin.charCodeAt(i);
+      const nPts = Math.min(ENV_LIDAR_FRAME_PTS, Math.floor(nBytes / 6));
+      const invScale = 1.0 / (Number(fObj.lidar_scale) || 100.0);
+      let hasRgb = false;
+      if (typeof fObj.lidar_rgb_b64 === "string" && fObj.lidar_rgb_b64.length > 0) {
+        try {
+          const rbin = atob(fObj.lidar_rgb_b64);
+          const rn = Math.min(rbin.length, nPts * 3);
+          if (rn >= nPts * 3) {
+            for (let i = 0; i < rn; i++) envLidarRgbU8[i] = rbin.charCodeAt(i);
+            hasRgb = true;
+          }
+        } catch (_) { hasRgb = false; }
+      }
+      const compX = k * stepDx;
+      const compZ = k * stepDz;
+      const ageDim = k === 0 ? 1.0 : (k === 1 ? 0.94 : 0.88);
+      for (let i = 0; i < nPts && totalPts < ENV_CLOUD_MAX_PTS; i++) {
+        const si = i * 3;
+        const xr = envLidarI16[si] * invScale + compX;
+        const yu = envLidarI16[si + 1] * invScale;
+        const zf = envLidarI16[si + 2] * invScale - compZ;
+        if (k > 0 && zf < 1.5) continue;
+        const di = totalPts * 3;
+        envPosArr[di] = xr;
+        envPosArr[di + 1] = Math.max(0.02, yu);
+        envPosArr[di + 2] = -zf;
+        setHeightColor(envColHeightArr, di, yu);
+        if (hasRgb) {
+          envColRgbArr[di] = (envLidarRgbU8[si] / 255.0) * ageDim;
+          envColRgbArr[di + 1] = (envLidarRgbU8[si + 1] / 255.0) * ageDim;
+          envColRgbArr[di + 2] = (envLidarRgbU8[si + 2] / 255.0) * ageDim;
+        } else {
+          envColRgbArr[di] = envColHeightArr[di] * ageDim;
+          envColRgbArr[di + 1] = envColHeightArr[di + 1] * ageDim;
+          envColRgbArr[di + 2] = envColHeightArr[di + 2] * ageDim;
+        }
+        totalPts++;
       }
     }
     envCloudAnchorX = capX;
     envCloudAnchorTravel = capT;
     if (envPointsMat && envPointsMat.uniforms) {
       envPointsMat.uniforms.uAdaptiveMode.value = 0.0;
-      envPointsMat.uniforms.uPointScale.value = 1.0;
+      envPointsMat.uniforms.uPointScale.value = 1.05;
       envPointsMat.uniforms.uMinPx.value = 2.0;
-      envPointsMat.uniforms.uMaxPx.value = 11.0;
-      envPointsMat.uniforms.uOpacity.value = 0.94;
+      envPointsMat.uniforms.uMaxPx.value = 11.5;
+      envPointsMat.uniforms.uOpacity.value = 0.92;
     }
     envPosAttr.needsUpdate = true;
     envColRgbAttr.needsUpdate = true;
     envColHeightAttr.needsUpdate = true;
-    envPointsGeo.setDrawRange(0, nPts);
+    envPointsGeo.setDrawRange(0, totalPts);
     return;
   }
   if (typeof fr.env_depth_b64 === "string" && fr.env_depth_b64.length > 0) {
@@ -2352,6 +2556,19 @@ function syncHud(idx) {
   if (imgSrc) {
     if (front.getAttribute("src") !== imgSrc) front.src = imgSrc;
     pipBox.classList.remove("no-img");
+    // Pre-decode next 3 frames off-screen so 960px JPEG swaps never hitch the main thread
+    if (!window.__pipPreload) window.__pipPreload = [new Image(), new Image(), new Image()];
+    for (let k = 1; k <= 3; k++) {
+      const nf = replay.frames[frameIndex + k];
+      if (nf && typeof nf.image === "string" && nf.image.length > 0) {
+        const im = window.__pipPreload[k - 1];
+        const ns = "data:image/jpeg;base64," + nf.image;
+        if (im.getAttribute("src") !== ns) {
+          im.src = ns;
+          if (typeof im.decode === "function") im.decode().catch(() => {});
+        }
+      }
+    }
   } else {
     if (front.hasAttribute("src")) front.removeAttribute("src");
     pipBox.classList.add("no-img");
@@ -2448,25 +2665,8 @@ document.querySelectorAll("[data-speed]").forEach(btn => {
   });
 });
 
-// Theme controls (auto follows per-frame lighting; manual overrides)
-function setThemePref(pref) {
-  themePref = pref;
-  ["thAuto", "thDay", "thDusk", "thNight"].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.classList.toggle("active", id === "th" + pref.charAt(0).toUpperCase() + pref.slice(1));
-  });
-  const tg = document.getElementById("tgTheme");
-  if (tg) tg.textContent = "主题: " + ({ auto: "自动", day: "白天", dusk: "黄昏", night: "夜晚" }[pref] || "自动");
-  syncHud(frameIndex);
-}
-document.getElementById("thAuto").onclick = () => setThemePref("auto");
-document.getElementById("thDay").onclick = () => setThemePref("day");
-document.getElementById("thDusk").onclick = () => setThemePref("dusk");
-document.getElementById("thNight").onclick = () => setThemePref("night");
-document.getElementById("tgTheme").onclick = () => {
-  const order = ["auto", "day", "dusk", "night"];
-  setThemePref(order[(order.indexOf(themePref) + 1) % order.length]);
-};
+// Auto lighting sync: strictly follows per-frame detected video lighting (day/dusk/night)
+themePref = "auto";
 
 // Settings bubble (layers / legend / download)
 const settingsPanel = document.getElementById("settingsPanel");
@@ -2478,12 +2678,17 @@ btnSettings.addEventListener("click", e => {
 settingsPanel.addEventListener("click", e => e.stopPropagation());
 glWrap.addEventListener("pointerdown", e => { if (e.target.tagName !== "CANVAS") return; settingsPanel.classList.remove("open"); });
 
-// Layer toggles & draggable floating PiP state (3D stays 100% fullscreen)
+// Layer toggles & draggable/resizable floating PiP state (3D stays 100% fullscreen)
 let pipCustomPos = false, pipDragging = false, pipDragged = false;
 let pipDragStartX = 0, pipDragStartY = 0, pipOrigLeft = 0, pipOrigTop = 0;
+let pipResizing = false, pipResizeEdge = "bl", pipResizeStartX = 0, pipResizeOrigW = 0, pipResizeOrigRight = 0, pipResizeOrigLeft = 0;
 
 function clampPipToViewport() {
-  if (!pipCustomPos || !showPip || !pipBox) return;
+  if (!showPip || !pipBox) return;
+  const maxW = Math.max(220, window.innerWidth - 24);
+  const curW = parseFloat(pipBox.style.width);
+  if (Number.isFinite(curW) && curW > maxW) pipBox.style.width = maxW + "px";
+  if (!pipCustomPos) return;
   const maxL = Math.max(8, window.innerWidth - (pipBox.offsetWidth || 320) - 8);
   const maxT = Math.max(8, window.innerHeight - (pipBox.offsetHeight || 160) - 8);
   const curL = parseFloat(pipBox.style.left);
@@ -2496,6 +2701,7 @@ function clampPipToViewport() {
 
 function setPipExpanded(next) {
   pipExpanded = Boolean(next) && showPip;
+  pipBox.style.width = "";
   pipBox.classList.toggle("expanded", pipExpanded);
   const toggleBtn = document.getElementById("pipToggle");
   if (toggleBtn) toggleBtn.textContent = pipExpanded ? "缩小" : "放大";
@@ -2517,8 +2723,63 @@ function setPipVisible(next) {
   if (showPip) clampPipToViewport();
 }
 
+pipBox.querySelectorAll(".pip-resize").forEach(handle => {
+  handle.addEventListener("pointerdown", e => {
+    e.stopPropagation();
+    pipResizing = true;
+    pipDragged = true;
+    pipResizeEdge = handle.dataset.resize || "bl";
+    pipResizeStartX = e.clientX;
+    const rect = pipBox.getBoundingClientRect();
+    pipResizeOrigW = rect.width;
+    pipResizeOrigLeft = rect.left;
+    pipResizeOrigRight = rect.right;
+    pipBox.classList.add("resizing");
+    try { handle.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+  handle.addEventListener("pointermove", e => {
+    if (!pipResizing) return;
+    e.stopPropagation();
+    const dx = e.clientX - pipResizeStartX;
+    const minW = 220;
+    const maxW = Math.min(1180, Math.max(320, window.innerWidth - 24));
+    if (pipResizeEdge === "bl") {
+      const nextW = Math.max(minW, Math.min(maxW, pipResizeOrigW - dx));
+      pipBox.style.width = nextW + "px";
+      if (pipCustomPos) {
+        const nextLeft = Math.max(8, Math.min(window.innerWidth - nextW - 8, pipResizeOrigRight - nextW));
+        pipBox.style.left = nextLeft + "px";
+      }
+    } else {
+      const nextW = Math.max(minW, Math.min(maxW, pipResizeOrigW + dx));
+      if (!pipCustomPos) {
+        pipCustomPos = true;
+        pipBox.style.right = "auto";
+        pipBox.style.left = Math.max(8, pipResizeOrigLeft) + "px";
+        pipBox.style.top = pipBox.getBoundingClientRect().top + "px";
+      }
+      const clampedW = Math.min(nextW, Math.max(minW, window.innerWidth - parseFloat(pipBox.style.left) - 8));
+      pipBox.style.width = clampedW + "px";
+    }
+    const isBig = (pipBox.offsetWidth || 0) >= 520;
+    pipExpanded = isBig;
+    const toggleBtn = document.getElementById("pipToggle");
+    if (toggleBtn) toggleBtn.textContent = isBig ? "缩小" : "放大";
+  });
+  const endResize = e => {
+    if (!pipResizing) return;
+    e.stopPropagation();
+    pipResizing = false;
+    pipBox.classList.remove("resizing");
+    try { handle.releasePointerCapture(e.pointerId); } catch (_) {}
+    clampPipToViewport();
+  };
+  handle.addEventListener("pointerup", endResize);
+  handle.addEventListener("pointercancel", endResize);
+});
+
 pipBox.addEventListener("pointerdown", e => {
-  if (e.target && e.target.closest("button")) return;
+  if (e.target && (e.target.closest("button") || e.target.closest(".pip-resize"))) return;
   pipDragging = true;
   pipDragged = false;
   pipDragStartX = e.clientX;
@@ -2579,10 +2840,18 @@ document.getElementById("tgCloudColor").onclick = e => {
   e.currentTarget.classList.toggle("on", cloudColorMode === "rgb");
   e.currentTarget.innerHTML = cloudColorMode === "rgb" ? "<i>◈</i>点云: 真彩" : "<i>◈</i>点云: 高度";
 };
-document.getElementById("tgTrails").onclick = e => {
-  showTrails = !showTrails;
-  if (useWebGL) trailGroup.visible = showTrails;
-  e.currentTarget.classList.toggle("on", showTrails);
+document.getElementById("tgEgoPath").onclick = e => {
+  showEgoPath = !showEgoPath;
+  if (useWebGL) {
+    if (!showEgoPath) {
+      if (pathOuterMesh) pathOuterMesh.visible = false;
+      if (pathCoreMesh) pathCoreMesh.visible = false;
+      for (const c of chevronPool) c.visible = false;
+    } else {
+      updateTargetsInterpolated(frameIndex, frameIndex, 0, true);
+    }
+  }
+  e.currentTarget.classList.toggle("on", showEgoPath);
 };
 document.getElementById("tgEnv").onclick = e => {
   showFakeEnv = !showFakeEnv;
