@@ -44,13 +44,18 @@ SHORT_FRAGMENT_CONFIG = LaneGeometryConfig(
 def white_dash_tracks(mask, config):
     """Fit aligned white dashes by their centres, including short distant dashes."""
     height, width = mask.shape
-    count, labels, stats, centres = cv2.connectedComponentsWithStats(mask)
+    top_y, bottom_y = int(height * config.road_start_y), int(height * config.road_end_y)
+    dash_top = max(int(height * config.horizon_y) + 1, top_y - round(height * 0.013))
+    y_off = dash_top if not mask[:dash_top].any() else 0
+    sub_mask = mask[y_off:bottom_y + 1] if (y_off > 0 or not mask[bottom_y + 1:].any()) else mask
+    count, labels, stats, centres = cv2.connectedComponentsWithStats(sub_mask)
     fragments = []
     for label in range(1, count):
-        left, top, w, h, area = stats[label]
+        left, top_rel, w, h, area = stats[label]
+        top = top_rel + y_off
         if not 9 <= area <= width*height*.004 or not 3 <= h <= height*.12:
             continue
-        y, x = np.where(labels[top:top+h, left:left+w] == label)
+        y, x = np.where(labels[top_rel:top_rel+h, left:left+w] == label)
         points = np.column_stack((x, y)).astype(np.float32)
         _, sides, _ = cv2.minAreaRect(points)
         if max(sides) < 1.5*max(1., min(sides)):
@@ -60,6 +65,7 @@ def white_dash_tracks(mask, config):
         if abs(vy) < minimum_vertical_direction:
             continue
         cx, cy = centres[label]
+        cy += y_off
         fragments.append((cx, cy, float(vx/vy), int(top), int(h), int(area), abs(vy) >= .24))
     tracks = []
     minimum_orientation_height = 7 if config.refine_lane_candidates else 9
@@ -125,15 +131,21 @@ def white_dash_tracks(mask, config):
 def wide_white_dash_tracks(mask, config):
     """Require three separate, similarly proportioned dashes for broader paint."""
     height, width = mask.shape
-    count, labels, stats, centres = cv2.connectedComponentsWithStats(mask)
+    top_y, bottom_y = int(height * config.road_start_y), int(height * config.road_end_y)
+    dash_top = max(int(height * config.horizon_y) + 1, top_y - round(height * 0.013))
+    y_off = dash_top if not mask[:dash_top].any() else 0
+    sub_mask = mask[y_off:bottom_y + 1] if (y_off > 0 or not mask[bottom_y + 1:].any()) else mask
+    count, labels, stats, centres = cv2.connectedComponentsWithStats(sub_mask)
     horizon = height*config.horizon_y
     fragments = []
     for label in range(1, count):
-        x, y, w, h, area = stats[label]
+        x, y_rel, w, h, area = stats[label]
+        y = y_rel + y_off
         if not 3 <= h <= height*.125 or not 12 <= area <= width*height*.0045:
             continue
-        region = labels[y:y+h, x:x+w] == label
+        region = labels[y_rel:y_rel+h, x:x+w] == label
         cx, cy = centres[label]
+        cy += y_off
         if cy <= horizon:
             continue
         relative_width = float(np.median(region.sum(axis=1)))/(cy-horizon)
@@ -226,17 +238,24 @@ def marking_width_evidence(paint_mask, points, horizon_y):
     widths, ratios = [], []
     # Near-horizon widths are dominated by a few pixels and compression.
     # Use the nearer half, where a stripe has measurable lateral extent.
-    for y in np.linspace(y1+(y2-y1)*.5, y2, 45):
-        x = x1+(y-y1)*slope
-        coordinates = np.rint(np.array([x, y])+offsets[:, None]*normal).astype(int)
-        valid = ((coordinates[:, 0] >= 0) & (coordinates[:, 0] < width)
-                 & (coordinates[:, 1] >= 0) & (coordinates[:, 1] < height))
-        painted = np.zeros(len(offsets), dtype=bool)
-        painted[valid] = paint_mask[coordinates[valid, 1], coordinates[valid, 0]] > 0
-        nearby = np.where(painted & (np.abs(offsets) <= 6))[0]
+    ys_sample = np.linspace(y1+(y2-y1)*.5, y2, 45)
+    xs_sample = x1+(ys_sample-y1)*slope
+    centers = np.column_stack((xs_sample, ys_sample))[:, None, :]
+    delta = (offsets[:, None]*normal)[None, :, :]
+    coords = np.rint(centers + delta).astype(int)
+    valid = ((coords[..., 0] >= 0) & (coords[..., 0] < width)
+             & (coords[..., 1] >= 0) & (coords[..., 1] < height))
+    painted_mat = np.zeros((45, len(offsets)), dtype=bool)
+    vy, vx = coords[..., 1][valid], coords[..., 0][valid]
+    painted_mat[valid] = paint_mask[vy, vx] > 0
+    near_mask = np.abs(offsets) <= 6
+    abs_offsets = np.abs(offsets)
+    for row_idx in range(45):
+        painted = painted_mat[row_idx]
+        nearby = np.where(painted & near_mask)[0]
         if not len(nearby):
             continue
-        centre = nearby[np.argmin(np.abs(offsets[nearby]))]
+        centre = nearby[np.argmin(abs_offsets[nearby])]
         left = right = int(centre)
         while left > 0 and painted[left-1]:
             left -= 1
@@ -244,7 +263,7 @@ def marking_width_evidence(paint_mask, points, horizon_y):
             right += 1
         painted_width = right-left+1
         widths.append(painted_width)
-        ratios.append(painted_width/max(1., y-horizon_y))
+        ratios.append(painted_width/max(1., ys_sample[row_idx]-horizon_y))
     return {'samples': len(widths),
             'median_width_pixels': float(np.median(widths)) if widths else None,
             'median_width_per_depth': float(np.median(ratios)) if ratios else None}
@@ -474,28 +493,70 @@ def detect_lane_geometry(image, config=None):
         raise ValueError('Image too small for lane geometry baseline')
     if not 0 <= config.horizon_y < config.road_start_y < config.road_end_y <= 1:
         raise ValueError('Invalid camera road-view bounds')
-    hls = cv2.cvtColor(image, cv2.COLOR_BGR2HLS)
-    hsv = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
-    lightness = hls[:, :, 1]
-    radius = max(9, int(round(width*.025)) | 1)
-    local_bright = cv2.morphologyEx(lightness, cv2.MORPH_TOPHAT,
-                                   cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (radius, radius)))
-    white = (lightness >= 145) & (hls[:, :, 2] <= 95) & (local_bright >= 18)
-    yellow = ((hsv[:, :, 0] >= 13) & (hsv[:, :, 0] <= 40)
-              & (hsv[:, :, 1] >= 75) & (hsv[:, :, 2] >= 95))
-    full_paint = ((lightness >= 130) & (hls[:, :, 2] <= 110)) | yellow
-    neutral_paint = (lightness >= 142) & (hsv[:, :, 1] <= 51)
-    yellow_paint = ((hsv[:, :, 0] >= 13) & (hsv[:, :, 0] <= 30)
-                    & (hsv[:, :, 1] >= 45) & (lightness >= 112))
-    mask = np.where(white | yellow, 255, 0).astype(np.uint8)
-    roi = np.zeros((height, width), dtype=np.uint8)
     top_y, bottom_y = int(height*config.road_start_y), int(height*config.road_end_y)
+    dash_top = max(int(height*config.horizon_y)+1, top_y-round(height*.013))
+    suppress_top = max(int(height*config.horizon_y)+1, round(height*(config.road_start_y-.02)))
+    suppress_bottom = min(height, round(height*(config.road_end_y+.035)))
+    radius = max(9, int(round(width*.025)) | 1)
+    pad = radius + max(20, round(width/24), int(round(height*.08))) + 4
+    band_top = max(0, min(top_y, dash_top, suppress_top) - pad)
+    band_bottom = min(height, max(bottom_y+1, suppress_bottom) + pad)
+
+    band = image[band_top:band_bottom]
+    band_hls = cv2.cvtColor(band, cv2.COLOR_BGR2HLS)
+    band_hsv = cv2.cvtColor(band, cv2.COLOR_BGR2HSV)
+    band_lightness = band_hls[:, :, 1]
+    th_pad = radius + 2
+    th_top = max(band_top, min(top_y, dash_top) - th_pad)
+    th_bottom = min(band_bottom, bottom_y + 1 + th_pad)
+    th_rel0 = th_top - band_top
+    th_rel1 = th_bottom - band_top
+    th_local_bright = cv2.morphologyEx(
+        band_lightness[th_rel0:th_rel1], cv2.MORPH_TOPHAT,
+        cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (radius, radius)),
+    )
+    band_local_bright = np.zeros_like(band_lightness)
+    band_local_bright[th_rel0:th_rel1] = th_local_bright
+    band_white = (band_lightness >= 145) & (band_hls[:, :, 2] <= 95) & (band_local_bright >= 18)
+    band_yellow = ((band_hsv[:, :, 0] >= 13) & (band_hsv[:, :, 0] <= 40)
+                   & (band_hsv[:, :, 1] >= 75) & (band_hsv[:, :, 2] >= 95))
+
+    lightness = np.zeros((height, width), dtype=np.uint8)
+    sat_hsv = np.zeros((height, width), dtype=np.uint8)
+    local_bright = np.zeros((height, width), dtype=np.uint8)
+    full_paint = np.zeros((height, width), dtype=bool)
+    neutral_paint = np.zeros((height, width), dtype=bool)
+    yellow_paint = np.zeros((height, width), dtype=bool)
+
+    lightness[band_top:band_bottom] = band_lightness
+    sat_hsv[band_top:band_bottom] = band_hsv[:, :, 1]
+    local_bright[band_top:band_bottom] = band_local_bright
+    full_paint[band_top:band_bottom] = ((band_lightness >= 130) & (band_hls[:, :, 2] <= 110)) | band_yellow
+    neutral_paint[band_top:band_bottom] = (band_lightness >= 142) & (band_hsv[:, :, 1] <= 51)
+    yellow_paint[band_top:band_bottom] = (
+        (band_hsv[:, :, 0] >= 13) & (band_hsv[:, :, 0] <= 30)
+        & (band_hsv[:, :, 1] >= 45) & (band_lightness >= 112)
+    )
+
     polygon = np.array([[int(width*.23), top_y], [int(width*.77), top_y],
                         [width-1, bottom_y], [0, bottom_y]], dtype=np.int32)
-    cv2.fillPoly(roi, [polygon], 255)
-    mask = cv2.bitwise_and(mask, roi)
-    fragment_mask = elongated_markings(mask, 2.5) if config.recover_dashed_fragments else None
-    mask = elongated_markings(mask, config.minimum_marking_aspect_ratio)
+    roi_sub = np.zeros((bottom_y + 1 - top_y, width), dtype=np.uint8)
+    poly_sub = polygon.copy()
+    poly_sub[:, 1] -= top_y
+    cv2.fillPoly(roi_sub, [poly_sub], 255)
+
+    rel_start = top_y - band_top
+    rel_end = bottom_y + 1 - band_top
+    sub_paint = np.where(band_white[rel_start:rel_end] | band_yellow[rel_start:rel_end], 255, 0).astype(np.uint8)
+    sub_paint = cv2.bitwise_and(sub_paint, roi_sub)
+
+    fragment_mask = None
+    if config.recover_dashed_fragments:
+        fragment_mask = np.zeros((height, width), dtype=np.uint8)
+        fragment_mask[top_y:bottom_y+1] = elongated_markings(sub_paint, 2.5)
+    sub_mask = elongated_markings(sub_paint, config.minimum_marking_aspect_ratio)
+    mask = np.zeros((height, width), dtype=np.uint8)
+    mask[top_y:bottom_y+1] = sub_mask
     edges = cv2.Canny(mask, 50, 150)
     raw = cv2.HoughLinesP(edges, 1, np.pi/360, threshold=12,
                           minLineLength=max(12, int(height*config.minimum_segment_fraction)),
@@ -611,11 +672,13 @@ def detect_lane_geometry(image, config=None):
                       'evidence_origin': group['origin'],
                       'supporting_hough_segments': len(group['segments'])})
     if config.recover_dashed_fragments and config.recover_white_dash_centres:
-        dash_top = max(int(height*config.horizon_y)+1, top_y-round(height*.013))
         dash_mask = np.zeros((height, width), dtype=np.uint8)
-        dash_mask[dash_top:bottom_y+1] = ((lightness[dash_top:bottom_y+1] >= 145)
-                                         & (hsv[dash_top:bottom_y+1, :, 1] <= 52)
-                                         & (local_bright[dash_top:bottom_y+1] >= 17))
+        d_rel0, d_rel1 = dash_top - band_top, bottom_y + 1 - band_top
+        dash_mask[dash_top:bottom_y+1] = (
+            (band_lightness[d_rel0:d_rel1] >= 145)
+            & (band_hsv[d_rel0:d_rel1, :, 1] <= 52)
+            & (band_local_bright[d_rel0:d_rel1] >= 17)
+        )
         lines.extend(white_dash_tracks(dash_mask, config))
         broad_mask = np.zeros_like(dash_mask)
         broad_mask[dash_top:bottom_y+1] = neutral_paint[dash_top:bottom_y+1]
@@ -623,7 +686,7 @@ def detect_lane_geometry(image, config=None):
     lines = merge_duplicate_lines(lines, width)
     rejected_non_lane = []
     if config.reject_non_lane_geometry:
-        lines, rejected_non_lane = suppress_non_lane_geometry(lines, lightness, hsv[:, :, 1], yellow_paint, config)
+        lines, rejected_non_lane = suppress_non_lane_geometry(lines, lightness, sat_hsv, yellow_paint, config)
     return {'lines': lines, 'marking_mask': mask, 'camera_roi': polygon.tolist(),
             'rejected_width_candidates': rejected_lines,
             'rejected_color_candidates': rejected_color,
