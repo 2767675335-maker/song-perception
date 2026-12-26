@@ -31,7 +31,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 TEMPLATE = ROOT / 'tools/reality_view.html'
 THREE_ASSET = ROOT / 'tools/assets/three.min.js'
-DEFAULT_OUTPUT = ROOT / 'docs/preview_fsd_v15_synthetic.html'
+DEFAULT_OUTPUT = ROOT / 'outputs/preview_fsd_v15_synthetic.html'
 FPS = 10
 N_FRAMES = 60
 

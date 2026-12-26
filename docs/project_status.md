@@ -1,4 +1,14 @@
-# 项目完成情况（2026-11-19）
+# 项目完成情况（更新于 2026-12-26）
+
+> **当前正式版本口径（详见 [HANDOFF_20261223.md](HANDOFF_20261223.md) 与 [defense_20270110_summary.md](defense_20270110_summary.md)）**：
+> - **3 类 3D 检测**：**`5-Arch 16-Way` 3D WBF + `Y11m+COCO_Y26m RescueUnion` 软路由**（锁定清单 `configs/ensemble_5arch_16way_lock.yaml`），KITTI Val `86.61%` mAP（`Car 91.27 / Ped 79.30 / Cyc 89.27`），单次冻结 Holdout **`81.22%`** mAP（`Car 89.81 / Ped 70.07 / Cyc 83.77`, `Ped F1 0.7079`）。
+> - **车道线识别**：白天论文新冠军 **Stage 10 六模型异构共识**（`UPerNet-ConvNeXt-Base` + `SegFormer` + `M2F`, `0.7595 / 0.7692`, `curb21_FP=12`），工程默认 `high_quality` 为 Stage 9（`0.7500`）；夜间为 **`CLRerNet DLA-34`**（`0.7532`）。
+> - **实时演示与 UI**：**FSD v15**（`tools/reality_view.html`，跨帧 `LaneTemporalSmoother`，`outputs/video_perception/` 与 `outputs/defense_demos/`）。
+> - 路面箭头检测按维护约定暂停。以下为 2026-11-19 初期单类别 Car 基线记录，留作历史对照：
+
+---
+
+## 历史基线快照（2026-11-19）
 
 项目目前完成了公开 KITTI Car 单类别车辆检测的训练、评价、测速、推理与结果展示。原始 PointPillars 第80轮作为三维基线，YOLOv8n 第80轮 last.pt 作为二维基线；中心定位权重实验没有总体改善，保留作对照。
 

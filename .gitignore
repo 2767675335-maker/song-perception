@@ -1,6 +1,7 @@
 __pycache__/
 *.pyc
 .DS_Store
+desktop.ini
 .idea/
 .vscode/
 .pytest_cache/
@@ -13,4 +14,6 @@ data/cleaned/
 data/processed/
 outputs/
 checkpoints/
+*.pth
+*.pt
 *.log

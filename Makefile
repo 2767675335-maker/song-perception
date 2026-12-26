@@ -4,12 +4,11 @@ TOOLS_DIR := $(PROJECT_ROOT)/tools
 SCRIPTS_DIR := $(PROJECT_ROOT)/scripts
 OUTPUTS_DIR := $(PROJECT_ROOT)/outputs
 
-.PHONY: help init clean-dataset split-dataset convert-kitti check-kitti visualize-sample setup-openpcdet print-openpcdet-clone train-dry train eval-dry eval check-tools summarize-logs export-report export-tables export-figures export-outline thesis-bundle
+.PHONY: help clean-dataset split-dataset convert-kitti check-kitti visualize-sample setup-openpcdet print-openpcdet-clone train-dry train eval-dry eval check-tools summarize-logs export-report export-tables export-figures export-outline thesis-bundle
 
 help:
 	@echo "Song project shortcuts"
 	@echo ""
-	@echo "  make init               - 初始化项目目录"
 	@echo "  make clean-dataset      - 运行数据清洗脚本"
 	@echo "  make split-dataset      - 划分 train/val/test"
 	@echo "  make convert-kitti      - 转换到 KITTI 目录结构"
@@ -28,9 +27,6 @@ help:
 	@echo "  make export-figures     - 导出论文插图清单"
 	@echo "  make export-outline     - 导出论文目录模板"
 	@echo "  make thesis-bundle      - 一键导出全部论文材料"
-
-init:
-	$(PYTHON) init_project.py
 
 clean-dataset:
 	$(PYTHON) $(TOOLS_DIR)/prepare_dataset/clean_dataset.py

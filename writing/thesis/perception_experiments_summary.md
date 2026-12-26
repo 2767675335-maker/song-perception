@@ -166,3 +166,16 @@
 - **车道线入口**：`scripts/predict_lanes.py`（默认 `--method adaptive`）
 - **视频检测入口**：`scripts/predict_video.py`（默认 `lane_method='adaptive'`）
 - **三维实景回放**：`tools/build_reality_view.py` → `outputs/video_perception/reality_view/index.html`（默认优先加载 **5 架构 16 路 3D 新冠军**，自动优雅回退至 4 架构 12 路 + `AdaptiveLaneDetector` 车道线）
+
+---
+
+## 四、2026-12-26 归档与清理记录（论文留档）
+
+- **已完整留档并移入回收站的负结果/中间产物**：
+  - `outputs/road_training/clrernet_finetuned_v5/`（`60.8 MB`）：负结果指标见 2.1 节表格与负结果留档（`AGG_22FR F1 0.2632 @ th=0.10`, `TRIM8_14` 峰值 `0.2667 < 基线 0.3396`, `curb21_FP=12`）。
+  - `outputs/road_training/lane_mask2former_zero_shot/visual_compare_{v2,v3,v6_highres,v7_tiles}.jpg`（保留 `visual_compare_top8.jpg` 与最新集成图 `visual_compare_v5.jpg` 及全部 `*.json` 原始评测数据，相关定量结论已完整记录于 2.1 节）。
+  - `data/raw/kitti_raw_2011_09_26_drive_0011/`（`589.2 MB`）：未被当前演示与锁定实验引用。
+  - `outputs/video_perception/demo_kitti_raw_*/_cache/`（4 处中间缓存）、旧版 `reality_view.html`（`demo_highway_longrun_200fr` 及已重导 FSD v15 UI 的 `demo_kitti_raw_0005_5arch`、`demo_kitti_raw_0930_0027_5arch_blind`）。
+  - 一次性初始化脚本 `write_stage1_files.py`、`init_project.py` 及所有 `__pycache__/`。
+- **核查保留**：`outputs/three_class/upgrade_v2/pointpainting_second_bs4_amp_seed666/` 并非空目录（含 `metrics_history.json`、`train.log`、`val_report_ep40..80.txt` 等历史实验记录），故保留未删。
+- **版本口径统一**：正式 3D 冠军为 **`5-Arch 16-Way` + `RescueUnion`**（Val `86.61%` / Holdout `81.22%`, `Ped 70.07%`），白天车道线论文冠军为 **Stage 10 六模型异构共识**（`0.7595 / 0.7692`），夜间为 **`CLRerNet DLA-34`**（`0.7532`），演示 UI 为 **FSD v15**。

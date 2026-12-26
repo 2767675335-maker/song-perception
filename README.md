@@ -1,5 +1,15 @@
 # Song：智能驾驶目标检测与车道线识别
 
+> **当前正式版本（2026-12-26 统一口径）**  
+> - **3 类 3D 检测**：**`5-Arch 16-Way` 3D WBF（新增 `Painted Part-A²-Free` `0.05m`）+ `Y11m+COCO_Y26m RescueUnion` 2D 软路由**，KITTI Val **`86.61%`** / 冻结 Holdout **`81.22%`**（`Ped 70.07%`），锁定配置见 [configs/ensemble_5arch_16way_lock.yaml](configs/ensemble_5arch_16way_lock.yaml)。  
+> - **昼夜车道线识别**：白天论文新冠军 **Stage 10 六模型异构共识**（`0.7595 / 0.7692`），工程默认 `high_quality` 为 Stage 9（`0.7500`）；夜间为 **`CLRerNet DLA-34`**（`0.7532`）。  
+> - **演示界面**：**FSD v15** 三维实景回放（`tools/reality_view.html`，离线合成预览位于 `outputs/preview_fsd_v15_synthetic.html`）。  
+> - **最新总览**：[阶段交接记录](docs/HANDOFF_20261223.md) · [答辩总览](docs/defense_20270110_summary.md) · [论文实验汇总](writing/thesis/perception_experiments_summary.md) · [项目文件清单](docs/项目文件清单.md)。路面箭头检测暂停。
+
+---
+
+## 历史 Car 基线与旧说明（2026-11 存档）
+
 使用 PointPillars 检测 LiDAR 点云中的三维 Car，使用 YOLOv8n 检测图像中的二维 Car。两套模型均已在 Ubuntu 20.04 / GTX 1060 6GB 上完成80轮训练，完成统一二维评价与同机GPU测速，支持推理、可视化和本地数据审计。最终归档、离线展示及统一演示命令见 [最终交付说明](docs/final_delivery.md)。
 
 ## 当前基线
