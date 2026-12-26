@@ -47,6 +47,8 @@ def coordinate_system(box):
 
 def point_features(points, boxes, scores):
     """Describe each proposal in its local coordinate system at two scales."""
+    if len(boxes) == 0:
+        return np.empty((0, POINT_FEATURE_COUNT), dtype=np.float32)
     from scipy.spatial import cKDTree
 
     spatial = cKDTree(points[:, :3])

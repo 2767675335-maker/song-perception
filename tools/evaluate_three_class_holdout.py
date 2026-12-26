@@ -9,7 +9,13 @@ import pickle
 import numpy as np
 
 from analyze_three_class_pedestrians import DATA, ap_r40, camera_boxes, training_dimensions
-from analyze_vehicle_results import functions, overlaps
+from analyze_vehicle_results import (
+    boxes3d_kitti_camera_to_imageboxes,
+    boxes3d_lidar_to_kitti_camera,
+    functions,
+    load_calibration,
+    overlaps,
+)
 from run_three_class_holdout import CLASSES, ROOT
 
 
@@ -17,9 +23,7 @@ def resize_pedestrians(prediction, frame, dimensions_hwl, blend_hwl=(1., 1., 1.)
     pedestrians = prediction['name'] == 'Pedestrian'
     if not np.any(pedestrians):
         return prediction
-    from pcdet.utils import box_utils, calibration_kitti
-
-    calib = calibration_kitti.Calibration(str(DATA/'training/calib'/f"{prediction['frame_id']}.txt"))
+    calib = load_calibration(prediction['frame_id'], DATA)
     image_shape = frame['image']['image_shape']
     output = dict(prediction)
     for key in ('boxes_lidar', 'dimensions', 'location', 'bbox', 'rotation_y'):
@@ -29,11 +33,11 @@ def resize_pedestrians(prediction, frame, dimensions_hwl, blend_hwl=(1., 1., 1.)
     original = lidar[pedestrians, 3:6]
     blend = np.asarray(blend_hwl)[dimension_order]
     lidar[pedestrians, 3:6] = original*(1-blend)+dimensions_hwl[dimension_order]*blend
-    camera = box_utils.boxes3d_lidar_to_kitti_camera(lidar[pedestrians].copy(), calib)
+    camera = boxes3d_lidar_to_kitti_camera(lidar[pedestrians].copy(), calib)
     output['location'][pedestrians] = camera[:, :3]
     output['dimensions'][pedestrians] = camera[:, 3:6]
     output['rotation_y'][pedestrians] = camera[:, 6]
-    output['bbox'][pedestrians] = box_utils.boxes3d_kitti_camera_to_imageboxes(camera, calib, image_shape)
+    output['bbox'][pedestrians] = boxes3d_kitti_camera_to_imageboxes(camera, calib, image_shape)
     return output
 
 
