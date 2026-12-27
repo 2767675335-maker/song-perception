@@ -194,7 +194,7 @@ h1 { margin: 0; font-size: 12.5px; line-height: 1.25; font-weight: 600; white-sp
       </div>
 
       <div id="cipvTag" class="cipv-tag" aria-hidden="true">CIPV</div>
-      <div id="miniMapWrap" class="minimap glass" aria-label="BEV 雷达俯视小地图">
+      <div id="miniMapWrap" class="minimap glass hidden" aria-label="BEV 雷达俯视小地图">
         <div class="minimap-cap"><span>BEV RADAR</span><span id="miniRange">45m</span></div>
         <canvas id="miniMap" width="128" height="128"></canvas>
       </div>
@@ -206,7 +206,7 @@ h1 { margin: 0; font-size: 12.5px; line-height: 1.25; font-weight: 600; white-sp
         <button id="tgPip" class="toggle-chip on" type="button"><i>▣</i>PiP 画中画</button>
         <button id="tgRealEnv" class="toggle-chip on" type="button"><i>✦</i>真实环境点云</button>
         <button id="tgCloudColor" class="toggle-chip on" type="button"><i>◈</i>点云: 真彩</button>
-        <button id="tgMiniMap" class="toggle-chip on" type="button"><i>◎</i>BEV 雷达</button>
+        <button id="tgMiniMap" class="toggle-chip" type="button"><i>◎</i>BEV 雷达</button>
         <button id="tgEgoPath" class="toggle-chip on" type="button"><i>➤</i>本车路径</button>
         <button id="tgEnv" class="toggle-chip" type="button"><i>▤</i>虚拟布景</button>
       </div>
@@ -319,7 +319,9 @@ let camCur = { yaw: 0.0, pitch: 0.235, dist: 17.2 };
 let dragging = false, lx = 0, ly = 0;
 let playbackSpeed = 1;
 let themePref = "auto";
-let showPip = true, showTrails = false, showRealEnv = true, showFakeEnv = false, showEgoPath = true;
+const hasLidarCloud = replay.source === "kitti_lidar_5arch" || replay.source === "kitti_lidar_champion" || (replay.frames || []).some(f => Boolean(f && (f.lidar_pts_b64 || f.lidar_b64)));
+let showPip = true, showTrails = false, showRealEnv = hasLidarCloud, showFakeEnv = false, showEgoPath = true;
+document.getElementById("tgRealEnv").classList.toggle("on", showRealEnv);
 let cloudColorMode = "rgb";
 
 function setPreset(name) {
@@ -379,7 +381,7 @@ const laneRibbonPool = [];     // every world lane ribbon pair ever created (glo
 const laneRibbonFree = [];     // pairs released by retired lane tracks
 let laneTracks = [];           // world-anchored lane polylines accumulated across frames
 const frameCarX = [];          // per-frame world lateral position of the ego
-let laneGlowMat, laneCoreMat, pathOuterMat, pathCoreMat, trailMat, cipvRingMat;
+let laneGlowMat, laneCoreMat, laneWhiteGlowMat, laneWhiteCoreMat, laneOuterCoreMat, pathOuterMat, pathCoreMat, trailMat, cipvRingMat;
 let activeCipvKey = null, activeRiskLevel = "safe";
 let isPlaying = false, playCursor = 0, lastAnimMs = 0;
 let vehicleSerial = 0, envTravel = 0, carX = 0, fpsAccum = 0, fpsCount = 0, fpsClock = 0;
@@ -1457,10 +1459,10 @@ function initWebGL() {
     map: asphaltMaps.colorMap, roughnessMap: asphaltMaps.roughMap, alphaMap: asphaltMaps.featherMap,
     transparent: true, depthWrite: false, envMapIntensity: 0.58,
   });
-  asphaltMaps.colorMap.repeat.set(1.2, ROAD_LEN / 16.0);
-  asphaltMaps.roughMap.repeat.set(1.2, ROAD_LEN / 16.0);
+  asphaltMaps.colorMap.repeat.set(2.0, ROAD_LEN / 16.0);
+  asphaltMaps.roughMap.repeat.set(2.0, ROAD_LEN / 16.0);
   asphaltMaps.featherMap.repeat.set(1, 1);
-  const road = new THREE.Mesh(new THREE.PlaneGeometry(28, ROAD_LEN), roadMat);
+  const road = new THREE.Mesh(new THREE.PlaneGeometry(46, ROAD_LEN), roadMat);
   road.rotation.x = -Math.PI / 2; road.position.set(0, 0.002, -ROAD_CENTER); road.receiveShadow = true; worldGroup.add(road);
 
   // Curbs, edge lines & straight ticks (attached to fake envGroup so default view stays clean)
@@ -1611,11 +1613,14 @@ function initWebGL() {
   envLidarI16 = new Int16Array(envLidarBuf);
   envLidarRgbU8 = new Uint8Array(ENV_LIDAR_FRAME_PTS * 3);
 
-  laneGlowMat = new THREE.MeshBasicMaterial({ color: 0xf2d372, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
-  laneCoreMat = new THREE.MeshBasicMaterial({ map: paintTex, color: 0xf7e7ac, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false, toneMapped: false });
-  // FSD path ribbon: additive flow texture + vertexColors gradient
-  pathOuterMat = new THREE.MeshBasicMaterial({ color: 0xffffff, vertexColors: true, map: flowTex, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
-  pathCoreMat = new THREE.MeshBasicMaterial({ color: 0xffffff, vertexColors: true, map: flowTex, transparent: true, opacity: 0.95, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+  laneGlowMat = new THREE.MeshBasicMaterial({ color: 0xf5c542, transparent: true, opacity: 0.24, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+  laneCoreMat = new THREE.MeshBasicMaterial({ map: paintTex, color: 0xf8d76e, transparent: true, opacity: 0.94, side: THREE.DoubleSide, depthWrite: false, toneMapped: false });
+  laneWhiteGlowMat = new THREE.MeshBasicMaterial({ color: 0xdbeafe, transparent: true, opacity: 0.18, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+  laneWhiteCoreMat = new THREE.MeshBasicMaterial({ map: paintTex, color: 0xf4f8fc, transparent: true, opacity: 0.94, side: THREE.DoubleSide, depthWrite: false, toneMapped: false });
+  laneOuterCoreMat = new THREE.MeshBasicMaterial({ map: paintTex, color: 0x9eb2c4, transparent: true, opacity: 0.52, side: THREE.DoubleSide, depthWrite: false, toneMapped: false });
+  // FSD path ribbon: sleek continuous translucent blue corridor + subtle flowing sheen
+  pathOuterMat = new THREE.MeshBasicMaterial({ color: 0xffffff, vertexColors: true, transparent: true, opacity: 0.44, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+  pathCoreMat = new THREE.MeshBasicMaterial({ color: 0xffffff, vertexColors: true, map: flowTex, transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
   trailMat = new THREE.LineBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.58 });
   pathOuterMesh = makePooledRibbon(pathOuterMat);
   pathCoreMesh = makePooledRibbon(pathCoreMat);
@@ -1631,7 +1636,7 @@ function initWebGL() {
   laneGroup.add(cipvRingMesh);
 
   // Floating chevron guidance arrows (pooled)
-  const chevMat = new THREE.MeshBasicMaterial({ map: chevronTex, color: 0x62c8ff, transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+  const chevMat = new THREE.MeshBasicMaterial({ map: chevronTex, color: 0x62c8ff, transparent: true, opacity: 0.42, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
   for (let i = 0; i < 8; i++) {
     const chev = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.9), chevMat.clone());
     chev.rotation.x = -Math.PI / 2;
@@ -1756,8 +1761,8 @@ function initWebGL() {
     }
 
     // Flow animation on the FSD guidance ribbon
-    if (flowTex) flowTex.offset.y = (flowTex.offset.y + dt * 0.9) % 1;
-    if (pathCoreMat) pathCoreMat.opacity = 0.82 + 0.1 * Math.sin(now * 0.004);
+    if (flowTex) flowTex.offset.y = (flowTex.offset.y + dt * 0.48) % 1;
+    if (pathCoreMat) pathCoreMat.opacity = 0.36 + 0.08 * Math.sin(now * 0.003);
 
     /* ---- World-static drive -------------------------------------------------
        The road, lane markings and roadside live in world coordinates and never move.
@@ -1789,7 +1794,7 @@ function initWebGL() {
     // The car sits at its world position; every ego-relative group rides along with it
     if (egoGroup) {
       egoGroup.position.set(carX, heave, -envTravel);
-      egoGroup.rotation.set(egoPitch + vPitch, egoSteer * 0.62, egoRoll + vRoll);
+      egoGroup.rotation.set(egoPitch + vPitch, isPlaying ? egoSteer * 0.14 : 0, isPlaying ? (egoRoll + vRoll) * 0.35 : 0);
       spinWheels(egoGroup, travelRate, dt);
     }
     if (headCones) headCones.position.set(carX, 0.028, -envTravel - 10.5);
@@ -1816,7 +1821,8 @@ function initWebGL() {
     entityPool.forEach(entry => {
       entry.curX = lerp(entry.curX, entry.targetX, entLerp);
       entry.curZ = lerp(entry.curZ, entry.targetZ, entLerp);
-      entry.curYaw = lerpAngle(entry.curYaw, entry.targetYaw, entLerp);
+      const dYaw = Math.atan2(Math.sin(entry.targetYaw - entry.curYaw), Math.cos(entry.targetYaw - entry.curYaw));
+      entry.curYaw = Math.abs(dYaw) > 1.8 ? entry.targetYaw : lerpAngle(entry.curYaw, entry.targetYaw, entLerp);
       if (entry.dying) {
         entry.fade = Math.max(0, (entry.fade !== undefined ? entry.fade : 1.0) - fadeRate);
         if (entry.fade <= 0.02) { toRelease.push(entry); return; }
@@ -2116,17 +2122,21 @@ function updateTargetsInterpolated(idxA, idxB, frac, snap) {
   }
   const pal = riskPalette(activeRiskLevel);
 
-  // Smoothly interpolate ego driving corridor ribbon (25-40m, capped cleanly near CIPV lead vehicle)
+  // Smoothly interpolate ego driving corridor ribbon, strictly anchored at ego front bumper (0, 2.25)
   const epA = (frA.ego_path && frA.ego_path.length >= 2) ? frA.ego_path : [[0, 3], [0, 12], [0, 24], [0, 36]];
   const epB = (frB.ego_path && frB.ego_path.length === epA.length) ? frB.ego_path : null;
   const maxCorridorZ = (cipv.has_cipv && typeof cipv.z_m === "number") ? Math.max(8, Math.min(40, cipv.z_m - 2.0)) : 40;
-  const epCur = [];
+  const epCur = [[0, 2.25]];
   for (let i = 0; i < epA.length; i++) {
     const px = (epB && frac > 0) ? lerp(epA[i][0], epB[i][0], frac) : epA[i][0];
     const pz = (epB && frac > 0) ? lerp(epA[i][1], epB[i][1], frac) : epA[i][1];
-    if (pz <= maxCorridorZ) epCur.push([px, pz]);
+    if (pz > 2.25 && pz <= maxCorridorZ) {
+      const t = Math.max(0, Math.min(1, (pz - 2.25) / 11.75));
+      const w = t * t * (3 - 2 * t);
+      epCur.push([px * w, pz]);
+    }
   }
-  if (epCur.length < 2 && epA.length >= 2) epCur.push([epA[0][0], epA[0][1]], [epA[1][0], Math.min(maxCorridorZ, epA[1][1])]);
+  if (epCur.length < 2 && epA.length >= 2) epCur.push([epA[1][0] * 0.35, Math.min(maxCorridorZ, Math.max(4.0, epA[1][1]))]);
   // Steering signal for ego dynamics: chord heading from the car to the corridor ~10-14 m ahead
   pathSteer = 0;
   if (epCur.length >= 2) {
@@ -2319,8 +2329,11 @@ function getLanePairAt(index) {
 }
 
 function updateLanePool(lanes, isNight, idx) {
-  laneGlowMat.color.setHex(isNight ? 0x7cb8ff : 0xf2d372);
-  laneCoreMat.color.setHex(isNight ? 0xeaf4ff : 0xf7e7ac);
+  laneGlowMat.color.setHex(isNight ? 0x8cc8ff : 0xf5c542);
+  laneCoreMat.color.setHex(isNight ? 0xeaf4ff : 0xf8d76e);
+  if (laneWhiteGlowMat) laneWhiteGlowMat.color.setHex(isNight ? 0x9ec5fe : 0xdbeafe);
+  if (laneWhiteCoreMat) laneWhiteCoreMat.color.setHex(isNight ? 0xeaf4ff : 0xf4f8fc);
+  if (laneOuterCoreMat) laneOuterCoreMat.color.setHex(isNight ? 0x7e9bb8 : 0x9eb2c4);
   const cx = carXForFrame(idx);
   const list = Array.isArray(lanes) ? lanes : [];
   const MAX_RIBBONS = 32;
@@ -2328,10 +2341,28 @@ function updateLanePool(lanes, isNight, idx) {
   for (let i = 0; i < list.length && used < MAX_RIBBONS; i++) {
     const pts = sanitizeLaneSegment(list[i], cx);
     if (!pts) continue;
+    const x0 = pts[0][0];
+    const zSpan = pts[pts.length - 1][1] - pts[0][1];
+    const isYellowLeft = (x0 >= -3.4 && x0 <= -0.5 && zSpan >= 14.0);
+    const isPrimary = Math.abs(x0) <= 3.8;
     const pair = getLanePairAt(used);
-    updateRibbonGeometry(pair.glowMesh, pts, 0.22, 0.025);
-    updateRibbonGeometry(pair.coreMesh, pts, 0.075, 0.032);
-    pair.glowMesh.visible = true;
+    if (isYellowLeft) {
+      pair.glowMesh.material = laneGlowMat;
+      pair.coreMesh.material = laneCoreMat;
+      updateRibbonGeometry(pair.glowMesh, pts, 0.20, 0.025);
+      updateRibbonGeometry(pair.coreMesh, pts, 0.085, 0.032);
+      pair.glowMesh.visible = true;
+    } else if (isPrimary && laneWhiteCoreMat) {
+      pair.glowMesh.material = laneWhiteGlowMat || laneGlowMat;
+      pair.coreMesh.material = laneWhiteCoreMat;
+      updateRibbonGeometry(pair.glowMesh, pts, 0.16, 0.025);
+      updateRibbonGeometry(pair.coreMesh, pts, 0.082, 0.032);
+      pair.glowMesh.visible = true;
+    } else {
+      pair.coreMesh.material = laneOuterCoreMat || laneCoreMat;
+      updateRibbonGeometry(pair.coreMesh, pts, 0.065, 0.030);
+      pair.glowMesh.visible = false;
+    }
     pair.coreMesh.visible = true;
     used++;
   }
@@ -2503,7 +2534,7 @@ function updateEnvPointCloud(fr, idx) {
           const uNorm = (gx + 0.5) / gw;
           const xr = ((uNorm - 0.5) / fNormX) * z;
           const yu = camH - yScale * z;
-          if (yu < -0.6 || yu > 18.0 || Math.abs(xr) > 52.0) continue;
+          if (yu < -0.6 || yu > 4.2 || Math.abs(xr) > 40.0) continue;
           const o = count * 3;
           envPosArr[o] = xr;
           envPosArr[o + 1] = Math.max(0.03, yu);
@@ -2526,9 +2557,9 @@ function updateEnvPointCloud(fr, idx) {
       if (envPointsMat && envPointsMat.uniforms) {
         envPointsMat.uniforms.uAdaptiveMode.value = 1.0;
         envPointsMat.uniforms.uPointScale.value = 1.0;
-        envPointsMat.uniforms.uMinPx.value = 2.2;
-        envPointsMat.uniforms.uMaxPx.value = 18.0;
-        envPointsMat.uniforms.uOpacity.value = 0.92;
+        envPointsMat.uniforms.uMinPx.value = 1.8;
+        envPointsMat.uniforms.uMaxPx.value = 6.5;
+        envPointsMat.uniforms.uOpacity.value = 0.65;
       }
       envPosAttr.needsUpdate = true;
       envColRgbAttr.needsUpdate = true;
@@ -2648,7 +2679,7 @@ const riskTrack = document.getElementById("riskTrack");
 const miniMapWrap = document.getElementById("miniMapWrap");
 const miniMapCanvas = document.getElementById("miniMap");
 const miniMapCtx = miniMapCanvas ? miniMapCanvas.getContext("2d") : null;
-let showMiniMap = true;
+let showMiniMap = false;
 
 function populateRiskMarkers() {
   if (!riskTrack) return;

@@ -680,6 +680,188 @@ def test_reality_view_v15_risk_track_minimap_and_shortcuts():
     assert 'clearDynamic' not in tpl
 
 
+def test_cipv_monocular_shadow_jitter_suppression_and_env_cloud_default():
+    from src.models.monocular_3d_lift import CIPVRiskEstimator, LaneTemporalSmoother
+
+    # Monocular shadow jump: 39.0m -> 34.2m over 5 frames (~0.17s) then rebounds to 34.6m
+    ego_path = [[0.0, 4.0], [0.0, 20.0], [0.0, 40.0]]
+    est = CIPVRiskEstimator(
+        fps=29.97,
+        speed_ema_alpha=0.25,
+        vel_window_s=0.45,
+        min_vel_span_s=0.20,
+        max_abs_rel_speed_mps=18.0,
+        warning_debounce_frames=4,
+        max_warning_dist_m=28.0,
+    )
+    z_seq = [39.0, 39.1, 38.9, 39.0, 38.0, 36.7, 36.2, 35.3, 34.2, 34.6, 34.1, 33.7]
+    for fi, z in enumerate(z_seq):
+        cipv, _ = est.update(fi, [[0, -0.8, z, 1.85, 4.45, 1.55, 0.0, 60, 0.9]], ego_path)
+        assert cipv['risk_level'] != 'warning', f'False warning at f{fi} z={z}: {cipv}'
+        if cipv['rel_speed_mps'] is not None:
+            assert abs(cipv['rel_speed_mps']) <= 18.0, cipv
+
+    # Tighter lane curvature clamp prevents extreme hooking
+    curved = [[-1.8 + 0.025 * ((z - 15.0) ** 2), z] for z in [4.0, 8.0, 12.0, 16.0, 20.0]]
+    fit = LaneTemporalSmoother._fit_curve(curved)
+    assert fit is not None and abs(float(fit['coeffs'][0])) <= 0.005 + 1e-9, fit
+
+    # Monocular default disables low-res RGB-D env cloud; LiDAR keeps it enabled
+    tpl = (ROOT / 'tools/reality_view.html').read_text(encoding='utf-8')
+    assert 'const hasLidarCloud = replay.source === "kitti_lidar_5arch"' in tpl
+    assert 'showRealEnv = hasLidarCloud' in tpl
+    assert 'yu > 4.2' in tpl
+    assert 'uMaxPx.value = 6.5' in tpl
+
+
+def test_no_ghost_coasted_cipv_and_approaching_yaw_and_divider_exclusion():
+    from src.models.monocular_3d_lift import CIPVRiskEstimator
+
+    # 1. Approaching car (dz < 0) must not wrap atan2(dx, dz) to ±0.45 sideways yaw
+    proj = MonocularGroundProjector(1280, 720)
+    tr = SimpleBEVTracker(enable_temporal_filter=True, coast_frames=0, max_age=3)
+    for k in range(6):
+        # Slightly shifts left while coming closer in z (bigger box)
+        x1 = 590 - k * 3
+        y2 = 435 + k * 6
+        out = tr.update([{'class': 'Car', 'confidence': 0.85, 'bbox_xyxy': [x1, 415, x1 + 32, y2]}], proj)
+        assert out, f'Expected active track at k={k}'
+        assert abs(out[0][6]) <= 0.35 + 1e-6, f'Approaching yaw exceeded clamp: {out[0][6]}'
+        assert out[0][7] in tr.last_active_track_ids
+    # When occluded (empty detections) with coast_frames=0, NO ghost car is emitted
+    assert tr.update([], proj) == [] and tr.last_active_track_ids == set()
+
+    # 2. Coasted track ID must NOT be promoted to CIPV even if right in front of ego
+    ego_path = [[0.0, 4.0], [0.0, 20.0], [0.0, 40.0]]
+    est = CIPVRiskEstimator(fps=10.0)
+    c_ghost, _ = est.update(0, [[0, 0.0, 20.0, 1.85, 4.45, 1.55, 0.0, 77, 0.4]], ego_path, active_track_ids=set())
+    assert c_ghost['has_cipv'] is False, c_ghost
+
+    # 3. Vehicle outside the left solid line / divider (extrapolated) must NOT become CIPV
+    left_lanes = [[[-1.8, 5.0], [-1.2, 12.0], [-0.6, 19.0]]]
+    c_div, _ = est.update(
+        1,
+        [[0, -1.85, 34.0, 1.85, 4.45, 1.55, 0.0, 61, 0.5]],
+        estimate_ego_path(left_lanes),
+        active_track_ids={61},
+        lanes_3d=left_lanes,
+    )
+    assert c_div['has_cipv'] is False, c_div
+
+    # 4. Normal ego-lane lead car remains CIPV
+    c_ok, _ = est.update(
+        2,
+        [[0, 1.2, 24.0, 1.85, 4.45, 1.55, 0.0, 88, 0.9]],
+        estimate_ego_path(left_lanes),
+        active_track_ids={88},
+        lanes_3d=left_lanes,
+    )
+    assert c_ok['has_cipv'] is True and c_ok['track_id'] == 88, c_ok
+
+
+def test_fast_oncoming_track_continuity_across_depth_spike():
+    proj = MonocularGroundProjector(1280, 720)
+    tr = SimpleBEVTracker(enable_temporal_filter=True, coast_frames=0, max_age=3)
+
+    normal_depth = np.full((720, 1280), 22.0, dtype=np.float32)
+    spike_depth = np.full((720, 1280), 65.0, dtype=np.float32)
+
+    out0 = tr.update([{'class': 'Car', 'confidence': 0.85, 'bbox_xyxy': [210, 424, 334, 487]}], proj, depth_map=normal_depth)
+    out1 = tr.update([{'class': 'Car', 'confidence': 0.85, 'bbox_xyxy': [190, 422, 320, 491]}], proj, depth_map=normal_depth)
+    assert out0 and out1 and out0[0][7] == out1[0][7]
+    tid = out0[0][7]
+    z_before = out1[0][2]
+
+    # Sudden 25m+ stale-depth background spike (65m vs z_prior ~22m) on same car (high 2D IoU)
+    out2 = tr.update([{'class': 'Car', 'confidence': 0.85, 'bbox_xyxy': [171, 420, 307, 495]}], proj, depth_map=spike_depth)
+    assert out2 and out2[0][7] == tid, f'Track ID broke on depth spike: expected {tid}, got {out2}'
+    assert abs(out2[0][2] - z_before) <= 5.0, f'Vehicle teleported in z: {z_before} -> {out2[0][2]}'
+
+
+def test_oncoming_left_car_heading_and_diagonal_lane_slash_rejection():
+    from src.models.monocular_3d_lift import LaneTemporalSmoother
+
+    # 1. Confirmed left-side oncoming car (x < -2.2, closing fast) flips heading to ~pi (facing ego)
+    proj = MonocularGroundProjector(1280, 720)
+    tr = SimpleBEVTracker(enable_temporal_filter=True, coast_frames=0, max_age=3)
+    out = []
+    for k in range(5):
+        z_true = 45.0 - k * 1.5
+        dmap = np.full((720, 1280), z_true, dtype=np.float32)
+        out = tr.update([{'class': 'Car', 'confidence': 0.85, 'bbox_xyxy': [280, 420, 360, 470]}], proj, depth_map=dmap)
+    assert out and out[0][1] < -2.2 and abs(out[0][6]) > 2.5, f'Expected oncoming yaw ~pi, got {out}'
+
+    # 2. Diagonal cross-lane slash (-0.21 slope) is dropped against parallel highway lanes (+0.02 slope)
+    sm = LaneTemporalSmoother(enabled=True, ema_alpha=0.40, coast_frames=3)
+    left_main = [[-2.1, 5.0], [-1.5, 20.0], [-0.9, 35.0], [-0.3, 50.0]]
+    right_main = [[2.2, 16.0], [2.4, 28.0], [2.6, 40.0], [2.8, 52.0]]
+    diag_slash = [[5.54, 22.7], [4.42, 28.1], [3.31, 33.6]]
+    lanes_out = sm.update([left_main, right_main, diag_slash])
+    assert len(lanes_out) == 2, f'Diagonal slash should be rejected: {lanes_out}'
+    for seg in lanes_out:
+        dx_dz = (seg[-1][0] - seg[0][0]) / max(0.1, seg[-1][1] - seg[0][1])
+        assert abs(dx_dz) < 0.14, f'Unexpected diagonal lane slope: {dx_dz} in {seg}'
+
+
+def test_backfill_oncoming_headings_and_yaw_snap_guard():
+    from src.models.video_perception_engine import backfill_oncoming_headings
+
+    frames = [
+        {'objects': [[0, -10.0, 50.0, 1.85, 4.45, 1.55, 0.08, 42, 0.8], [0, 4.0, 30.0, 1.85, 4.45, 1.55, 0.02, 7, 0.9]]},
+        {'objects': [[0, -10.5, 48.0, 1.85, 4.45, 1.55, 0.10, 42, 0.8]]},
+        {'objects': [[0, -11.0, 46.0, 1.85, 4.45, 1.55, 3.24, 42, 0.8]]},
+    ]
+    n = backfill_oncoming_headings(frames)
+    assert n == 2, n
+    assert frames[0]['objects'][0][6] > 3.0 and frames[1]['objects'][0][6] > 3.0
+    assert abs(frames[0]['objects'][1][6] - 0.02) < 1e-6
+
+    tpl = (ROOT / 'tools/reality_view.html').read_text(encoding='utf-8')
+    assert 'Math.abs(dYaw) > 1.8' in tpl
+
+
+def test_ego_path_smooth_no_kink_on_single_sided_handoff():
+    # Exact frame-0 lanes where right-only hands off to left-only between z=12m and z=16m
+    lanes_f0 = [[[-1.63, 14.4], [0.13, 32.9]], [[2.93, 9.2], [2.83, 13.5]]]
+    path = estimate_ego_path(lanes_f0)
+    assert len(path) == 8
+    assert abs(path[0][0]) <= 0.6, f'ego_path starts too far off-center: {path}'
+    # Check smooth curve without S-kink using normalized slopes (z_grid spacing is non-uniform: 4/6/8 m)
+    slopes = [(path[i + 1][0] - path[i][0]) / (path[i + 1][1] - path[i][1]) for i in range(len(path) - 1)]
+    assert max(abs(slopes[i + 1] - slopes[i]) for i in range(len(slopes) - 1)) < 0.03, (path, slopes)
+
+
+def test_polish_replay_frames_and_fsd_visual_polish():
+    from src.models.video_perception_engine import polish_replay_frames
+
+    frames = [
+        {'objects': [[0, -10.0, 50.0, 1.85, 4.45, 1.55, 0.05, 10, 0.8], [0, 8.0, 60.0, 1.85, 4.45, 1.55, 0.0, 99, 0.45]]},
+        {'objects': [[0, -10.4, 48.5, 1.85, 4.45, 1.55, 0.06, 10, 0.8]]},
+        {'objects': [[0, -10.8, 35.0, 1.85, 4.45, 1.55, 0.04, 10, 0.8]]},  # 13m single-frame spike
+        {'objects': [[0, -11.2, 45.5, 1.85, 4.45, 1.55, 0.05, 10, 0.8]]},
+    ]
+    stats = polish_replay_frames(frames)
+    assert stats['blips_dropped'] == 1, stats
+    assert all(int(r[7]) != 99 for fr in frames for r in fr['objects'])
+    # Trajectory-inferred oncoming car (never hit tracker abs(yaw)>2.2) gets aligned to ~pi
+    assert all(abs(r[6]) > 2.5 for fr in frames for r in fr['objects']), frames
+    # Single-frame 13m depth spike at f2 is rejected & smoothed smoothly between 48.5 and 45.5
+    z2 = frames[2]['objects'][0][2]
+    assert 45.5 <= z2 <= 48.5, f'Depth spike not smoothed: {z2}'
+
+    tpl = (ROOT / 'tools/reality_view.html').read_text(encoding='utf-8')
+    for tok in (
+        'new THREE.PlaneGeometry(46, ROAD_LEN)',
+        'laneWhiteGlowMat',
+        'laneWhiteCoreMat',
+        'laneOuterCoreMat',
+        'const epCur = [[0, 2.25]];',
+        't * t * (3 - 2 * t)',
+        'isYellowLeft',
+    ):
+        assert tok in tpl, f'Missing FSD polish token: {tok}'
+
+
 if __name__ == '__main__':
     test_monocular_ground_projector_box_and_lanes()
     test_simple_bev_tracker_persistence_and_smoothing()
@@ -707,4 +889,11 @@ if __name__ == '__main__':
     test_lane_interval_refresh_on_scene_cut_and_lighting_flip()
     test_roi_lane_draw_and_async_reader_parity()
     test_reality_view_v15_risk_track_minimap_and_shortcuts()
-    print('ALL 26 test_video_reality_view tests PASSED')
+    test_cipv_monocular_shadow_jitter_suppression_and_env_cloud_default()
+    test_no_ghost_coasted_cipv_and_approaching_yaw_and_divider_exclusion()
+    test_fast_oncoming_track_continuity_across_depth_spike()
+    test_oncoming_left_car_heading_and_diagonal_lane_slash_rejection()
+    test_backfill_oncoming_headings_and_yaw_snap_guard()
+    test_ego_path_smooth_no_kink_on_single_sided_handoff()
+    test_polish_replay_frames_and_fsd_visual_polish()
+    print('ALL 33 test_video_reality_view tests PASSED')

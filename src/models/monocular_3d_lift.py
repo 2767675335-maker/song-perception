@@ -139,7 +139,7 @@ class MonocularGroundProjector:
         z_prior = (self.f * height) / box_h
 
         z_metric = sample_box_depth(depth_map, bbox_xyxy) if depth_map is not None else None
-        if z_metric is not None:
+        if z_metric is not None and (0.35 * z_prior <= z_metric <= 2.8 * z_prior):
             z = 0.85 * z_metric + 0.15 * z_prior
         else:
             z_ground = None
@@ -215,10 +215,14 @@ class SimpleBEVTracker:
         self.max_active_tracks = max(8, int(max_active_tracks))
         self._next_id = 1
         self._tracks: dict[int, dict] = {}
+        self.last_active_track_ids: set[int] = set()
+        self.last_coasted_track_ids: set[int] = set()
 
     def reset(self) -> None:
         self._next_id = 1
         self._tracks.clear()
+        self.last_active_track_ids.clear()
+        self.last_coasted_track_ids.clear()
 
     def _predict_tracks(self) -> None:
         if not self.enable_temporal_filter:
@@ -245,9 +249,11 @@ class SimpleBEVTracker:
                 if tr['cat'] != d['cat']:
                     continue
                 dist = math.hypot(tr['x'] - d['x'], tr['z'] - d['z'])
+                iou = bbox_iou(tr['bbox'], d['bbox'])
                 if dist <= self.max_dist_m:
-                    iou = bbox_iou(tr['bbox'], d['bbox'])
                     cost[ti, di] = dist + 2.5 * (1.0 - iou)
+                elif iou >= 0.25:
+                    cost[ti, di] = self.max_dist_m + 3.0 * (1.0 - iou)
         row_ind, col_ind = linear_sum_assignment(cost)
         matches = []
         matched_t, matched_d = set(), set()
@@ -269,6 +275,10 @@ class SimpleBEVTracker:
             r_x = (0.30 + 0.030 * z_ref) ** 2
             r_y = 0.12
             r_z = (0.45 + 0.065 * z_ref) ** 2
+            if abs(float(d['z']) - float(tr['z'])) > 5.0:
+                r_z *= 9.0
+            if abs(float(d['x']) - float(tr['x'])) > 3.0:
+                r_x *= 4.0
             nx = tr['kf_x'].update(d['x'], r_x, max_abs_vel=1.2)
             ny = tr['kf_y'].update(d.get('y', 0.0), r_y, max_abs_vel=0.5)
             nz = tr['kf_z'].update(d['z'], r_z, max_abs_vel=2.5)
@@ -278,12 +288,15 @@ class SimpleBEVTracker:
             tr['kf_x'].pos, tr['kf_y'].pos, tr['kf_z'].pos = nx, ny, nz
             dx, dz = nx - prev_x, nz - prev_z
             disp = math.hypot(dx, dz)
-            if tr['hits'] >= 3 and 0.35 <= disp <= 3.0:
-                yaw_obs = max(-0.45, min(0.45, math.atan2(dx, dz)))
-                tr['yaw'] = max(-0.45, min(0.45, 0.72 * tr['yaw'] + 0.28 * yaw_obs))
+            if tr['hits'] >= 3 and 0.35 <= disp <= 3.0 and abs(dz) >= 0.15:
+                dx_eff, dz_eff = (dx, dz) if dz >= 0.0 else (-dx, -dz)
+                yaw_obs = max(-0.35, min(0.35, math.atan2(dx_eff, dz_eff)))
+                tr['yaw'] = max(-0.35, min(0.35, 0.72 * tr['yaw'] + 0.28 * yaw_obs))
             else:
                 tr['yaw'] *= 0.88
             tr['x'], tr['y'], tr['z'] = nx, ny, nz
+            if tr['cat'] == 0 and tr['hits'] >= 3 and tr['x'] < -2.2 and tr['kf_z'].vel < -0.45:
+                tr['is_oncoming'] = True
             size_alpha = 0.25
             tr['breadth'] = (1.0 - size_alpha) * tr['breadth'] + size_alpha * d['breadth']
             tr['length'] = (1.0 - size_alpha) * tr['length'] + size_alpha * d['length']
@@ -291,9 +304,10 @@ class SimpleBEVTracker:
         else:
             dx, dz = d['x'] - tr['x'], d['z'] - tr['z']
             disp = math.hypot(dx, dz)
-            if tr['hits'] >= 3 and 0.35 <= disp <= 3.0:
-                yaw_obs = max(-0.45, min(0.45, math.atan2(dx, dz)))
-                tr['yaw'] = max(-0.45, min(0.45, (1.0 - self.alpha) * tr['yaw'] + self.alpha * yaw_obs))
+            if tr['hits'] >= 3 and 0.35 <= disp <= 3.0 and abs(dz) >= 0.15:
+                dx_eff, dz_eff = (dx, dz) if dz >= 0.0 else (-dx, -dz)
+                yaw_obs = max(-0.35, min(0.35, math.atan2(dx_eff, dz_eff)))
+                tr['yaw'] = max(-0.35, min(0.35, (1.0 - self.alpha) * tr['yaw'] + self.alpha * yaw_obs))
             else:
                 tr['yaw'] *= 0.85
             tr['x'] = (1.0 - self.alpha) * tr['x'] + self.alpha * d['x']
@@ -390,6 +404,7 @@ class SimpleBEVTracker:
                 'conf': d['conf'],
                 'age': 0,
                 'coasted': False,
+                'is_oncoming': False,
             }
             matched_track_ids.add(tid)
             d['det']['track_id'] = tid
@@ -419,6 +434,8 @@ class SimpleBEVTracker:
                 self._tracks.pop(tid, None)
 
         out = []
+        active_ids: set[int] = set()
+        coasted_ids: set[int] = set()
         for tid, tr in self._tracks.items():
             if self.enable_temporal_filter:
                 # Emit matched tracks immediately; coast established tracks for 1..coast_frames missed frames.
@@ -428,6 +445,11 @@ class SimpleBEVTracker:
             else:
                 emit = tr['age'] <= 1
             if emit:
+                if tr['age'] == 0:
+                    active_ids.add(int(tid))
+                else:
+                    coasted_ids.add(int(tid))
+                emit_yaw = (math.pi + float(tr['yaw'])) if tr.get('is_oncoming') else float(tr['yaw'])
                 out.append([
                     int(tr['cat']),
                     round(float(tr['x']), 3),
@@ -435,10 +457,12 @@ class SimpleBEVTracker:
                     round(float(tr['breadth']), 3),
                     round(float(tr['length']), 3),
                     round(float(tr['height']), 3),
-                    round(float(tr['yaw']), 3),
+                    round(emit_yaw, 3),
                     int(tid),
                     round(float(tr['conf']), 2),
                 ])
+        self.last_active_track_ids = active_ids
+        self.last_coasted_track_ids = coasted_ids
         return out
 
 
@@ -463,26 +487,109 @@ def estimate_ego_path(
 ) -> list[list[float]]:
     """Estimate smoothed ego-lane centerline ahead of the vehicle for FSD-style blue ribbon."""
     z_grid = [4.0, 8.0, 12.0, 16.0, 20.0, 26.0, 32.0, 40.0]
-    path: list[list[float]] = []
-    for idx, z in enumerate(z_grid):
+    observed: list[tuple[float, float]] = []
+    raw_xs: list[float | None] = []
+    for z in z_grid:
         xs = _interp_x_at_z(lanes_3d, z)
         lefts = [x for x in xs if x < 0.0]
         rights = [x for x in xs if x > 0.0]
         xl = max(lefts) if lefts else None
         xr = min(rights) if rights else None
         if xl is not None and xr is not None and 2.0 <= (xr - xl) <= 6.5:
-            xc = 0.5 * (xl + xr)
+            xc = max(-3.0, min(3.0, 0.5 * (xl + xr)))
+            raw_xs.append(xc)
+            observed.append((z, xc))
         elif xl is not None and -3.5 <= xl < -0.5:
-            xc = xl + 1.8
+            xc = max(-3.0, min(3.0, xl + 1.8))
+            raw_xs.append(xc)
+            observed.append((z, xc))
         elif xr is not None and 0.5 < xr <= 3.5:
-            xc = xr - 1.8
+            xc = max(-3.0, min(3.0, xr - 1.8))
+            raw_xs.append(xc)
+            observed.append((z, xc))
+        else:
+            raw_xs.append(None)
+
+    slope = 0.0
+    if len(observed) >= 2:
+        z_last, x_last = observed[-1]
+        z_prev, x_prev = observed[-2]
+        if abs(z_last - z_prev) > 1e-4:
+            slope = max(-0.08, min(0.08, (x_last - x_prev) / (z_last - z_prev)))
+
+    filled_xs: list[float] = []
+    for idx, z in enumerate(z_grid):
+        val = raw_xs[idx]
+        if val is not None:
+            xc = val
+        elif observed:
+            if z > observed[-1][0]:
+                xc = max(-3.5, min(3.5, observed[-1][1] + slope * (z - observed[-1][0])))
+            else:
+                # Blend from ego center (0.0 at z=0) toward the first observed far lane offset
+                z0, x0 = observed[0]
+                xc = x0 * (z / max(1e-4, z0))
+                if z <= 4.0:
+                    xc = max(-0.5, min(0.5, xc))
         else:
             xc = 0.0
-        xc = max(-3.0, min(3.0, xc))
+        filled_xs.append(float(xc))
+
+    if observed:
+        zs_arr = np.array(z_grid, dtype=np.float64)
+        xs_arr = np.array(filled_xs, dtype=np.float64)
+        try:
+            coeffs = np.polyfit(zs_arr, xs_arr, deg=2)
+            a2 = float(np.clip(coeffs[0], -0.0025, 0.0025))
+            a1 = float(np.clip(coeffs[1], -0.12, 0.12))
+            a0 = float(coeffs[2])
+            # Re-anchor smoothly if clipping changed the mean level
+            raw_poly = a2 * zs_arr * zs_arr + a1 * zs_arr + a0
+            mean_shift = float(np.mean(xs_arr - raw_poly))
+            filled_xs = [float(max(-3.5, min(3.5, v + mean_shift))) for v in raw_poly]
+        except Exception:
+            pass
+
+    path: list[list[float]] = []
+    for idx, z in enumerate(z_grid):
+        xc = filled_xs[idx]
         if prev_path is not None and idx < len(prev_path):
             xc = (1.0 - alpha) * float(prev_path[idx][0]) + alpha * xc
         path.append([round(float(xc), 3), float(z)])
     return path
+
+
+def _extrapolate_left_lane_x(lanes_3d: list[list[list[float]]] | None, z_val: float) -> float | None:
+    """Return interpolated or linearly extrapolated x of the closest ego-left lane at z_val."""
+    if not lanes_3d:
+        return None
+    best_near_x: float | None = None
+    best_seg: list[tuple[float, float]] | None = None
+    for seg in lanes_3d:
+        if not seg or len(seg) < 2:
+            continue
+        pts = sorted(((float(p[0]), float(p[1])) for p in seg), key=lambda kv: kv[1])
+        x0, z0 = pts[0]
+        if z0 <= 22.0 and x0 < -0.3:
+            if best_near_x is None or x0 > best_near_x:
+                best_near_x = x0
+                best_seg = pts
+    if best_seg is None:
+        return None
+    if z_val <= best_seg[0][1]:
+        return best_seg[0][0]
+    for i in range(len(best_seg) - 1):
+        x0, z0 = best_seg[i]
+        x1, z1 = best_seg[i + 1]
+        if z0 <= z_val <= z1 and abs(z1 - z0) > 1e-4:
+            return x0 + ((z_val - z0) / (z1 - z0)) * (x1 - x0)
+    # Extrapolate past furthest point of the left lane with clamped slope
+    x_prev, z_prev = best_seg[-2]
+    x_last, z_last = best_seg[-1]
+    slope = 0.0
+    if abs(z_last - z_prev) > 1e-4:
+        slope = max(-0.12, min(0.12, (x_last - x_prev) / (z_last - z_prev)))
+    return max(-12.0, min(4.0, x_last + slope * (z_val - z_last)))
 
 
 def _interp_path_center_x(ego_path: list[list[float]] | None, z_val: float) -> float:
@@ -541,6 +648,11 @@ class CIPVRiskEstimator:
         max_history_tracks: int = 128,
         max_stale_frames: int = 15,
         speed_ema_alpha: float = 0.45,
+        vel_window_s: float = 0.0,
+        min_vel_span_s: float = 0.0,
+        max_abs_rel_speed_mps: float = 40.0,
+        warning_debounce_frames: int = 1,
+        max_warning_dist_m: float | None = None,
     ):
         self.fps = float(fps) if (math.isfinite(fps) and fps > 0.1) else 10.0
         self.lane_half_width_m = float(lane_half_width_m)
@@ -548,6 +660,11 @@ class CIPVRiskEstimator:
         self.max_history_tracks = max(8, int(max_history_tracks))
         self.max_stale_frames = max(2, int(max_stale_frames))
         self.speed_ema_alpha = float(speed_ema_alpha)
+        self.vel_window_s = max(0.0, float(vel_window_s))
+        self.min_vel_span_s = max(0.0, float(min_vel_span_s))
+        self.max_abs_rel_speed_mps = max(1.0, float(max_abs_rel_speed_mps))
+        self.warning_debounce_frames = max(1, int(warning_debounce_frames))
+        self.max_warning_dist_m = float(max_warning_dist_m) if max_warning_dist_m is not None else None
         self._history: dict[int, dict] = {}
 
     def reset(self) -> None:
@@ -558,6 +675,9 @@ class CIPVRiskEstimator:
         frame_index: int,
         objects_3d: list[list[float]],
         ego_path: list[list[float]] | None = None,
+        *,
+        active_track_ids: set[int] | None = None,
+        lanes_3d: list[list[list[float]]] | None = None,
     ) -> tuple[dict, dict[int, dict]]:
         """Update track speed estimates and return (cipv_summary, per_track_metrics)."""
         fi = int(frame_index)
@@ -576,11 +696,55 @@ class CIPVRiskEstimator:
             prev = self._history.get(tid)
             rel_speed: float | None = None
             vx_rel: float | None = None
-            if prev is not None:
+            max_samples = max(3, int(round(self.vel_window_s * self.fps)) + 1) if self.vel_window_s > 0.0 else 0
+            samples: list[tuple[int, float, float]] = []
+            if prev is not None and self.vel_window_s > 0.0:
+                samples = [s for s in prev.get('samples', ()) if s[0] < fi]
+                samples.append((fi, x_m, z_m))
+                if len(samples) > max_samples:
+                    samples = samples[-max_samples:]
+                span_s = (fi - samples[0][0]) / self.fps if len(samples) >= 2 else 0.0
+                if len(samples) >= 3 and span_s >= self.min_vel_span_s:
+                    f0 = samples[0][0]
+                    ts = np.array([(s[0] - f0) / self.fps for s in samples], dtype=np.float64)
+                    t_mean = float(ts.mean())
+                    dt = ts - t_mean
+                    denom = float(np.dot(dt, dt))
+                    if denom > 1e-6:
+                        zs_arr = np.array([s[2] for s in samples], dtype=np.float64)
+                        xs_arr = np.array([s[1] for s in samples], dtype=np.float64)
+                        v_raw = float(np.dot(dt, zs_arr - float(zs_arr.mean())) / denom)
+                        vx_raw = float(np.dot(dt, xs_arr - float(xs_arr.mean())) / denom)
+                        v_lim = self.max_abs_rel_speed_mps
+                        v_inst = max(-v_lim, min(v_lim, v_raw))
+                        vx_inst = max(-25.0, min(25.0, vx_raw))
+                        prev_v = prev.get('v_rel')
+                        prev_vx = prev.get('vx_rel')
+                        rel_speed = (
+                            (1.0 - self.speed_ema_alpha) * float(prev_v) + self.speed_ema_alpha * v_inst
+                            if prev_v is not None
+                            else v_inst
+                        )
+                        vx_rel = (
+                            (1.0 - self.speed_ema_alpha) * float(prev_vx) + self.speed_ema_alpha * vx_inst
+                            if prev_vx is not None
+                            else vx_inst
+                        )
+                        rel_speed = round(float(rel_speed), 2)
+                        vx_rel = round(float(vx_rel), 2)
+                    else:
+                        rel_speed = prev.get('v_rel')
+                        vx_rel = prev.get('vx_rel')
+                elif fi == int(prev['frame_index']):
+                    samples = list(prev.get('samples', ()))
+                    rel_speed = prev.get('v_rel')
+                    vx_rel = prev.get('vx_rel')
+            elif prev is not None:
                 df = fi - int(prev['frame_index'])
                 dt_s = df / self.fps if df > 0 else 0.0
                 if dt_s >= 1e-3:
-                    v_inst = max(-40.0, min(40.0, (z_m - float(prev['z'])) / dt_s))
+                    v_lim = self.max_abs_rel_speed_mps
+                    v_inst = max(-v_lim, min(v_lim, (z_m - float(prev['z'])) / dt_s))
                     vx_inst = max(-25.0, min(25.0, (x_m - float(prev.get('x', x_m))) / dt_s))
                     prev_v = prev.get('v_rel')
                     prev_vx = prev.get('vx_rel')
@@ -599,7 +763,8 @@ class CIPVRiskEstimator:
                 else:
                     rel_speed = prev.get('v_rel')
                     vx_rel = prev.get('vx_rel')
-            self._history[tid] = {'frame_index': fi, 'x': x_m, 'z': z_m, 'v_rel': rel_speed, 'vx_rel': vx_rel}
+            elif self.vel_window_s > 0.0:
+                samples = [(fi, x_m, z_m)]
 
             yaw = float(row[6]) if len(row) >= 7 else 0.0
             lane_cx = _interp_path_center_x(ego_path, z_m)
@@ -616,7 +781,39 @@ class CIPVRiskEstimator:
                 else:
                     motion_state = 'moving'
 
-            ttc_s, risk = compute_ttc_and_risk(dist_m, rel_speed)
+            ttc_s, raw_risk = compute_ttc_and_risk(dist_m, rel_speed)
+            if self.max_warning_dist_m is not None and dist_m > self.max_warning_dist_m and raw_risk == 'warning':
+                raw_risk = 'caution'
+            if self.warning_debounce_frames > 1:
+                prev_warn = int(prev.get('warn_streak', 0)) if prev is not None else 0
+                prev_caut = int(prev.get('caut_streak', 0)) if prev is not None else 0
+                if prev is not None and fi == int(prev['frame_index']):
+                    warn_streak = prev_warn
+                    caut_streak = prev_caut
+                else:
+                    warn_streak = (prev_warn + 1) if raw_risk == 'warning' else 0
+                    caut_streak = (prev_caut + 1) if raw_risk in ('caution', 'warning') else 0
+                if dist_m < 8.0 or warn_streak >= self.warning_debounce_frames:
+                    risk = 'warning'
+                elif dist_m < 16.0 or caut_streak >= self.warning_debounce_frames:
+                    risk = 'caution'
+                else:
+                    risk = 'safe'
+            else:
+                warn_streak = 1 if raw_risk == 'warning' else 0
+                caut_streak = 1 if raw_risk in ('caution', 'warning') else 0
+                risk = raw_risk
+
+            self._history[tid] = {
+                'frame_index': fi,
+                'x': x_m,
+                'z': z_m,
+                'v_rel': rel_speed,
+                'vx_rel': vx_rel,
+                'samples': samples,
+                'warn_streak': warn_streak,
+                'caut_streak': caut_streak,
+            }
             cls_name = CLASSES[cat_idx] if 0 <= cat_idx < len(CLASSES) else 'Car'
             info = {
                 'is_cipv': False,
@@ -636,7 +833,24 @@ class CIPVRiskEstimator:
             half_corridor = self.lane_half_width_m + 0.35 * max(0.5, breadth_m)
             # Suppress false CAUTION from narrow-street curbside parked cars on the outer corridor fringe
             is_roadside_parked = (motion_state == 'parked' and lat_off > 1.15)
-            if (not is_roadside_parked) and 2.0 <= z_m <= self.max_cipv_dist_m and lat_off <= half_corridor:
+            is_coasted = (active_track_ids is not None and tid not in active_track_ids)
+            left_lane_x = _extrapolate_left_lane_x(lanes_3d, z_m)
+            outside_left_divider = (left_lane_x is not None and x_m < left_lane_x - 0.30)
+            is_diverging_oncoming = (
+                rel_speed is not None
+                and rel_speed < -10.0
+                and vx_rel is not None
+                and abs(vx_rel) >= 2.0
+                and lat_off > 1.0
+            )
+            if (
+                (not is_roadside_parked)
+                and (not is_coasted)
+                and (not outside_left_divider)
+                and (not is_diverging_oncoming)
+                and 2.0 <= z_m <= self.max_cipv_dist_m
+                and lat_off <= half_corridor
+            ):
                 if cipv_candidate is None or z_m < cipv_candidate[0]:
                     cipv_candidate = (z_m, info)
 
@@ -733,14 +947,14 @@ class LaneTemporalSmoother:
         elif len(pts) >= 4 and z_span >= 8.0:
             try:
                 c2 = np.polyfit(us, xs, deg=2)
-                coeffs = np.array([float(np.clip(c2[0], -0.012, 0.012)), float(np.clip(c2[1], -0.6, 0.6)), float(c2[2])], dtype=np.float64)
+                coeffs = np.array([float(np.clip(c2[0], -0.005, 0.005)), float(np.clip(c2[1], -0.35, 0.35)), float(c2[2])], dtype=np.float64)
             except Exception:
                 c1 = np.polyfit(us, xs, deg=1)
-                coeffs = np.array([0.0, float(np.clip(c1[0], -0.6, 0.6)), float(c1[1])], dtype=np.float64)
+                coeffs = np.array([0.0, float(np.clip(c1[0], -0.35, 0.35)), float(c1[1])], dtype=np.float64)
         else:
             try:
                 c1 = np.polyfit(us, xs, deg=1)
-                coeffs = np.array([0.0, float(np.clip(c1[0], -0.6, 0.6)), float(c1[1])], dtype=np.float64)
+                coeffs = np.array([0.0, float(np.clip(c1[0], -0.35, 0.35)), float(c1[1])], dtype=np.float64)
             except Exception:
                 coeffs = np.array([0.0, 0.0, float(xs.mean())], dtype=np.float64)
         z_anchor = min(z_max, max(z_min, 12.0))
@@ -822,6 +1036,16 @@ class LaneTemporalSmoother:
                 fit['pts_2d'] = lanes_2d[idx] if (lanes_2d is not None and idx < len(lanes_2d)) else None
                 obs_list.append(fit)
 
+        # Reject diagonal cross-lane slashes that disagree strongly with the dominant lane slope
+        ref_slopes = [
+            float(o['coeffs'][1]) for o in obs_list if float(o['z_span']) >= 12.0
+        ] + [
+            float(tr['coeffs'][1]) for tr in self._tracks.values() if tr['hits'] >= 3 and float(tr['z_span']) >= 12.0
+        ]
+        if ref_slopes:
+            ref_slope = float(np.median(ref_slopes))
+            obs_list = [o for o in obs_list if abs(float(o['coeffs'][1]) - ref_slope) <= 0.14]
+
         track_ids = list(self._tracks.keys())
         matched_t: set[int] = set()
         matched_o: set[int] = set()
@@ -845,8 +1069,8 @@ class LaneTemporalSmoother:
                     # Centered coordinates decouple curvature/slope/offset for jitter-free EMA
                     a_vec = np.array([min(a, 0.25), a, a], dtype=np.float64)
                     tr['coeffs'] = (1.0 - a_vec) * tr['coeffs'] + a_vec * obs['coeffs']
-                    tr['coeffs'][0] = float(np.clip(tr['coeffs'][0], -0.012, 0.012))
-                    tr['coeffs'][1] = float(np.clip(tr['coeffs'][1], -0.6, 0.6))
+                    tr['coeffs'][0] = float(np.clip(tr['coeffs'][0], -0.005, 0.005))
+                    tr['coeffs'][1] = float(np.clip(tr['coeffs'][1], -0.35, 0.35))
                     az = min(0.65, a + 0.20)
                     tr['z_min'] = (1.0 - az) * tr['z_min'] + az * obs['z_min']
                     tr['z_max'] = (1.0 - az) * tr['z_max'] + az * obs['z_max']
@@ -860,9 +1084,11 @@ class LaneTemporalSmoother:
                     matched_t.add(tid)
                     matched_o.add(int(c))
 
-        # Spawn new tracks for unmatched observations
+        # Spawn new tracks for unmatched observations (ignore tiny far-field noise stubs)
         for oi, obs in enumerate(obs_list):
             if oi in matched_o:
+                continue
+            if float(obs['z_span']) < 3.0 and float(obs['z_min']) > 16.0:
                 continue
             tid = self._next_id
             self._next_id += 1
@@ -903,10 +1129,16 @@ class LaneTemporalSmoother:
 
         out_lanes: list[list[list[float]]] = []
         active_tracks: list[dict] = []
-        for tid, tr in self._tracks.items():
-            if tr['age'] == 0:
-                out_lanes.append(self._sample_track(tr))
-                active_tracks.append(tr)
+        cand_active = sorted(
+            (tr for tr in self._tracks.values() if tr['age'] == 0),
+            key=lambda tr: (-float(tr['z_span']), -int(tr['hits']), abs(float(tr['x_anchor']))),
+        )
+        for tr in cand_active:
+            # Suppress shorter active segments that physically cross a longer established lane
+            if any(self._min_abs_distance(tr, ref) == 0.0 for ref in active_tracks):
+                continue
+            out_lanes.append(self._sample_track(tr))
+            active_tracks.append(tr)
 
         coasted_lanes: list[list[list[float]]] = []
         coasted_lanes_2d: list[list[list[float]]] = []

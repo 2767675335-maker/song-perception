@@ -4,6 +4,7 @@ from __future__ import annotations
 import base64
 from collections import Counter
 import json
+import math
 import os
 from pathlib import Path
 import queue
@@ -536,6 +537,7 @@ class DualModeVideoPerception:
         lane_coast_frames: int = 3,
         lane_interval: int | None = None,
         enable_env_cloud: bool = True,
+        render_coasted_objects: bool = False,
     ):
         if mode not in ('realtime', 'high_quality'):
             raise ValueError(f'Unsupported mode: {mode}')
@@ -562,6 +564,7 @@ class DualModeVideoPerception:
         else:
             self.lane_interval = max(1, int(lane_interval))
         self.enable_env_cloud = bool(enable_env_cloud)
+        self.render_coasted_objects = bool(render_coasted_objects)
         # Auto-enable hood reflection filter for dashcam profile; default off for roof-mounted KITTI.
         self.filter_ego_hood = (detector_profile == 'china_general') if filter_ego_hood is None else bool(filter_ego_hood)
         if depth_interval is None:
@@ -950,10 +953,19 @@ class DualModeVideoPerception:
             projector = MonocularGroundProjector(w, h)
             tracker = SimpleBEVTracker(
                 enable_temporal_filter=self.enable_temporal_filter,
-                coast_frames=self.coast_frames,
+                max_age=max(3, self.coast_frames),
+                coast_frames=(self.coast_frames if self.render_coasted_objects else 0),
             )
             hood_filter = EgoHoodReflectionFilter(enabled=self.filter_ego_hood)
-            cipv_estimator = CIPVRiskEstimator(fps=fps)
+            cipv_estimator = CIPVRiskEstimator(
+                fps=fps,
+                speed_ema_alpha=0.25,
+                vel_window_s=0.45,
+                min_vel_span_s=0.20,
+                max_abs_rel_speed_mps=18.0,
+                warning_debounce_frames=4,
+                max_warning_dist_m=28.0,
+            )
             lane_smoother = LaneTemporalSmoother(
                 enabled=self.enable_lane_temporal_fusion,
                 coast_frames=self.lane_coast_frames,
@@ -1011,7 +1023,13 @@ class DualModeVideoPerception:
                     lanes_2d = list(lanes_2d) + list(lane_smoother.last_coasted_lanes_2d)
                 ego_path = estimate_ego_path(lanes_3d, prev_path)
                 prev_path = ego_path
-                cipv, track_risks = cipv_estimator.update(idx, objects_3d, ego_path)
+                cipv, track_risks = cipv_estimator.update(
+                    idx,
+                    objects_3d,
+                    ego_path,
+                    active_track_ids=tracker.last_active_track_ids,
+                    lanes_3d=lanes_3d,
+                )
                 for obj in objects_2d:
                     tid = obj.get('track_id')
                     tr_info = track_risks.get(tid) if tid is not None else None
@@ -1228,6 +1246,7 @@ class DualModeVideoPerception:
         summary_p.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
 
         if REALITY_TEMPLATE.is_file():
+            polish_replay_frames(replay_frames)
             aspect = round(size_out[0] / max(1, size_out[1]), 4) if size_out else round(16.0 / 9.0, 4)
             packet = {
                 'drive': source_p.stem,
@@ -1240,3 +1259,101 @@ class DualModeVideoPerception:
             }
             html_p.write_text(render_reality_view_html(packet), encoding='utf-8')
         return summary
+
+
+def backfill_oncoming_headings(replay_frames: list[dict]) -> int:
+    """Retroactively align warmup & full-trajectory headings of confirmed oncoming car tracks."""
+    oncoming_tids: set[int] = set()
+    track_obs: dict[int, list[tuple[int, float, float]]] = {}
+    for fi, fr in enumerate(replay_frames):
+        for row in fr.get('objects', ()):
+            if len(row) >= 8 and int(row[0]) == 0:
+                tid = int(row[7])
+                if abs(float(row[6])) > 2.2:
+                    oncoming_tids.add(tid)
+                track_obs.setdefault(tid, []).append((fi, float(row[1]), float(row[2])))
+    # Also detect left-divider fast-closing cars that disappeared before hitting tracker warmup
+    for tid, seq in track_obs.items():
+        if len(seq) >= 3:
+            f_span = max(1, seq[-1][0] - seq[0][0])
+            x_avg = sum(s[1] for s in seq) / len(seq)
+            dz_rate = (seq[-1][2] - seq[0][2]) / f_span
+            if x_avg < -2.4 and dz_rate < -0.30:
+                oncoming_tids.add(tid)
+    if not oncoming_tids:
+        return 0
+    patched = 0
+    for fr in replay_frames:
+        for row in fr.get('objects', ()):
+            if len(row) >= 8 and int(row[0]) == 0 and int(row[7]) in oncoming_tids and abs(float(row[6])) <= 1.2:
+                road_align = max(-0.35, min(0.35, float(row[6])))
+                row[6] = round(math.pi + road_align, 3)
+                patched += 1
+    return patched
+
+
+def polish_replay_frames(replay_frames: list[dict]) -> dict:
+    """Apply offline zero-VRAM polish: drop 1-frame blips, align oncoming headings, smooth depth spikes."""
+    # 1. Remove single-frame low/mid-confidence vehicle blips
+    tid_counts: Counter = Counter()
+    tid_refs: dict[int, list[tuple[int, list]]] = {}
+    for fi, fr in enumerate(replay_frames):
+        for row in fr.get('objects', ()):
+            if len(row) >= 8:
+                tid = int(row[7])
+                tid_counts[tid] += 1
+                tid_refs.setdefault(tid, []).append((fi, row))
+
+    blip_tids = {
+        tid for tid, cnt in tid_counts.items()
+        if cnt == 1 and len(tid_refs[tid][0][1]) >= 9 and float(tid_refs[tid][0][1][8]) < 0.78
+    }
+    blips_dropped = 0
+    if blip_tids:
+        for fr in replay_frames:
+            objs = fr.get('objects', [])
+            kept = [r for r in objs if not (len(r) >= 8 and int(r[7]) in blip_tids)]
+            blips_dropped += len(objs) - len(kept)
+            fr['objects'] = kept
+
+    # 2. Align all frames of confirmed/trajectory-inferred oncoming left-side cars to face ego
+    headings_patched = backfill_oncoming_headings(replay_frames)
+
+    # 3. Zero-phase 3-tap median spike rejection + light (0.2, 0.6, 0.2) smoothing on consecutive frames
+    smoothed_pts = 0
+    for tid, seq in tid_refs.items():
+        if tid in blip_tids or len(seq) < 3:
+            continue
+        orig_x = [float(r[1]) for _, r in seq]
+        orig_z = [float(r[2]) for _, r in seq]
+        new_x = list(orig_x)
+        new_z = list(orig_z)
+        for k in range(1, len(seq) - 1):
+            if seq[k][0] == seq[k - 1][0] + 1 and seq[k + 1][0] == seq[k][0] + 1:
+                mx = sorted((orig_x[k - 1], orig_x[k], orig_x[k + 1]))[1]
+                mz = sorted((orig_z[k - 1], orig_z[k], orig_z[k + 1]))[1]
+                use_x = mx if abs(orig_x[k] - mx) > 2.2 else orig_x[k]
+                use_z = mz if abs(orig_z[k] - mz) > 3.2 else orig_z[k]
+                sx = 0.2 * orig_x[k - 1] + 0.6 * use_x + 0.2 * orig_x[k + 1]
+                sz = 0.2 * orig_z[k - 1] + 0.6 * use_z + 0.2 * orig_z[k + 1]
+                new_x[k] = round(sx, 3)
+                new_z[k] = round(sz, 3)
+                smoothed_pts += 1
+        # Second pass clamps any residual > 3.8 m jump between adjacent frames on endpoints/steps
+        for k in range(1, len(seq)):
+            if seq[k][0] == seq[k - 1][0] + 1:
+                dz = new_z[k] - new_z[k - 1]
+                if abs(dz) > 3.8:
+                    new_z[k] = round(new_z[k - 1] + math.copysign(3.8, dz), 3)
+                dx = new_x[k] - new_x[k - 1]
+                if abs(dx) > 2.5:
+                    new_x[k] = round(new_x[k - 1] + math.copysign(2.5, dx), 3)
+        for (_, row), nx, nz in zip(seq, new_x, new_z):
+            row[1] = nx
+            row[2] = nz
+
+    return {
+        'blips_dropped': blips_dropped,
+        'headings_patched': headings_patched,
+        'smoothed_pts': smoothed_pts,
+    }
