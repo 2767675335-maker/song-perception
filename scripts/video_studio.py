@@ -22,12 +22,13 @@ if str(ROOT) not in sys.path:
 OUTPUTS = ROOT / 'outputs/video_perception'
 PAGE = Path(__file__).with_name('video_studio.html')
 THREE_JS = ROOT / 'tools/assets/three.min.js'
-REPLAY = OUTPUTS / 'reality_view/index.html'
-REPLAY_VIDEO = REPLAY.with_name('song-kitti-reality-view.webm')
+REPLAY = OUTPUTS / 'demo_kitti_raw_0930_0028_city_5arch_fsd_v15/reality_view_fsd_v15.html'
+REPLAY_VIDEO = REPLAY.with_name('annotated.mp4')
 FORMATS = {'.mp4', '.mov', '.mkv', '.avi', '.webm', '.m4v'}
 DOWNLOADS = {'annotated.mp4', 'reality_view.html', 'summary.json', 'frames.jsonl'}
 DEMO_VIDEOS = {
     'highway': (
+        ROOT / 'data/demo_videos/udacity_challenge.mp4',
         Path('/mnt/c/Users/27676/AI/highway_continuous_demo_12s.mp4'),
         Path(r'C:\Users\27676\AI\highway_continuous_demo_12s.mp4'),
     ),

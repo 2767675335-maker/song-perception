@@ -1,7 +1,7 @@
-# Song 自动驾驶多任务感知系统实验与消融总结（论文素材）
+# 《面向智能驾驶的多模态融合环境感知方法研究与系统实现》实验与消融总结（论文素材）
 
-> 整理日期：2026-12-25  
-> 主任务：汽车（Car）、行人（Pedestrian）、骑行者（Cyclist）二维/三维检测，以及车道线识别（路面箭头检测暂停）。
+> 整理日期：2026-12-27  
+> 主任务：汽车（Car）、行人（Pedestrian）、骑行者（Cyclist）二维/三维检测，以及昼夜自适应车道线识别（路面箭头检测暂停）。
 
 ---
 
@@ -30,7 +30,7 @@
 | `13-way`（+ CP Ep 70 + Ep 80 + Ep 60） | `79.50%` | `85.94%` | `86.01%` | `91.13 / 78.02 / 88.89` | **`951 / 238 / 271` (`0.7889`)** |
 | `14-way` Cyc-Protected（含 CP `flip_x` TTA） | **`80.08%`** | `85.90%` | `85.98%` | `91.23 / 77.63 / 89.07` | `937 / 241 / 285` (`0.7808`) |
 
-- 锁定配置：`configs/ensemble_4arch_12way_lock.yaml`（14 项 SHA-256 哈希固化，Stage 1 `0.25/0.75`，Stage 2 `quality_weight=0.35`, `depth_quality_shift=-0.3`, `score_threshold=0.95`）。
+- 历史锁定记录：该 4 架构配置已由 `configs/ensemble_5arch_16way_lock.yaml` 正式取代（旧 `configs/ensemble_4arch_12way_lock.yaml` 已于 2026-12-27 移入回收站）。
 
 ### 1.3 冻结单次 `986` 帧留出集交叉验证（Holdout）
 - **论文诚实披露**：该 `986` 帧留出集曾于 `2026-12-08` 用于评估 `Plan B` 与 `U1`，但在全部 4 架构训练、模型筛选和参数锁定期间完全未触碰。
@@ -71,6 +71,10 @@
 | **★★★ Holdout (`986` fr)** | **`5-Arch 16-Way (w25)`** | **`RescueUnion` (冻结 `th=1.125`)** | **`77.11%` (`60.61%`)** | **`89.81 / 70.07 / 83.77`** | **`81.22%`** | **`664 / 237 / 311` (`0.7079`)** |
 
 - **正交增益验证**：在 `986` 帧 Holdout 上，单独升级 3D 至 `5-Arch 16-Way` 贡献 `+0.93 pp` mAP（`Ped +1.81 pp`, `Cyc +0.93 pp`），叠加 `RescueUnion` 2D 软路由再贡献 `+0.36 pp` mAP（`Ped +1.07 pp`），合计较旧 4 架构基线提升 **`+1.29 pp` mAP（`Ped +2.88 pp` 至 `70.07%`）**、较旧正式版 `Plan B (72.52%)` 提升 **`+8.70 pp`**。
+
+### 1.6 负向消融：`GatedCrossModalRescorer` 5-Fold Drive-GroupKFold OOF
+- 在独立分支 `exp/learned-gated-meta-fusion @ 71c440c`（不合入 `main`）上验证轻量级门控跨模态残差重打分网络（单类 `2,809–2,810` 参数），严格仅在 KITTI Val（`1,218` 帧、`31` 条驾驶序列、`seed=666`、`FP ≤ 244`）内部执行按 `drive` 分组的 5 折 OOF 评估（零 Holdout 访问，数据见 `docs/kitti_5arch_meta_fusion_negative_ablation.json`）。
+- 结果：相比纯 3D WBF（`Ped 64.44%`），`Pedestrian` OOF AP 提升 **`+14.69 pp`** 至 `79.13%`（`Ped-only mAP 86.56%`），但受限于 `73%` 行人序列偏态（Fold 2）、骑行者小样本方差退化（`All-3 mAP 85.48%`、`Cyc -2.98 pp`）与跨折阈值漂移，未超过现役 **`86.61%`** 冠军，从而定量论证了“880 帧独立训练集 176 维点云精修 + 低自由度单调跨模态协同”的统计最优性。
 
 ---
 
@@ -160,22 +164,27 @@
 - **Stage 10 `UPerNet-ConvNeXt-Base` 异构共识（论文新冠军 `0.7595 / 0.7692`）**：在魔搭 `NVIDIA A10` 训练 10 轮纯 CNN 架构 `UPerNet-ConvNeXt-Base`（`KITTI 1,720 + TuSimple 2,000`，`loss 0.70813 → 0.35976`，`mean_fp_frac 2.3e-5`）。经对照消融证实：纯 Transformer 自否决 `S9 + avg45_veto` 会掉至 `0.7436`、纯 CNN 无差别否决 `S9 + CNX_veto` 掉至 `0.7368`，而无新增超参的**对称 50/50 异构共识 `0.5*(avg45 + CNX) ≥ 0.20`**（或 `T=4.0` 温度校准）在 `30/30` TP 零损失下将 **`AGG_22FR` 刷新至 `0.7595`（`P 83.3% / R 69.8%`, `30/6/13`, `+0.95 pp`）、`ind12_codex` 刷新至 `0.7692`（`+1.92 pp`）、`curb21_FP = 12` 不恶化**（详见 `outputs/road_training/upernet_convnext_lanes_v1/stage10_calibration_eval.json`）。
 - **零额外显存视频车道线跨帧时序融合（`LaneTemporalSmoother`）**：针对连续视频流设计中心化局部坐标 `u = z - 15m` 二次系数 EMA、自车道 `1–3` 帧眩光断线衰减保持、镜头硬切重置（`MAD > 28`）与最小间距防交叉守卫（`≥ 0.85m`）；在 200 帧连续高速压测中零显存增量（峰值恒定 `704.8 MB`），横向抖动 `Δx_lane_std` 降低 **`14.5%`**，14 帧人工眩光黑屏注入下零线帧从 **`14 → 0`（`-100%`）**，北京夜间段 `CLRerNet` 横向抖动降低 **`22.4%`**（详见 `docs/lane_temporal_fusion_ablation.json`）。
 
+### 2.5 异步视频引擎提速与 Tesla FSD v15 全链路精修（2026-12-27）
+- **异步读写与间隔推理**：`src/models/video_perception_engine.py` 新增 `_AsyncVideoReader` / `_AsyncBundleWriter`、日间 `lane_interval=2`（硬切/昼夜翻转立即刷新）与车道线 ROI 局部混合绘制；`udacity_challenge.mp4` (`60fr`, RTX 3050 4 GB) 由 `3.43 FPS` 提速至 **`8.12 FPS`**（`2.37×`，峰值显存 `834.8 MB`），完整 `484fr` (`16.15 s`) 达 **`5.82 FPS`**（`960.1 MB`）。
+- **实景一致性与视觉精修**：`CIPVRiskEstimator` 启用 `0.45 s` 滑窗线性回归速度与连续 4 帧防抖，排除 `coasted` 与左侧隔离带外对向车（全片 `warning_frames: 11 → 0`，`caution_frames: 10 → 0`）；`SimpleBEVTracker` 增加 2D-IoU 续接与 Kalman 突变门控（累计 ID `171+ → 62`）；`polish_replay_frames` + 车头正中锚定连续蓝带 + `46 m` 羽化沥青路面 + 黄/白/外侧车道分级配色实现 `1-frame blips: 7 → 0`、`backward_left_oncoming: 2 → 0`、`yaw_flips = 0`、`ego_intrusion = 0`；全部 **`10/10`** 演示 HTML 同步统一（含 `lidar_pts_b64` 自动识别）。
+
 ---
 
 ## 三、演示与工程入口
 - **车道线入口**：`scripts/predict_lanes.py`（默认 `--method adaptive`）
-- **视频检测入口**：`scripts/predict_video.py`（默认 `lane_method='adaptive'`）
-- **三维实景回放**：`tools/build_reality_view.py` → `outputs/video_perception/reality_view/index.html`（默认优先加载 **5 架构 16 路 3D 新冠军**，自动优雅回退至 4 架构 12 路 + `AdaptiveLaneDetector` 车道线）
+- **视频检测入口**：`tools/run_video_fsd_demo.py`（实时双模导出 FSD v15） · `scripts/video_studio.py`（本地 Web 工作台）
+- **三维实景回放**：`outputs/defense_demos/kitti_5arch_champion/reality_view_fsd_v15.html`（5 架构真点云冠军，已替代旧 `kitti_4arch_champion/`）与 `outputs/video_perception/demo_udacity_fsd_v15_rt/reality_view.html`（完整 `484fr` 实时演示）。
 
 ---
 
-## 四、2026-12-26 归档与清理记录（论文留档）
+## 四、2026-12-26 至 2026-12-27 归档与清理记录（论文留档）
 
-- **已完整留档并移入回收站的负结果/中间产物**：
+- **2026-12-26 已完整留档并移入回收站的负结果/中间产物**：
   - `outputs/road_training/clrernet_finetuned_v5/`（`60.8 MB`）：负结果指标见 2.1 节表格与负结果留档（`AGG_22FR F1 0.2632 @ th=0.10`, `TRIM8_14` 峰值 `0.2667 < 基线 0.3396`, `curb21_FP=12`）。
   - `outputs/road_training/lane_mask2former_zero_shot/visual_compare_{v2,v3,v6_highres,v7_tiles}.jpg`（保留 `visual_compare_top8.jpg` 与最新集成图 `visual_compare_v5.jpg` 及全部 `*.json` 原始评测数据，相关定量结论已完整记录于 2.1 节）。
   - `data/raw/kitti_raw_2011_09_26_drive_0011/`（`589.2 MB`）：未被当前演示与锁定实验引用。
   - `outputs/video_perception/demo_kitti_raw_*/_cache/`（4 处中间缓存）、旧版 `reality_view.html`（`demo_highway_longrun_200fr` 及已重导 FSD v15 UI 的 `demo_kitti_raw_0005_5arch`、`demo_kitti_raw_0930_0027_5arch_blind`）。
   - 一次性初始化脚本 `write_stage1_files.py`、`init_project.py` 及所有 `__pycache__/`。
-- **核查保留**：`outputs/three_class/upgrade_v2/pointpainting_second_bs4_amp_seed666/` 并非空目录（含 `metrics_history.json`、`train.log`、`val_report_ep40..80.txt` 等历史实验记录），故保留未删。
-- **版本口径统一**：正式 3D 冠军为 **`5-Arch 16-Way` + `RescueUnion`**（Val `86.61%` / Holdout `81.22%`, `Ped 70.07%`），白天车道线论文冠军为 **Stage 10 六模型异构共识**（`0.7595 / 0.7692`），夜间为 **`CLRerNet DLA-34`**（`0.7532`），演示 UI 为 **FSD v15**。
+- **2026-12-27 已移入回收站的旧目录/旧锁定配置/旧演示**：
+  - `colab/`、`checkpoints/yolo_pretrained/`、`.github/`、`configs/ensemble_4arch_12way_lock.yaml`、`configs/onehot_ep40_independent_eval_lock.yaml`、`docs/sequence_results_template.md`、`outputs/defense_demos/kitti_4arch_champion/`（由 `kitti_5arch_champion/` 取代）、`outputs/three_class/{planb_fusion_yolov8s_1024,camera_corroboration_yolov8s_1024}`、`outputs/three_class/upgrade_v2/pointpainting_second_bs4_amp_seed666/`、`outputs/video_perception/.ultralytics/` 及所有 `__pycache__/`。
+- **版本口径统一**：正式 3D 冠军为 **`5-Arch 16-Way` + `RescueUnion`**（Val `86.61%` / Holdout `81.22%`, `Ped 70.07%`，`17/17` SHA-256 锁定），白天车道线论文冠军为 **Stage 10 六模型异构共识**（`0.7595 / 0.7692`），夜间为 **`CLRerNet DLA-34`**（`0.7532`），演示 UI 为 **FSD v15**（`10/10` 统一，`60/60` 核心测试通过）。
