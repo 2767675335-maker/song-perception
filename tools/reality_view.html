@@ -95,7 +95,16 @@ h1 { margin: 0; font-size: 12.5px; line-height: 1.25; font-weight: 600; white-sp
 .btn:hover { background: rgba(30,115,168,.55); border-color: #38bdf8; }
 .btn.round { border-radius: 999px; }
 #play { min-width: 56px; }
-#seek { width: clamp(80px, 16vw, 240px); flex: 0 1 200px; accent-color: #38bdf8; cursor: pointer; height: 4px; }
+#seek { width: 100%; accent-color: #38bdf8; cursor: pointer; height: 4px; display: block; margin: 0; }
+.seek-wrap { position: relative; width: clamp(88px, 16vw, 240px); flex: 0 1 200px; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+.risk-track { position: relative; width: 100%; height: 4px; border-radius: 999px; background: rgba(148,197,220,.14); overflow: hidden; pointer-events: none; }
+.risk-tick { position: absolute; top: 0; bottom: 0; width: 3px; min-width: 2px; transform: translateX(-50%); border-radius: 1px; }
+.risk-tick.caution { background: #f59e0b; opacity: .9; }
+.risk-tick.warning { background: #ef4444; box-shadow: 0 0 6px rgba(239,68,68,.75); }
+.minimap { position: absolute; left: 14px; bottom: 74px; z-index: 6; width: 144px; border-radius: 14px; padding: 7px 8px 8px; display: flex; flex-direction: column; gap: 4px; pointer-events: none; }
+.minimap.hidden { display: none; }
+.minimap-cap { display: flex; justify-content: space-between; align-items: center; font: 700 8.5px ui-monospace, monospace; letter-spacing: .1em; color: #8fb4c8; }
+#miniMap { display: block; width: 128px; height: 128px; border-radius: 8px; background: rgba(4,9,15,.65); border: 1px solid rgba(125,211,252,.14); }
 #counter { font: 600 10px ui-monospace, monospace; color: #cde2ee; white-space: nowrap; }
 .seg { display: inline-flex; padding: 2px; border-radius: 999px; background: rgba(8,14,20,.42); border: 1px solid rgba(148,197,220,.12); gap: 1px; }
 .seg button { padding: 4px 8px; border-radius: 999px; border: 0; background: transparent; color: #a9c4d4; font-weight: 600; font-size: 9.5px; cursor: pointer; white-space: nowrap; }
@@ -185,6 +194,10 @@ h1 { margin: 0; font-size: 12.5px; line-height: 1.25; font-weight: 600; white-sp
       </div>
 
       <div id="cipvTag" class="cipv-tag" aria-hidden="true">CIPV</div>
+      <div id="miniMapWrap" class="minimap glass" aria-label="BEV 雷达俯视小地图">
+        <div class="minimap-cap"><span>BEV RADAR</span><span id="miniRange">45m</span></div>
+        <canvas id="miniMap" width="128" height="128"></canvas>
+      </div>
     </div>
 
     <div id="settingsPanel" class="settings-panel glass">
@@ -193,6 +206,7 @@ h1 { margin: 0; font-size: 12.5px; line-height: 1.25; font-weight: 600; white-sp
         <button id="tgPip" class="toggle-chip on" type="button"><i>▣</i>PiP 画中画</button>
         <button id="tgRealEnv" class="toggle-chip on" type="button"><i>✦</i>真实环境点云</button>
         <button id="tgCloudColor" class="toggle-chip on" type="button"><i>◈</i>点云: 真彩</button>
+        <button id="tgMiniMap" class="toggle-chip on" type="button"><i>◎</i>BEV 雷达</button>
         <button id="tgEgoPath" class="toggle-chip on" type="button"><i>➤</i>本车路径</button>
         <button id="tgEnv" class="toggle-chip" type="button"><i>▤</i>虚拟布景</button>
       </div>
@@ -204,12 +218,15 @@ h1 { margin: 0; font-size: 12.5px; line-height: 1.25; font-weight: 600; white-sp
         <span><i class="dot" style="background:#f8e6a0"></i>线 <b id="stLane">0</b></span>
       </div>
       <a id="dlVideo" class="dl" href="annotated.mp4" download>下载标注视频</a>
-      <span class="settings-hint">拖拽旋转 · 滚轮缩放 · 双击重置</span>
+      <span class="settings-hint">拖拽旋转 · 滚轮缩放 · Space 播放 · ←/→ 逐帧 · 1/2/3 视角 · P 实景 · M 雷达</span>
     </div>
 
     <div class="dock glass">
       <button id="play" class="btn round" type="button">播放</button>
-      <input id="seek" type="range" min="0" value="0" aria-label="时间轴">
+      <div class="seek-wrap">
+        <input id="seek" type="range" min="0" value="0" aria-label="时间轴">
+        <div id="riskTrack" class="risk-track" aria-hidden="true"></div>
+      </div>
       <output id="counter" for="seek">0 / 0</output>
       <div class="seg" role="group" aria-label="倍速">
         <button type="button" data-speed="0.5">0.5×</button>
@@ -2624,7 +2641,114 @@ function renderFrame(idx, snapOverride = null) {
     ctx2d.fillText("WebGL unavailable — showing 2D summary fallback", 40, 60);
   }
   syncHud(clamped);
+  drawMiniMap(replay.frames[clamped]);
 }
+
+const riskTrack = document.getElementById("riskTrack");
+const miniMapWrap = document.getElementById("miniMapWrap");
+const miniMapCanvas = document.getElementById("miniMap");
+const miniMapCtx = miniMapCanvas ? miniMapCanvas.getContext("2d") : null;
+let showMiniMap = true;
+
+function populateRiskMarkers() {
+  if (!riskTrack) return;
+  riskTrack.innerHTML = "";
+  const frames = replay.frames || [];
+  const denom = Math.max(1, frames.length - 1);
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < frames.length; i++) {
+    const risk = frames[i] && frames[i].cipv && frames[i].cipv.has_cipv ? frames[i].cipv.risk_level : "safe";
+    if (risk !== "caution" && risk !== "warning") continue;
+    const tick = document.createElement("span");
+    tick.className = "risk-tick " + risk;
+    tick.style.left = ((i / denom) * 100).toFixed(2) + "%";
+    frag.appendChild(tick);
+  }
+  riskTrack.appendChild(frag);
+}
+
+function drawMiniMap(fr) {
+  if (!showMiniMap || !miniMapCtx || !miniMapCanvas || !fr) return;
+  const W = miniMapCanvas.width, H = miniMapCanvas.height;
+  const cx = W * 0.5, cy = H - 14;
+  const maxZ = 45.0, maxX = 22.0;
+  const sx = (W * 0.48) / maxX;
+  const sy = (H - 22) / maxZ;
+
+  miniMapCtx.clearRect(0, 0, W, H);
+  miniMapCtx.strokeStyle = "rgba(125,211,252,0.16)";
+  miniMapCtx.lineWidth = 1;
+  for (const r of [15, 30, 45]) {
+    miniMapCtx.beginPath();
+    miniMapCtx.arc(cx, cy, r * sy, Math.PI, Math.PI * 2);
+    miniMapCtx.stroke();
+  }
+  miniMapCtx.beginPath();
+  miniMapCtx.moveTo(cx, cy);
+  miniMapCtx.lineTo(cx, 6);
+  miniMapCtx.stroke();
+
+  // Lane polylines
+  const lanes = Array.isArray(fr.lanes) ? fr.lanes : [];
+  miniMapCtx.strokeStyle = "rgba(248,230,160,0.65)";
+  miniMapCtx.lineWidth = 1.2;
+  for (let i = 0; i < lanes.length; i++) {
+    const pts = lanes[i];
+    if (!Array.isArray(pts) || pts.length < 2) continue;
+    miniMapCtx.beginPath();
+    for (let j = 0; j < pts.length; j++) {
+      const px = cx + Number(pts[j][0]) * sx;
+      const py = cy - Number(pts[j][1]) * sy;
+      if (j === 0) miniMapCtx.moveTo(px, py); else miniMapCtx.lineTo(px, py);
+    }
+    miniMapCtx.stroke();
+  }
+
+  // Detected objects (class code: 0 Car, 1 Pedestrian, 2 Cyclist)
+  const objs = Array.isArray(fr.objects) ? fr.objects : [];
+  const cipvTid = fr.cipv && fr.cipv.has_cipv ? fr.cipv.track_id : null;
+  const cipvRisk = fr.cipv && fr.cipv.risk_level ? fr.cipv.risk_level : "safe";
+  for (let i = 0; i < objs.length; i++) {
+    const o = objs[i];
+    const z = Number(o[2]);
+    if (!Number.isFinite(z) || z < -2 || z > maxZ + 4) continue;
+    const px = cx + Number(o[1]) * sx;
+    const py = cy - z * sy;
+    const cls = Number(o[0]);
+    miniMapCtx.fillStyle = cls === 1 ? "#ffb85c" : (cls === 2 ? "#d2a8ff" : "#70c2f2");
+    miniMapCtx.beginPath();
+    miniMapCtx.arc(px, py, cls === 0 ? 3.2 : 2.5, 0, Math.PI * 2);
+    miniMapCtx.fill();
+    if (cipvTid !== null && o[7] === cipvTid) {
+      miniMapCtx.strokeStyle = cipvRisk === "warning" ? "#ef4444" : (cipvRisk === "caution" ? "#f59e0b" : "#38bdf8");
+      miniMapCtx.lineWidth = 1.6;
+      miniMapCtx.beginPath();
+      miniMapCtx.arc(px, py, 6.2, 0, Math.PI * 2);
+      miniMapCtx.stroke();
+    }
+  }
+
+  // Ego vehicle triangle
+  miniMapCtx.fillStyle = "#38bdf8";
+  miniMapCtx.beginPath();
+  miniMapCtx.moveTo(cx, cy - 5);
+  miniMapCtx.lineTo(cx - 4, cy + 4);
+  miniMapCtx.lineTo(cx + 4, cy + 4);
+  miniMapCtx.closePath();
+  miniMapCtx.fill();
+}
+
+function setMiniMapVisible(next) {
+  showMiniMap = Boolean(next);
+  if (miniMapWrap) miniMapWrap.classList.toggle("hidden", !showMiniMap);
+  const btn = document.getElementById("tgMiniMap");
+  if (btn) btn.classList.toggle("on", showMiniMap);
+  if (showMiniMap && replay.frames && replay.frames[frameIndex]) {
+    drawMiniMap(replay.frames[frameIndex]);
+  }
+}
+
+populateRiskMarkers();
 
 useWebGL = initWebGL();
 if (!useWebGL) initFallback2D();
@@ -2840,6 +2964,7 @@ document.getElementById("tgCloudColor").onclick = e => {
   e.currentTarget.classList.toggle("on", cloudColorMode === "rgb");
   e.currentTarget.innerHTML = cloudColorMode === "rgb" ? "<i>◈</i>点云: 真彩" : "<i>◈</i>点云: 高度";
 };
+document.getElementById("tgMiniMap").onclick = () => setMiniMapVisible(!showMiniMap);
 document.getElementById("tgEgoPath").onclick = e => {
   showEgoPath = !showEgoPath;
   if (useWebGL) {
@@ -2871,6 +2996,46 @@ pipBox.onclick = e => {
   if (pipDragged) { pipDragged = false; return; }
   setPipExpanded(!pipExpanded);
 };
+
+// Full keyboard shortcuts for hands-free presentation control
+window.addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : "";
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (e.target && e.target.isContentEditable)) return;
+  const key = e.key;
+  if (key === " ") {
+    e.preventDefault();
+    playBtn.click();
+  } else if (key === "ArrowLeft") {
+    e.preventDefault();
+    pause();
+    renderFrame(Math.max(0, frameIndex - 1), true);
+  } else if (key === "ArrowRight") {
+    e.preventDefault();
+    pause();
+    renderFrame(Math.min(Math.max(0, replay.frames.length - 1), frameIndex + 1), true);
+  } else if (key === "1") {
+    document.getElementById("btnChase").click();
+  } else if (key === "2") {
+    document.getElementById("btnBev").click();
+  } else if (key === "3") {
+    document.getElementById("btnFree").click();
+  } else if (key === "r" || key === "R") {
+    document.getElementById("btnReset").click();
+  } else if (key === "p" || key === "P") {
+    setPipVisible(!showPip);
+  } else if (key === "m" || key === "M") {
+    setMiniMapVisible(!showMiniMap);
+  } else if (key === "c" || key === "C") {
+    document.getElementById("tgCloudColor").click();
+  } else if (key === "f" || key === "F") {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {});
+    } else {
+      document.exitFullscreen && document.exitFullscreen().catch(() => {});
+    }
+  }
+});
 
 const firstRich = (replay.frames || []).findIndex(f => (f.lanes || []).length && (f.objects || []).length);
 renderFrame(Math.max(0, firstRich), true);
